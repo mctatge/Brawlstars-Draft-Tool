@@ -12,6 +12,15 @@ from bsdraft.collect.client import normalize_tag
 # draft. The distinction is itself a useful "solo vs premade" signal for modeling.
 RANKED_TYPES = {"soloRanked", "teamRanked"}
 
+# Post-match labels kept in the archive at player granularity.
+_COMBAT_FIELDS = {
+    "kills": "kills",
+    "deaths": "deaths",
+    "damageDealt": "damage_dealt",
+    "damageTaken": "damage_taken",
+    "healing": "healing",
+}
+
 
 @dataclass
 class Match:
@@ -38,13 +47,30 @@ def _parse_ts(battle_time: str) -> int:
 
 def _player_record(p: dict) -> dict:
     br = p.get("brawler") or {}
-    return {
+    record = {
         "tag": normalize_tag(p.get("tag", "")),
         "brawler_id": br.get("id"),
         "brawler_name": br.get("name"),
         "power": br.get("power"),
         "trophies": br.get("trophies"),
     }
+    ban = p.get("bannedBrawler")
+    if isinstance(ban, dict) and type(ban.get("id")) is int and ban["id"] > 0:
+        record["banned_brawler_id"] = ban["id"]
+        if isinstance(ban.get("name"), str) and ban["name"].strip():
+            record["banned_brawler_name"] = ban["name"]
+
+    stats = p.get("stats")
+    if isinstance(stats, dict):
+        combat = {key: stats[raw] for raw, key in _COMBAT_FIELDS.items()
+                  if type(stats.get(raw)) in (int, float)}
+        objective = stats.get("modeStat")
+        if (isinstance(objective, dict) and isinstance(objective.get("type"), str)
+                and objective["type"].strip() and type(objective.get("value")) in (int, float)):
+            combat["mode_stat"] = {"type": objective["type"], "value": objective["value"]}
+        if combat:
+            record["stats"] = combat
+    return record
 
 
 def _match_key(battle_time: str, tags: List[str]) -> str:

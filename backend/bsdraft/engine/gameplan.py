@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 
 from bsdraft.constants import TEAM_SIZE
-from bsdraft.engine import positioning
+from bsdraft.engine import positioning, tactics
 from bsdraft.engine.scoring import _class_of, _name_map
 from bsdraft.engine.state import DraftState
 
@@ -40,7 +40,7 @@ MODE_PLAN: Dict[str, dict] = {
     "Brawl Ball": {
         "objective": "Score 2 goals (or lead when time runs out).",
         "tips": [
-            "Win the ball with your tank/assassin and use walls to open lanes.",
+            "Win a lane before taking the ball, then look for a pass around the defense.",
             "Save Supers for scoring or last-ditch defense.",
             "Keep one player back to defend your net.",
         ],
@@ -400,12 +400,37 @@ def game_plan(state: DraftState, stats=None, model=None) -> dict:
     head_to_head = _head_to_head(state, stats, names) if stats is not None else None
     allies = [{"id": b, "name": names.get(b, str(b)), "cls": _class_of(b)} for b in our_ids]
     enemies = [{"id": b, "name": names.get(b, str(b)), "cls": _class_of(b)} for b in their_ids]
-    formation, assignments = positioning.opening_plan(
-        map_id=state.map_id,
-        mode=state.mode,
-        allies=allies,
-        enemies=enemies,
-    )
+
+    def opening_jobs(revealed):
+        defense = tactics.dive_defense(state.mode, allies, revealed)
+        formation, assignments = positioning.opening_plan(
+            map_id=state.map_id, mode=state.mode, allies=allies, enemies=revealed, defense=defense)
+        carrier = tactics.carrier_plan(state.mode, allies, assignments)
+        return formation, assignments, carrier, defense
+
+    formation, assignments, carrier, defense = opening_jobs(enemies)
+    replies = tactics.possible_replies(state, allies, enemies, carrier, defense, opening_jobs)
+    if state.mode == "Gem Grab" and 0 < len(allies) < TEAM_SIZE and not carrier:
+        compensate.append("Leave a seat for a gem carrier who can collect in mid and survive the retreat.")
+    if carrier:
+        if state.mode == "Gem Grab":
+            win_condition = f"Win a lane so {carrier['name']} can collect gems and retreat through allied fire."
+        else:
+            win_condition = f"Give {carrier['name']} a safe first touch and a teammate to pass to near goal."
+        for role in roles:
+            if role["name"] == carrier["name"]:
+                role["role"] = carrier["reason"]
+    if defense and defense["name"]:
+        guard = defense["name"]
+        targets = " and ".join(defense["enemies"])
+        playstyle = f"Keep {guard} within reach of the backline while {targets} can engage."
+        if enemy:
+            enemy["clash"] = f"If the enemy commits to a dive, the other lanes can trade while {guard} covers the target."
+        if not carrier:
+            win_condition = f"With {guard} covering the first dive, {verb}."
+        for role in roles:
+            if role["name"] == guard:
+                role["role"] = defense["action"]
 
     return {
         "objective": plan["objective"],
@@ -414,6 +439,9 @@ def game_plan(state: DraftState, stats=None, model=None) -> dict:
         "playstyle": playstyle,
         "formation": formation,
         "assignments": assignments,
+        "carrier": carrier,
+        "anti_dive": defense,
+        "enemy_replies": replies,
         "roles": roles,
         "threats": threats,
         "tips": plan["tips"],

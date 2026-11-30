@@ -13,7 +13,12 @@ engine fuses the model with empirical stats built at startup from the same match
 
 ## Layers (`backend/bsdraft/`)
 
-- `collect/` — async client, crawler, match parser, publish.
+- `collect/` — async client, crawler, match parser, publish. The normalized player record
+  keeps optional `banned_brawler_id` and `banned_brawler_name` with the player who banned
+  them, including bans repeated across teams. Optional `stats` contains reported kills,
+  deaths, damage dealt/taken, healing and `mode_stat: {type, value}`. Absent values stay
+  absent and a measured zero is retained. These post-match observations are available
+  for analysis. Draft-time scoring uses the existing inputs.
 - `data/` — reference loaders, encoders, dataset builder, runtime release sync in `data/sync.py`.
 - `models/` — train (`winprob.py`) + serve (`serve.py`).
 - `world/` — strict, patch-pinned mechanics/map schema plus dependency-free geometry and
@@ -35,6 +40,14 @@ engine fuses the model with empirical stats built at startup from the same match
   stats/model yields exactly the rule-based plan, and each data section drops out when its cells
   fall under its sample floor.
 - `api/` — FastAPI app (`api/main.py`).
+
+The rule-based game plan uses reviewed base-kit abilities in `engine/tactics.py` to name
+an objective carrier in Gem Grab or Brawl Ball and a defender against a revealed dive.
+When a turn-based draft still has enemy seats open, it can name available replies that
+would change how the allies play. These examples depend on the current picks and bans.
+They carry no estimated probability. Opening assignments use the same roles, with
+map-specific rotations preserved. The measured matchup tables and neural estimate remain
+separate from these instructions.
 
 ## Four cross-cutting design decisions
 
@@ -95,9 +108,9 @@ And it needs a **partial-draft artifact**: every quantity is a comp or a lone br
 an *unknown* board, which is what the mask row scores and a legacy export cannot express at all —
 those keep the old threat ordering (`ban_value: null`) rather than a half-built version of this.
 
-**This is the one part of the engine with no ground truth.** Supercell's battle log has no ban
-field, so unlike `DEFAULT_WEIGHTS` nothing here is fit to held-out matches. The constants are
-priors chosen for behavior on live maps, not tuned parameters — treat them as such when editing.
+The November Ranked log can identify each player's ban. This supplies observations for
+evaluating predicted ban frequencies. The value of spending a ban still requires comparing
+against an unplayed draft. The current ban constants are hand-set priors.
 
 ## The two recommend endpoints are intentionally distinct
 

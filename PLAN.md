@@ -61,7 +61,7 @@ Each is an **explicit, tunable parameter** in the engine — exposed in the UI a
 
 ## 5. Data pipeline
 
-- **Source:** official API is *player-centric* (~25 recent battles per tag, no random-match feed, no ban data). So we **seed → snowball → dedup**:
+- **Source:** official API is *player-centric* (~25 recent battles per tag, no random-match feed). So we **seed → snowball → dedup**:
   1. Seed tags from `/rankings/{country}/players` (global + many countries) and `/rankings/{country}/brawlers/{id}`.
   2. Pull `/players/{tag}/battlelog`; keep `battle.type` ∈ {ranked, soloRanked}.
   3. Snowball: harvest the other 5 tags from each match.

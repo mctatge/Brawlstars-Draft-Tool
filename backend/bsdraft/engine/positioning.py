@@ -18,6 +18,7 @@ from itertools import permutations
 from typing import Dict, List, Mapping, Sequence, Tuple
 
 from bsdraft.constants import TEAM_SIZE
+from bsdraft.engine import tactics
 
 
 @dataclass(frozen=True)
@@ -209,19 +210,32 @@ _MAP_BLUEPRINTS: Dict[Tuple[int, str], Blueprint] = {
 }
 
 
-def _slot_score(map_id: int, mode: str, slot: PositionSlot, ally: dict) -> float:
+_PEEL_SLOTS = {
+    "Gem Grab": "cover_lane", "Knockout": "trade", "Bounty": "center_control",
+    "Brawl Ball": "last_defender", "Hot Zone": "flex", "Heist": "safe_defense",
+}
+
+
+def _slot_score(map_id: int, mode: str, slot: PositionSlot, ally: dict, defender: str | None) -> float:
     base = slot.class_fit.get(ally["cls"], 1.0)
     curated = _CURATED_SLOT_BONUS.get((map_id, mode, ally["id"], slot.key), 0.0)
+    if (map_id, mode) in _MAP_BLUEPRINTS:
+        return base + curated  # Exact map jobs and their coordinated rotations take precedence.
+    if defender == ally["name"] and slot.key == _PEEL_SLOTS.get(mode):
+        return base + 12.0
+    if mode in tactics.CARRIER_SLOTS and slot.key == tactics.CARRIER_SLOTS[mode][0]:
+        if ally["name"] in tactics.CARRIER_TOOLS[mode]:
+            return base + 6.0
     return base + curated
 
 
 def _assign_slots(map_id: int, mode: str, blueprint: Blueprint,
-                  allies: Sequence[dict]) -> List[Tuple[dict, PositionSlot]]:
+                  allies: Sequence[dict], defender: str | None) -> List[Tuple[dict, PositionSlot]]:
     """Maximum-score slot assignment, stable under request/team ordering."""
     ordered = sorted(allies, key=lambda a: (a["id"], a["name"]))
     best = None
     for perm in permutations(ordered, len(blueprint.slots)):
-        score = sum(_slot_score(map_id, mode, slot, ally)
+        score = sum(_slot_score(map_id, mode, slot, ally, defender)
                     for slot, ally in zip(blueprint.slots, perm))
         # Prefer lower stable ids in earlier slots on a true tie; never inherit array order.
         key = (round(score, 9), tuple(-a["id"] for a in perm))
@@ -255,7 +269,7 @@ def _primary_track(map_id: int, mode: str, allies: Sequence[dict],
 
 
 def opening_plan(*, map_id: int, mode: str, allies: Sequence[dict],
-                 enemies: Sequence[dict]) -> Tuple[str, List[dict]]:
+                 enemies: Sequence[dict], defense: dict | None = None) -> Tuple[str, List[dict]]:
     """Return ``(formation, assignments)`` for a complete allied draft.
 
     Waiting for all three allies prevents jobs from visibly reshuffling while the draft is still
@@ -271,7 +285,8 @@ def opening_plan(*, map_id: int, mode: str, allies: Sequence[dict],
         return "", []
 
     assignments = []
-    slotted = _assign_slots(map_id, mode, blueprint, allies)
+    defender = defense["name"] if defense else None
+    slotted = _assign_slots(map_id, mode, blueprint, allies, defender)
     targets = _primary_track(map_id, mode, allies, enemies)
     tracker_index = next((i for i, (ally, _) in enumerate(slotted) if ally["id"] in targets), None)
     backfill = support = tracker = tracked_enemy = None
@@ -305,7 +320,8 @@ def opening_plan(*, map_id: int, mode: str, allies: Sequence[dict],
         job = _CURATED_JOB_COPY.get((map_id, mode, ally["id"], slot.key))
         if job is None:
             execution = _CLASS_EXECUTION.get(ally["cls"], _CLASS_EXECUTION["Unclassified"])
-            job = f"{slot.job} {execution}"
+            is_carrier = mode in tactics.CARRIER_SLOTS and slot.key == tactics.CARRIER_SLOTS[mode][0]
+            job = slot.job if defender == ally["name"] or is_carrier else f"{slot.job} {execution}"
         assignments.append({
             "name": ally["name"],
             "cls": ally["cls"],

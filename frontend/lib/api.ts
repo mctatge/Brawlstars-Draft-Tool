@@ -38,6 +38,9 @@ export type AssignmentTip = {
   tracks?: string | null; adjust?: string;
 };
 export type ThreatTip = { name: string; cls: string; tip: string };
+export type CarrierPlan = { name: string; job: string; reason: string };
+export type DiveDefense = { name: string | null; protects: string[]; enemies: string[]; action: string };
+export type EnemyReply = { name: string; threat: string; adjustment: string };
 export type EnemyRead = { archetype: string; playstyle: string; clash: string };
 // One of your brawlers' win rate on this map. `tag` is anchor / solid / weak.
 export type MapForm = { name: string; cls: string; winrate: number; games: number; tag: string };
@@ -75,6 +78,9 @@ export type GamePlan = {
   // defensively (`?? []`) rather than assume they're on the wire.
   formation?: string;
   assignments?: AssignmentTip[];
+  carrier?: CarrierPlan | null;
+  anti_dive?: DiveDefense | null;
+  enemy_replies?: EnemyReply[];
   enemy?: EnemyRead | null;
   map_read?: MapForm[];
   pairs?: PairRate[];

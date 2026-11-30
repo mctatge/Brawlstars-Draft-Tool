@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-11-30
 
+- The game plan names a gem or ball carrier and explains how to defend a vulnerable teammate
+  against a revealed dive. During a turn-based draft it also shows available enemy picks that
+  would change those jobs. New Ranked records preserve each player's ban and reported combat
+  and objective stats, including measured zeroes.
 - Ranked picks and upgrade costs use the Power 11 requirement in every bracket. The board
   uses the six free brawlers announced for the November 19 season and respects each rank’s ban rules.
 - Draft stats and model training use the November 11 balance changes as their cutoff. The

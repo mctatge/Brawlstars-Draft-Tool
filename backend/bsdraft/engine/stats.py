@@ -47,6 +47,17 @@ def _rate(wins: float, games: float, prior: float = PRIOR, prior_rate: float = 0
     return Rate(games=games, winrate=smoothed, raw_winrate=raw, confidence=games / (games + prior))
 
 
+def _stats_fields(row: dict) -> dict:
+    """Keep only the fields used when materializing archived rows for draft statistics."""
+    compact = {key: row.get(key) for key in ("ts", "map_id", "a_won")}
+    if compact["a_won"] is None:
+        return compact
+    for side in ("team_a", "team_b"):
+        compact[side] = [{key: player.get(key) for key in ("brawler_id", "power", "trophies")}
+                         for player in row.get(side, [])]
+    return compact
+
+
 class DraftStats:
     def __init__(
         self,
@@ -90,7 +101,7 @@ class DraftStats:
         self.syn_wins: dict = defaultdict(float)
         self.cnt_games: dict = defaultdict(float)  # (attacker, defender)
         self.cnt_wins: dict = defaultdict(float)
-        self._build(matches if matches is not None else iter_matches())
+        self._build(matches if matches is not None else map(_stats_fields, iter_matches()))
 
     def _recency_weights(self, tss: List[int]) -> List[float]:
         """``0.5 ** (age / half_life)`` per match, age measured from the newest match. Falls
@@ -209,9 +220,9 @@ def build_bracketed(
         rows = [r for r in matches
                 if not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts]
     elif max_matches and max_matches > 0:
-        rows = recent_matches(max_matches, min_ts=analysis_start_ts)
+        rows = recent_matches(max_matches, min_ts=analysis_start_ts, project=_stats_fields)
     else:
-        rows = [r for r in iter_matches()
+        rows = [_stats_fields(r) for r in iter_matches()
                 if not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts]
     global_stats = DraftStats(
         rows,
