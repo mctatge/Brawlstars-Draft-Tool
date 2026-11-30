@@ -4,6 +4,15 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-11-30
+
+- Ranked picks and upgrade costs use the Power 11 requirement in every bracket. The board
+  uses the six free brawlers announced for the November 19 season and respects each rank’s ban rules.
+- Draft stats and model training use the November 11 balance changes as their cutoff. The
+  catalog includes Thunder Frogs and the new Ranked maps. Maps enter the board as current
+  matches confirm play, and thinly sampled picks still need enough games to qualify.
+- The patch watcher follows Supercell’s new location for release notes.
+
 ## 2026-10-01
 
 - **Live analysis now starts at the active balance boundary.** Map, matchup, synergy, personal,

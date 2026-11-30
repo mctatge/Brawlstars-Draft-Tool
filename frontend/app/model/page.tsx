@@ -28,17 +28,17 @@ import {
 } from "@/components/model/figures";
 
 export const metadata: Metadata = {
-  title: "The Model — 12,505 Parameters | Brawl Draft",
+  title: "The Model — August 2026 Evaluation | Brawl Draft",
   description:
-    "The machine learning behind Brawl Draft, in full: an antisymmetric embedding network trained on 1,059,778 ranked matches, with the equations, the architecture diagrams, the held-out numbers, and the limits.",
+    "Architecture and held-out results for the August 12, 2026 snapshot of the Brawl Draft win-probability model.",
   alternates: { canonical: "/model" },
   openGraph: {
     // A route-level openGraph REPLACES the root layout's rather than merging with it, so the
     // card's type/siteName/image have to be restated here or /model unfurls as a bare link.
     type: "website",
     siteName: "Brawl Draft",
-    title: "The Model — 12,505 Parameters",
-    description: "Every equation, diagram and held-out number behind the win-probability net that ranks picks on the draft board.",
+    title: "The Model — August 2026 Evaluation",
+    description: "Equations, diagrams and validation results from the August 2026 model snapshot.",
     url: "/model",
     images: ["/opengraph-image.png"],
   },
@@ -106,12 +106,12 @@ export default function Page() {
       <div className="page">
         {/* ============================ MASTHEAD ============================ */}
         <header className="wrap masthead" style={{ paddingTop: 0 }}>
-          <div className="eyebrow">Brawl Draft · model dossier · winprob.npz</div>
+          <div className="eyebrow">Brawl Draft · model evaluation · August 12, 2026</div>
           <h1>Yes, it&apos;s a neural network.<br />The whole thing fits in 12,505 numbers.</h1>
           <p className="deck">
-            The model ranking picks on the draft board is a genuine neural network — learned embeddings,
-            a two-layer MLP, backprop over a million ranked matches. It is also small enough to print.
-            Here is every parameter it has, every decision baked into its shape, and every number it earned.
+            This evaluation covers the August 12 model and its 1,059,778 ranked matches. The live board
+            uses newer training runs. Each run records its match count and validation results in the{" "}
+            <a href="https://github.com/mctatge/Brawlstars-Draft-Tool/actions/workflows/retrain-model.yml">training log</a>.
           </p>
 
           <div className="stats masthead-stats">

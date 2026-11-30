@@ -1,27 +1,8 @@
-"""Detect Ranked **free / "boosted" brawlers** directly from match data.
+"""Historical free-brawler inference for matches before the November 2026 Ranked refresh.
 
-The release-notes "Free Brawler Rotation" list is *incomplete*: a brawler can be handed out free
-mid-season with no announcement (observed 2026-08-25, when Nori went fully free five days after
-the Season 2 flip — nothing in any release note said so). Scraping alone therefore under-reports
-the free set, and a player who owns that brawler at low power — or doesn't own it — is wrongly
-told they can't field it, so it never gets recommended even when it is the map's best pick.
-
-Match data settles it unambiguously. A free brawler is handed out **fully maxed (Power 11)**, so
-in Ranked *every* slot for it reads ``power: 11``. A non-free brawler always carries a tail of
-players still levelling it (Power 9/10), because owners grind up from below. Measured over a
-recent window the two populations don't overlap: on 2026-08-26 the four free brawlers sat at
-0.00–0.07% sub-Power-11 while the most-maxed non-free brawler was at 1.2% — a wide, stable gap.
-
-So: a brawler with enough recent Ranked volume and **essentially zero** sub-Power-11 slots is
-free right now. This is the authoritative *live* signal; the hand-maintained ``ranked_boosted.json``
-(see :mod:`bsdraft.collect.boosted`) stays useful as a *leading* signal for next season, which the
-data can't know until games are played.
-
-The detector is a pure function over an already-accumulated power histogram, so it costs nothing
-on the serving path — :class:`bsdraft.engine.stats.DraftStats` accumulates the histogram while it
-already iterates every match, computes the free set once at build time, and ships it in the stats
-artifact the API loads. See ``docs/backend-architecture.md`` and the memory note
-"free-brawlers-detectable-from-match-power".
+Under the former rules, free loans had no low-power tail in their Ranked usage.
+Since every entrant must now be Power 11, the histogram cannot distinguish loans
+from owned brawlers. Current eligibility comes from the dated reference rotation.
 """
 from __future__ import annotations
 
@@ -30,6 +11,8 @@ from typing import Mapping
 # The power a free brawler is handed out at (fully maxed). The signal is the *absence* of the
 # sub-max tail that levelling owners produce.
 FIELDED_POWER = 11
+# Stop historical inference at the first UTC day of the November update.
+POWER_INFERENCE_END_TS = 1793664000
 
 # Recent-window horizon for the signal, anchored to the newest match (NOT the wall clock, so a
 # stalled crawl freezes the live set instead of draining it — same rule as map_games_recent).

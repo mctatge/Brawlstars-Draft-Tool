@@ -68,6 +68,14 @@ Other scripts under `backend/scripts/`:
   so retrain + export against the new snapshot; the served model stays correct meanwhile
   because exports pin map id → row.
 
+### November catalog sources
+
+The November 30 snapshot uses Supercell's `/v1/brawlers` for IDs and kit membership. Thunder Frogs appeared on the official global brawler leaderboard. Rey and Ruby had no leaderboard entries and are staged for Brawlidays with `released: false`. The November 11 maintenance sets the active balance boundary. The six new Buffy sets and reworked kit descriptions follow the [November release notes](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/).
+
+BrawlAPI still omitted these three IDs and the November competition maps. The 18 map IDs and in-game names come from the [70.648 location table](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/csv_logic/locations.csv) and [English localization](https://github.com/tailsjs/brawl-stars-assets/blob/437af4bf141583719a77f4fc83d8763154191484/70.648/localization/texts.csv). Brawler and map art uses Brawlify. New accessory images use [BSInfo's ID-indexed assets](https://github.com/lot-xq/BSInfo-CDN). Ranked match counts determine which catalog maps appear in the live rotation.
+
+The watcher and the refresh command both preserve the bundled brawler snapshot when the upstream roster omits a known ID. The manual refresh also checks for missing ranked-mode map IDs. The watcher records release-status changes and flags bulk edits to existing kits for review. Use `--dry-run` to inspect a lagging source and verify additions against Supercell.
+
 ### Spatial world-model bootstrap
 
 The first world-model build is dark/offline-only and has no production artifact. To capture a source

@@ -128,7 +128,7 @@ class DraftStats:
                 self.map_games_recent[mid] += 1.0
             # Free status is global (a free brawler is free in every bracket), so only the global
             # table accumulates the signal — a thin bracket table would just smear it.
-            if self.bracket is None and anchor > 0 and ts >= free_min:
+            if self.bracket is None and 0 < anchor < freebrawlers.POWER_INFERENCE_END_TS and ts >= free_min:
                 for p in r["team_a"] + r["team_b"]:
                     pw = p.get("power")
                     if pw is not None:

@@ -5,15 +5,13 @@
 // they haven't made: power climbs, gadgets, star powers, gears, hypercharges, new-brawler unlocks.
 // The inverse of the board's loadout popover — it surfaces the best UNOWNED item rather than
 // locking it. Scored on the backend (see engine/purchases.py) by win-rate value per coin with every
-// prerequisite priced into the package: the power climb to the item's gate and to the bracket's
-// Ranked power floor (Power 9 through Diamond, 11 from Mythic up — below it a brawler can't be
-// fielded at all), a first gadget + star power for an unbuilt brawler, the Starr Road unlock.
+// prerequisite priced into the package, including the climb to Power 11 for Ranked.
 // Balances stay unknowable (the API only exposes ownership), so it's value per coin, not "can I
 // afford it".
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getReference, getRoster, getRank, getPurchases,
-  type Brawler, type OwnedBrawler, type PurchaseRec, type PurchaseKind, type PurchaseStep, type RankInfo,
+  type Brawler, type PurchaseRec, type PurchaseKind, type PurchaseStep, type RankInfo,
 } from "@/lib/api";
 import Logo from "@/components/Logo";
 
@@ -49,20 +47,6 @@ const FILTERS: Array<{ key: "all" | PurchaseKind; label: string }> = [
 // that's legitimately low-efficiency (unlocks) is still discoverable below the overall top.
 const TOP = 36;
 const MIN_PER_KIND = 3;
-
-// The Ranked power floor: Power 9 through Diamond, Power 11 from Mythic up (a hard block — below it
-// a brawler can't be selected). "auto" takes it from the live rank lookup; when that fails the
-// backend assumes the stricter Power 11 (the safer failure for an advisor). The user can pin it —
-// e.g. a Legendary player knocked to Diamond by the season reset who is planning for Mythic.
-type FloorChoice = "auto" | 9 | 11;
-const FLOOR_KEY = "bsdraft.purchaseFloor";
-const P11_BRACKETS = new Set(["Mythic", "Legendary", "Masters", "Pro"]);
-const floorForBracket = (b: string | null | undefined): number | null => (b ? (P11_BRACKETS.has(b) ? 11 : 9) : null);
-function readFloorChoice(): FloorChoice {
-  if (typeof window === "undefined") return "auto";
-  const v = localStorage.getItem(FLOOR_KEY);
-  return v === "9" ? 9 : v === "11" ? 11 : "auto";
-}
 
 const CONF: Record<PurchaseRec["confidence"], { label: string; color: string; title: string }> = {
   measured:         { label: "MEASURED", color: "var(--green)",
@@ -260,48 +244,16 @@ export default function PurchaseAdvisor() {
   const [ownedCount, setOwnedCount] = useState(0);
   const [recs, setRecs] = useState<PurchaseRec[]>([]);
   const [rank, setRank] = useState<RankInfo | null>(null);
-  const [floor, setFloor] = useState<number>(11);
-  const [floorChoice, setFloorChoice] = useState<FloorChoice>("auto");
   const [filter, setFilter] = useState<"all" | PurchaseKind>("all");
-  // The loaded roster is kept so a floor change only re-scores (one cheap call to the public
-  // backend) instead of re-fetching the roster through the tunnel.
-  const rosterRef = useRef<{ owned: OwnedBrawler[]; tag: string; name: string; rank: RankInfo | null } | null>(null);
   const reqId = useRef(0);
 
-  // Every fetch sequence carries an explicit request id; a newer sequence (new tag, new floor, or
-  // clear) invalidates older ones so a slow response can't overwrite a newer state. `score` takes
-  // the id from its caller rather than bumping it, so `load` → `score` is ONE sequence.
-  const score = useCallback(async (choice: FloorChoice, mine: number) => {
-    const r = rosterRef.current;
-    if (!r) return;
-    setLoading(true);
-    try {
-      const bracket = r.rank?.found ? r.rank.bracket : null;
-      const res = await getPurchases(r.owned, r.tag, r.name, TOP, bracket, MIN_PER_KIND,
-                                     choice === "auto" ? null : choice);
-      if (mine !== reqId.current) return;
-      setFloor(res.power_floor ?? 11);
-      setRecs(res.recommendations); setError(null); setStatus("ready");
-    } catch (e) {
-      if (mine !== reqId.current) return;
-      // A failed (re-)score is a public-API hiccup, not a roster outage: keep whatever list is
-      // showing and surface the error inline so the floor chips stay usable.
-      setError(String(e));
-      setStatus((prev) => (prev === "ready" ? "ready" : "error"));
-    } finally {
-      if (mine === reqId.current) setLoading(false);
-    }
-  }, []);
-
-  const load = useCallback(async (rawTag: string, choice: FloorChoice) => {
+  const load = useCallback(async (rawTag: string) => {
     const t = rawTag.trim();
     if (!t) return;
     const mine = ++reqId.current;
     setLoading(true); setError(null); setRecs([]); setStatus("idle");   // new account ⇒ skeleton, not the old list
     try {
-      // Roster + Ranked bracket in parallel (both via the keyed tunnel). The bracket sets the power
-      // floor that decides which owned brawlers are fieldable; if the lookup fails the backend
-      // assumes the stricter Power 11 and the user can pin the floor themselves.
+      // Rank selects the stats table when available. Every bracket uses Power 11.
       const [roster, rankInfo] = await Promise.all([
         getRoster(t),
         getRank(t).catch((): RankInfo | null => null),
@@ -312,22 +264,18 @@ export default function PurchaseAdvisor() {
         return;
       }
       localStorage.setItem("bsdraft.tag", roster.tag || t);
-      rosterRef.current = { owned: roster.owned, tag: roster.tag || t, name: roster.name, rank: rankInfo };
+      const bracket = rankInfo?.found ? rankInfo.bracket : null;
+      const res = await getPurchases(roster.owned, roster.tag || t, roster.name, TOP, bracket, MIN_PER_KIND);
+      if (mine !== reqId.current) return;
       setName(roster.name); setOwnedCount(roster.owned.length); setRank(rankInfo);
-      await score(choice, mine);
+      setRecs(res.recommendations); setStatus("ready");
     } catch (e) {
       if (mine !== reqId.current) return;
       setStatus("error"); setError(String(e)); setRecs([]);
     } finally {
       if (mine === reqId.current) setLoading(false);
     }
-  }, [score]);
-
-  const chooseFloor = useCallback((choice: FloorChoice) => {
-    setFloorChoice(choice);
-    localStorage.setItem(FLOOR_KEY, String(choice));
-    if (rosterRef.current) score(choice, ++reqId.current);
-  }, [score]);
+  }, []);
 
   // Load the reference (brawler art/names) and auto-run for a previously saved tag.
   useEffect(() => {
@@ -336,16 +284,13 @@ export default function PurchaseAdvisor() {
       if (!live) return;
       setById(new Map(ref.brawlers.map((b) => [b.id, b])));
     }).catch(() => {});
-    const choice = readFloorChoice();
-    setFloorChoice(choice);
     const saved = typeof window !== "undefined" ? localStorage.getItem("bsdraft.tag") : null;
-    if (saved) { setTag(saved); load(saved, choice); }
+    if (saved) { setTag(saved); load(saved); }
     return () => { live = false; };
   }, [load]);
 
   const clear = useCallback(() => {
     reqId.current++;                       // invalidates any in-flight load/score …
-    rosterRef.current = null;
     setLoading(false);                     // … whose finally would otherwise never clear this
     setTag(""); setRecs([]); setStatus("idle"); setError(null); setName(""); setRank(null); setFilter("all");
     localStorage.removeItem("bsdraft.tag");
@@ -376,24 +321,14 @@ export default function PurchaseAdvisor() {
     if (status === "ready" && !recs.length)
       return (
         <div className="panel p-6 text-center">
-          <div className="text-[15px] font-bold" style={{ color: "var(--green)" }}>◆ Fully maxed</div>
+          <div className="text-[15px] font-bold" style={{ color: "var(--green)" }}>No upgrade recommendations</div>
           <p className="text-[12px] text-[var(--muted)] mt-2">
-            Nothing left to buy on {name || "this account"} that we'd rank — every meta brawler you own is built out.
+            There are no ranked upgrades to show for {name || "this account"} with the available match and roster data.
           </p>
         </div>
       );
     if (status === "ready") {
       const bracket = rank?.found ? rank.bracket : null;
-      const autoFloor = floorForBracket(bracket);
-      const floorOpts: Array<{ key: FloorChoice; label: string; title: string }> = [
-        { key: "auto",
-          label: bracket ? `AUTO · ${bracket.toUpperCase()} → P${autoFloor}` : "AUTO · RANK UNKNOWN → P11",
-          title: bracket
-            ? `Your live Ranked tier resolved to ${bracket}, where brawlers below Power ${autoFloor} can't be selected`
-            : "Couldn't resolve your Ranked tier (not placed this season?), so the stricter Power 11 floor is assumed — pin P9 if you play below Mythic" },
-        { key: 9, label: "P9 FLOOR", title: "Bronze through Diamond: brawlers need Power 9 to be selected" },
-        { key: 11, label: "P11 FLOOR", title: "Mythic and up: brawlers need Power 11 to be selected — pin this if you're planning for Mythic" },
-      ];
       return (
         <>
           <div className="mono text-[10px] text-[var(--dim)] mb-2 flex flex-wrap gap-x-1.5 gap-y-1 items-center">
@@ -402,31 +337,9 @@ export default function PurchaseAdvisor() {
             <span>·</span>
             <span>ranked by value per coin, prerequisites priced in</span>
           </div>
-          <div className="flex flex-wrap items-center gap-1 mb-2" role="group" aria-label="Ranked power floor">
-            <span className="mono text-[9px] tracking-[0.12em] text-[var(--dim)] mr-1"
-              title={`Ranked blocks any brawler below the floor — anything you own under Power ${floor} is priced as a climb first, and no item on it is recommended until then`}>
-              FLOOR · P{floor}
-            </span>
-            {floorOpts.map((o) => {
-              const on = floorChoice === o.key;
-              return (
-                <button key={String(o.key)} type="button" aria-pressed={on} title={o.title} disabled={loading}
-                  onClick={() => chooseFloor(o.key)}
-                  className="mono text-[10px] tracking-[0.06em] px-2 py-1 border ctl tabular-nums disabled:opacity-50"
-                  style={on
-                    ? { color: "var(--text)", borderColor: "var(--gold)", boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent)" }
-                    : { color: "var(--muted)", borderColor: "var(--line)" }}>
-                  {o.label}
-                </button>
-              );
-            })}
-            {loading && <span className="mono text-[10px] text-[var(--dim)] ml-1" aria-live="polite">re-scoring…</span>}
-            {error && !loading && (
-              <span className="mono text-[10px] ml-1" style={{ color: "var(--red)" }} role="alert" title={error}>
-                ⚠ {rosterFailReason(error)}
-              </span>
-            )}
-          </div>
+          <p className="mono text-[10px] text-[var(--muted)] mb-2">
+            {bracket ? `${bracket} · ` : ""}Ranked requires Power 11
+          </p>
           <div className="flex flex-wrap gap-1 mb-3" role="group" aria-label="Filter by purchase kind">
             {FILTERS.map((f) => {
               const n = f.key === "all" ? recs.length : (counts[f.key] || 0);
@@ -463,7 +376,7 @@ export default function PurchaseAdvisor() {
         </p>
       </div>
     );
-  }, [loading, status, error, recs, shown, name, ownedCount, byId, rank, floor, floorChoice, chooseFloor, effFilter, counts, maxScore]);
+  }, [loading, status, error, recs, shown, name, ownedCount, byId, rank, effFilter, counts, maxScore]);
 
   return (
     <div className="p-3 md:p-5 max-w-3xl mx-auto w-full">
@@ -474,12 +387,12 @@ export default function PurchaseAdvisor() {
         <h1 className="display text-[clamp(1.8rem,5vw,2.8rem)] mb-3">What to upgrade next</h1>
         <p className="text-[14px] leading-relaxed text-[var(--muted)] max-w-2xl">
           Your most efficient next purchases, ranked by how much ranked win rate they buy per coin —
-          with every prerequisite priced in: the power climb to your bracket's floor, a first build
+          with every prerequisite priced in: the power climb to Power 11, a first build
           on an unbuilt brawler, the unlock. We read what you own, not what you can afford.
         </p>
       </header>
 
-      <TagBar tag={tag} setTag={setTag} onLoad={() => load(tag, floorChoice)} onClear={clear} loading={loading} />
+      <TagBar tag={tag} setTag={setTag} onLoad={() => load(tag)} onClear={clear} loading={loading} />
       {body}
     </div>
   );

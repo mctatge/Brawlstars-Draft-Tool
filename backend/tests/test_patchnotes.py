@@ -389,6 +389,19 @@ def test_discovery_picks_newest_release_notes():
     assert title == "Release Notes June 2026"
 
 
+def test_november_game_updates_path_and_underlined_names():
+    path = "/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+    assert P._is_release_notes_link(path)
+    assert P._is_release_notes_link(path.replace("/brawlstars/en", "/en/games/brawlstars"))
+    assert not P._is_release_notes_link("/brawlstars/en/blog/game-updates/esports-news/")
+    notes = _mk_html("Release Notes November 2026", "2026-11-11", [
+        ("Balance Changes", _rt(_h3("Buffs"), _p("Shelly", "underline"), _ul("Damage increased"),
+                               _p("Other improvements", "underline"), _ul("UI changes")))])
+    report = P.parse_release_notes(notes, "https://supercell.com" + path)
+    assert not report.layout_warning
+    assert [(b.name, b.details) for b in report.buffs] == [("Shelly", ["Damage increased"])]
+
+
 def test_offsite_link_guard():
     ok = "/en/games/brawlstars/blog/release-notes/x"
     assert P._is_release_notes_link(ok)

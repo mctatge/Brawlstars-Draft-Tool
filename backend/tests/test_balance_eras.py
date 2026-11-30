@@ -22,8 +22,8 @@ def _match(ts: int, map_id: int = 7) -> dict:
 def test_manifest_selects_active_era():
     era = current_balance_era()
     assert era is not None
-    assert era.id == "2026-09-16"
-    assert era.start_ts == 1_789_516_800
+    assert era.id == "2026-11-11"
+    assert era.start_ts == 1_794_355_200
     assert load_balance_eras()[-1] == era
 
 

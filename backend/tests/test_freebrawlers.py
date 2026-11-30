@@ -41,7 +41,7 @@ def test_detect_free_empty_and_all_submax():
 
 def test_draftstats_accumulates_and_detects_from_matches():
     # Two brawlers, same recent window: id 100 always Power 11 (free), id 200 always Power 9.
-    ts = 1_800_000_000
+    ts = F.POWER_INFERENCE_END_TS - 86400
     rows = []
     for i in range(400):
         rows.append({
@@ -59,7 +59,7 @@ def test_draftstats_accumulates_and_detects_from_matches():
 def test_free_window_excludes_old_matches():
     # A brawler that was maxed-only long ago but is being levelled now must not read as free: only
     # the recent window (anchored to the newest match) counts.
-    anchor = 1_800_000_000
+    anchor = F.POWER_INFERENCE_END_TS - 86400
     old = anchor - int((F.FREE_WINDOW_DAYS + 5) * 86400)
     rows = []
     for _ in range(400):   # OLD: all Power 11 (outside the window — ignored)
@@ -74,7 +74,7 @@ def test_free_window_excludes_old_matches():
 
 
 def test_artifact_roundtrip_preserves_free_set():
-    ts = 1_800_000_000
+    ts = F.POWER_INFERENCE_END_TS - 86400
     rows = [{"ts": ts, "a_won": True, "map_id": 1,
              "team_a": [{"brawler_id": 100, "power": 11}], "team_b": [{"brawler_id": 200, "power": 9}]}
             for _ in range(400)]
@@ -82,6 +82,14 @@ def test_artifact_roundtrip_preserves_free_set():
     g2, _ = load_payload(stats_payload(g, {}))
     assert g2.free_brawler_ids == g.free_brawler_ids
     assert 100 in g2.free_brawler_ids
+
+
+def test_all_p11_rule_cannot_identify_any_free_brawlers():
+    row = {"ts": F.POWER_INFERENCE_END_TS, "a_won": True, "map_id": 1,
+           "team_a": [{"brawler_id": 100, "power": 11}], "team_b": [{"brawler_id": 200, "power": 11}]}
+    stats = DraftStats([row] * 400)
+    assert not stats.free_brawler_ids
+    assert not stats.pw_recent
 
 
 def test_artifact_without_free_field_loads_empty():

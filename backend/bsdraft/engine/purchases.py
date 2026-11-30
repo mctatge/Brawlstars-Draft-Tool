@@ -21,14 +21,8 @@ with no items, which the owner rightly called nonsense):
   cost, never the sticker price alone — and its value is **additive over the package**: the climb
   carries the value of *access* plus every item it realizes (owned or bought), so reaching the
   same end state is worth the same whichever path you take.
-* **The Ranked power floor is a hard gate.** Ranked does NOT normalize power: brawlers play at
-  their real level and each bracket blocks selecting one below a floor (Power 9 through Diamond,
-  Power 11 from Mythic up — ``tiers.min_power_for_bracket``). A brawler below the floor is
-  unfieldable, so nothing bought on it has realizable value until it is climbed: it gets exactly
-  ONE rec — the "ranked-ready" package — and no item recs. An unknown bracket assumes the
-  stricter Power-11 floor (the safer failure for an advisor: it hides a few P9–10 item recs from a
-  Diamond player instead of recommending unrealizable buys to a Mythic one); the client can pin
-  the floor explicitly.
+* **All Ranked picks require Power 11.** For an owned brawler below that level,
+  the advisor offers a package to make it fieldable. Legacy floor overrides are ignored.
 * **Meta-weighted; roster-aware for draft likelihood.** Every rec scales with the brawler's meta
   strength (exponentially in win rate, so investment favors meta brawlers) and with a
   *depth factor*: how many brawlers the player can already field that are stronger — overall, or
@@ -53,10 +47,9 @@ from typing import Dict, FrozenSet, Iterable, List, Optional
 from bsdraft.data import reference as R
 from bsdraft.engine import itemstats as IS
 from bsdraft.engine.stats import DraftStats
-from bsdraft.engine.tiers import BRACKETS, min_power_for_bracket
+from bsdraft.engine.tiers import RANKED_MIN_POWER
 
 MAX_POWER = 11
-FLOORS = (9, 11)
 # Power levels at which a gear slot opens (first at 8, second at 10).
 _GEAR_SLOT_POWERS = (8, 10)
 
@@ -66,9 +59,7 @@ _DEFAULT_PRIORS = {
     "star_power_first": 3.5, "star_power_second": 0.6,
     "gear_core": 0.7, "gear_extra": 0.25,
     "hypercharge": 6.0,
-    "power_level": 1.5,       # per power level of real stat gain above the floor, up to 11
     "access": 3.0,            # having a bare brawler available to field at all
-    "readiness": 0.5,         # share of the ranked-ready value a ≤Diamond climb to 11 earns now
 }
 _DEFAULT_SCORING = {
     "meta_center": 0.50, "meta_scale": 0.125,
@@ -77,7 +68,6 @@ _DEFAULT_SCORING = {
     "mode_shrink_games": 300.0,   # pseudo-games pulling a mode rate toward the brawler's overall rate
     "delta_scale": 0.10,      # a ±10pp significant measured delta doubles / halves a second item
     "boosted_discount": 0.5,
-    "unknown_floor": 11,
 }
 _DEFAULT_COSTS = {
     "power_cost_cumulative": {
@@ -169,7 +159,7 @@ def _priors(economy: dict) -> dict:
     lift-unit defaults and produce a unit-mixed ranking."""
     out = dict(_DEFAULT_PRIORS)
     sec = (economy or {}).get("impact_priors") or {}
-    if isinstance(sec, dict) and {"access", "power_level", "gear_core"} <= set(sec):
+    if isinstance(sec, dict) and {"access", "gear_core"} <= set(sec):
         for k, v in sec.items():
             if k in out and isinstance(v, (int, float)):
                 out[k] = float(v)
@@ -227,13 +217,8 @@ def _hypercharge_eligible(economy: dict, brawler_name: str) -> bool:
 
 def resolve_floor(rank_bracket: Optional[str], power_floor: Optional[int],
                   economy: Optional[dict] = None) -> int:
-    """The Ranked power floor to gate on: an explicit ``power_floor`` (9/11) wins; else the
-    bracket's floor; an unknown bracket assumes the stricter floor (``scoring.unknown_floor``)."""
-    if power_floor in FLOORS:
-        return int(power_floor)
-    if rank_bracket in BRACKETS:
-        return min_power_for_bracket(rank_bracket)
-    return int(_scoring(economy or {})["unknown_floor"])
+    """All ranks require Power 11. Preserve the call signature for older clients."""
+    return RANKED_MIN_POWER
 
 
 # --- scoring context ---------------------------------------------------------------------------
@@ -473,14 +458,6 @@ def _pct(x: float) -> str:
     return f"{x * 100:.0f}%"
 
 
-def _rel_stats(cur: int, target: int) -> int:
-    """Relative HP/damage gain from ``cur`` to ``target`` power, in %, from the +10%-of-base per
-    level rule (P1 = 100% … P11 = 200%): 9→11 ≈ +11%, 10→11 ≈ +5%."""
-    return int(round(((1 + 0.1 * (target - 1)) / (1 + 0.1 * (cur - 1)) - 1) * 100))
-
-
-# --- entry point -------------------------------------------------------------------------------
-
 def recommend_purchases(owned: Dict[int, OwnedState], stats: DraftStats,
                         itemstats: Optional[dict] = None, top: int = 20,
                         ranked_maps=None, economy: Optional[dict] = None,
@@ -489,8 +466,7 @@ def recommend_purchases(owned: Dict[int, OwnedState], stats: DraftStats,
                         min_per_kind: int = 0) -> List[dict]:
     """Rank a player's most *efficient* next purchases across the account. ``owned`` maps brawler
     id → :class:`OwnedState` (a brawler absent from the map is unowned ⇒ a new-brawler candidate).
-    The Ranked power floor comes from ``power_floor`` (explicit 9/11), else ``rank_bracket``, else
-    the stricter default — see :func:`resolve_floor`. ``stats`` should be the bracket's table when
+    Power 11 is required for every rank. ``stats`` should be the bracket's table when
     one exists (the caller decides; the engine passes ``bracket_stats.get(bracket, stats)``).
 
     ``min_per_kind`` reserves up to that many slots per purchase kind (best-first) so a kind that
@@ -583,11 +559,7 @@ def recommend_purchases(owned: Dict[int, OwnedState], stats: DraftStats,
         if rec is not None:
             recs.append(rec)
 
-        # One power-related rec per brawler: the climb to 11 while short of it (the Hypercharge
-        # surfaces as a straight buy once there — no double-listing the same climb).
-        if ctx.effective_power(st) < MAX_POWER:
-            recs.append(_power_rec(ctx, b, st, s))
-        elif not st.has_hypercharge and _hypercharge_eligible(economy, b.name):
+        if not st.has_hypercharge and _hypercharge_eligible(economy, b.name):
             recs.append(_hypercharge_rec(ctx, b, s))
 
         # Buffies are intentionally not advised here. The curated availability policy now lets
@@ -784,29 +756,3 @@ def _hypercharge_rec(ctx: _Ctx, b, s: float) -> _Rec:
                     cost=cost, meta_winrate=s, confidence="eligibility_only",
                     rationale=why + _boost_note(ctx, b),
                     steps=[_step("hypercharge", "Hypercharge", cost)], item_name="Hypercharge")
-
-
-def _power_rec(ctx: _Ctx, b, st: OwnedState, s: float) -> _Rec:
-    """A fieldable brawler still short of Power 11 (only under the Power-9 floor): the remaining
-    levels are real stats (+10% of base each), open the second gear slot / Hypercharge, and buy
-    Mythic readiness — you'll need Power 11 to keep fielding it once you promote, so the climb
-    earns a share (``readiness``) of the ranked-ready value now."""
-    pr = ctx.priors
-    cur = ctx.effective_power(st)
-    cost = ctx.power_cost(cur, MAX_POWER)
-    levels = MAX_POWER - cur
-    ready = pr["access"] + ctx.owned_item_lift(b, st)
-    lift = pr["power_level"] * levels + pr["readiness"] * ready
-    value = lift * ctx.weight(b.id, s)
-    unlocks = []
-    if cur < _GEAR_SLOT_POWERS[-1]:
-        unlocks.append("the second gear slot")
-    unlocks.append("the Hypercharge slot")
-    why = (f"{b.name} Power {cur}→{MAX_POWER} — about +{_rel_stats(cur, MAX_POWER)}% HP and damage on a "
-           f"{_pct(s)}-win-rate brawler you field, opens {' and '.join(unlocks)}, and keeps it "
-           f"fieldable once you reach Mythic (Power 11 required there).")
-    return ctx.make(brawler_id=b.id, brawler_name=b.name, kind="power_upgrade", value_lift=value,
-                    cost=cost, meta_winrate=s, confidence="heuristic",
-                    rationale=why + _boost_note(ctx, b),
-                    steps=[_step("power_upgrade", f"Power {cur}→{MAX_POWER}", cost)],
-                    item_name=f"Power {cur}→{MAX_POWER}", target_power=MAX_POWER)

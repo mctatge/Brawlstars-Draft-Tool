@@ -323,7 +323,7 @@ class ReferenceResponse(BaseModel):
     maps: List[MapRef]
     modes: List[str]
     brackets: List[str] = []     # rank brackets with enough data to condition on
-    boosted: List[int] = []      # all free Ranked ids, including grants and data-derived ids
+    boosted: List[int] = []      # all verified Ranked loans, including grants
     seasonal_boosted: List[int] = []  # current seasonal rotation only, within pickable brawlers
 
 
@@ -388,10 +388,8 @@ class PurchaseRequest(BaseModel):
     """A player's ownership snapshot (fetched by the client from the keyed roster tunnel) to rank
     next purchases against. The public backend can't fetch the roster itself (IP-locked out of
     Supercell), so the client bridges it here — the same pattern as ``RecommendRequest.roster``.
-    ``rank_bracket`` sets the Ranked power floor (Power 9 through Diamond, 11 from Mythic up) that
-    decides which owned brawlers are fieldable at all — and picks the bracket's stats table;
-    ``power_floor`` (9 or 11) pins the floor explicitly (a user override, or the client's choice
-    when the rank lookup failed). Unknown both ⇒ the stricter Power-11 floor is assumed."""
+    ``rank_bracket`` selects the strength table. Every rank requires Power 11.
+    The legacy ``power_floor`` override is ignored."""
     roster: List[OwnedBrawler] = []
     tag: Optional[str] = None
     name: Optional[str] = None
@@ -432,7 +430,7 @@ class PurchasesResponse(BaseModel):
     tag: str = ""
     name: str = ""
     scope: str = "ranked"        # recommendations are meta-valued across the ranked map pool
-    rank_bracket: Optional[str] = None   # the bracket the power floor was taken from (None ⇒ unknown)
+    rank_bracket: Optional[str] = None   # the bracket used for strength estimates (None ⇒ unknown)
     power_floor: int = 11                # Power level an owned brawler needs to be fieldable here
     recommendations: List[PurchaseRec] = []
 

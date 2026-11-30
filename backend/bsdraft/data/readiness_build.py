@@ -1,7 +1,7 @@
 """Measure what an under-leveled brawler actually costs, from the match log alone.
 
 The served win rates are, empirically, Power 11 win rates: 97.3% of collected player-slots are
-Power 11 (Ranked hard-blocks selecting below Power 9 through Diamond, Power 11 from Mythic up, so
+Power 11 (the historical sample predates the universal Power 11 floor, when lower ranks allowed P9 and P10, so
 the sub-11 tail is thin and structural). Scoring a Power 9 brawler off that table is unmeasured
 extrapolation — :mod:`bsdraft.engine.mastery` currently assumes "the dataset's win rates already
 fold real power in", which this module exists to test.

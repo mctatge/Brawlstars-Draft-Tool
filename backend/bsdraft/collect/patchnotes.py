@@ -19,8 +19,7 @@ How the blog is structured (learned by inspection — there's no patch/version A
     ``title``, ``publishDate`` and a ``bodyCollection`` of ``TextBlock`` sections keyed by a
     semantic ``title`` ("Balance Changes", "NEW Brawlers", "Maintenance - <date>", …). Each
     ``text`` is Contentful Rich Text (``{"json": {"nodeType": "document", "content": [...]}}``).
-  * Inside "Balance Changes", a brawler is a **bold+underline paragraph** — the one reliable
-    anchor across months. Direction is encoded two ways we both handle: ``heading-3`` "Buffs" /
+  * Inside "Balance Changes", a brawler is an underlined paragraph, frequently also bold. Direction is encoded two ways we both handle: ``heading-3`` "Buffs" /
     "Nerfs" / "Changes" dividers (Jun/Apr), or a per-name suffix ("MORTIS - Minor Nerf", Feb).
   * "NEW Brawlers" lists each as a ``heading-3`` "Name - Rarity - Class".
 
@@ -51,7 +50,7 @@ from bsdraft.constants import BRAWLER_CLASSES
 from bsdraft.data import reference as R
 
 BASE = "https://supercell.com"
-BLOG_INDEX_URL = f"{BASE}/en/games/brawlstars/blog/"
+BLOG_INDEX_URL = f"{BASE}/brawlstars/en/blog/"
 # Only ever follow links into this section, on this host — never an off-page linkUrl.
 _RELEASE_NOTES_SEG = "/blog/release-notes/"
 _ALLOWED_HOST = "supercell.com"
@@ -200,7 +199,9 @@ def _is_release_notes_link(link: str) -> bool:
     host = (parts.hostname or "").lower()  # None for a bare path; strips any port/creds
     if host and host != _ALLOWED_HOST and not host.endswith("." + _ALLOWED_HOST):
         return False
-    return _RELEASE_NOTES_SEG in parts.path
+    return (_RELEASE_NOTES_SEG in parts.path
+            or re.fullmatch(r"/(?:en/games/brawlstars|brawlstars/en)/blog/game-updates/release-notes-[a-z0-9-]+/?",
+                            parts.path) is not None)
 
 
 def _slug_of(url: str) -> str:
@@ -324,7 +325,7 @@ def _resolve_id(name: str, index: Dict[str, R.Brawler]) -> Optional[int]:
 
 def _parse_balance_block(rich: dict, index: Dict[str, R.Brawler]) -> List[BalanceChange]:
     """Walk the top-level rich-text sequence of the "Balance Changes" block. A recognized
-    ``heading-3`` sets the running direction (Jun/Apr scheme); a bold+underline paragraph is a
+    ``heading-3`` sets the running direction (Jun/Apr scheme); an underlined name paragraph is a
     brawler whose name may itself carry a direction suffix (Feb scheme, which wins); the
     unordered-list(s) that follow are that brawler's change bullets."""
     doc = rich.get("json", rich) if isinstance(rich, dict) else {}
@@ -342,12 +343,17 @@ def _parse_balance_block(rich: dict, index: Dict[str, R.Brawler]) -> List[Balanc
                 section_dir = d
             current = None
             continue
-        if nt == "paragraph" and {"bold", "underline"} <= _marks_of(n):
+        if nt == "paragraph" and "underline" in _marks_of(n):
             raw = _text_of(n).strip()
             if not raw or len(raw) > 80:  # a bold+underline sentence isn't a brawler name
                 current = None
                 continue
             name, suffix_dir = _split_name_suffix(raw)
+            # November notes omit bold on names. Match plain underlines to the catalog
+            # so an underlined section label cannot acquire the bullets after it.
+            if "bold" not in _marks_of(n) and _resolve_id(name, index) is None:
+                current = None
+                continue
             direction = suffix_dir or section_dir or "adjusted"
             current = BalanceChange(name=name, brawler_id=_resolve_id(name, index),
                                     direction=direction)

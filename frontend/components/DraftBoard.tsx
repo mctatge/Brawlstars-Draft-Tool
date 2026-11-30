@@ -60,18 +60,15 @@ type Step =
   | { kind: "pick"; side: "us" | "them"; slot: Slot; n: number }
   | { kind: "done" };
 
-const BAN_N = 6, TEAM_N = 3, PICK_N = 6;
+const BAN_N = 6, TEAM_N = 3;
 const ROSTER_POLL_MS = 5 * 60 * 1000; // re-check the player's roster/inventory every 5 min
 const PICK_ORDER = [0, 1, 1, 0, 0, 1]; // 1-2-2-1 snake; 0 = first-pick team
-// Ranks that draft "blind": a shared ban phase, then you pick your own team without ever
+// Ranks that draft blind pick their own team without ever
 // seeing the enemy's picks. In Brawl Stars this is Diamond and below.
 const BLIND_PICK_BRACKETS = new Set(["Bronze", "Silver", "Gold", "Diamond"]);
-// Ranked never boosts brawlers to a fixed power — they play at their real level, and each bracket
-// hard-blocks selecting a brawler below a per-brawler floor: Power 9 through Diamond, Power 11 from
-// Mythic up. So an owned brawler under the floor can't be fielded, only the ones at/above it. (The
-// season's free "boosted" brawlers arrive at Power 11 and clear any floor.)
-const P11_BRACKETS = new Set(["Mythic", "Legendary", "Masters", "Pro"]);
-const minPowerForBracket = (b?: string | null) => (b && P11_BRACKETS.has(b) ? 11 : 9);
+const NO_BAN_BRACKETS = new Set(["Bronze", "Silver", "Gold"]);
+const RANKED_MIN_POWER = 11;
+const NO_BANS: readonly null[] = [];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const two = (x: number) => Math.round(x * 100);
 const cssVars = (vars: Record<string, string | number | undefined>) => vars as React.CSSProperties;
@@ -700,7 +697,7 @@ export default function DraftBoard() {
   const [rankInfo, setRankInfo] = useState<RankInfo | null>(null);
   const [rankLoading, setRankLoading] = useState(false);
   const [mapId, setMapId] = useState<number | null>(null);
-  const [bans, setBans] = useState<(number | null)[]>(Array(BAN_N).fill(null));
+  const [enteredBans, setBans] = useState<(number | null)[]>(Array(BAN_N).fill(null));
   const [our, setOur] = useState<(number | null)[]>(Array(TEAM_N).fill(null));
   const [their, setTheir] = useState<(number | null)[]>(Array(TEAM_N).fill(null));
   const [wePickFirst, setWePickFirst] = useState(true);
@@ -708,7 +705,7 @@ export default function DraftBoard() {
   // Stack of slots in the order brawlers were placed, so Backspace/Delete can undo the most recent
   // pick or ban. Entries may go stale (a slot later cleared or refilled); undoLast skips those.
   const [placeHistory, setPlaceHistory] = useState<Slot[]>([]);
-  const [solo, setSolo] = useState(true);
+  const [preferSolo, setSolo] = useState(true);
   const [recs, setRecs] = useState<RecommendResponse | null>(null);
   // Blind-pick dual columns only: the personalized pick list fetched alongside the general one.
   const [personalRecs, setPersonalRecs] = useState<RecommendResponse | null>(null);
@@ -817,7 +814,12 @@ export default function DraftBoard() {
   }, [ref]);
   const map = useMemo(() => ref?.maps.find((m) => m.id === mapId) || null, [ref, mapId]);
   const mode = map?.mode || "";
-  const blindPick = !!(rankInfo?.found && rankInfo.bracket && BLIND_PICK_BRACKETS.has(rankInfo.bracket));
+  const bracket = rankInfo?.found ? rankInfo.bracket : null;
+  const blindPick = BLIND_PICK_BRACKETS.has(bracket || "");
+  const hasBans = !NO_BAN_BRACKETS.has(bracket || "");
+  const bans = hasBans ? enteredBans : NO_BANS;
+  const soloOnly = bracket === "Masters" || bracket === "Pro";
+  const solo = soloOnly || preferSolo;
   const used = useMemo(
     () => new Set([...bans, ...our, ...(blindPick ? [] : their)].filter((x): x is number => x != null)),
     [bans, our, their, blindPick]
@@ -859,21 +861,17 @@ export default function DraftBoard() {
     // ensureLoadout/enemiesFor are render-scoped; deps below are exactly the cache-key inputs.
   }, [hoverSlot, our, their, mode, blindPick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const boostedSet = useMemo(() => new Set(ref?.boosted || []), [ref]);
-  // The seasonal trio is separate from grants and inferred free brawlers used for picks.
+  // The seasonal list is separate from other verified free grants.
   // Older API deployments omit it; never mislabel the broader free set as the season rotation.
   const seasonBoosted = (ref?.seasonal_boosted || [])
     .map((id) => byId.get(id)).filter((b): b is Brawler => b != null);
   const personalizeReady = !!roster?.loaded;
-  const bracket = rankInfo?.found ? rankInfo.bracket : null;
   const personalTag = rankInfo?.found ? rankInfo.tag : null;
-  // Owned brawlers you can actually field in this bracket: at/above its power floor (Power 11 from
-  // Mythic up, else 9). A power of 0 means the roster didn't report it — leave it in rather than
-  // hide a brawler on missing data. Below Mythic the floor is 9, so nothing you own is realistically
-  // excluded; the gate bites in Mythic+, where an un-maxed owned brawler is simply unselectable.
-  const powerFloor = minPowerForBracket(bracket);
+  // Legacy roster entries without a reported power retain their previous eligibility.
+  const powerFloor = RANKED_MIN_POWER;
   const fieldableOwned = useMemo(
-    () => (roster?.owned || []).filter((o) => (o.power ?? 0) === 0 || (o.power ?? 0) >= powerFloor),
-    [roster, powerFloor]
+    () => (roster?.owned || []).filter((o) => (o.power ?? 0) === 0 || (o.power ?? 0) >= powerFloor || boostedSet.has(o.id)),
+    [roster, powerFloor, boostedSet]
   );
   const fieldableSet = useMemo(() => new Set(fieldableOwned.map((o) => o.id)), [fieldableOwned]);
 
@@ -897,12 +895,12 @@ export default function DraftBoard() {
     [blindPick, wePickFirst]
   );
   const order = useMemo<Slot[]>(() => [
-    ...Array.from({ length: BAN_N }, (_, i): Slot => ({ zone: "ban", index: i })),
+    ...Array.from({ length: bans.length }, (_, i): Slot => ({ zone: "ban", index: i })),
     ...pickSeq.map((s): Slot => ({ zone: s.zone, index: s.index })),
-  ], [pickSeq]);
+  ], [pickSeq, bans.length]);
   const active = useMemo<Slot | null>(() => {
     const empty = (s: Slot) => (s.zone === "ban" ? bans : s.zone === "our" ? our : their)[s.index] == null;
-    if (activeOverride && empty(activeOverride)) return activeOverride;
+    if (activeOverride && order.some(s => s.zone === activeOverride.zone && s.index === activeOverride.index) && empty(activeOverride)) return activeOverride;
     // Ranked bans are 3–6, not a fixed 6. Once you've moved on — any later slot is already filled —
     // an empty ban slot counts as skipped, so the cursor flows forward through the queue instead of
     // snapping back to it after every pick. To fill a skipped ban later, click that slot directly.
@@ -925,7 +923,7 @@ export default function DraftBoard() {
     () => (active ? order.findIndex((s) => s.zone === active.zone && s.index === active.index) : -1),
     [active, order]
   );
-  const pickNo = orderPos >= 0 ? orderPos - BAN_N + 1 : 0;
+  const pickNo = orderPos >= 0 ? orderPos - bans.length + 1 : 0;
 
   // Personalize only the user's OWN pick: when the active slot is the seat they marked as
   // themselves. Teammate/enemy/ban slots draw from the full pool (their rosters aren't ours).
@@ -1058,8 +1056,12 @@ export default function DraftBoard() {
     else setTheir(apply);
   };
 
+  // On your own pick, restrict to brawlers you can actually field — owned and at/above the bracket's
+  // power floor, or this season's free "boosted" brawlers; otherwise anything unused is placeable.
+  const placeable = (id: number) => !used.has(id) && (!myTurn || fieldableSet.has(id) || boostedSet.has(id));
+
   const place = (bid: number) => {
-    if (!active || used.has(bid)) return;
+    if (!active || !placeable(bid)) return;
     const slot = active;
     setZone(slot.zone, slot.index, bid);
     setPlaceHistory((h) => [...h, slot]);   // remember it so Backspace can undo this placement
@@ -1163,9 +1165,6 @@ export default function DraftBoard() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [ref, query]);
 
-  // On your own pick, restrict to brawlers you can actually field — owned and at/above the bracket's
-  // power floor, or this season's free "boosted" brawlers; otherwise anything unused is placeable.
-  const placeable = (id: number) => !used.has(id) && (!myTurn || fieldableSet.has(id) || boostedSet.has(id));
   // the brawler Enter will place: first valid match for the current query
   const topMatch = useMemo(
     () => (query.trim() && step.kind !== "done" ? filtered.find((b) => placeable(b.id)) : undefined),
@@ -1330,8 +1329,8 @@ export default function DraftBoard() {
       : step.kind === "done"
       ? { tag: "DRAFT SET", title: "DRAFT COMPLETE", sub: "Game plan is locked in below", accent: "var(--green)", window: "" }
       : step.side === "us"
-      ? { tag: `PICK ${pickNo}/0${PICK_N}`, title: "YOUR PICK", sub: "Lock a recommendation, or type any brawler + ⏎", accent: "var(--blue)", window: "PICK WINDOW" }
-      : { tag: `PICK ${pickNo}/0${PICK_N}`, title: "ENEMY PICK", sub: "Log the enemy's choice · type + ⏎ is fastest", accent: "var(--red)", window: "PER PICK" };
+      ? { tag: `PICK ${pickNo}/0${pickSeq.length}`, title: "YOUR PICK", sub: "Lock a recommendation, or type any brawler + ⏎", accent: "var(--blue)", window: "PICK WINDOW" }
+      : { tag: `PICK ${pickNo}/0${pickSeq.length}`, title: "ENEMY PICK", sub: "Log the enemy's choice · type + ⏎ is fastest", accent: "var(--red)", window: "PER PICK" };
 
   const recTitle = step.kind === "ban" ? "BAN TARGETS" : step.kind === "done" ? "COMPLETE" : step.side === "us" ? "PICK ORDERS" : "STRONG HERE";
   const callAccent = step.kind === "ban" ? "var(--red)" : step.kind === "pick" && step.side === "them" ? "var(--red)" : "var(--blue)";
@@ -1366,7 +1365,7 @@ export default function DraftBoard() {
             <option key={m.id} value={m.id}>{m.mode.toUpperCase()} · {m.name}</option>
           ))}
         </select>
-        <button onClick={() => setSolo((v) => !v)} data-on="true" className="seg px-2.5 py-1.5"
+        <button onClick={() => setSolo((v) => !v)} disabled={soloOnly} title={soloOnly ? "Masters and Pro require solo queue" : "Toggle solo or premade queue"} data-on="true" className="seg px-2.5 py-1.5"
           style={cssVars({ "--seg-c": "var(--line-strong)" })}>
           {solo ? "SOLO Q" : "PREMADE"}
         </button>
@@ -1391,7 +1390,7 @@ export default function DraftBoard() {
             <h2 className="mono text-[10px] font-semibold tracking-[0.08em] text-[var(--gold)]">BOOSTED THIS SEASON</h2>
             <p className="mono text-[10px] text-[var(--muted)] sm:mt-0.5">Free at Power 11</p>
           </div>
-          <ul className="grid w-full grid-cols-3 gap-3 sm:flex sm:w-auto sm:gap-6">
+          <ul className="grid w-full grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:w-auto sm:gap-6">
             {seasonBoosted.map((b) => (
               <li key={b.id} className="flex min-w-0 items-center gap-2">
                 <span aria-hidden="true" className="shrink-0"><Avatar b={b} size={28} /></span>
@@ -1432,7 +1431,7 @@ export default function DraftBoard() {
               {blindPick ? (
                 <span className="seg ml-auto shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2" data-on="true"
                   style={cssVars({ "--seg-c": "var(--violet)" })}
-                  title="Diamond and below draft blind: a ban phase, then you pick without seeing the enemy. No snake, no counter-picking.">
+                  title={hasBans ? "Diamond bans before both teams pick blind." : "Both teams pick blind without bans."}>
                   🙈 BLIND PICK
                 </span>
               ) : (
@@ -1440,10 +1439,14 @@ export default function DraftBoard() {
               )}
             </div>
 
-            <div className="label mb-2" style={{ color: "var(--red)" }}>⊘ Bans</div>
-            <div className="flex flex-wrap gap-2 mb-6">
-              {bans.map((_, i) => <SlotBox key={i} zone="ban" index={i} accent="var(--red)" size={48} />)}
-            </div>
+            {hasBans && (
+              <>
+                <div className="label mb-2" style={{ color: "var(--red)" }}>⊘ Bans</div>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {bans.map((_, i) => <SlotBox key={i} zone="ban" index={i} accent="var(--red)" size={48} />)}
+                </div>
+              </>
+            )}
 
             <div className={`grid grid-cols-1 gap-x-6 gap-y-6 ${blindPick ? "" : "sm:grid-cols-2"}`}>
               <div>
@@ -1467,7 +1470,7 @@ export default function DraftBoard() {
                   // No seat checkboxes here: everyone on the team picks at the same time, so there's
                   // no "your seat's turn" — the personalized column in the rail covers you instead.
                   <div className="mt-3 space-y-1.5">
-                    <div className="mono text-[10px] text-[var(--muted)]">🙈 ENEMY HIDDEN AT DIAMOND · PICKS OPTIMIZE YOUR OWN COMP.</div>
+                    <div className="mono text-[10px] text-[var(--muted)]">🙈 ENEMY PICKS HIDDEN · PICKS OPTIMIZE YOUR OWN COMP.</div>
                     {roster?.error && (
                       <div className="mono text-[9px]" style={{ color: "var(--red)" }} title={roster.error}>
                         ⚠ {rosterFailReason(roster.error)}
@@ -1546,7 +1549,7 @@ export default function DraftBoard() {
           <div className="panel p-3 order-3">
             <div className="flex items-center justify-between mb-2.5">
               <span className="label">{filtered.length} BRAWLERS · TAP, TYPE, OR ◂▸ ARROWS</span>
-              {myTurn && <span className="mono text-[10px]" style={{ color: "var(--gold)" }}>◈ OWNED{powerFloor === 11 ? " · P11" : ""} + FREE</span>}
+              {myTurn && <span className="mono text-[10px]" style={{ color: "var(--gold)" }}>◈ OWNED · P11 + FREE</span>}
             </div>
             <div ref={gridRef}
               onKeyDown={(e) => {
@@ -1825,7 +1828,7 @@ function PickColumns({ general, generalReady, personal, personalError, name, byI
       </div>
       <div className="min-w-0">
         <div className="px-2.5 pt-2 label truncate cursor-help" style={{ color: "var(--gold)" }}
-          title="only brawlers you own that clear this bracket's power floor — a different list from META, scored for your power, build, released Buffy ownership, and personal record. Warning chips show what lowered your copy.">
+          title="your Power 11 brawlers and verified free loans — a different list from META, scored for your power, build, released Buffy ownership, and personal record. Warning chips show what lowered your copy.">
           ◈ {(name || "YOU").toUpperCase()}
         </div>
         <div className="px-2.5 pb-1 mono text-[8px] tracking-[0.08em] text-[var(--dim)]">YOUR ROSTER · BUILD-ADJUSTED</div>

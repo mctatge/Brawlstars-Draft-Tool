@@ -15,11 +15,12 @@ from bsdraft.collect.profiles import owned_summary
 from bsdraft.data import reference as R
 
 
-def test_checked_in_policy_has_the_three_functional_slots_and_27_brawlers():
+def test_checked_in_policy_includes_the_november_buffies():
     ids = R.load_buffie_brawlers()
     assert R.BUFFIE_SLOTS == ("gadget", "star_power", "hypercharge")
-    assert len(ids) == 27
-    assert R.brawler_by_name("Gus").id in ids
+    assert len(ids) == 33
+    for name in ("Gus", "Mr. P", "Lou", "Gale", "Mandy", "Chester", "Berry"):
+        assert R.brawler_by_name(name).id in ids
     assert R.brawler_by_name("R-T").id not in ids
 
 
