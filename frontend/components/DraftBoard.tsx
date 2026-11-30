@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 import AdSlot from "@/components/AdSlot";
 import Logo from "@/components/Logo";
+import MapPicker from "@/components/MapPicker";
 
 const CLASS_COLOR: Record<string, string> = {
   Tank: "#e0566f", Assassin: "#b15be0", Controller: "#3b82f6", Marksman: "#3ec46d",
@@ -688,7 +689,7 @@ function BootScreen({ show, error, onRetry }: { show: boolean; error: string | n
   );
 }
 
-export default function DraftBoard() {
+export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, string> }) {
   const [ref, setRef] = useState<Reference | null>(null);
   const [roster, setRoster] = useState<RosterResponse | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
@@ -1271,12 +1272,6 @@ export default function DraftBoard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [query, placeHistory, bans, our, their]);
 
-  const rotation = useMemo(
-    () => (ref?.maps || []).filter((m) => m.games > 0).sort((a, b) =>
-      a.mode === b.mode ? b.games - a.games : a.mode.localeCompare(b.mode)),
-    [ref]
-  );
-
   const isCurrent = (zone: Zone, index: number) =>
     step.kind !== "done" && step.slot.zone === zone && step.slot.index === index;
 
@@ -1364,12 +1359,7 @@ export default function DraftBoard() {
           className="mono text-[11px] uppercase tracking-[0.06em] px-2 py-1.5 border border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--line-strong)] ctl hidden sm:inline">
           Upgrades ↗
         </a>
-        <select value={mapId ?? ""} onChange={(e) => setMapId(Number(e.target.value))}
-          className="mono ctl bg-[var(--panel2)] border border-[var(--line)] pl-2.5 pr-7 py-1.5 text-[12px] max-w-[240px]">
-          {rotation.map((m) => (
-            <option key={m.id} value={m.id}>{m.mode.toUpperCase()} · {m.name}</option>
-          ))}
-        </select>
+        <MapPicker maps={ref.maps} selected={map} modeIcons={modeIcons} onSelect={setMapId} />
         <button onClick={() => setSolo((v) => !v)} disabled={soloOnly} title={soloOnly ? "Masters and Pro require solo queue" : "Toggle solo or premade queue"} data-on="true" className="seg px-2.5 py-1.5"
           style={cssVars({ "--seg-c": "var(--line-strong)" })}>
           {solo ? "SOLO Q" : "PREMADE"}
