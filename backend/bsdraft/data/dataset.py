@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Callable, Iterator, Optional
 
 import numpy as np
 
@@ -53,26 +53,29 @@ def iter_matches(path: Optional[Path] = None, contains: Optional[str] = None) ->
                     continue
 
 
-def recent_matches(n: int, path: Optional[Path] = None, min_ts: int = 0) -> list:
+def recent_matches(n: int, path: Optional[Path] = None, min_ts: int = 0, *,
+                   project: Optional[Callable[[dict], dict]] = None) -> list:
     """The ``n`` most-recent matches (by ``ts``), loaded with bounded memory via a size-``n``
     min-heap — so the stats build's peak RAM stays flat as the dataset grows past what a small
     instance (e.g. Render's 512 MB free tier) can hold. ``n <= 0`` loads everything. When
-    ``min_ts`` is set, selection happens within that analysis window rather than selecting stale
-    rows first and filtering them after the cap."""
+    ``min_ts`` is set, the selection happens within that analysis window rather than selecting
+    stale rows first and filtering them after the cap. An optional projection keeps only
+    the fields a caller needs in memory. By default the full archived records are returned."""
     if not n or n <= 0:
-        return [r for r in iter_matches(path)
+        return [project(r) if project else r for r in iter_matches(path)
                 if not min_ts or int(r.get("ts") or 0) >= min_ts]
     import heapq
     from itertools import count
     tie = count()                       # unique tiebreak so dicts are never compared
     heap: list = []                     # (ts, tiebreak, match) — keeps the n largest ts
     for r in iter_matches(path):
-        if min_ts and int(r.get("ts") or 0) < min_ts:
+        ts = int(r.get("ts") or 0)
+        if (min_ts and ts < min_ts) or (len(heap) == n and ts <= heap[0][0]):
             continue
-        item = (int(r.get("ts") or 0), next(tie), r)
+        item = (ts, next(tie), project(r) if project else r)
         if len(heap) < n:
             heapq.heappush(heap, item)
-        elif item[0] > heap[0][0]:
+        else:
             heapq.heapreplace(heap, item)
     heap.sort()
     return [r for _, _, r in heap]

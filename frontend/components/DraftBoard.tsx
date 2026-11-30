@@ -997,13 +997,18 @@ export default function DraftBoard() {
       rank_bracket: bracket, top: 12,
     };
     setLoading(true);
+    let current = true;
     const t = setTimeout(() => {
       recommend(body)
-        .then((r) => { setRecs(r); setWarnings(r.warnings || []); })
-        .catch((e) => setErr(String(e)))
-        .finally(() => setLoading(false));
+        .then((r) => {
+          if (current) { setRecs(r); setWarnings(r.warnings || []); }
+        })
+        .catch((e) => {
+          if (current) { setRecs(null); setErr(String(e)); }
+        })
+        .finally(() => { if (current) setLoading(false); });
     }, 120);
-    return () => clearTimeout(t);
+    return () => { current = false; clearTimeout(t); };
   }, [mapId, mode, our, their, bans, wePickFirst, solo, phase, myTurn, fieldableOwned, bracket, personalTag, blindPick]);
 
   // Second fetch for the blind-pick dual columns: the personalized list (owned + fieldable +
@@ -1666,7 +1671,7 @@ export default function DraftBoard() {
         </div>
       </div>
 
-      {recs?.game_plan && our.some((x) => x != null) && <GamePlanPanel gp={recs.game_plan} blind={blindPick} />}
+      {!loading && recs?.game_plan && our.some((x) => x != null) && <GamePlanPanel gp={recs.game_plan} blind={blindPick} />}
       <AdSlot name="footer" />
     </div>
   );
@@ -2021,6 +2026,10 @@ function GamePlanPanel({ gp, blind }: { gp: GamePlan; blind?: boolean }) {
   const mapRead = gp.map_read ?? [];
   const pairs = gp.pairs ?? [];
   const assignments = gp.assignments ?? [];
+  const carrier = gp.carrier;
+  const defense = gp.anti_dive;
+  const replies = blind ? [] : gp.enemy_replies ?? [];
+  const otherRoles = gp.roles.filter(({ name }) => name !== carrier?.name && name !== defense?.name);
   const hasAssignmentSwap = assignments.some((a) => Boolean(a.adjust));
   const ourNames = h2h?.grid[0]?.vs.map((c) => c.name) ?? [];
   const hasData = !!(h2h || mapRead.length > 0 || pairs.length > 0);
@@ -2072,6 +2081,45 @@ function GamePlanPanel({ gp, blind }: { gp: GamePlan; blind?: boolean }) {
         </div>
       )}
 
+      {(carrier || defense) && (
+        <dl className="grid gap-3 mb-4 sm:grid-cols-2">
+          {carrier && (
+            <div className="pl-3 border-l-2 border-[var(--blue)]">
+              <dt className="label mb-1 text-[var(--blue)]">{carrier.job}</dt>
+              <dd className="text-[13px]">
+                <strong>{carrier.name}</strong>
+                <p className="mt-1 text-[var(--muted)] leading-snug">{carrier.reason}</p>
+              </dd>
+            </div>
+          )}
+          {defense && (
+            <div className="pl-3 border-l-2 border-[var(--gold)]">
+              <dt className="label mb-1 text-[var(--gold)]">Dive defense</dt>
+              <dd className="text-[13px]">
+                <strong>{defense.name ?? "Team spacing"}</strong>
+                {defense.enemies.length > 0 && <span> against {defense.enemies.join(", ")}</span>}
+                <p className="mt-1 text-[var(--muted)] leading-snug">{defense.action}</p>
+                {defense.protects.length > 0 && <p className="mt-1 text-[11px] text-[var(--muted)]">Cover {defense.protects.join(" and ")}.</p>}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {replies.length > 0 && (
+        <section className="mb-4">
+          <h3 className="label mb-1 text-[var(--gold)]">Enemy picks that would change the plan</h3>
+          <ul className="divide-y divide-[var(--line)]">
+            {replies.map((reply) => (
+              <li key={reply.name} className="py-2 text-[12px] leading-snug">
+                <strong>If they pick {reply.name}</strong>
+                <p className="mt-0.5"><span className="text-[var(--muted)]">{reply.threat}</span> {reply.adjustment}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {assignments.length > 0 && (
         <div className="mb-4">
           <div className="flex items-baseline gap-2 mb-1 flex-wrap">
@@ -2109,11 +2157,11 @@ function GamePlanPanel({ gp, blind }: { gp: GamePlan; blind?: boolean }) {
       )}
 
       <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
-        {assignments.length === 0 && (
+        {assignments.length === 0 && otherRoles.length > 0 && (
           <div>
             <div className="label mb-2">Your roles</div>
             <div className="space-y-1.5">
-              {gp.roles.map((r) => (
+              {otherRoles.map((r) => (
                 <div key={r.name} className="text-[12px]">
                   <span className="font-semibold" style={{ color: CLASS_COLOR[r.cls] || "#aaa" }}>{r.name}</span>
                   <span className="mono text-[11px] text-[var(--muted)]"> / {r.role}</span>

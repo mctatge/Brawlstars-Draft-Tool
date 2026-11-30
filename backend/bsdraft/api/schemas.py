@@ -173,6 +173,25 @@ class ThreatTip(BaseModel):
     tip: str
 
 
+class CarrierPlan(BaseModel):
+    name: str
+    job: str
+    reason: str
+
+
+class DiveDefense(BaseModel):
+    name: Optional[str] = None
+    protects: List[str]
+    enemies: List[str]
+    action: str
+
+
+class EnemyReply(BaseModel):
+    name: str
+    threat: str
+    adjustment: str
+
+
 class EnemyRead(BaseModel):
     archetype: str
     playstyle: str
@@ -248,6 +267,9 @@ class GamePlan(BaseModel):
     playstyle: str = ""
     formation: str = ""
     assignments: List[AssignmentTip] = []
+    carrier: Optional[CarrierPlan] = None
+    anti_dive: Optional[DiveDefense] = None
+    enemy_replies: List[EnemyReply] = []
     roles: List[RoleTip] = []
     threats: List[ThreatTip] = []
     tips: List[str] = []

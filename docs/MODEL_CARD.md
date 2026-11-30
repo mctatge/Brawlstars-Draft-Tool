@@ -227,8 +227,8 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
   (`backend/bsdraft/engine/bans.py`) — a blend of the model's read of a brawler with its
   map/mode use-rate — and that estimate is unconditional on your own picks, not a reaction to
   them.
-- **No ban data.** The API never exposes bans, so the model is trained on final picks; ban
-  value is inferred separately from win-rate + contest rate.
+- **Ban observations.** Recent Ranked logs can include each player's ban. Training uses final
+  teams and masked versions of those teams. The ban engine estimates denial separately.
 - **Population shift.** The net is trained on the pooled crawl, whose mass sits in the middle
   brackets (~61% Diamond-or-below; see *Data*), not on top ladder — so a single un-conditioned
   net is fit to a mixture rather than to any one bracket, and it fits neither tail well. Premade

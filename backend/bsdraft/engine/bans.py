@@ -58,9 +58,9 @@ best — is a step function of its inputs, where one flipped pick cascades into 
 board; it reads as a sophisticated model and behaves like a coin toss. Aggregating over comps
 keeps every brawler's value continuous in the ban set.
 
-**No ban data exists.** Supercell's battle log has no ban field (`collect/match.py`), so unlike
-`scoring.DEFAULT_WEIGHTS` nothing here is fit to held-out matches. This is a model-derived
-projection, and the constants below are deliberate priors, not tuned parameters.
+Ban value is a model-derived projection. The collector retains per-player bans when the
+Ranked log supplies them. These observations can evaluate ban frequency. The constants
+below have not been fitted to observed bans or to the outcome of an alternative ban.
 """
 from __future__ import annotations
 

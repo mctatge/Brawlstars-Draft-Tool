@@ -415,3 +415,144 @@ def test_oversized_teams_are_truncated_not_walked():
     assert len(gp["map_read"]) == 3 and len(gp["pairs"]) == 3
     assert len(gp["assignments"]) == 3
     assert {a["name"] for a in gp["assignments"]} == {"Shelly", "Colt", "Bull"}
+
+
+def test_gem_carrier_owns_the_mine_and_open_dive_replies_change_her_cover():
+    state = DraftState(map_id=15000011, mode="Gem Grab", our_team=[16000040, 16000078, 16000057],
+                       their_team=[16000035, 16000047])
+    plan = GamePlanSchema(**game_plan(state))
+    assert (plan.carrier.name, plan.carrier.job) == ("Janet", "Gem carrier")
+    assert "fly" in plan.carrier.reason
+    assert {a.start: a.name for a in plan.assignments} == {
+        "mine": "Janet", "pressure_lane": "Melodie", "cover_lane": "Amber",
+    }
+    assert {r.name for r in plan.enemy_replies} == {"Mortis", "Buzz", "Edgar"}
+    assert all("Janet" in r.adjustment for r in plan.enemy_replies)
+    assert plan.anti_dive is None
+
+
+def test_cordelius_holds_super_for_edgar_and_protects_both_teammates():
+    state = DraftState(map_id=15000440, mode="Knockout", our_team=[16000047, 16000070, 16000040],
+                       their_team=[16000015, 16000043, 16000103])
+    plan = GamePlanSchema(**game_plan(state))
+    assert plan.carrier is None and plan.enemy_replies == []
+    assert plan.anti_dive.name == "Cordelius"
+    assert plan.anti_dive.protects == ["Amber", "Squeak"] and plan.anti_dive.enemies == ["Edgar"]
+    assert "Shadow Realm" in plan.anti_dive.action
+    assignment = next(a for a in plan.assignments if a.name == "Cordelius")
+    assert assignment.start == "trade" and plan.anti_dive.action not in assignment.job
+    assert "Flank" not in next(r.role for r in plan.roles if r.name == "Cordelius")
+    assert "Cordelius" in plan.win_condition
+
+
+def test_partial_and_blind_boards_distinguish_own_jobs_from_possible_enemy_picks():
+    open_seat = DraftState(map_id=15000011, mode="Gem Grab", our_team=[16000061], rank_bracket="Masters")
+    visible = game_plan(open_seat)
+    assert visible["carrier"]["name"] == "Gus" and "picks shown" in visible["carrier"]["reason"]
+    assert not visible["assignments"] and visible["enemy_replies"]
+    open_seat.rank_bracket = "Diamond"
+    blind = game_plan(open_seat)
+    assert blind["carrier"] == visible["carrier"]
+    assert blind["anti_dive"] is None and blind["enemy_replies"] == []
+    open_seat.our_team = [16000040, 16000078]
+    undecided = game_plan(open_seat)
+    assert undecided["carrier"] is None
+    assert any("seat for a gem carrier" in note for note in undecided["compensate"])
+
+
+def test_uncovered_jump_gives_a_team_action_and_no_unverified_kit():
+    state = DraftState(map_id=MAP, mode="Knockout", our_team=[DYNAMIKE, COLT],
+                       their_team=[16000043])
+    plan = GamePlanSchema(**game_plan(state))
+    assert plan.anti_dive.name is None and plan.anti_dive.enemies == ["Edgar"]
+    assert "open pick" in plan.anti_dive.action and set(plan.anti_dive.protects) == {"Dynamike", "Colt"}
+    assert all(r.name != "Edgar" for r in plan.enemy_replies)
+    state.our_team += [JESSIE]
+    assert "open pick" not in game_plan(state)["anti_dive"]["action"]
+
+
+def test_possible_replies_only_name_released_and_available_catalog_entries(monkeypatch):
+    from bsdraft.data import reference
+    # Enemy Edgar is not listed in this test's set of released brawlers. Mortis is banned,
+    # and Buzz is already on our side; a changed catalog must keep all three out.
+    monkeypatch.setattr(reference, "pickable_brawlers",
+                        lambda: tuple(b for b in reference.load_brawlers() if b.name in ("Mortis", "Buzz", "Darryl")))
+    state = DraftState(map_id=MAP, mode="Knockout", our_team=[DYNAMIKE, 16000049],
+                       their_team=[JESSIE], bans=[MORTIS])
+    assert [r["name"] for r in game_plan(state)["enemy_replies"]] == ["Darryl"]
+    state.our_team = [999999991]
+    gp = game_plan(state)
+    assert gp["anti_dive"] is None and gp["carrier"] is None and gp["enemy_replies"] == []
+
+
+def test_ball_carrier_matches_ball_lane_and_unrelated_modes_omit_a_carrier():
+    state = DraftState(map_id=MAP, mode="Brawl Ball", our_team=[16000078, COLT, DYNAMIKE],
+                       their_team=[MORTIS, BULL, JESSIE])
+    plan = game_plan(state)
+    assert (plan["carrier"]["name"], plan["carrier"]["job"]) == ("Melodie", "Ball carrier")
+    assert next(a["name"] for a in plan["assignments"] if a["start"] == "ball_lane") == "Melodie"
+    state.mode = "Heist"
+    assert game_plan(state)["carrier"] is None
+    state.mode = "Mystery"
+    unsupported = game_plan(state)
+    assert unsupported["carrier"] is None and unsupported["anti_dive"] is None and unsupported["enemy_replies"] == []
+
+
+def test_lou_covers_melodies_entry_on_belles_rock_with_a_conditional_freeze():
+    state = DraftState(map_id=15000368, mode="Knockout", our_team=[16000003, 16000064, 16000041],
+                       their_team=[16000004, 16000078, 16000065])
+    plan = game_plan(state)
+    guard = plan["anti_dive"]
+    assert guard["name"] == "Lou" and guard["protects"] == ["Brock", "Gray"]
+    assert guard["enemies"] == ["Melodie"] and "build Freeze" in guard["action"]
+    assert _assignments_by_name(plan)["Lou"]["start"] == "trade"
+
+
+def test_gigi_threatens_rico_behind_cover_and_a_tank_carrier_is_not_the_backline_target():
+    state = DraftState(map_id=MAP, mode="Brawl Ball", our_team=[16000018, 16000004, DYNAMIKE],
+                       their_team=[JESSIE], bans=[16000003, MORTIS, 16000049])
+    plan = game_plan(state)
+    assert plan["carrier"]["name"] == "Darryl"
+    replies = {r["name"]: r["adjustment"] for r in plan["enemy_replies"]}
+    assert "Gigi" in replies and "Edgar" in replies and "Darryl" not in replies["Edgar"]
+    state.our_team = [16000004, 16000032, 16000005]
+    plan = game_plan(state)
+    assert any(r["name"] == "Gigi" and "Rico" in r["adjustment"] for r in plan["enemy_replies"])
+
+
+def test_preview_reassigns_the_gem_carrier_and_defender_when_an_open_diver_locks(monkeypatch):
+    from dataclasses import replace
+    from bsdraft.engine import positioning
+
+    calls = []
+    actual_opening = positioning.opening_plan
+
+    def count_openings(**kwargs):
+        calls.append(len(kwargs["enemies"]))
+        return actual_opening(**kwargs)
+
+    monkeypatch.setattr(positioning, "opening_plan", count_openings)
+    # Gale and Amber can both hold the mine. With Mortis or Buzz present, Gale takes
+    # the cover lane to interrupt the dive and Amber takes over gem collection.
+    state = DraftState(map_id=15000011, mode="Gem Grab", our_team=[16000035, 16000040, 16000078],
+                       their_team=[16000047, 16000014], rank_bracket="Masters")
+    base = game_plan(state)
+    assert base["carrier"]["name"] == "Gale" and base["anti_dive"] is None
+    assert calls == [2, 3, 3, 3]
+    assert state.their_team == [16000047, 16000014]
+    previews = {r["name"]: r["adjustment"] for r in base["enemy_replies"]}
+    assert "collects the gems" not in previews["Gene"]
+
+    for name, bid in (("Mortis", MORTIS), ("Buzz", 16000049)):
+        locked = game_plan(replace(state, their_team=[*state.their_team, bid]))
+        assert locked["carrier"]["name"] == "Amber" and locked["anti_dive"]["name"] == "Gale"
+        assert "Amber collects the gems." in previews[name] and "Gale's Super" in previews[name]
+        assert "Give Gale" not in previews[name] and "Cover Gale" not in previews[name]
+
+
+def test_reply_can_reassign_the_carrier_and_protect_a_different_vulnerable_teammate():
+    state = DraftState(map_id=15000011, mode="Gem Grab", our_team=[16000035, 16000004, 16000040],
+                       their_team=[16000047, 16000014])
+    preview = next(r["adjustment"] for r in game_plan(state)["enemy_replies"] if r["name"] == "Gigi")
+    assert "Amber collects the gems" in preview and "Gale's Super" in preview
+    assert "Rico clear of the incoming teleport" in preview
