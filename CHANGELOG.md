@@ -6,6 +6,8 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-11-30
 
+- Search for a ranked map by name or game mode directly on the draft board. Tap a result
+  or select it with the arrow keys and Enter to switch maps and keep your picks and bans.
 - The game plan names a gem or ball carrier and explains how to defend a vulnerable teammate
   against a revealed dive. During a turn-based draft it also shows available enemy picks that
   would change those jobs. New Ranked records preserve each player's ban and reported combat
