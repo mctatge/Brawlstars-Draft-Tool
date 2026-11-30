@@ -8,6 +8,7 @@ discovered in production.
 """
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 from pathlib import Path
@@ -73,6 +74,48 @@ def test_rename_class_and_rarity_changes():
 
 
 # --- accessory-level changes ----------------------------------------------------
+
+def test_watcher_write_skips_an_incomplete_live_catalog():
+    import contextlib
+    import io
+    from unittest.mock import patch
+
+    before = {"list": BASE}
+    after = {"list": BASE[:1]}
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        snapshot = root / "brawlers.json"
+        snapshot.write_text(json.dumps(before))
+        body = root / "body.md"
+        with patch.object(C, "REFERENCE_DIR", root), patch.object(C, "fetch_catalog",
+                return_value=(after, "https://example.org/brawlers")), patch("sys.argv",
+                ["catalog", "--write", "--pr-body", str(body)]):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                C.main()
+        assert snapshot.read_text() == json.dumps(before)
+        result = json.loads(output.getvalue())
+        assert result["changed"] and not result["safe_to_automerge"]
+        assert "Colt" in body.read_text()
+
+
+def test_watcher_records_release_without_other_catalog_changes():
+    staged = [dict(BASE[0], released=False)]
+    released = [dict(BASE[0], released=True)]
+    assert C.diff_catalogs(staged, released).safe_to_automerge
+    assert not C.diff_catalogs(released, staged).safe_to_automerge
+    assert not C.diff_catalogs(staged, [BASE[0]]).safe_to_automerge
+
+
+def test_stale_kit_descriptions_with_identical_brawler_ids_need_review():
+    before = brawler(1, "Shelly", sp=[(i, f"Star {i}") for i in range(6)])
+    after = copy.deepcopy(before)
+    for item in after["starPowers"]:
+        item["description"] = "Old kit"
+    diff = C.diff_catalogs([before], [after])
+    assert not diff.safe_to_automerge
+    assert any("6 existing accessories" in reason for reason in diff.destructive)
+
 
 def test_accessory_added_and_renamed():
     after = [
@@ -289,14 +332,41 @@ def test_diff_against_snapshot_repairs_before_diffing():
     assert "Upstream payload repairs" in body and "Still unclassified" in body
 
 
-def test_refresh_reference_writes_carried_classes_and_note_overrides():
-    # scripts/refresh_reference.py used to write the brawler payload raw — the same class wipe.
+def _refresh_script():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
         "refresh_reference_under_test",
         Path(__file__).resolve().parents[1] / "scripts" / "refresh_reference.py")
     rr = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rr)
+    return rr
+
+
+def test_stale_catalog_cannot_roll_back_reviewed_brawlers_maps_or_kits():
+    with tempfile.TemporaryDirectory() as td:
+        tmp_path = Path(td)
+        rr = _refresh_script()
+        rr.REFERENCE_DIR = tmp_path
+        brawlers = {"list": BASE}
+        maps = {"list": [{"id": i, "name": str(i), "gameMode": {"name": "Gem Grab"}} for i in (1, 2)]}
+        before = {"brawlers": json.dumps(brawlers), "maps": json.dumps(maps)}
+        for name, content in before.items():
+            (tmp_path / f"{name}.json").write_text(content)
+        stale_brawlers = {"list": BASE[:1]}
+        stale_maps = {"list": maps["list"][:1]}
+        rr._fetch_list = lambda url, path: stale_brawlers if path == "brawlers" else maps
+        for accessories_only in (True, False):
+            with pytest.raises(ValueError, match="incomplete brawler catalog"):
+                rr.refresh(accessories_only=accessories_only)
+        rr._fetch_list = lambda url, path: brawlers if path == "brawlers" else stale_maps
+        with pytest.raises(ValueError, match="incomplete map catalog"):
+            rr.refresh()
+        for name, content in before.items():
+            assert (tmp_path / f"{name}.json").read_text() == content
+
+
+def test_refresh_reference_writes_carried_classes_and_note_overrides():
+    rr = _refresh_script()
     live_b = {"list": _drifted(BASE + [brawler(3, "Cosmo")])}
     live_m = {"list": [{"id": 1, "name": "Hard Rock Mine", "gameMode": {"name": "Gem Grab"}}]}
     with tempfile.TemporaryDirectory() as td:

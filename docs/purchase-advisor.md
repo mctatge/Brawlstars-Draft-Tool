@@ -23,8 +23,7 @@ a live roster (105-brawler account), every field the advisor needs is present an
 - `has_hypercharge` (bool) → hypercharge slot state.
 - roster membership → a brawler *absent* from the roster is a Credit-unlock candidate.
 
-The player's **Ranked bracket** comes from `/api/rank` (live-first via the keyed tunnel); it sets
-the power floor below and picks the bracket's stats table.
+The player's **Ranked bracket** comes from `/api/rank` (live-first via the keyed tunnel); it selects the strength estimates for that bracket.
 
 **Blind spots:** all currency balances; the equipped loadout (ownership only); and the upstream
 *catalogs* of what gears / hypercharges / Buffies exist per brawler (none are catalog-backed).
@@ -56,19 +55,14 @@ that needs a ~7,700-coin climb first and can't even be fielded in their bracket.
 
 **Prerequisites are part of the purchase.** Every rec is the *package* that realizes its value
 from the player's current state, with `steps[]` in purchase order and `cost` summed across them:
-the power climb to the bracket's floor, a first gadget + star power for an unbuilt brawler, the
+the power climb to Power 11, a first gadget + star power for an unbuilt brawler, the
 Starr Road unlock for an unowned one. Value is **additive over the package** — the climb carries
 the value of *access* (a bare fieldable brawler) plus every item it realizes, owned or bought — so
 the same end state is worth the same whichever path reaches it.
 
-**The Ranked power floor is a hard gate.** Ranked does **not** normalize power: brawlers play at
-their real level and each bracket blocks selecting one below a floor — Power 9 through Diamond,
-Power 11 from Mythic up (`tiers.min_power_for_bracket`; the same gate the draft board applies).
-A brawler below the floor is unfieldable, so nothing bought on it has realizable value: it gets
-exactly **one** rec (the "ranked-ready" package) and no item recs. When neither the rank nor an
-explicit floor is known, the **stricter Power-11 floor is assumed** (`scoring.unknown_floor`) —
-hiding a few P9–10 item recs from a Diamond player beats recommending unrealizable buys to a
-Mythic one. The page lets the user pin P9/P11 (`power_floor` in the request, persisted locally).
+**Ranked requires Power 11 in every bracket.** For an under-levelled brawler the advisor
+prices the full package needed to field it. The API ignores the former Power 9 override
+from older clients. [Supercell Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html)
 
 **Meta-weighted, roster-aware for draft likelihood.** Every rec on a brawler is multiplied by
 `meta_factor × depth_factor` (× `boosted_discount` if it's this season's free brawler):
@@ -91,12 +85,8 @@ Mains/mastery never enter: ownership decides what's buyable, the meta decides wh
 first gadget 3.0 > hypercharge 6.0 at 5k coins > gears 0.7 (core slot) / 0.25 (spare) > second
 copies 0.6 — per 1k coin-eq at equal strength that is gadget 3.0 > star power 1.75 > hypercharge
 1.2 > core gear 0.7 > second gadget 0.6, so a hypercharge on a main beats a second copy or a core
-gear on a slightly stronger brawler; `access` 3.0 for a bare fieldable brawler; `power_level`
-1.5 per level of real stats (+10% of base each; 9→11 ≈ +11% HP/dmg); `readiness` 0.5 = the share
-of a brawler's ranked-ready value a ≤Diamond climb to 11 earns now (Mythic needs Power 11). Gear
-slots open at Power 8 and 10; a *spare* gear (both slots filled) is only recommended on a
-significant positive measured delta — unmeasured spares are filler. One power-related rec per
-fieldable brawler: the climb to 11 while short of it, the hypercharge as a straight buy once there.
+gear on a slightly stronger brawler. Access to a fieldable brawler contributes 3.0. A
+spare gear needs a significant positive measured delta to appear as a recommendation.
 
 **Measured item deltas** ([itemstats](item-winrate.md), estimand item-vs-other-owners): on a
 *first* item the delta only picks which one to buy; on a *second* item or a gear it scales the
@@ -141,7 +131,7 @@ hypercharge recs (fail-safe).
 
 - **Endpoint** `POST /api/purchases` ([api/main.py](../backend/bsdraft/api/main.py)) mirrors
   `/api/recommend`: the client fetches the roster from the keyed tunnel (`ROSTER_BASE`) and POSTs it
-  with `rank_bracket` (and an optional pinned `power_floor`) to the public host (`API_BASE`), which
+  with `rank_bracket` to the public host (`API_BASE`), which
   holds the stats + itemstats and can't fetch a roster itself (IP-locked out of Supercell).
   `OwnedBrawler` carries `power`/`has_hypercharge` for the advisor. The response echoes
   `rank_bracket` / `power_floor`.
@@ -149,8 +139,7 @@ hypercharge recs (fail-safe).
   bracket's stats table like a draft does); reuses the loaded `stats` and `IS.get_itemstats()`.
   No new artifact; serve path stays torch/pandas-free.
 - **Frontend** `app/purchases/page.tsx` + `components/PurchaseAdvisor.tsx`: roster + rank fetched
-  in parallel, tag reused from `localStorage["bsdraft.tag"]`, floor pin in
-  `localStorage["bsdraft.purchaseFloor"]`, `getPurchases()` in `lib/api.ts`. Cards show the
+  in parallel, tag reused from `localStorage["bsdraft.tag"]`, `getPurchases()` in `lib/api.ts`. Cards show the
   package steps with per-step cost, the value-per-coin meter relative to the list's best, and
   kind filter chips.
 

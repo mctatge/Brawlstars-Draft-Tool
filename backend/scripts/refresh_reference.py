@@ -105,6 +105,14 @@ def refresh(brawlers_url: str = BRAWLERS_URL, maps_url: str = MAPS_URL, dry_run:
     before_m = _ranked_map_names(_current_list(m_path))
 
     b_payload = _fetch_list(brawlers_url, "brawlers")
+    after_list = _validate(b_payload, "brawlers")
+    after_b = _brawler_names(after_list)
+    missing_brawlers = sorted(before_b.keys() - after_b.keys())
+    if missing_brawlers:
+        names = ", ".join(before_b[i] for i in missing_brawlers)
+        print(f"Upstream is missing bundled brawlers: {names}")
+        if not dry_run:
+            raise ValueError("incomplete brawler catalog; refusing to overwrite reviewed entries or kits")
     if accessories_only:
         merged = {"list": copy.deepcopy(before_list)}
         detail_changes = refresh_accessory_details(merged, b_payload)
@@ -124,12 +132,15 @@ def refresh(brawlers_url: str = BRAWLERS_URL, maps_url: str = MAPS_URL, dry_run:
     # brawler. Keep committed classes and tag new brawlers Unknown (see carry_forward_classes).
     repairs = carry_forward_classes(before_list, b_payload)
     m_payload = _fetch_list(maps_url, "maps")
-    after_list = _validate(b_payload, "brawlers")
-    after_b = _brawler_names(after_list)
     after_m = _ranked_map_names(_validate(m_payload, "maps"))
 
+    missing_maps = sorted(before_m.keys() - after_m.keys())
+    if missing_maps:
+        print(f"Upstream is missing {len(missing_maps)} bundled ranked-mode map(s).")
+        if not dry_run:
+            raise ValueError("incomplete map catalog; refusing to overwrite reviewed maps")
+
     new_brawlers = [f"{after_b[i]} (#{i})" for i in after_b if i not in before_b]
-    gone_brawlers = [f"{before_b[i]} (#{i})" for i in before_b if i not in after_b]
     new_maps = sorted(after_m[i] for i in after_m if i not in before_m)
     # Star power / gadget changes matter to mastery + loadout scoring but used to pass silently:
     # this script only ever diffed brawler and map *names*.
@@ -152,8 +163,6 @@ def refresh(brawlers_url: str = BRAWLERS_URL, maps_url: str = MAPS_URL, dry_run:
         print(f"  class change: {c.name} — {c.detail}")
     for note in repairs:
         print(f"  repaired: {note}")
-    if gone_brawlers:
-        print("  removed: " + ", ".join(gone_brawlers))
     if acc_changes:
         print(f"star powers / gadgets: {len(acc_changes)} change(s)")
         for c in acc_changes:
@@ -162,7 +171,7 @@ def refresh(brawlers_url: str = BRAWLERS_URL, maps_url: str = MAPS_URL, dry_run:
     print(f"ranked maps: {len(before_m)} -> {len(after_m)}")
     if new_maps:
         print("  NEW: " + ", ".join(new_maps))
-    if not (new_brawlers or gone_brawlers or new_maps or acc_changes or class_changes):
+    if not (new_brawlers or missing_brawlers or missing_maps or new_maps or acc_changes or class_changes):
         print("  (no changes vs local snapshots)")
 
     if dry_run:

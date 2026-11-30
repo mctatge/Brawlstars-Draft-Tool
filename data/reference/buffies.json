@@ -1,7 +1,7 @@
 {
   "_comment": "Cumulative availability of the three gameplay-affecting Buffies exposed by the player roster. The API reports ownership only, so this curated policy is what distinguishes 'owns none' from 'none released'. Maintain from official release notes; stale data safely under-penalizes newly added brawlers. The cosmetic Buffy introduced later is deliberately excluded because it has no gameplay effect and is not in the roster object.",
   "schema": 1,
-  "as_of": "2026-09-13",
+  "as_of": "2026-11-30",
   "slots": ["gadget", "star_power", "hypercharge"],
   "brawlers": {
     "Shelly": 16000000,
@@ -21,15 +21,21 @@
     "Bibi": 16000026,
     "8-Bit": 16000027,
     "Emz": 16000030,
+    "Mr. P": 16000031,
     "Max": 16000032,
+    "Gale": 16000035,
     "Surge": 16000038,
     "Colette": 16000039,
     "Amber": 16000040,
+    "Lou": 16000041,
     "Edgar": 16000043,
     "Griff": 16000050,
     "Meg": 16000052,
     "Gus": 16000061,
+    "Chester": 16000063,
+    "Mandy": 16000065,
     "Chuck": 16000073,
+    "Berry": 16000082,
     "Shade": 16000086
   },
   "sources": [
@@ -37,6 +43,7 @@
     "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-february-2026/",
     "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-april-2026/",
     "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-june-2026/",
-    "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-august-2026/"
+    "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-august-2026/",
+    "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
   ]
 }

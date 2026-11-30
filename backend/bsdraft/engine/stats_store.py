@@ -48,8 +48,8 @@ def _table_to_dict(s: DraftStats) -> dict:
         out[name] = {f"{a}_{b}": round(v, 6) for (a, b), v in getattr(s, name).items()}
     for name in _DICTS_S:
         out[name] = {"_".join(map(str, sorted(fs))): round(v, 6) for fs, v in getattr(s, name).items()}
-    # Data-derived free/"boosted" set (global table only; see engine.freebrawlers). The raw
-    # power histogram it comes from is not shipped — only the computed ids the serving layer needs.
+    # Preserve historical pre-November inferred ids for offline readers of stats artifacts.
+    # Live availability comes from the dated Ranked reference.
     out["free_brawler_ids"] = sorted(s.free_brawler_ids)
     return out
 

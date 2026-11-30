@@ -231,36 +231,14 @@ def test_meta_factor_is_exponential_in_win_rate():
 
 # --- the Ranked power floor --------------------------------------------------------------------
 
-def test_floor_follows_the_bracket_and_unknown_assumes_11():
-    """Power 9 is fieldable through Diamond (item recs + a climb to 11) but not from Mythic up
-    (package only). Unknown bracket ⇒ the stricter Power-11 floor; an explicit floor pins it."""
+def test_all_brackets_and_legacy_pins_require_a_power_11_package():
     owned = {1: OwnedState(power=9, gadgets=frozenset({G1A}), star_powers=frozenset({S1A}))}
-    diamond = _by(_run(owned, {1: 0.55}, bracket="Diamond"), brawler_id=1)
-    assert {r["kind"] for r in diamond} == {"gadget", "star_power", "gear", "power_upgrade"}, diamond
-    for bracket in ("Legendary", None, "Nonsense"):
-        recs = _by(_run(owned, {1: 0.55}, bracket=bracket), brawler_id=1)
-        assert len(recs) == 1 and recs[0]["kind"] == "power_upgrade" and recs[0]["gate"] == "requires Power 11", (bracket, recs)
-        assert recs[0]["steps"][0]["label"] == "Power 9→11" and len(recs[0]["steps"]) == 1   # build owned
-    pinned = _by(_run(owned, {1: 0.55}, bracket=None, power_floor=9), brawler_id=1)
-    assert {r["kind"] for r in pinned} == {"gadget", "star_power", "gear", "power_upgrade"}
-    assert P.resolve_floor("Gold", None, ECON) == 9 and P.resolve_floor("Masters", None, ECON) == 11
-    assert P.resolve_floor(None, None, ECON) == 11 and P.resolve_floor("Pro", 9, ECON) == 9
-    assert P.resolve_floor(None, 10, ECON) == 11, "an invalid explicit floor is ignored"
-
-
-def test_climb_to_11_under_a_power9_floor_is_stats_plus_readiness():
-    """A fieldable P9 brawler gets one power rec (no hypercharge yet): real stats for the two
-    levels plus half its ranked-ready value (Mythic will need Power 11), no gate."""
-    owned = {1: OwnedState(power=9, gadgets=frozenset({G1A, G1B}), star_powers=frozenset({S1A}),
-                           gears=frozenset({"shield"}))}
-    recs = _by(_run(owned, {1: 0.55}, bracket="Diamond"), brawler_id=1)
-    assert not _by(recs, kind="hypercharge"), "HC is the next purchase only once at Power 11"
-    pw = _by(recs, kind="power_upgrade")
-    assert len(pw) == 1 and pw[0]["cost"] == climb(9, 11) and pw[0]["gate"] is None and pw[0]["target_power"] == 11
-    owned_lift = 3.0 + 0.6 + 3.5 + 0.7            # gadget×2, first SP, one core gear
-    expect = (1.5 * 2 + 0.5 * (3.0 + owned_lift)) * mf(0.55)
-    assert math.isclose(pw[0]["value_lift"], expect, rel_tol=1e-3), (pw[0]["value_lift"], expect)
-    assert "+11% HP and damage" in pw[0]["rationale"] and "second gear slot" in pw[0]["rationale"]
+    for bracket in ("Bronze", "Diamond", "Legendary", None, "Nonsense"):
+        for pin in (None, 9, 11):
+            recs = _by(_run(owned, {1: 0.55}, bracket=bracket, power_floor=pin), brawler_id=1)
+            assert len(recs) == 1
+            assert recs[0]["gate"] == "requires Power 11"
+            assert recs[0]["steps"][0]["label"] == "Power 9→11"
 
 
 def test_built_main_climb_beats_fringe_first_gadget_below_mythic():
@@ -396,8 +374,7 @@ def test_gear_slots_follow_power_and_a_spare_gear_needs_a_measured_reason():
     p9 = _by(_run(one_p9, {1: 0.55}, bracket="Gold"), brawler_id=1, kind="gear")
     assert not p9, "P9 has one slot, already filled ⇒ a second gear is a spare ⇒ no unmeasured rec"
     p10 = {1: OwnedState(power=10, **dict(_maxed(1, hc=False), gears=frozenset({"shield"})))}
-    g10 = _by(_run(p10, {1: 0.55}, bracket="Gold"), brawler_id=1, kind="gear")[0]
-    assert "fills an empty gear slot" in g10["rationale"] and math.isclose(g10["value_lift"], 0.7 * mf(0.55), rel_tol=1e-3)
+    assert not _by(_run(p10, {1: 0.55}, bracket="Gold"), brawler_id=1, kind="gear")
 
 
 def test_measured_negative_delta_never_beats_an_unmeasured_item():
@@ -427,7 +404,7 @@ def test_hypercharge_is_a_straight_buy_only_at_power_11():
     assert math.isclose(hc[0]["value_lift"], 6.0 * mf(0.55), rel_tol=1e-3)
     assert not _by(recs, brawler_id=1, kind="power_upgrade")
     assert not _by(recs, brawler_id=2, kind="hypercharge") and len(_by(recs, brawler_id=2, kind="power_upgrade")) == 1
-    assert "Hypercharge slot" in _by(recs, brawler_id=2, kind="power_upgrade")[0]["rationale"]
+    assert _by(recs, brawler_id=2, kind="power_upgrade")[0]["target_power"] == 11
 
 
 def test_hypercharge_policy_and_missing_section():
@@ -457,10 +434,10 @@ def test_unowned_brawler_is_a_priced_unlock_package_on_the_current_starr_road_ti
     nb = _by(recs, brawler_id=3, kind="new_brawler")
     assert len(nb) == 1 and len(_by(recs, brawler_id=3)) == 1, recs
     pkg = nb[0]
-    assert [s["label"] for s in pkg["steps"]] == ["Unlock (Mythic)", "Power 1→9", "First gadget", "First star power"]
-    c = climb(1, 9)
+    assert [s["label"] for s in pkg["steps"]] == ["Unlock (Mythic)", "Power 1→11", "First gadget", "First star power"]
+    c = climb(1, 11)
     assert pkg["cost"] == {"credits": 1900, "coins": c["coins"] + 3000, "power_points": c["power_points"]}, pkg["cost"]
-    assert pkg["target_power"] == 9 and not pkg["cost_estimated"]
+    assert pkg["target_power"] == 11 and not pkg["cost_estimated"]
     assert math.isclose(pkg["value_lift"], (3.0 + 3.0 + 3.5) * mf(0.60), rel_tol=1e-3)
     # an unowned Epic (brawler 2) puts the road on the Epic tier ⇒ the Mythic isn't offered yet
     recs2 = _run({1: OwnedState(power=11, **_maxed(1))}, {1: 0.55, 2: 0.55, 3: 0.60})
@@ -575,12 +552,8 @@ def test_boosted_brawler_is_discounted_and_counts_as_fieldable():
     assert math.isclose(ref / via_boost, 2.0, rel_tol=1e-3), (ref, via_boost)
 
 
-def test_engine_wrapper_unions_data_derived_free_brawlers():
-    """The engine's ``recommend_purchases`` wrapper must feed the advisor the SAME free/"boosted"
-    union every other surface uses: the hand-maintained ``load_ranked_boosted`` list ∪ the
-    data-derived ``stats.free_brawler_ids`` carried in the stats artifact. Left to its default the
-    advisor sees only the hand list, so an unannounced mid-season free grant (the Nori case) gets no
-    boosted discount and is over-recommended as a purchase — a brawler you can already field free."""
+def test_purchase_advisor_ignores_inferred_loans_from_old_stats():
+    """Match power cannot identify free loans under the universal Power 11 requirement."""
     import types
     from bsdraft.engine import engine as E
 
@@ -595,7 +568,7 @@ def test_engine_wrapper_unions_data_derived_free_brawlers():
             stats=types.SimpleNamespace(free_brawler_ids=frozenset({222})),  # data-derived, unannounced
             bracket_stats={})
         E.DraftEngine.recommend_purchases(eng, owned={}, rank_bracket="Mythic")
-        assert captured["boosted"] == frozenset({111, 222})
+        assert set(captured["boosted"]) == {111}
     finally:
         (E.purchases_mod.recommend_purchases, E.R.load_ranked_boosted,
          E.itemstats_mod.get_itemstats) = saved

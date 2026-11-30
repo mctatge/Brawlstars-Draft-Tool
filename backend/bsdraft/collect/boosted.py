@@ -312,6 +312,11 @@ def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dic
     old_active = committed.get("active") or {}
     valid_until = (committed.get("valid_until")
                    if active and old_active.get("season") == active.season else None)
+    active_entry = active.to_committed() if active else None
+    if active_entry and old_active.get("season") == active.season:
+        for key in ("active_from", "valid_until"):
+            if old_active.get(key):
+                active_entry[key] = old_active[key]
     staged = {e.get("season"): e for e in (committed.get("upcoming") or []) if isinstance(e, dict)}
     upcoming = []
     for r in report.upcoming:
@@ -341,7 +346,7 @@ def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dic
         "source_url": _safe_url(report.url),
         "scraped_at": _today(),
         "valid_until": valid_until,
-        "active": active.to_committed() if active else None,
+        "active": active_entry,
         "upcoming": upcoming,
         # Grants are free brawlers the notes never mention (see reference._active_grants), so a
         # scrape knows nothing about them and must carry them through verbatim — rebuilding this

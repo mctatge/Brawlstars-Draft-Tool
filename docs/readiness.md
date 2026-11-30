@@ -1,5 +1,10 @@
 # Readiness: what an under-leveled brawler actually costs
 
+Since the November 2026 Ranked refresh every bracket requires Power 11. The power-deficit
+estimates below describe matches played under the earlier rules. Current recommendations
+use the eligibility gate before scoring, and still account for missing items on eligible
+copies. [Supercell's Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html)
+
 The served win rates are Power 11 win rates. 97.3% of collected player-slots are Power 11, so
 `map_winrate` and the model's marginal both describe a maxed brawler with a full loadout. Scoring
 a Power 9 brawler off that table is unmeasured extrapolation.

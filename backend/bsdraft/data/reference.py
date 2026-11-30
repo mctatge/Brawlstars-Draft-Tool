@@ -255,8 +255,8 @@ def _rotation_for_now(doc: dict, now: datetime) -> Optional[dict]:
     happen at the boundary with no midnight edit-and-deploy. Where windows overlap, the rotation
     with the latest start wins (a staged season takes over from a sloppy ``valid_until``).
 
-    Fail-safes are asymmetric on purpose: a malformed ``valid_until`` keeps ``active`` serving
-    (expiring early misleads no one), but a malformed / absent ``active_from`` keeps an upcoming
+    Fail-safes are asymmetric on purpose: an active entry without a usable end is capped from its known start or
+    verification date. A malformed / absent ``active_from`` keeps an upcoming
     rotation *unserved* (starting early would mislead — the exact case this file's fail-safes
     exist to prevent). Between an expired ``valid_until`` and a not-yet-arrived ``active_from``
     nothing serves — a deliberate gap for when the exact flip hour is unknown.
@@ -273,8 +273,15 @@ def _rotation_for_now(doc: dict, now: datetime) -> Optional[dict]:
         until = _parse_boundary(active.get("valid_until"), end_of_day=True)
         if until is None:
             until = _parse_boundary(doc.get("valid_until"), end_of_day=True)
-        if until is None or now <= until:  # unset/malformed boundary — keep serving
-            best = (datetime.min.replace(tzinfo=timezone.utc), active)
+        start = _parse_boundary(active.get("active_from"), end_of_day=False)
+        if until is None:
+            verified = start or _parse_boundary(doc.get("scraped_at"), end_of_day=False)
+            if verified is not None:
+                until = verified + timedelta(days=_MAX_UNBOUNDED_ROTATION_DAYS)
+        if "active_from" not in active:
+            start = datetime.min.replace(tzinfo=timezone.utc)  # legacy active entry
+        if start is not None and start <= now and (until is None or now <= until):
+            best = (start, active)
     for entry in doc.get("upcoming") or []:
         if not isinstance(entry, dict):
             continue
@@ -356,9 +363,7 @@ def load_ranked_boosted() -> tuple:
 
     The seasonal rotation is **not** the whole free set — a brawler can be granted free
     mid-season with no announcement (see :func:`_active_grants`), so any currently-serving
-    ``grants`` entries are unioned in. This file is only the hand-maintained half of the answer;
-    the authoritative live signal is derived from match data (see
-    :mod:`bsdraft.engine.freebrawlers`), which catches unannounced grants on its own.
+    ``grants`` entries are unioned in. Power 11 is required for every Ranked pick, so match power cannot identify loans.
 
     Fail-safe (the list must never *mislead* — telling a player they can freely pick a brawler
     they actually can't is worse than showing none): returns ``()`` when the file is absent /

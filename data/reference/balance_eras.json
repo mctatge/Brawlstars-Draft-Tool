@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "current_era": "2026-09-16",
+  "current_era": "2026-11-11",
   "eras": [
     {
       "id": "2026-09-16",
@@ -9,6 +9,14 @@
       "precision": "day",
       "source_url": "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-august-2026/",
       "note": "The official notes identify the September 16 maintenance date but not an exact rollout time. The UTC day boundary is a conservative, reviewable cutoff."
+    },
+    {
+      "id": "2026-11-11",
+      "label": "November 11, 2026 maintenance balance changes",
+      "effective_from": "2026-11-11T00:00:00Z",
+      "precision": "day",
+      "source_url": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+      "note": "Supercell lists the November 11 maintenance date without a rollout hour. The UTC day boundary follows the existing day-precision convention."
     }
   ]
 }

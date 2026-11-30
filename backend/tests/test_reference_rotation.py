@@ -1,4 +1,4 @@
-"""The reference API distinguishes the seasonal trio from all free Ranked brawlers."""
+"""The reference API distinguishes the seasonal rotation from all free Ranked brawlers."""
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -25,10 +25,29 @@ def test_reference_rotation_excludes_grants_detected_free_and_unpickable_ids(mon
     body = response.json()
     assert body["seasonal_boosted"] == [berry, tara]
     assert set(body["seasonal_boosted"]) <= {b["id"] for b in body["brawlers"]}
-    # The existing eligibility/scoring union keeps its grants and inferred free brawlers.
-    assert set(body["boosted"]) == {berry, tara, meg, nori, shelly}
+    # Verified grants still count. Inferred ids from old statistics must never grant a loan.
+    assert set(body["boosted"]) == {berry, tara, meg, nori}
 
 
 def test_reference_schema_defaults_seasonal_rotation_to_empty():
     response = S.ReferenceResponse(brawlers=[], maps=[], modes=[])
     assert response.model_dump()["seasonal_boosted"] == []
+
+
+def test_live_endpoints_apply_bans_and_queue_rules(monkeypatch):
+    states = []
+    def record(state, **kwargs):
+        states.append(state)
+        return []
+    engine = SimpleNamespace(composition=lambda state: {}, composition_report=lambda state: {"warnings": []},
+                             game_plan=lambda state: {}, recommend_bans=record, recommend_picks=record)
+    monkeypatch.setattr(M, "_engine", engine)
+    client = TestClient(M.app)
+    for bracket, phase, bans, solo in (("Gold", "pick", [], False), ("Diamond", "ban", [123], False),
+                                       ("Masters", "ban", [123], True), ("Pro", "ban", [123], True)):
+        request = {"mode": "Brawl Ball", "map_id": 1, "rank_bracket": bracket, "bans": [123]}
+        response = client.post("/api/recommend", json={**request, "phase": "ban", "solo_queue": False})
+        assert response.status_code == 200 and response.json()["phase"] == phase
+        assert states[-1].bans == bans and states[-1].solo_queue == solo
+        response = client.post("/api/top_picks", json=request)
+        assert response.status_code == 200 and states[-1].bans == bans

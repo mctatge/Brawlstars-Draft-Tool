@@ -126,6 +126,14 @@ class CatalogDiff:
         for c in self._b("class"):
             if c.old_value and c.new_value in ("", "Unknown"):
                 why.append(f"class lost: {c.name} ({c.old_value} -> {c.new_value or 'missing'})")
+        for c in self._b("availability"):
+            if c.new_value != "released":
+                why.append(f"release status changed: {c.name} ({c.detail})")
+        kit_edits = {c.accessory_id for c in self.accessory_changes
+                     if c.change in ("renamed", "description")}
+        if len(kit_edits) > self.MAX_EDITS:
+            why.append(f"{len(kit_edits)} existing accessories changed in one diff "
+                       f"(> {self.MAX_EDITS}) — verify the source against the current game")
         edits = len(self._b("renamed")) + len(self._b("class")) + len(self._b("rarity"))
         if edits > self.MAX_EDITS:
             why.append(f"{edits} edits to existing brawlers in one diff "
@@ -401,6 +409,14 @@ def diff_catalogs(before: List[dict], after: List[dict]) -> CatalogDiff:
             changes.append(BrawlerChange("renamed", bid, n.get("name", ""),
                                          detail=f"{o.get('name')} -> {n.get('name')}",
                                          old_value=o.get("name", ""), new_value=n.get("name", "")))
+        if bool(o.get("released", True)) != bool(n.get("released", True)):
+            old_status = "released" if o.get("released", True) else "unreleased"
+            new_status = "released" if n.get("released") else "unreleased"
+            if "released" not in n:
+                new_status = "missing"
+            changes.append(BrawlerChange("availability", bid, n.get("name", ""),
+                                         detail=f"{old_status} -> {new_status}",
+                                         old_value=old_status, new_value=new_status))
         if _class_of(o) != _class_of(n):
             changes.append(BrawlerChange("class", bid, n.get("name", ""),
                                          detail=f"{_class_of(o) or '?'} -> {_class_of(n) or '?'}",
@@ -647,7 +663,11 @@ def main() -> None:
         from bsdraft.data.reference import class_overrides as committed_overrides
         unclassified = [n for n in unknown if n not in overrides and n not in committed_overrides()]
 
-    if args.write and diff.changed:
+    if args.write and diff.removed_brawlers:
+        names = ", ".join(c.name for c in diff.removed_brawlers)
+        print(f"Catalog write skipped: upstream is missing bundled brawlers: {names}",
+              file=sys.stderr)
+    elif args.write and diff.changed:
         renames = [(c.old_value, c.new_value) for c in diff.brawler_changes
                    if c.change == "renamed"]
         written = apply_catalog(payload, overrides, renames)

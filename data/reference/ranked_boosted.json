@@ -1,24 +1,20 @@
 {
-  "_comment": "Ranked free / 'boosted' brawlers — the maxed brawlers everyone may use in Ranked this season, scraped from the release-notes 'Ranked' section by backend/bsdraft/collect/boosted.py (the boosted-watch CI job). 'active' is the current season; the serving layer resolves the names to ids and treats them as owned-at-full-loadout when personalizing. Hand-editable. All dates are UTC: a bare date means that whole UTC day, a full ISO datetime (e.g. 2026-08-19T10:00:00Z) pins the hour. 'valid_until' is the last moment a rotation serves (a bare date = through that day's end); it may sit on an entry or, legacy, at the top level for 'active'. An 'upcoming' entry may carry a hand-staged 'active_from': the loader hands over to it automatically from that moment (no API/blog exposes the live season, so the flip is human knowledge — stage it here rather than editing at midnight); until then, after valid_until, nothing serves — a deliberate fail-safe gap when the exact flip hour is unknown. An upcoming entry with no 'active_from' is never served, and one with no 'valid_until' is capped at 45 days past its start so an unmaintained file goes quiet instead of asserting a dead free set forever. 'grants' records brawlers made free OUTSIDE the seasonal rotation — the notes do not announce these — and survives a boosted-watch rewrite. A rewrite carries all these dates forward for seasons whose names still match. Current rotation verified at 2026-10-01T14:37:09Z. Confirmed in-game by the project owner on 2026-10-01; the published recent-match detector independently identifies the same trio. The release notes list Pierce instead of Amber, so preserve this verified correction when reviewing watcher PRs. valid_until is a 45-day safety ceiling from verification, not an announced season end.",
-  "source_url": "https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-august-2026/",
-  "scraped_at": "2026-10-01",
+  "_comment": "Supercell's November 18 Ranked announcement named these six loans for the season starting November 19. The end of December 15 UTC is a conservative verification expiry ahead of the expected December 16 season end. The exact end time was not announced. Reverify at handover. Grants have their own dated windows.",
+  "source_url": "https://www.youtube.com/post/Ugkx7UuDS9lDeopgIy0Id11fU9r-aFXEqSRa",
+  "scraped_at": "2026-11-30",
   "active": {
-    "season": "Season 2",
+    "season": "Ranked Season 51",
     "brawlers": [
-      "Ash",
-      "Mortis",
+      "Frank",
+      "Mico",
+      "Spike",
+      "Bonnie",
+      "Max",
       "Amber"
     ],
-    "featured_mode": "Hot Zone",
-    "valid_until": "2026-11-15T14:37:09Z"
+    "active_from": "2026-11-19",
+    "valid_until": "2026-12-15"
   },
   "upcoming": [],
-  "grants": [
-    {
-      "brawler": "Nori",
-      "since": "2026-08-25",
-      "valid_until": null,
-      "note": "Free outside the seasonal rotation — no release note announced it. Detected from match data 2026-08-26: Nori went to 100.0% Power 11 across every ranked slot on 08-25 (18,956 slots) and 08-26 (5,903), with zero P9/P10, after sitting at 83-94% P11 since release. Her distinct-player reach doubled overnight (3.99% -> 8.79%). Season 2's rotation (Trunk/Willow/Kaze) is unaffected and still serves."
-    }
-  ]
+  "grants": []
 }

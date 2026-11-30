@@ -153,7 +153,7 @@ export type PurchaseRec = {
 export type PurchasesResponse = {
   tag: string; name: string; scope: string;
   // Optional so a not-yet-redeployed backend still type-checks (Pages and Render roll separately).
-  rank_bracket?: string | null;              // bracket the power floor came from (null ⇒ unknown)
+  rank_bracket?: string | null;              // bracket used for strength estimates (null ⇒ unknown)
   power_floor?: number;                      // Power an owned brawler needs to be fieldable (9 or 11)
   recommendations: PurchaseRec[];
 };
@@ -273,21 +273,19 @@ export async function recommend(body: RecommendBody): Promise<RecommendResponse>
 
 export async function getPurchases(
   roster: OwnedBrawler[], tag?: string | null, name?: string | null, top = 24,
-  rankBracket?: string | null, minPerKind = 0, powerFloor?: 9 | 11 | null,
+  rankBracket?: string | null, minPerKind = 0,
 ): Promise<PurchasesResponse> {
   // Scored on API_BASE (holds the stats + item win-rate table); the roster was fetched from
   // ROSTER_BASE (the keyed tunnel) and is POSTed here, mirroring the recommend path — the public
-  // backend can't fetch a roster itself (IP-locked out of Supercell). rank_bracket sets the
-  // Ranked power floor (9 through Diamond, 11 from Mythic up) that decides what's fieldable and
-  // picks the bracket's stats table; power_floor pins the floor explicitly (user override); with
-  // neither, the backend assumes the stricter Power 11.
+  // backend can't fetch a roster itself. Rank selects the stats table. Send 11 so even
+  // an older API during deployment applies the current Ranked eligibility rule.
   const res = await fetch(`${API_BASE}/api/purchases`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       roster, tag: tag || null, name: name || null, top,
       rank_bracket: rankBracket || null, min_per_kind: minPerKind,
-      power_floor: powerFloor || null,
+      power_floor: 11,
     }),
   });
   if (!res.ok) throw new Error(`purchases: ${res.status}`);

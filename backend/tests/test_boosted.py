@@ -441,7 +441,8 @@ def test_write_document_preserves_grants_and_entry_dates():
             _season("Season 1", "Gem Grab", ["Berry", "Tara", "Meg"]),
             _season("Season 2", "Brawl Ball", ["Trunk", "Willow", "Kaze"]))]), JUNE_URL)
     committed = {
-        "active": {"season": "Season 1", "brawlers": ["Berry", "Tara", "Meg"]},
+        "active": {"season": "Season 1", "brawlers": ["Berry", "Tara", "Meg"],
+                   "active_from": "2026-07-16", "valid_until": "2026-08-19"},
         "upcoming": [{"season": "Season 2", "active_from": "2026-08-20",
                       "valid_until": "2026-09-15", "brawlers": ["Trunk", "Willow", "Kaze"]}],
         "grants": [{"brawler": "Nori", "since": "2026-08-25", "valid_until": None}],
@@ -450,6 +451,8 @@ def test_write_document_preserves_grants_and_entry_dates():
         B.write_document(report)
         doc = json.loads(p.read_text(encoding="utf-8"))
     assert doc["grants"] == committed["grants"]
+    assert doc["active"]["active_from"] == "2026-07-16"
+    assert doc["active"]["valid_until"] == "2026-08-19"
     s2 = doc["upcoming"][0]
     assert s2["active_from"] == "2026-08-20" and s2["valid_until"] == "2026-09-15"
 
@@ -457,6 +460,23 @@ def test_write_document_preserves_grants_and_entry_dates():
 _ROTATION_KEYS = {"season", "brawlers", "featured_mode", "active_from", "valid_until"}
 _DOC_KEYS = {"_comment", "source_url", "scraped_at", "valid_until", "active", "upcoming", "grants"}
 _GRANT_KEYS = {"brawler", "since", "valid_until", "note"}
+
+
+def test_active_rotation_only_serves_inside_its_verified_dates():
+    doc = {"active": {"season": "Current", "active_from": "2026-11-19",
+                      "valid_until": "2026-12-15", "brawlers": ["Frank"]}}
+    with _committed_at(doc):
+        for day, expected in (("2026-11-18", False), ("2026-11-19", True),
+                              ("2026-12-15", True), ("2026-12-16", False)):
+            with _serving_now(day):
+                assert bool(R.load_ranked_rotation()) == expected
+                assert R.load_ranked_boosted() == R.load_ranked_rotation()
+
+
+def test_unbounded_active_rotation_expires_from_verification():
+    doc = {"scraped_at": "2026-11-19", "active": {"brawlers": ["Frank"]}}
+    with _committed_at(doc), _serving_now("2027-03-01"):
+        assert R.load_ranked_boosted() == ()
 
 
 def test_committed_file_is_valid():
@@ -493,7 +513,7 @@ def test_committed_file_is_valid():
         assert before and after and set(before) != set(after)
     else:  # no flip staged — the plain active rotation must resolve
         with _committed_at(doc):
-            with _serving_now(datetime.now(timezone.utc).isoformat()):
+            with _serving_now(doc["scraped_at"]):
                 assert R.load_ranked_boosted()
 
 

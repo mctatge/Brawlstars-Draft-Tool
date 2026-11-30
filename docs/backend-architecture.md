@@ -105,13 +105,9 @@ priors chosen for behavior on live maps, not tuned parameters — treat them as 
 while `/api/top_picks` is the pure population meta — every brawler at a full loadout,
 **no roster filtering**. Mastery is loadout-forward — it ranks *investment* (which star powers /
 gadgets / gears / released Buffies you own, plus comfort), not power level, and is display-only.
-Power is enforced separately as
-a hard **fieldability gate**: Ranked doesn't normalize brawlers to a fixed power, and each bracket
-blocks selecting a brawler below a floor (Power 9 through Diamond, Power 11 from Mythic up), so
-`_roster_for` drops owned brawlers under `tiers.min_power_for_bracket(bracket)` before they're ever
-scored — an un-maxed brawler you can't field in Legendary must not be recommended. The season's
-free "boosted" brawlers arrive at Power 11 and are folded in *after* the gate, so an owned-but-
-under-levelled free brawler (Ranked hands out a maxed copy) is still recommendable.
+Every Ranked pick requires Power 11. The board and API filter owned brawlers against this
+floor in every bracket and add verified temporary loans at full power. Older roster clients
+that omit power retain their existing unknown-power behavior.
 
 Buffy ownership crosses the home-roster/public-score split in roster schema 3 as an optional
 snake-case object. `None` means old/unknown and is neutral; explicit false flags are interpreted
@@ -119,27 +115,15 @@ only when the candidate id appears in `data/reference/buffies.json`. The policy 
 fails closed, so a stale list under-prices a newly released Buffy instead of inventing missing
 items for every ineligible brawler.
 
-The free set (`main._free_brawler_ids`) unions two sources, because a wrong *omission* silently
-deletes the map's best pick while a wrong *inclusion* only over-offers, and both sources are
-conservative: the hand-maintained `ranked_boosted.json` (leading signal, knows *next* season) and
-a signal read straight from match data (`engine/freebrawlers.py`, authoritative for *now*). The
-release notes' rotation list is incomplete — a brawler can be granted free mid-season with no
-announcement — but a free brawler is handed out maxed, so it shows as ~100% Power 11 with no
-levelling tail in recent Ranked data. `DraftStats` accumulates that power histogram while it
-already scans every match and ships the detected ids in the stats artifact, so the cloud (which
-loads, never rebuilds) gets it for free. See the memory note *free-brawlers-detectable-from-match-power*.
+The draft board, recommender, and purchase advisor use the same dated loan list in
+`data/reference/ranked_boosted.json`. The seasonal strip shows only the rotation.
+Independent time-bounded grants can also count for eligibility. Match power no longer
+identifies loans because every Ranked entrant is maxed. The live API ignores the legacy
+`free_brawler_ids` field even when an older stats artifact supplies it.
 
-The draft board's “Boosted this season” strip reads `seasonal_boosted` from `/api/reference`:
-only the current dated rotation, filtered to pickable catalog entries. The existing `boosted`
-field remains the broader availability set used by recommendations (rotation + grants + match
-inference). Do not derive the three-name display from that union. Both fields follow the existing
-UTC expiry/handover rules; older APIs omit the strip until this field arrives.
-
-The October 1 in-game check confirmed **Ash, Mortis, Amber** and matched the published power
-histogram detector. The August release notes say Pierce instead of Amber. The correction and
-verification timestamp are recorded in `data/reference/ranked_boosted.json`; preserve it when
-reviewing boosted-watch PRs. Its 45-day expiry is a fail-safe ceiling from verification, not an
-announced season end. Nori's separate grant is excluded from the seasonal strip.
+Bronze through Gold pick blind without bans. Diamond bans before a blind pick. Mythic
+and above ban before alternating picks. Masters and Pro require solo queue.
+[Supercell Ranked rules](https://support.supercell.com/brawl-stars/en/articles/intro-to-ranked.html)
 
 ## See also
 

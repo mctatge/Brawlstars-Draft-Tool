@@ -41,7 +41,8 @@ from bsdraft.engine.playerrank import build_rank_index, current_ranked_tier
 from bsdraft.engine.rank_store import RankIndex, load_rank_index
 from bsdraft.engine.stats import DraftStats, build_bracketed
 from bsdraft.engine.stats_store import load_stats
-from bsdraft.engine.tiers import BRACKETS, bracket_of_tier, is_mythic_plus, min_power_for_bracket, tier_label
+from bsdraft.engine.tiers import (BRACKETS, NO_BAN_BRACKETS, SOLO_ONLY_BRACKETS,
+                                 bracket_of_tier, is_mythic_plus, min_power_for_bracket, tier_label)
 from bsdraft.models.serve import WinProbModel
 
 logger = logging.getLogger("bsdraft.api")
@@ -499,13 +500,11 @@ def reference():
         for m in played
     ]
     brackets = [b for b in BRACKETS if _engine and b in _engine.bracket_stats]
-    # Same free/"boosted" set the recommender folds into a roster (hand-maintained list ∪
-    # data-derived), so the client's grid (placeable + "free" badge) and the picks agree on what
-    # is free — including unannounced mid-season grants the release notes miss.
+    # Seasonal display excludes independently verified, temporary grants.
     pickable_ids = {b.id for b in brawlers}
     seasonal_boosted = [bid for bid in R.load_ranked_rotation() if bid in pickable_ids]
     return S.ReferenceResponse(brawlers=brawlers, maps=maps, modes=list(RANKED_MODES),
-                               brackets=brackets, boosted=list(_free_brawler_ids()),
+                               brackets=brackets, boosted=list(R.load_ranked_boosted()),
                                seasonal_boosted=seasonal_boosted)
 
 
@@ -738,7 +737,8 @@ def top_picks(req: S.TopPicksRequest):
     to /api/recommend, which personalizes to the player's roster & history."""
     state = DraftState(
         map_id=req.map_id, mode=req.mode,
-        our_team=list(req.our_team), their_team=list(req.their_team), bans=list(req.bans),
+        our_team=list(req.our_team), their_team=list(req.their_team),
+        bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         rank_bracket=req.rank_bracket,
     )
     picks = _engine.recommend_picks(state, top=req.top, roster=None)  # roster=None ⇒ full loadout
@@ -785,12 +785,8 @@ class _BoostedMastery:
     """Mastery stand-in for a season's free/"boosted" brawler — owned or not.
 
     Ranked hands these out fully maxed to *everyone* — Power 11, every star power / gadget / gear /
-    hypercharge — regardless of whether the player owns the brawler, or at what level. The live
-    signal in :mod:`bsdraft.engine.freebrawlers` is exactly this: *every* ranked slot for a free
-    brawler reads Power 11, with no levelling tail, which can only be true if owners field the maxed
-    loan too. So ``.fielded()`` is fully ready and the brawler takes **no** readiness deficit, and
-    ``.gaps()`` is empty — for an owned copy just as much as an unowned one. That is the whole point:
-    a free maxed brawler is exactly the copy the meta win rate describes.
+    hypercharge — regardless of whether the player owns the brawler, or at what level. The loan has no
+    readiness deficit or loadout gaps.
 
     ``.score`` is the display-only investment index. It defaults to 0.60 (full *build*, zero
     *comfort*) for the unowned case, where the player has no history; an owned free brawler keeps its
@@ -823,31 +819,30 @@ def _roster_for(req: S.RecommendRequest):
     from PLAYER_TAG (local/home) — ``/api/roster`` no longer writes here, so no per-request path
     can put a visitor's roster on the shared engine.
 
-    Owned brawlers below the bracket's power floor are dropped: Ranked hard-blocks selecting a
-    brawler under Power 9 (through Diamond) / Power 11 (Mythic up), so recommending one the player
-    couldn't field is a bug — the very report that motivated this gate. Boosted brawlers arrive at
-    Power 11 and are added *after* the filter, so they always clear it. A reported power of 0 means
+    All ranks require Power 11. Apply verified loans after checking owned power so even an
+    under-levelled owned copy can use its fully maxed loan. A reported power of 0 means
     "unknown" (an older client that omits the field) and is left in, so the gate never empties a
     roster that simply predates power being sent."""
     if not req.personalize:
         return None
     floor = min_power_for_bracket(req.rank_bracket)
-    fieldable = lambda power: power == 0 or power >= floor
+    free = set(R.load_ranked_boosted())
+    fieldable = lambda bid, power: power == 0 or power >= floor or bid in free
     if req.roster is not None:
         roster = {
             e.id: _ReqMastery(
                 e.mastery, e.gaps, e.power, len(e.owned_gears or ()),
                 e.buffies.model_dump(exclude_none=True) if e.buffies is not None else None,
             )
-            for e in req.roster if fieldable(e.power)
+            for e in req.roster if fieldable(e.id, e.power)
         }
     elif _engine.roster:
-        roster = {bid: m for bid, m in _engine.roster.items() if fieldable(m.power)}
+        roster = {bid: m for bid, m in _engine.roster.items() if fieldable(bid, m.power)}
     else:
         roster = None
     if roster is None:
         return None
-    for bid in _free_brawler_ids():
+    for bid in free:
         # Ranked loans the free brawler fully maxed to everyone, owners included, so an owned copy —
         # even under-levelled or half-built — must be priced as ready with no gaps, not by its real
         # deficient mastery (owning a weak copy would otherwise recommend it *worse* than not owning
@@ -857,33 +852,14 @@ def _roster_for(req: S.RecommendRequest):
     return roster
 
 
-def _free_brawler_ids() -> tuple:
-    """Ids of brawlers that are free/"boosted" in Ranked right now, folded into a personalized
-    roster at full loadout so an unowned-or-underlevelled free brawler is still recommendable.
-
-    Two sources, unioned — belt and suspenders because a wrong *omission* here silently deletes
-    the map's best pick (the Nori report), while a wrong *inclusion* only recommends a brawler the
-    player can't field, and both sources are conservative:
-
-      * The hand-maintained ``ranked_boosted.json`` (:func:`R.load_ranked_boosted`) — the leading
-        signal, and the only one that knows *next* season before any games are played.
-      * The data-derived set (:mod:`bsdraft.engine.freebrawlers`, computed at stats-build time and
-        carried in the stats artifact) — the authoritative signal for what is free *now*, which
-        catches unannounced mid-season grants the release notes never mention.
-    """
-    ids = set(R.load_ranked_boosted())
-    stats = getattr(_engine, "stats", None)
-    if stats is not None:
-        ids |= set(getattr(stats, "free_brawler_ids", ()))
-    return tuple(ids)
-
-
 @app.post("/api/recommend", response_model=S.RecommendResponse)
 def recommend(req: S.RecommendRequest):
     state = DraftState(
         map_id=req.map_id, mode=req.mode,
-        our_team=list(req.our_team), their_team=list(req.their_team), bans=list(req.bans),
-        we_pick_first=req.we_pick_first, solo_queue=req.solo_queue, rank_bracket=req.rank_bracket,
+        our_team=list(req.our_team), their_team=list(req.their_team),
+        bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
+        we_pick_first=req.we_pick_first, solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
+        rank_bracket=req.rank_bracket,
     )
     roster = _roster_for(req)
     composition = _engine.composition(state)
@@ -891,7 +867,7 @@ def recommend(req: S.RecommendRequest):
     game_plan = S.GamePlan(**_engine.game_plan(state))
     next_to_act = state.next_to_act()
 
-    if req.phase == "ban":
+    if req.phase == "ban" and req.rank_bracket not in NO_BAN_BRACKETS:
         # The roster matters during bans too: a brawler the player can't field is free to ban,
         # while banning one of their own projected picks costs them.
         bans = _engine.recommend_bans(state, top=req.top, roster=roster)

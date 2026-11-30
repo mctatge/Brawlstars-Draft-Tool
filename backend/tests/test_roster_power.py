@@ -1,9 +1,7 @@
 """The Ranked power-level gate: an owned brawler below the bracket's power floor can't be fielded,
 so it must be dropped from the personalized roster before it's ever recommended.
 
-Ranked doesn't normalize brawlers to a fixed power — each bracket hard-blocks selecting a brawler
-below a per-brawler floor: Power 9 through Diamond, Power 11 from Mythic up. Recommending one the
-player literally cannot pick (e.g. an un-maxed Bibi in Legendary) is the bug this guards.
+Every Ranked bracket requires Power 11.
 
     PYTHONPATH=backend python -m pytest backend/tests/test_roster_power.py    # or run directly
 """
@@ -32,13 +30,8 @@ def _roster(bracket, entries, personalize=True):
 # --- the pure floor helper -------------------------------------------------------
 
 def test_min_power_per_bracket():
-    for b in ("Mythic", "Legendary", "Masters", "Pro"):
-        assert min_power_for_bracket(b) == 11, b
-    for b in ("Bronze", "Silver", "Gold", "Diamond"):
-        assert min_power_for_bracket(b) == 9, b
-    # unknown / unset → the universal Ranked floor, never a hidden Power-11 gate
-    assert min_power_for_bracket(None) == 9
-    assert min_power_for_bracket("Nonsense") == 9
+    for bracket in ("Bronze", "Silver", "Gold", "Diamond", "Mythic", "Legendary", "Masters", "Pro", None, "Nonsense"):
+        assert min_power_for_bracket(bracket) == 11
 
 
 # --- the gate in _roster_for -----------------------------------------------------
@@ -50,15 +43,13 @@ def test_p11_bracket_drops_under_eleven():
 
 
 def test_mythic_is_also_power_eleven():
-    # The floor jumps to 11 at Mythic, not Legendary — a Power-9 brawler is blocked there too.
     r = _roster("Mythic", [(A11, 11), (B9, 9)])
     assert A11 in r and B9 not in r
 
 
-def test_low_bracket_keeps_power_nine():
-    # Diamond: floor is 9, so Power 9/10/11 all field; only below 9 is dropped.
+def test_low_bracket_requires_power_eleven():
     r = _roster("Diamond", [(A11, 11), (B9, 9), (C10, 10), (E7, 7)])
-    assert A11 in r and B9 in r and C10 in r and E7 not in r
+    assert A11 in r and B9 not in r and C10 not in r and E7 not in r
 
 
 def test_unknown_power_is_kept():
@@ -69,7 +60,7 @@ def test_unknown_power_is_kept():
 
 def test_unset_bracket_uses_universal_floor():
     r = _roster(None, [(B9, 9), (E7, 7)])
-    assert B9 in r and E7 not in r
+    assert B9 not in r and E7 not in r
 
 
 def test_personalize_off_returns_none():
@@ -138,12 +129,10 @@ def test_owned_boosted_brawler_is_priced_as_fully_maxed():
     it *worse* than not owning it at all."""
     from bsdraft.engine.readiness import GAP_NO_STAR_POWER, readiness
     free = 90000055
-    saved = M._free_brawler_ids
-    M._free_brawler_ids = lambda: (free,)
+    saved = M.R.load_ranked_boosted
+    M.R.load_ranked_boosted = lambda: (free,)
     try:
-        # Owned at Power 9 with a missing star power, in a floor-9 bracket so the entry SURVIVES the
-        # power gate — the deficit path only bites above the floor, which is exactly where the bug
-        # charged an owned boosted copy.
+        # An owned Power 9 copy must retain its display mastery when the season lends it at 11.
         roster = [S.OwnedBrawler(
             id=free, mastery=0.42, power=9, gaps=[GAP_NO_STAR_POWER],
             buffies={"gadget": False, "star_power": False, "hypercharge": False},
@@ -161,7 +150,7 @@ def test_owned_boosted_brawler_is_priced_as_fully_maxed():
                                   personalize=True, roster=[])
         assert M._roster_for(req2)[free].score == 0.60
     finally:
-        M._free_brawler_ids = saved
+        M.R.load_ranked_boosted = saved
 
 
 def test_buffie_ownership_survives_the_request_roster_bridge():
