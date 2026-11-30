@@ -2,10 +2,8 @@
  * /model — the technical companion to /how-it-works: the same system, but with the equations,
  * the architecture diagrams and the held-out numbers instead of the prose.
  *
- * Every figure quoted here traces to a source of truth in the repo — docs/metrics.json for the
- * evaluation numbers, backend/bsdraft/engine/scoring.py for the blend weights (the signal-share
- * chart derives its geometry from them), and the shipped winprob.npz for the parameter table.
- * When any of those move, this page moves with them. It descends from a standalone HTML dossier
+ * The figures and tables document the August 12, 2026 snapshot. Later training results are
+ * dated separately and link to their run logs. The page descends from a standalone HTML dossier
  * (docs/winprob-visual.html), retired on 2026-08-21 once this page superseded it — recover it from
  * git history rather than reviving it, since two copies of this story will drift.
  *
@@ -30,7 +28,7 @@ import {
 export const metadata: Metadata = {
   title: "The Model — August 2026 Evaluation | Brawl Draft",
   description:
-    "Architecture and held-out results for the August 12, 2026 snapshot of the Brawl Draft win-probability model.",
+    "The November 30 training results and an illustrated evaluation of the August 12 Brawl Draft win-probability model.",
   alternates: { canonical: "/model" },
   openGraph: {
     // A route-level openGraph REPLACES the root layout's rather than merging with it, so the
@@ -38,7 +36,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Brawl Draft",
     title: "The Model — August 2026 Evaluation",
-    description: "Equations, diagrams and validation results from the August 2026 model snapshot.",
+    description: "November 30 training results, plus equations, diagrams and validation results from the August 2026 model.",
     url: "/model",
     images: ["/opengraph-image.png"],
   },
@@ -107,12 +105,14 @@ export default function Page() {
         {/* ============================ MASTHEAD ============================ */}
         <header className="wrap masthead" style={{ paddingTop: 0 }}>
           <div className="eyebrow">Brawl Draft · model evaluation · August 12, 2026</div>
-          <h1>Yes, it&apos;s a neural network.<br />The whole thing fits in 12,505 numbers.</h1>
+          <h1>How Brawl Draft predicts a win</h1>
           <p className="deck">
-            This evaluation covers the August 12 model and its 1,059,778 ranked matches. The live board
-            uses newer training runs. Each run records its match count and validation results in the{" "}
-            <a href="https://github.com/mctatge/Brawlstars-Draft-Tool/actions/workflows/retrain-model.yml">training log</a>.
+            The first run for the November 11 balance changes used <b>4,968 solo Ranked matches</b>.
+            On November 30 it reached <b>0.619 AUC</b> on held-out complete teams. The run did
+            not evaluate the previous checkpoint on those matches.{" "}
+            <a href="https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005">November training results</a>
           </p>
+          <p>The figures, parameter counts and validation tables below describe the August 12, 2026 model.</p>
 
           <div className="stats masthead-stats">
             <div className="stat"><div className="k">Trained parameters</div><div className="v tA">12,505</div><div className="n">Nine tensors. 70% of the weights are embedding lookups.</div></div>
@@ -191,7 +191,7 @@ export default function Page() {
             <div className="grid-2">
               <div className="tablewrap">
                 <table>
-                  <caption className="tcap">Every parameter in the shipped artifact</caption>
+                  <caption className="tcap">Every parameter in the August 12 artifact</caption>
                   <thead><tr><th>Tensor</th><th>Shape</th><th>Params</th></tr></thead>
                   <tbody>
                     <tr><td>brawler.weight</td><td>108 × 32</td><td>3,456</td></tr>
@@ -251,7 +251,7 @@ export default function Page() {
                 flipped — buys nothing here, so training does half the work.</li>
                 <li><b>An empty board returns exactly 0.5.</b> Both sides become three identical mask rows, so the
                 strength difference is zero and the crossed counter terms cancel term for term. Verified
-                numerically on the shipped artifact: <code>0.5</code>, not <code>0.4998</code>.</li>
+                numerically on the August 12 artifact.</li>
                 <li><b>The empty board is excluded from training</b> for the same reason — its gradient is
                 identically zero. It is correct for free, so spending compute on it would be waste.</li>
               </ul>
@@ -308,7 +308,7 @@ export default function Page() {
                 <div className="kicker">The mismatch it cannot fix</div>
                 <p>Training masks a <b>random subset</b> of the final team. At inference, the picks you know are
                 the <b>early</b> picks — and early picks are not a random sample of final teams.</p>
-                <p>Measuring that gap needs pick order, which the battle log never records. It is a known,
+                <p>Measuring that gap needs pick order, which the available logs omit. It is a known,
                 unquantified conditioning error, and it is the reason the partial-draft numbers below are
                 described as population averages rather than as forecasts.</p>
               </div>
@@ -344,14 +344,14 @@ export default function Page() {
             <Fig caption={<>
               <b>Chosen by one metric, gated by another.</b>{" "}Early stopping watches the masked mixture — the
               model&apos;s actual job. The publish gate watches unmasked full comps against the <em>previous
-              checkpoint on the same rows</em>, the only comparison that is free of data drift. Fail it and
+              checkpoint on the same rows</em> when a compatible checkpoint is available. Fail it and
               training exits without writing the model, the metrics, or the charts.
             </>}><TrainLoop /></Fig>
 
             <div className="grid-2">
               <div className="tablewrap">
                 <table>
-                  <caption className="tcap">Defaults — and the unattended retrain runs with every one of them</caption>
+                  <caption className="tcap">Training settings for the August 12 run</caption>
                   <thead><tr><th>Knob</th><th>Value</th><th>What it governs</th></tr></thead>
                   <tbody>
                     <tr><td>--p-full</td><td>0.70</td><td>Share of rows kept as full 3v3; the rest are masked</td></tr>
@@ -384,7 +384,7 @@ export default function Page() {
         {/* ============================ 06 WHAT IT'S WORTH ============================ */}
         <section id="worth" className="wrap">
           <SecHead n="06" title="What 12,505 parameters actually buy"
-            lede="Held out: 158,966 matches the model never saw. The interesting result is not the accuracy. It is that the probabilities can be trusted." />
+            lede="The August 12 evaluation used 158,966 held-out matches to measure discrimination and calibration." />
 
           <div className="stack">
             <div className="tablewrap">
@@ -395,7 +395,7 @@ export default function Page() {
                   <tr><td>Always 0.5</td><td>0.6931</td><td>0.500</td><td>—</td><td>—</td></tr>
                   <tr><td>Logistic regression on presence</td><td>0.6852</td><td>0.550</td><td>0.570</td><td>—</td></tr>
                   <tr><td>Previous unmasked checkpoint</td><td>0.6671</td><td>0.588</td><td>0.626</td><td>0.009</td></tr>
-                  <tr className="hi"><td>Shipped net (masked, p-full 0.7)</td><td>0.6674</td><td>0.588</td><td>0.625</td><td>0.009</td></tr>
+                  <tr className="hi"><td>August 12 net (masked, p-full 0.7)</td><td>0.6674</td><td>0.588</td><td>0.625</td><td>0.009</td></tr>
                 </tbody>
               </table>
             </div>
@@ -621,21 +621,21 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
 
           <div className="grid-2">
             <ul className="clean">
-              <li><b>Skill dominates.</b>{" "}Both teams usually draft competently, so the draft explains only a slice
-              of the outcome. Matchmaking equalizes the rest — the base team-A win rate is 0.511. No weighting
-              scheme pulls a pooled AUC far past 0.63. The honest claim is a small, real edge, not
-              &ldquo;predicts winners.&rdquo;</li>
-              <li><b>It is seat-blind.</b> The battle log records final teams and never pick order, so the model
-              cannot condition on who picks next. The same board scores identically whether the next pick is
+              <li><b>Player skill matters.</b> The August model reached 0.625 AUC on held-out complete teams.
+              It scored the draft before seeing how either team played.</li>
+              <li><b>It is seat-blind.</b> The battle logs provide final teams without explicit pick order.
+              The model has no input for who picks next. The same board scores identically whether the next pick is
               yours or theirs.</li>
-              <li><b>It has never seen a ban.</b> The API does not expose the ban phase at all. Ban value is
-              inferred separately from win rate and contest rate, and unlike the pick weights, none of it is fit
-              to held-out matches — there is no ground truth to fit to.</li>
+              <li><b>Ban history arrives after the match.</b> Recent Ranked battle logs can identify the
+              brawler each player banned. Players enter bans on the draft board to remove unavailable picks.
+              The win-probability model scores the revealed teams, map and mode. A separate recommendation
+              estimates which bans would deny the opposing team a valuable pick.{" "}
+              <a href="https://github.com/mctatge/Brawlstars-Draft-Tool/blob/main/backend/bsdraft/collect/match.py">Battle-log fields</a></li>
               <li><b>Partial boards are averages, not worst cases.</b> An unfinished board marginalizes over how
               real opponents continued such drafts. It does not simulate an opponent finding the sharpest answer,
               so a pick with a rare but devastating counter is overvalued against a strong one.</li>
               <li><b>One population, and it is a mixture.</b> The crawler seeds from leaderboards but expands
-              through battle-log tags, which diffuses down-ladder: in a 200,000-match sample about <b>61% of
+              through battle-log tags. In the historical 200,000-match sample about <b>61% of
               matches are Diamond-or-below</b>, and Pro never appeared. A single un-conditioned net is therefore
               fit to a blend of brackets and fits neither tail well. Rank-bracket stat tables mitigate that on the
               empirical side; the net itself is not bracket-conditioned.</li>
@@ -673,7 +673,7 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
           <div className="foot">
             <div>
               <div className="eyebrow">Sources</div>
-              <p className="dim small">Every figure is read from the shipped artifact{" "}
+              <p className="dim small">The August figures use that run&apos;s artifact{" "}
                 <span className="mono">winprob.npz</span> and the code that writes it — the training model, the
                 NumPy server, the training script and the scoring engine. Evaluation numbers come from the
                 model card and the held-out ablation suite, cross-checked against the metrics the training run
@@ -681,9 +681,9 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
                 <a href="/how-it-works">How Brawl Draft works</a>.</p>
             </div>
             <div>
-              <div className="eyebrow">Standing</div>
-              <p className="dim small">Model retrained 12 Aug 2026 on 1,059,778 matches. Weights last swept
-                10 Aug 2026 on 995,135. Not affiliated with, endorsed, sponsored or specifically approved by
+              <div className="eyebrow">Historical evaluation</div>
+              <p className="dim small">The August 12 run used 1,059,778 matches. The August 10 scoring-weight
+                evaluation used 995,135. Not affiliated with, endorsed, sponsored or specifically approved by
                 Supercell; built on the public Brawl Stars API (
                 <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan
                 Content Policy</a>).</p>

@@ -10,6 +10,14 @@ trained input, not a gap to fill.
 > against the empirical signals in the pick blend, and an ablation testing whether that
 > weighting should depend on the map/mode (it shouldn't).
 
+## First November training run
+
+The November 30, 2026 run used **4,968 solo Ranked matches** from the balance era beginning November 11,
+across 26 maps and six modes. On held-out complete teams the embedding model reached **0.619 AUC**,
+0.6782 log loss and 0.060 expected calibration error. The run selected the best of three seeds.
+It did not evaluate the previous checkpoint on the same matches. The architecture diagrams and
+evaluation tables in the public dossier describe the August 12 snapshot. [November training log](https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005)
+
 ## Intended use
 
 - **Primary:** rank candidate picks by their marginal effect on win-probability during a
@@ -19,25 +27,25 @@ trained input, not a gap to fill.
 
 ## Data
 
-- **Source:** the official [Brawl Stars API](https://developer.brawlstars.com). It is
-  *player-centric* — you fetch a known player's ~25 most recent battles; there is no global
-  match feed, and the draft's **ban phase is not exposed** (only the final picked teams).
+- **Source.** A player’s battle log returns completed matches. Recent Ranked records can include
+  each player’s banned brawler alongside their final pick. The records provide neither a live
+  draft feed nor explicit pick order. [Brawl Stars API](https://developer.brawlstars.com) · [Collector fields](../backend/bsdraft/collect/match.py)
 - **Collection:** a snowball crawler seeds top players from country/global leaderboards, then
   harvests the other five player tags from every ranked match to expand the frontier. Matches
   are deduped by a stable key (`battleTime` + sorted player tags), since one match appears in
   up to six players' logs.
-- **Size:** ~1.06M labeled unique ranked matches (1,059,778 at the current retrain). Each row
+- **August 12 training set.** The historical run used 1,059,778 labeled unique ranked matches. Each row
   is `(map, mode, team A brawlers[3], team B brawlers[3]) → winner`. Per-brawler power level,
   Ranked tier (the API's `trophies` field), and the queue type (`soloRanked`/`teamRanked`) are
   also stored, but they are **not** model features — the tier drives bracket-stratified
   empirical stats, and power is retained for analysis only (see *Limitations*).
 - **Population & bias:** the crawler *seeds* from leaderboards but expands via battle-log tags,
   which diffuses down-ladder — so the collected set is broad ranked play, not top-ladder play.
-  Measured over a 200,000-match sample, the per-match bracket (median player tier) is Diamond
+  Measured over a historical 200,000-match sample, the per-match bracket (median player tier) is Diamond
   44.3%, Mythic 21.0%, Gold 15.1%, Legendary 13.4%, Masters 4.0%, Silver 2.1%, Bronze 0.1% —
   about **61% of matches are Diamond-or-below**, and Pro did not appear at all. Team-A win-rate
   is ~0.51 (no material positional label bias). The map pool is whatever has been in ranked
-  rotation while collecting (35 distinct maps in the current set).
+  rotation while collecting (35 distinct maps in the August training set).
 
 ## Inputs / features
 
@@ -52,6 +60,9 @@ Brawler classes (for role-fit/warnings) come from Brawlify, with a maintained ov
 for the newest brawlers that Brawlify has not yet class-tagged.
 
 ## Architecture
+
+The following equations describe the August 12 model. The first November run also included
+a learned within-team class synergy term. [Training implementation](../backend/bsdraft/models/winprob.py)
 
 A small PyTorch network (embedding dims 32 / 16 / 8; ~tens of thousands of parameters) with an
 **antisymmetric** head. Let $E_b \in \mathbb{R}^{32}$ be a learned brawler embedding, and let the
@@ -101,7 +112,8 @@ survives masking: mask-vs-mask counter contributions cancel exactly in the diffe
 $(3-k_A)(3-k_B)\,(p_{\varnothing} \cdot q_{\varnothing})$ terms appear identically on both sides),
 so an all-unknown board predicts exactly $0.5$. On full comps no mask row is present, so these
 parameters are inert at inference — though training on masked states does shape the *shared*
-embeddings and MLP, which is why retrains are gated by a paired full-comp comparison (below).
+embeddings and MLP. A paired full-team comparison can measure that effect when a compatible
+incumbent checkpoint is available.
 
 ## Training
 
@@ -133,14 +145,14 @@ about half the weight of a fresh one; the weights are normalized to mean $1$).
   stopping on a fixed masked copy of the val split (same mixture as training, so full-comp
   regressions still move it); headline metrics are reported unmasked for comparability.
 - **Baselines:** (a) constant 0.5, (b) logistic regression on signed brawler-presence features,
-  (c) **paired**: the previous checkpoint evaluated on the same val rows — the only comparison
-  free of data drift, and the no-regression gate for every retrain. The 1v0 state is also
+  and (c) a paired comparison with the previous checkpoint on the same validation rows when
+  a compatible checkpoint is available. The 1v0 state is also
   checked against a shrunk brawler-map winrate marginal (the cheapest single-pick predictor);
   the net must at least match it or the masking design is washing out low-information states.
 
-## Evaluation
+## August 12, 2026 evaluation
 
-Held-out validation (158,966 of 1,059,778 matches), full comps:
+The historical validation split contained 158,966 of 1,059,778 matches. These results use complete teams.
 
 | Model | Log-loss ↓ | Accuracy ↑ | AUC ↑ | ECE ↓ |
 | --- | --- | --- | --- | --- |
@@ -152,9 +164,8 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
 - Beats both baselines; the paired full-comp delta vs the unmasked control is
   +0.0003 log-loss / −0.0009 AUC — the price of partial-draft support, held to parity by the
   70/30 full/masked training mixture (a 50/50 mixture cost +0.0010 with no partial-state
-  gain). Retrains enforce this as a hard gate: `train.py --max-full-delta` (default 0.002)
-  aborts without writing artifacts, so the unattended retrain workflow can't publish or
-  baseline a regressed model.
+  gain). When the previous checkpoint can be evaluated, `train.py --max-full-delta` prevents
+  publication if the paired loss increase exceeds the configured threshold.
 - **The gate can also lock the model in, and does so silently.** On 2026-08-20 it was found to
   have refused **38 consecutive** retrains (deltas +0.0022..+0.0031), freezing the served model
   at 2026-08-12 while `meta_report.json` kept reporting a shifted meta. Two things made it
@@ -165,7 +176,7 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
   Before changing the threshold, run `backend/scripts/gate_experiment.py --wait-for-data`: it
   waits for the crawl to recover, then sweeps `--p-full` x seeds with the gate disabled and
   separates the three explanations — a frozen dataset, a threshold below the run-to-run noise
-  floor (production trains on one seed, so a wide spread is a coin flip every cycle), or a real
+  floor of the single-seed procedure used at the time, or a real
   ratchet against an incumbent that was a lucky draw. Every trial is scored against the same
   snapshotted checkpoint and the incumbent is restored afterwards, so the experiment can't
   replace the served model.
@@ -195,7 +206,7 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
 ## Limitations
 
 - **Skill-dominated outcomes.** At top ladder both teams draft well; the *draft* explains only
-  a slice of the result, capping achievable AUC (~0.62 here on ~1M matches). The tool therefore
+  a slice of the result. The August validation set yielded 0.625 AUC. The tool therefore
   uses the model for *relative* pick ranking and fuses it with lower-variance empirical
   signals — it does not present any single absolute win-probability as gospel.
 - **Partial-draft probabilities are population averages, not adversarial worst cases.** The
@@ -205,8 +216,8 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
   is overvalued. (The retired minimax search had adversarial *semantics*, but its five-candidate
   heuristic pruning and uncalibrated min/max over noisy leaf estimates never made that a
   reliably working feature.)
-- **Seat-blind.** The battle log records final teams, never pick order, so the model cannot
-  condition on who picks next: the same board scores identically whether you or the enemy holds
+- **Seat-blind.** The available battle logs provide final teams without explicit draft slots. The
+  model has no feature for who picks next, so the same board scores identically whether you or the enemy holds
   the next pick. Relatedly, training masks a *random subset* of the final team, while at
   inference the known picks are the *early* picks — early picks are not a perfectly random
   sample of final teams, a small conditioning mismatch that cannot be measured without pick
@@ -227,11 +238,11 @@ Held-out validation (158,966 of 1,059,778 matches), full comps:
   (`backend/bsdraft/engine/bans.py`) — a blend of the model's read of a brawler with its
   map/mode use-rate — and that estimate is unconditional on your own picks, not a reaction to
   them.
-- **Ban observations.** Recent Ranked logs can include each player's ban. Training uses final
-  teams and masked versions of those teams. The ban engine estimates denial separately.
-- **Population shift.** The net is trained on the pooled crawl, whose mass sits in the middle
-  brackets (~61% Diamond-or-below; see *Data*), not on top ladder — so a single un-conditioned
-  net is fit to a mixture rather than to any one bracket, and it fits neither tail well. Premade
+- **Ban observations.** The board excludes brawlers the user marks as banned. The neural model
+  uses brawler identities, map and mode. Training uses final teams and masked versions of those
+  teams. The separate ban recommender estimates denial value. [Pick scorer](../backend/bsdraft/engine/scoring.py) · [Ban engine](../backend/bsdraft/engine/bans.py)
+- **Population shift.** The net pools the ranks represented in a training run. The historical
+  sample in *Data* had about 61% Diamond-or-below. That fraction can change with a new era. Premade
   coordination also differs from solo queue. Rank-bracket stat tables mitigate this on the
   empirical side; the net itself is not bracket-conditioned.
 - **Power level and loadout are not model features.** The net sees brawler identity, map, and
