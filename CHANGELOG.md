@@ -4,6 +4,10 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-01
+
+- The draft board displays the number of Ranked matches used for its current draft statistics.
+
 ## 2026-11-30
 
 - Search for a ranked map by name or game mode directly on the draft board. Tap a result

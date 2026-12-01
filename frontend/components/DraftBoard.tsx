@@ -1365,13 +1365,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
           {solo ? "SOLO Q" : "PREMADE"}
         </button>
         <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-3">
-          {health != null && (
+          {health?.stats_n != null && (
             <span className="mono text-[11px] flex items-center gap-1.5 tabular-nums"
-              title="Ranked matches in the live dataset · auto-refreshes every few minutes">
+              title="Ranked matches used for draft statistics across all maps and ranks since the current balance cutoff">
               <span className="live-dot w-1.5 h-1.5 inline-block" style={{ background: "var(--green)" }} />
               <span className="text-[var(--dim)] hidden sm:inline">ONLINE ·</span>
-              <CountUp value={health.matches} className="text-[var(--green)] font-semibold" />
-              <span className="text-[var(--dim)]">MATCHES</span>
+              <CountUp value={health.stats_n} className="text-[var(--green)] font-semibold" />
+              <span className="text-[var(--dim)]">MATCHES IN DRAFT STATS</span>
             </span>
           )}
           <button onClick={reset} className="seg px-2.5 py-1.5">RESET</button>

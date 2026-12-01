@@ -174,7 +174,7 @@ export type RankInfo = {
 };
 
 export type Health = {
-  status: string; model: boolean; matches: number; roster: boolean;
+  status: string; model: boolean; matches: number; stats_n?: number; roster: boolean;
   refresh_seconds: number; last_check: number | null; last_change: number | null;
 };
 
