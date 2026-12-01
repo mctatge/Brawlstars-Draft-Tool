@@ -1371,7 +1371,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               <span className="live-dot w-1.5 h-1.5 inline-block" style={{ background: "var(--green)" }} />
               <span className="text-[var(--dim)] hidden sm:inline">ONLINE ·</span>
               <CountUp value={health.stats_n} className="text-[var(--green)] font-semibold" />
-              <span className="text-[var(--dim)]">MATCHES IN DRAFT STATS</span>
+              <span className="text-[var(--dim)]">MATCHES</span>
             </span>
           )}
           <button onClick={reset} className="seg px-2.5 py-1.5">RESET</button>
