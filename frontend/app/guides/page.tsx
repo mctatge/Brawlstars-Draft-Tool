@@ -65,12 +65,9 @@ export default function GuidesIndex() {
         <h2 className="text-lg font-bold tracking-tight text-[var(--text)] mb-3">How these guides fit the tool</h2>
         <div className="text-[15px] leading-relaxed text-[var(--muted)]">
           <p>
-            The guides are the stable layer: draft principles that hold across balance patches. The
-            draft board is the live layer — a win-probability model and per-map statistics rebuilt
-            continuously from over a million real ranked matches, which is where you should look for
-            &ldquo;who do I actually pick on this map, today.&rdquo; The principles tell you why the
-            numbers look the way they do; the numbers tell you which brawler executes the principle
-            best this patch. See{" "}
+            These guides explain draft principles that hold across balance patches. To choose a
+            brawler on a specific map today, use the draft board. It combines a win-probability
+            model with map statistics from Ranked matches since the current balance cutoff. See{" "}
             <a href="/how-it-works" className="text-[var(--blue)] underline underline-offset-2 decoration-[var(--line-strong)] hover:decoration-[var(--blue)] hover:text-[var(--text)]">how it works</a>{" "}
             for what&rsquo;s behind the numbers.
           </p>
