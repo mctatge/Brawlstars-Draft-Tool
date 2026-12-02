@@ -152,3 +152,21 @@ Phase 2 (2026-08-18) added two reads on top:
   (or `base`/`modes`/`roles`) values degrade to zero/defaults per the guide's fail-safe contract.
   `cc_heavy` fires strictly on the whole `enemies` list (a hand-crafted 5-id call can't fire it
   at 3-of-5).
+
+### Heuristic calibration against pro loadouts (2026-12-02)
+
+52 pre-match loadouts read from 7 pro (Drage) ranked videos — method and per-row data in
+`research_notes/Drage draft review/loadouts.md` — drove three fixes to the Phase 1 heuristic:
+
+- **Gears.** `gears.json` now leans on `base`: Shield .70 > Damage .58 > Vision .40, with small
+  mode/role boosts (Vision +.30 in Gem Grab only). Health had been winning slot two on mode
+  boosts that pros don't share (2 of 52 ran it). Gear-slot agreement 58 → 94 of 104.
+- **Classifier.** Phrase patterns (`_EFFECT_PATTERNS`: "runs faster", "damage taken is reduced",
+  "increases … range") replace bare `range`/`longer`/`reach` keywords; inflected control verbs,
+  hypnotize, fear and charm were added; ammo *cost* text ("Consumes ammo", "Spend ammo to …") is
+  stripped before matching. 45 of 448 items moved bucket; the raw CC-kit scan grew 52 → 61
+  (overrides unchanged).
+- **Tie-break.** `_effects()` returns every matched bucket; `fit` adds `_SECONDARY_WEIGHT`
+  (0.035) × the best secondary effect's mode value, ≤0.03. Same-bucket pairs used to fall to
+  catalog order. Gadget agreement 25 → 29 of 51; star powers 25 → 24 (Kit's Overly Attached
+  only matched before because "longer" misread it as range).
