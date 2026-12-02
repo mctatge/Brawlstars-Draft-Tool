@@ -111,6 +111,47 @@ def test_gears_are_mode_and_role_ranked():
     assert heist["Damage"] > heist["Shield"]
 
 
+def test_gear_defaults_follow_pro_usage():
+    # 2026-12 pro review (52 loadouts): Shield on 51, Damage the default second gear, Vision the
+    # Gem Grab gear, Health on 2. Without an enemy comp, every class should get Shield, Gem Grab
+    # should pair it with Vision, other modes with Damage, and Health should never be a core pick.
+    for b in R.load_brawlers():
+        for mode in ("Gem Grab", "Knockout", "Bounty", "Hot Zone", "Brawl Ball"):
+            rec = {g["name"] for g in L.loadout_advice(b.id, mode)["gears"] if g["recommended"]}
+            assert "Shield" in rec and "Health" not in rec, (b.name, mode, rec)
+            assert ("Vision" in rec) == (mode == "Gem Grab"), (b.name, mode, rec)
+
+
+def test_classify_phrase_patterns_from_pro_review():
+    # Effects the single-keyword scan misread before 2026-12-02.
+    assert L._classify("Rico runs x% faster when his health falls below x%.") == "mobility"
+    assert L._classify("When Gray has full health, the next damage taken is reduced by x%.") == "sustain"
+    assert L._classify("R-T and his legs take x% less damage when split.") == "sustain"
+    assert L._classify("Melodie's notes last for x% longer before vanishing.") == "utility"
+    assert L._classify("Place a short-lived wall that redirects enemy projectiles.") == "projectile_defense"
+    assert L._classify("Ollie's next attack will hypnotize any enemies hit for x seconds.") == "control"
+    assert L._classify("Gus throws a spirit, knocking back enemies and dealing x damage.") == "control"
+    assert L._classify("Colette fires a projectile that charms a Brawler for x sec. Uses ammo.") == "control"
+    # An ammo *cost* is not a reload effect.
+    assert L._classify("Spend ammo on an aimed shot that pierces enemies and walls.") == "damage"
+    assert L._classify("8-Bit fires x projectiles. Consumes ammo.") == "utility"
+    assert L._classify("Amber reloads x% of her fire-breathing when an enemy takes fire damage.") == "reload"
+
+
+def test_secondary_effect_breaks_same_bucket_ties():
+    # Two items with the same headline effect used to tie and fall to catalog order. A secondary
+    # effect the mode values now decides it — but only as a nudge, never past a primary-effect gap.
+    assert L._effects("Gus throws a spirit, knocking back enemies and dealing x damage.") == ["control", "damage"]
+    for mode in ("Gem Grab", "Knockout", "Heist", "Brawl Ball"):
+        both = L._item_fit(["damage", "control"], mode)
+        plain = L._item_fit(["damage"], mode)
+        assert both > plain
+        assert both - plain <= L._SECONDARY_WEIGHT
+    # The nudge is capped at ~0.03 fit: it can settle ties and near-ties, not a real primary gap.
+    top = max(L._mode_fit(e, m) for m in L._MODE_EFFECT for e in list(L._MODE_EFFECT[m]) + ["super_charge"])
+    assert L._SECONDARY_WEIGHT * top <= 0.03
+
+
 def test_loadout_advice_unknown_brawler_is_none():
     assert L.loadout_advice(999_999_999, "Bounty") is None
 

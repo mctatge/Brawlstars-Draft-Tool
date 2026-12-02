@@ -1,0 +1,1950 @@
+[
+ {
+  "video": "YitwQlb1ieA",
+  "t": 112,
+  "map": "Hard Rock Mine",
+  "mode": "Gem Grab",
+  "player": "Drage",
+  "brawler": "Gigi",
+  "enemies": [
+   "Max",
+   "Rico",
+   "Spike"
+  ],
+  "gadget": "Longer Strings",
+  "sp": "A Helping Hand",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Longer Strings",
+  "ours_sp": "A Helping Hand",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Utility",
+  "ours_gadget_fit": 0.35,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.8,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 112,
+  "map": "Hard Rock Mine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Gus",
+  "enemies": [
+   "Max",
+   "Rico",
+   "Spike"
+  ],
+  "gadget": "Knockback Spirit",
+  "sp": "Health Bonanza",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Knockback Spirit",
+  "ours_sp": "Health Bonanza",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.767,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.767,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.8,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 112,
+  "map": "Hard Rock Mine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [
+   "Max",
+   "Rico",
+   "Spike"
+  ],
+  "gadget": "Fire Starters",
+  "sp": "Wild Flames",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.5,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.5,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.617,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 506,
+  "map": "Flaring Phoenix",
+  "mode": "Knockout",
+  "player": "Drage",
+  "brawler": "Cordelius",
+  "enemies": [
+   "Najia",
+   "Piper",
+   "Edgar"
+  ],
+  "gadget": "Replanting",
+  "sp": "Comboshrooms",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Poison Mushroom",
+  "ours_sp": "Mushroom Kingdom",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Mobility",
+  "their_gadget_fit": 0.55,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.72,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.58,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 506,
+  "map": "Flaring Phoenix",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Squeak",
+  "enemies": [
+   "Najia",
+   "Piper",
+   "Edgar"
+  ],
+  "gadget": "Windup",
+  "sp": "Chain Reaction",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Residue",
+  "ours_sp": "Super Sticky",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.602,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.723,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.58,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.72,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 506,
+  "map": "Flaring Phoenix",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [
+   "Najia",
+   "Piper",
+   "Edgar"
+  ],
+  "gadget": "Dancing Flames",
+  "sp": "Wild Flames",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.58,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.58,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.57,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1107,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "Drage",
+  "brawler": "Ollie",
+  "enemies": [
+   "Rico",
+   "Squeak",
+   "Tick"
+  ],
+  "gadget": "All Eyez On Me",
+  "sp": "Kick Push",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "All Eyez On Me",
+  "ours_sp": "Renegade",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.63,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.86,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1107,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Gray",
+  "enemies": [
+   "Rico",
+   "Squeak",
+   "Tick"
+  ],
+  "gadget": "Walking Cane",
+  "sp": "New Perspective",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Walking Cane",
+  "ours_sp": "Fake Injury",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.88,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1107,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Najia",
+  "enemies": [
+   "Rico",
+   "Squeak",
+   "Tick"
+  ],
+  "gadget": "Poison Puddles",
+  "sp": "Poisonous Protector",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Najia Jar",
+  "ours_sp": "Venomous",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.58,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1400,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "Drage",
+  "brawler": "Buzz",
+  "enemies": [
+   "Mandy",
+   "Najia",
+   "Mortis"
+  ],
+  "gadget": "Reserve Buoy",
+  "sp": "Eyes Sharp",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "X-Ray-Shades",
+  "ours_sp": "Tougher Torpedo",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.55,
+  "ours_gadget_effect": "Vision",
+  "ours_gadget_fit": 0.65,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.55,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1400,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Gray",
+  "enemies": [
+   "Mandy",
+   "Najia",
+   "Mortis"
+  ],
+  "gadget": "Walking Cane",
+  "sp": "Fake Injury",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Walking Cane",
+  "ours_sp": "Fake Injury",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.55,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.55,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.575,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.575,
+  "comp_reads": []
+ },
+ {
+  "video": "YitwQlb1ieA",
+  "t": 1400,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Squeak",
+  "enemies": [
+   "Mandy",
+   "Najia",
+   "Mortis"
+  ],
+  "gadget": "Residue",
+  "sp": "Chain Reaction",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Windup",
+  "ours_sp": "Chain Reaction",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.575,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.728,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.7,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.7,
+  "comp_reads": []
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 130,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "Drage",
+  "brawler": "Kit",
+  "enemies": [
+   "Angelo",
+   "Mr. P",
+   "Buster"
+  ],
+  "gadget": "Cardboard Box",
+  "sp": "Overly Attached",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Cheeseburger",
+  "ours_sp": "Power Hungry",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Super charge",
+  "their_gadget_fit": 0.6,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.61,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Utility",
+  "ours_sp_fit": 0.35,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 130,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Gus",
+  "enemies": [
+   "Angelo",
+   "Mr. P",
+   "Buster"
+  ],
+  "gadget": "Knockback Spirit",
+  "sp": "Health Bonanza",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Kooky Popper",
+  "ours_sp": "Spirit Animal",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.575,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.61,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.7,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 130,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Mina",
+  "enemies": [
+   "Angelo",
+   "Mr. P",
+   "Buster"
+  ],
+  "gadget": "Windmill",
+  "sp": "Zum Zum Zum",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Windmill",
+  "ours_sp": "Zum Zum Zum",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Utility",
+  "ours_gadget_fit": 0.35,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.635,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.635,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 544,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "Drage",
+  "brawler": "Sprout",
+  "enemies": [
+   "Gray",
+   "Brock",
+   "Belle"
+  ],
+  "gadget": "Transplant",
+  "sp": "Overgrowth",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Garden Mulcher",
+  "ours_sp": "Overgrowth",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Super charge",
+  "their_gadget_fit": 0.624,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.633,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.7,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.7,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 544,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Angelo",
+  "enemies": [
+   "Gray",
+   "Brock",
+   "Belle"
+  ],
+  "gadget": "Master Fletcher",
+  "sp": "Empower",
+  "gears": [
+   "Shield",
+   "Health"
+  ],
+  "ours_gadget": "Master Fletcher",
+  "ours_sp": "Flow",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.61,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.63,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 544,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [
+   "Gray",
+   "Brock",
+   "Belle"
+  ],
+  "gadget": "Fire Starters",
+  "sp": "Wild Flames",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.575,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 1080,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "Drage",
+  "brawler": "Rico",
+  "enemies": [
+   "Lou",
+   "Janet",
+   "Nori"
+  ],
+  "gadget": "Multiball Launcher",
+  "sp": "Robo Retreat",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Multiball Launcher",
+  "ours_sp": "Robo Retreat",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.5,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.5,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.58,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.58,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 1080,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Gus",
+  "enemies": [
+   "Lou",
+   "Janet",
+   "Nori"
+  ],
+  "gadget": "Knockback Spirit",
+  "sp": "Health Bonanza",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Knockback Spirit",
+  "ours_sp": "Health Bonanza",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.767,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.767,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.86,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.86,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "Vx7f0RyG08M",
+  "t": 1080,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Surge",
+  "enemies": [
+   "Lou",
+   "Janet",
+   "Nori"
+  ],
+  "gadget": "Power Shield",
+  "sp": "Serve Ice Cold",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Power Surge",
+  "ours_sp": "To The Max",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Reload / ammo",
+  "their_gadget_fit": 0.617,
+  "ours_gadget_effect": "Super charge",
+  "ours_gadget_fit": 0.62,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Utility",
+  "ours_sp_fit": 0.35,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 100,
+  "map": "New Horizons",
+  "mode": "Knockout",
+  "player": "Drage",
+  "brawler": "Melodie",
+  "enemies": [
+   "Mandy",
+   "Gus",
+   "Gray"
+  ],
+  "gadget": "Interlude",
+  "sp": "Fast Beats",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Interlude",
+  "ours_sp": "Fast Beats",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Sustain",
+  "their_gadget_fit": 0.84,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.84,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.61,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.61,
+  "comp_reads": [
+   "CC-heavy kits (3)"
+  ]
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 100,
+  "map": "New Horizons",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Doug",
+  "enemies": [
+   "Mandy",
+   "Gus",
+   "Gray"
+  ],
+  "gadget": "Extra Mustard",
+  "sp": "Self Service",
+  "gears": [
+   "Speed",
+   "Damage"
+  ],
+  "ours_gadget": "Double Sausage",
+  "ours_sp": "Fast Food",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.58,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.84,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.84,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.84,
+  "comp_reads": [
+   "CC-heavy kits (3)"
+  ]
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 100,
+  "map": "New Horizons",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Piper",
+  "enemies": [
+   "Mandy",
+   "Gus",
+   "Gray"
+  ],
+  "gadget": "Homemade Recipe",
+  "sp": "Ambush",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Auto Aimer",
+  "ours_sp": "Ambush",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.58,
+  "their_sp_effect": "Vision",
+  "their_sp_fit": 0.672,
+  "ours_sp_effect": "Vision",
+  "ours_sp_fit": 0.672,
+  "comp_reads": [
+   "CC-heavy kits (3)"
+  ]
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 1238,
+  "map": "Open Business",
+  "mode": "Hot Zone",
+  "player": "Drage",
+  "brawler": "Shade",
+  "enemies": [
+   "Melodie",
+   "Spike",
+   "Byron"
+  ],
+  "gadget": "Jump Scare",
+  "sp": "Hardened Hoodie",
+  "sp_conf": "medium",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Jump Scare",
+  "ours_sp": "Hardened Hoodie",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Mobility",
+  "their_gadget_fit": 0.528,
+  "ours_gadget_effect": "Mobility",
+  "ours_gadget_fit": 0.528,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.771,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.771,
+  "comp_reads": []
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 1238,
+  "map": "Open Business",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Mr. P",
+  "enemies": [
+   "Melodie",
+   "Spike",
+   "Byron"
+  ],
+  "gadget": "Service Bell",
+  "gadget_conf": "medium",
+  "sp": "Handle With Care",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Service Bell",
+  "ours_sp": "Handle With Care",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.6,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.6,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.6,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.6,
+  "comp_reads": []
+ },
+ {
+  "video": "ZF1_jtbiJyU",
+  "t": 1238,
+  "map": "Open Business",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Gale",
+  "enemies": [
+   "Melodie",
+   "Spike",
+   "Byron"
+  ],
+  "gadget": "North Wind Wall",
+  "sp": "Blustery Blow",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Twister",
+  "ours_sp": "Blustery Blow",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Projectile defense",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.8,
+  "their_sp_effect": "Control / CC",
+  "their_sp_fit": 0.8,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 135,
+  "map": "Parallel Plays",
+  "mode": "Hot Zone",
+  "player": "Drage",
+  "brawler": "Shade",
+  "enemies": [
+   "Vince",
+   "Edgar",
+   "Spike"
+  ],
+  "gadget": "Longarms",
+  "sp": "Hardened Hoodie",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "note": "switched gadget Jump Scare -> Longarms during prep (vs Edgar)",
+  "ours_gadget": "Jump Scare",
+  "ours_sp": "Hardened Hoodie",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Range",
+  "their_gadget_fit": 0.5,
+  "ours_gadget_effect": "Mobility",
+  "ours_gadget_fit": 0.528,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.771,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.771,
+  "comp_reads": []
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 135,
+  "map": "Parallel Plays",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Juju",
+  "enemies": [
+   "Vince",
+   "Edgar",
+   "Spike"
+  ],
+  "gadget": "Elementalist",
+  "sp": "Guarded Gris-Gris",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Elementalist",
+  "ours_sp": "Numbing Needles",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Mobility",
+  "their_gadget_fit": 0.526,
+  "ours_gadget_effect": "Mobility",
+  "ours_gadget_fit": 0.526,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.75,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 135,
+  "map": "Parallel Plays",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Melodie",
+  "enemies": [
+   "Vince",
+   "Edgar",
+   "Spike"
+  ],
+  "gadget": "Interlude",
+  "sp": "Fast Beats",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Interlude",
+  "ours_sp": "Fast Beats",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Sustain",
+  "their_gadget_fit": 0.75,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.75,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.5,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.5,
+  "comp_reads": []
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 1080,
+  "map": "Ring of Fire",
+  "mode": "Hot Zone",
+  "player": "Drage",
+  "brawler": "Mina",
+  "enemies": [
+   "Starr Nova",
+   "Vince",
+   "Stu"
+  ],
+  "gadget": "Windmill",
+  "sp": "Zum Zum Zum",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Windmill",
+  "ours_sp": "Zum Zum Zum",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Utility",
+  "ours_gadget_fit": 0.35,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.831,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.831,
+  "comp_reads": [
+   "dive-heavy (2 Tank/Assassin)"
+  ]
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 1080,
+  "map": "Ring of Fire",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Gale",
+  "enemies": [
+   "Starr Nova",
+   "Vince",
+   "Stu"
+  ],
+  "gadget": "Twister",
+  "sp": "Blustery Blow",
+  "gears": [
+   "Speed",
+   "Shield"
+  ],
+  "ours_gadget": "Twister",
+  "ours_sp": "Blustery Blow",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.9,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.9,
+  "their_sp_effect": "Control / CC",
+  "their_sp_fit": 0.9,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.9,
+  "comp_reads": [
+   "dive-heavy (2 Tank/Assassin)"
+  ]
+ },
+ {
+  "video": "xeUk5MXdr7s",
+  "t": 1080,
+  "map": "Ring of Fire",
+  "mode": "Hot Zone",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [
+   "Starr Nova",
+   "Vince",
+   "Stu"
+  ],
+  "gadget": "Fire Starters",
+  "sp": "Wild Flames",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.6,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.6,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.571,
+  "comp_reads": [
+   "dive-heavy (2 Tank/Assassin)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 104,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "Drage",
+  "brawler": "Lou",
+  "enemies": [
+   "Rico",
+   "Melodie",
+   "Mandy"
+  ],
+  "gadget": "Ice Block",
+  "sp": "Hypothermia",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Ice Block",
+  "ours_sp": "Cold Snap",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Sustain",
+  "their_gadget_fit": 0.8,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.8,
+  "their_sp_effect": "Control / CC",
+  "their_sp_fit": 0.72,
+  "ours_sp_effect": "Control / CC",
+  "ours_sp_fit": 0.72,
+  "comp_reads": []
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 104,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Gray",
+  "enemies": [
+   "Rico",
+   "Melodie",
+   "Mandy"
+  ],
+  "gadget": "Walking Cane",
+  "sp": "Fake Injury",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Walking Cane",
+  "ours_sp": "Fake Injury",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.82,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.82,
+  "comp_reads": []
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 104,
+  "map": "Belle's Rock",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Brock",
+  "enemies": [
+   "Rico",
+   "Melodie",
+   "Mandy"
+  ],
+  "gadget": "Rocket Fuel",
+  "sp": "Rocket No. 4",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Rocket Fuel",
+  "ours_sp": "Rocket No. 4",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.58,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.58,
+  "their_sp_effect": "Reload / ammo",
+  "their_sp_fit": 0.55,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.55,
+  "comp_reads": []
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 586,
+  "map": "Goldarm Gulch",
+  "mode": "Knockout",
+  "player": "Drage",
+  "brawler": "Darryl",
+  "enemies": [
+   "Piper",
+   "Squeak",
+   "Mortis"
+  ],
+  "gadget": "Tar Barrel",
+  "sp": "Steel Hoops",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Tar Barrel",
+  "ours_sp": "Steel Hoops",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.7,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.65,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.65,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 586,
+  "map": "Goldarm Gulch",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Mandy",
+  "enemies": [
+   "Piper",
+   "Squeak",
+   "Mortis"
+  ],
+  "gadget": "Cookie Crumbs",
+  "sp": "Gobstopper",
+  "sp_conf": "medium",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Caramelize",
+  "ours_sp": "In My Sights",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.58,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Range",
+  "ours_sp_fit": 0.62,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 586,
+  "map": "Goldarm Gulch",
+  "mode": "Knockout",
+  "player": "teammate",
+  "brawler": "Rico",
+  "enemies": [
+   "Piper",
+   "Squeak",
+   "Mortis"
+  ],
+  "gadget": "Multiball",
+  "sp": "Super Bouncy",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "gadget_conf": "medium",
+  "note": "icon re-checked against 05Qn Heist frame: slashed-ball = Multiball",
+  "ours_gadget": "Multiball Launcher",
+  "ours_sp": "Robo Retreat",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.58,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.58,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.63,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 1144,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "Drage",
+  "brawler": "Janet",
+  "enemies": [
+   "Squeak",
+   "Gale",
+   "Mortis"
+  ],
+  "gadget": "Backstage Pass",
+  "sp": null,
+  "sp_note": "Stage View vs Vocal Warm Up icons indistinguishable at this resolution",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Backstage Pass",
+  "ours_sp": "Stage View",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": null,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.75,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.75,
+  "their_sp_effect": null,
+  "their_sp_fit": null,
+  "ours_sp_effect": "Vision",
+  "ours_sp_fit": 0.6,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 1144,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Melodie",
+  "enemies": [
+   "Squeak",
+   "Gale",
+   "Mortis"
+  ],
+  "gadget": "Interlude",
+  "sp": "Fast Beats",
+  "gears": [
+   "Shield",
+   "Vision"
+  ],
+  "ours_gadget": "Interlude",
+  "ours_sp": "Fast Beats",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Sustain",
+  "their_gadget_fit": 0.86,
+  "ours_gadget_effect": "Sustain",
+  "ours_gadget_fit": 0.86,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.58,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.58,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "zfVedb9S98w",
+  "t": 1144,
+  "map": "Undermine",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [
+   "Squeak",
+   "Gale",
+   "Mortis"
+  ],
+  "gadget": "Dancing Flames",
+  "sp": "Wild Flames",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.5,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.5,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.617,
+  "comp_reads": [
+   "poke-heavy (2 ranged)"
+  ]
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 122,
+  "map": "Gem Fort",
+  "mode": "Gem Grab",
+  "player": "Drage",
+  "brawler": "Gus",
+  "enemies": [],
+  "gadget": "Knockback Spirit",
+  "sp": "Health Bonanza",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Knockback Spirit",
+  "ours_sp": "Health Bonanza",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.767,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.767,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.8,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.8,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 122,
+  "map": "Gem Fort",
+  "mode": "Gem Grab",
+  "player": "teammate",
+  "brawler": "Rico",
+  "enemies": [],
+  "gadget": "Multiball",
+  "sp": "Robo Retreat",
+  "sp_conf": "medium",
+  "gears": [
+   "Vision",
+   "Shield"
+  ],
+  "ours_gadget": "Multiball Launcher",
+  "ours_sp": "Super Bouncy",
+  "ours_gears": [
+   "Shield",
+   "Vision"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.5,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.5,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.5,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 565,
+  "map": "Hot Potato",
+  "mode": "Heist",
+  "player": "Drage",
+  "brawler": "Bibi",
+  "enemies": [
+   "Spike"
+  ],
+  "gadget": "Vitamin Booster",
+  "sp": "Home Run",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Extra Sticky",
+  "ours_sp": "Batting Stance",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Sustain",
+  "their_gadget_fit": 0.45,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.5,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.6,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.85,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 565,
+  "map": "Hot Potato",
+  "mode": "Heist",
+  "player": "teammate",
+  "brawler": "Kaze",
+  "enemies": [
+   "Spike"
+  ],
+  "gadget": null,
+  "sp": "Gratuity Included",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Gracious Host",
+  "ours_sp": "Gratuity Included",
+  "ours_gears": [
+   "Damage",
+   "Shield"
+  ],
+  "gadget_match": null,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": null,
+  "their_gadget_fit": null,
+  "ours_gadget_effect": "Mobility",
+  "ours_gadget_fit": 0.6,
+  "their_sp_effect": "Reload / ammo",
+  "their_sp_fit": 0.75,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.75,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 565,
+  "map": "Hot Potato",
+  "mode": "Heist",
+  "player": "teammate",
+  "brawler": "Rico",
+  "enemies": [
+   "Spike"
+  ],
+  "gadget": "Multiball",
+  "sp": "Robo Retreat",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Multiball Launcher",
+  "ours_sp": "Super Bouncy",
+  "ours_gears": [
+   "Damage",
+   "Shield"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.85,
+  "their_sp_effect": "Mobility",
+  "their_sp_fit": 0.6,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.85,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 900,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Gus",
+  "enemies": [],
+  "gadget": "Knockback Spirit",
+  "sp": "Health Bonanza",
+  "gears": [
+   "Health",
+   "Shield"
+  ],
+  "ours_gadget": "Kooky Popper",
+  "ours_sp": "Spirit Animal",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 1,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.575,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.7,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.55,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.7,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 900,
+  "map": "Dry Season",
+  "mode": "Bounty",
+  "player": "teammate",
+  "brawler": "Gray",
+  "enemies": [],
+  "gadget": "Walking Cane",
+  "sp": "Fake Injury",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Walking Cane",
+  "ours_sp": "Fake Injury",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": true,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.55,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.55,
+  "their_sp_effect": "Sustain",
+  "their_sp_fit": 0.575,
+  "ours_sp_effect": "Sustain",
+  "ours_sp_fit": 0.575,
+  "comp_reads": []
+ },
+ {
+  "video": "obVJbstm4RE",
+  "t": 134,
+  "map": "Pinball Dreams",
+  "mode": "Brawl Ball",
+  "player": "Drage",
+  "brawler": "Rico",
+  "enemies": [],
+  "gadget": "Multiball",
+  "sp": "Super Bouncy",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Multiball Launcher",
+  "ours_sp": "Robo Retreat",
+  "ours_gears": [
+   "Damage",
+   "Shield"
+  ],
+  "gadget_match": false,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Utility",
+  "their_gadget_fit": 0.35,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.6,
+  "their_sp_effect": "Damage",
+  "their_sp_fit": 0.6,
+  "ours_sp_effect": "Mobility",
+  "ours_sp_fit": 0.85,
+  "comp_reads": []
+ },
+ {
+  "video": "obVJbstm4RE",
+  "t": 134,
+  "map": "Pinball Dreams",
+  "mode": "Brawl Ball",
+  "player": "teammate",
+  "brawler": "Amber",
+  "enemies": [],
+  "gadget": "Fire Starters",
+  "sp": "Wild Flames",
+  "gears": [
+   "Shield",
+   "Damage"
+  ],
+  "ours_gadget": "Fire Starters",
+  "ours_sp": "Scorchin Siphon",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Damage",
+  "their_gadget_fit": 0.6,
+  "ours_gadget_effect": "Damage",
+  "ours_gadget_fit": 0.6,
+  "their_sp_effect": "Utility",
+  "their_sp_fit": 0.35,
+  "ours_sp_effect": "Reload / ammo",
+  "ours_sp_fit": 0.521,
+  "comp_reads": []
+ },
+ {
+  "video": "05Qn_42iZRQ",
+  "t": 1428,
+  "map": "Dueling Beetles",
+  "mode": "Hot Zone",
+  "player": "Drage",
+  "brawler": "Mico",
+  "enemies": [
+   "Spike"
+  ],
+  "gadget": "Clipping Scream",
+  "sp": "Monkey Business",
+  "gears": [
+   "Damage",
+   "Shield"
+  ],
+  "ours_gadget": "Clipping Scream",
+  "ours_sp": "Record Smash",
+  "ours_gears": [
+   "Shield",
+   "Damage"
+  ],
+  "gadget_match": true,
+  "sp_match": false,
+  "gear_overlap": 2,
+  "their_gadget_effect": "Control / CC",
+  "their_gadget_fit": 0.821,
+  "ours_gadget_effect": "Control / CC",
+  "ours_gadget_fit": 0.821,
+  "their_sp_effect": "Reload / ammo",
+  "their_sp_fit": 0.55,
+  "ours_sp_effect": "Damage",
+  "ours_sp_fit": 0.6,
+  "comp_reads": []
+ }
+]

@@ -41,18 +41,56 @@ _FIT_PER_DELTA = 3.0
 # ``speedReducePercent`` into movement effects.
 _EFFECT_KEYWORDS = [
     ("mobility", ("dash", "dashes", "jump", "jumps", "leap", "teleport", "sprint", "roll",
-                  "charges forward", "moves to", "moves faster", "movement speed", "hop")),
+                  "charges forward", "moves to", "moves faster", "movement speed", "hop",
+                  "speed boost")),
     ("reload",   ("reload", "reloads", "ammo", "ammunition", "attack speed")),
     ("sustain",  ("heal", "heals", "healing", "restore", "restores", "shield", "regenerat",
                   "regain", "invulnerab", "immune", "immunity")),
-    ("control",  ("slow", "slows", "slowing", "stun", "stuns", "freeze", "frozen", "knock", "push",
-                  "pushes", "pull", "pulls", "root", "snare", "silence")),
+    ("control",  ("slow", "slows", "slowed", "slowing", "stun", "stuns", "stunned", "stunning",
+                  "freeze", "freezes", "frozen", "knock", "knocks", "knocking", "knockback", "push",
+                  "pushes", "pushed", "pull", "pulls", "pulled", "root", "snare", "silence",
+                  "silenced", "hypnotiz", "fear", "fears", "fearing", "feared", "from attacking",
+                  "charm", "charms", "charmed")),
     ("vision",   ("vision", "reveal", "reveals", "bush", "bushes", "detect")),
-    ("damage",   ("damage", "deals", "pierc", "poison", "burn", "explo", "destroy")),
-    # `range` sits last (before the utility fallback): a lot of descriptions mention "range"
-    # incidentally ("+damage at max range"), so a real damage/effect keyword should win first.
-    ("range",    ("range", "longer", "farther", "further", "reach")),
+    ("damage",   ("damage", "damages", "deals", "pierc", "poison", "burn", "explo", "destroy")),
+    # `range` sits last (before the utility fallback) and is phrase-matched only (_RANGE_RE):
+    # bare "range"/"longer"/"reach" fired on "in range", "notes last longer" and "within reach".
+    ("range",    ()),
 ]
+# Phrase patterns that extend a bucket beyond its single keywords (checked at the bucket's priority).
+# Added 2026-12-02 after a pro-loadout review found effects the keyword scan misread: "runs faster"
+# (Rico's Robo Retreat) read as utility, "the next damage taken is reduced" (Gray's Fake Injury)
+# read as damage, and duration items ("notes last x% longer") read as range.
+_MOBILITY_RE = re.compile(r"\b(?:runs?|moves?|walks?)\s+(?:\S+\s+){0,2}faster\b", re.IGNORECASE)
+_DAMAGE_REDUCTION_RE = re.compile(
+    r"\bdamage\s+taken\b[^.!?]{0,30}\breduced\b"
+    r"|\breduc\w*\b[^.!?]{0,30}\bdamage\s+taken\b"
+    r"|\btakes?\s+(?:\S+\s+)?less\s+damage\b"
+    r"|\bdamage\s+reduction\b",
+    re.IGNORECASE,
+)
+_RANGE_RE = re.compile(
+    r"\b(?:longer|increase|increases|increased|increasing|extend|extends|extended|extra|more|bigger)"
+    r"\b[^.!?]{0,25}\brange\b"
+    r"|\brange\b[^.!?]{0,40}\b(?:increased|extended|longer)\b"
+    r"|\btiles?\s+of\s+(?:attack\s+)?range\b"
+    r"|\bfarther\b|\bfurther\s+away\b",
+    re.IGNORECASE,
+)
+_EFFECT_PATTERNS = {"mobility": _MOBILITY_RE, "sustain": _DAMAGE_REDUCTION_RE, "range": _RANGE_RE}
+# Ammo *cost* phrasing ("Consumes ammo", "Spend ammo to ...", "cost no ammo") is how an ability is
+# paid for, not a reload effect; strip it so it can't put e.g. Mandy's slow shot in the reload bucket.
+_AMMO_COST_RE = re.compile(
+    r"\b(?:spend|spends|spending|use|uses|using|consume|consumes|consuming|cost|costs)\s+"
+    r"(?:no\s+|a\s+full\s+|one\s+|an?\s+)?(?:ammo|ammunition)(?:\s+bar)?\b",
+    re.IGNORECASE,
+)
+# Secondary effects break ties. Many kits put both gadgets (or both star powers) in one bucket, and
+# max() then returned whichever the catalog lists first — the same arbitrary pick on every brawler
+# with a same-bucket pair (17 gadget, 13 SP pairs in the 2026-12 catalog). An item that also does
+# something else the mode values gets a small nudge: _SECONDARY_WEIGHT x the best secondary effect's
+# mode value (<= ~0.03), so it decides ties and near-ties without overriding the primary effect.
+_SECONDARY_WEIGHT = 0.035
 # A few kits alter Super availability without using any of the ordinary effect words above.
 # Keep this as phrase matching rather than adding bare "charge" to the keyword buckets: phrases
 # such as "Super charging area" describe where an ability works, not an item that charges Super.
@@ -107,14 +145,15 @@ _SUPER_CHARGE_MODE = {
     "Heist": 0.55, "Hot Zone": 0.65, "Bounty": 0.60,
 }
 _PROJECTILE_DEFENSE_RE = re.compile(
-    r"\b(?:destroy|destroys|destroying)\b[^.!?]{0,30}\bincoming\s+projectiles?\b",
+    r"\b(?:destroy|destroys|destroying|redirect|redirects|redirecting|reflect|reflects|reflecting)"
+    r"\b[^.!?]{0,30}\b(?:incoming|enemy)\s+projectiles?\b",
     re.IGNORECASE,
 )
 _DIRECT_DAMAGE_RE = re.compile(
     r"\b(?:damage|damages|deals|poison|poisons|burn|burns|explode|explodes|explosion)\b",
     re.IGNORECASE,
 )
-_PREFIX_KEYWORDS = frozenset(("explo", "pierc", "regenerat", "invulnerab", "destroy"))
+_PREFIX_KEYWORDS = frozenset(("explo", "pierc", "regenerat", "invulnerab", "destroy", "hypnotiz"))
 
 # ---- enemy-comp overlay ----------------------------------------------------------------------
 # Comp-aware adjustment on top of the mode fit: enemy class counts fire coarse "reads" (all
@@ -177,21 +216,32 @@ def _num(x, default: float = 0.0) -> float:
 
 
 def _classify(description: str) -> str:
+    return _effects(description)[0]
+
+
+def _effects(description: str) -> List[str]:
+    """Every effect bucket the description matches, headline (primary) effect first; ``["utility"]``
+    when nothing matches. The primary drives the item's fit; the rest only break ties."""
     # Remove the catalog's unfilled value tokens before matching. Besides making the text shown to
     # users cleaner, this prevents fields such as ``speedReducePercent`` from looking like a
     # movement effect and lets Super-charge phrases span a removed numeric token.
-    d = _clean(description).lower()
+    d = _AMMO_COST_RE.sub(" ", _clean(description).lower())
+    found: List[str] = []
+    super_charge = bool(_SUPER_CHARGE_RE.search(d))
     # A few gadgets trade damage for a faster Super. Only let an explicit Super-charge phrase
     # win when the description has no direct damage payload; Darryl's spin, for example, deals
     # damage and recharges his Super, so it should remain a damage gadget.
-    if _SUPER_CHARGE_RE.search(d) and not _DIRECT_DAMAGE_RE.search(d):
-        return "super_charge"
+    if super_charge and not _DIRECT_DAMAGE_RE.search(d):
+        found.append("super_charge")
     if _PROJECTILE_DEFENSE_RE.search(d):
-        return "projectile_defense"
+        found.append("projectile_defense")
     for effect, keywords in _EFFECT_KEYWORDS:
-        if any(_keyword_match(d, k) for k in keywords):
-            return effect
-    return "utility"
+        pat = _EFFECT_PATTERNS.get(effect)
+        if any(_keyword_match(d, k) for k in keywords) or (pat is not None and pat.search(d)):
+            found.append(effect)
+    if super_charge and "super_charge" not in found:
+        found.append("super_charge")   # damage-first Super chargers still carry it as a secondary
+    return found or ["utility"]
 
 
 def _keyword_match(text: str, keyword: str) -> bool:
@@ -208,6 +258,12 @@ def _mode_fit(effect: str, mode: str) -> float:
     if effect == "super_charge":
         return _SUPER_CHARGE_MODE.get(mode, _NEUTRAL)
     return _MODE_EFFECT.get(mode, {}).get(effect, _NEUTRAL)
+
+
+def _item_fit(effects: List[str], mode: str) -> float:
+    """Primary effect's mode value plus the small secondary-effect tie-break (see _SECONDARY_WEIGHT)."""
+    secondary = max((_mode_fit(e, mode) for e in effects[1:]), default=0.0)
+    return _mode_fit(effects[0], mode) + _SECONDARY_WEIGHT * secondary
 
 
 @lru_cache(maxsize=1)
@@ -316,7 +372,8 @@ def _apply_measured(item: dict, cell: dict) -> None:
 
 def _advise_accessory(acc: R.Accessory, mode: str, brawler_id: int, itemstats: Optional[dict],
                       comp: Optional[dict] = None) -> dict:
-    effect = _classify(acc.description)
+    effects = _effects(acc.description)
+    effect = effects[0]
     label, blurb = _EFFECT_META[effect]
     item = {
         "id": acc.id,
@@ -325,7 +382,7 @@ def _advise_accessory(acc: R.Accessory, mode: str, brawler_id: int, itemstats: O
         "image_url": acc.image_url,
         "effect": label,
         "description": _clean(acc.description),
-        "fit": round(_mode_fit(effect, mode), 3),
+        "fit": round(_item_fit(effects, mode), 3),
         "recommended": False,  # set by _mark_best once the whole kind is scored
         "why": f"{label}: {blurb}.",
         "source": "heuristic",
