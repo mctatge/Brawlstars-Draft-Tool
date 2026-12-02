@@ -10,13 +10,24 @@ trained input, not a gap to fill.
 > against the empirical signals in the pick blend, and an ablation testing whether that
 > weighting should depend on the map/mode (it shouldn't).
 
-## First November training run
+## Current model (published December 2, 2026, 00:22 UTC)
 
-The November 30, 2026 run used **4,968 solo Ranked matches** from the balance era beginning November 11,
-across 26 maps and six modes. On held-out complete teams the embedding model reached **0.619 AUC**,
-0.6782 log loss and 0.060 expected calibration error. The run selected the best of three seeds.
-It did not evaluate the previous checkpoint on the same matches. The architecture diagrams and
-evaluation tables in the public dossier describe the August 12 snapshot. [November training log](https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005)
+The live model learned from **11,482,633 solo Ranked games** in the balance era that began
+November 11, 2026. They are every decisive round of 4,973,878 Ranked sets played between
+November 11 and 26 in a public archive compiled from the official API by Eli Fried (MIT license);
+the archive has no sets from November 14–18. 11,272,438 games went to training and 210,195 to
+validation. The model covers 26 maps and all six modes, includes the learned within-team
+class-synergy term, and stopped at 8 epochs. Its output is the chance to win one game.
+
+On games played after the previous model went live, none of them used in training, it reached
+**0.612 AUC** and 58.3% accuracy on 6,224 home-crawler games with complete teams (previous model:
+0.540 and 52.2%). Expected calibration error fell from 0.093 to 0.011. On 2,346 games from player
+logs and a club archive it reached 0.623 AUC and 58.4%. It beat the previous model in all six
+modes. [Comparison and rollback steps](../research_notes/Post-fix%20model%20comparison/RESULTS.md)
+
+It replaced the November 30 run, which learned from 4,968 home-crawler matches and reached 0.619
+AUC on its own held-out split ([training log](https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005)).
+The architecture diagrams and evaluation tables in the public dossier describe the August 12 snapshot.
 
 ## Intended use
 
@@ -34,6 +45,10 @@ evaluation tables in the public dossier describe the August 12 snapshot. [Novemb
   harvests the other five player tags from every ranked match to expand the frontier. Matches
   are deduped by a stable key (`battleTime` + sorted player tags), since one match appears in
   up to six players' logs.
+- **Current training set.** The 11,482,633 archive games described above, one row per decisive
+  round. The archive samples a target rating band: about 68% of games are Mythic, 29% Legendary,
+  2% Diamond and 1% Masters, and none are below Diamond. It records final teams only, with no
+  bans, pick order or player stats. [Archive](https://huggingface.co/datasets/EliF77/brawlstars-ranked)
 - **August 12 training set.** The historical run used 1,059,778 labeled unique ranked matches. Each row
   is `(map, mode, team A brawlers[3], team B brawlers[3]) → winner`. Per-brawler power level,
   Ranked tier (the API's `trophies` field), and the queue type (`soloRanked`/`teamRanked`) are
@@ -61,7 +76,7 @@ for the newest brawlers that Brawlify has not yet class-tagged.
 
 ## Architecture
 
-The following equations describe the August 12 model. The first November run also included
+The following equations describe the August 12 model. The current model also includes
 a learned within-team class synergy term. [Training implementation](../backend/bsdraft/models/winprob.py)
 
 A small PyTorch network (embedding dims 32 / 16 / 8; ~tens of thousands of parameters) with an
@@ -242,7 +257,8 @@ The historical validation split contained 158,966 of 1,059,778 matches. These re
   uses brawler identities, map and mode. Training uses final teams and masked versions of those
   teams. The separate ban recommender estimates denial value. [Pick scorer](../backend/bsdraft/engine/scoring.py) · [Ban engine](../backend/bsdraft/engine/bans.py)
 - **Population shift.** The net pools the ranks represented in a training run. The historical
-  sample in *Data* had about 61% Diamond-or-below. That fraction can change with a new era. Premade
+  August sample had about 61% Diamond-or-below. The current training set has no games below
+  Diamond and is 97% Mythic and Legendary, so its reads are least grounded on Bronze–Gold boards. Premade
   coordination also differs from solo queue. Rank-bracket stat tables mitigate this on the
   empirical side; the net itself is not bracket-conditioned.
 - **Power level and loadout are not model features.** The net sees brawler identity, map, and
