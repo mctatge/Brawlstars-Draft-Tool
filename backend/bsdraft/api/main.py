@@ -119,7 +119,7 @@ def _with_archive(live, era):
     never a file time or the clock, so a restart that re-downloads the same two files serves the
     same tables. The outcome is /api/health's ``stats_archive`` (and ``archive_factor``)."""
     global _archive_status
-    if not settings.archive_stats_url:
+    if not settings.archive_url:
         _archive_status = ""
         return live
     if not sync.ARCHIVE_STATS_PATH.exists():
@@ -424,9 +424,9 @@ async def _refresh_loop() -> None:
                 else:
                     live_changed = data_changed
                 archive_changed = False
-                if settings.archive_stats_url:
+                if settings.archive_url:
                     archive_changed = await loop.run_in_executor(
-                        None, sync.sync_archive_stats, settings.archive_stats_url)
+                        None, sync.sync_archive_stats, settings.archive_url)
                 if live_changed or archive_changed:
                     g, br = await loop.run_in_executor(None, _build_stats)
                     _engine.stats, _engine.bracket_stats = g, br
@@ -460,8 +460,8 @@ async def lifespan(app: FastAPI):
         await loop.run_in_executor(None, sync.sync_model, settings.model_url)
     if settings.stats_url:
         await loop.run_in_executor(None, sync.sync_stats, settings.stats_url)
-    if settings.archive_stats_url:
-        await loop.run_in_executor(None, sync.sync_archive_stats, settings.archive_stats_url)
+    if settings.archive_url:
+        await loop.run_in_executor(None, sync.sync_archive_stats, settings.archive_url)
     if settings.rank_index_url:
         await loop.run_in_executor(None, sync.sync_rank_index, settings.rank_index_url)
     if settings.meta_report_url:
@@ -491,7 +491,7 @@ async def lifespan(app: FastAPI):
         except Exception:
             _engine.roster, _engine.roster_name = None, ""
     task = None
-    if (settings.data_url or settings.model_url or settings.stats_url or settings.archive_stats_url
+    if (settings.data_url or settings.model_url or settings.stats_url or settings.archive_url
             or settings.rank_index_url or settings.meta_report_url or settings.itemstats_url
             ) and settings.refresh_seconds > 0:
         task = asyncio.create_task(_refresh_loop())

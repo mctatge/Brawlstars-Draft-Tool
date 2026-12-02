@@ -308,3 +308,29 @@ def test_the_synced_plain_json_archive_keeps_its_meta_and_stamp(api):
     g, _ = M.load_stats(sync.ARCHIVE_STATS_PATH)
     assert g.artifact_meta == {"source": "test-archive"}
     assert g.ts_max == ERA.start_ts + 14 * DAY
+
+
+RELEASE = "https://github.com/o/r/releases/download/data-latest/"
+
+
+@pytest.mark.parametrize("explicit, stats_url, expect", [
+    (None, RELEASE + "stats.json.gz", RELEASE + "stats_archive.json.gz"),   # default: the sibling
+    (None, "", ""),                                                        # no artifact: off
+    (None, "http://127.0.0.1:9/stats.json.gz", ""),                        # not a Release: off
+    ("", RELEASE + "stats.json.gz", ""),                                   # explicit "" = rollback
+    ("https://x.test/a.json.gz", "", "https://x.test/a.json.gz"),          # explicit URL wins
+])
+def test_archive_url_defaults_to_the_stats_sibling(explicit, stats_url, expect):
+    from bsdraft.config import Settings
+    s = Settings(_env_file=None, archive_stats_url=explicit, stats_url=stats_url)
+    assert s.archive_url == expect
+
+
+def test_an_empty_archive_env_var_switches_the_merge_off(monkeypatch):
+    """The host-side rollback: ARCHIVE_STATS_URL="" must read as off, not as unset."""
+    from bsdraft.config import Settings
+    monkeypatch.setenv("ARCHIVE_STATS_URL", "")
+    monkeypatch.setenv("STATS_URL", RELEASE + "stats.json.gz")
+    assert Settings(_env_file=None).archive_url == ""
+    monkeypatch.delenv("ARCHIVE_STATS_URL")
+    assert Settings(_env_file=None).archive_url == RELEASE + "stats_archive.json.gz"

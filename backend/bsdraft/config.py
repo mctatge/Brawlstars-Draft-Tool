@@ -6,6 +6,9 @@ installing dependencies.
 """
 from __future__ import annotations
 
+import re
+from typing import Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from bsdraft.constants import REPO_ROOT
@@ -45,12 +48,16 @@ class Settings(BaseSettings):
     # Unset = rebuild the current era locally (capped, below).
     stats_url: str = ""
     # URL of the one-off Ranked-archive stats (stats_archive.json.gz Release asset, built once at
-    # home by scripts/export_archive_stats.py from the 11.5M-game archive). When set, the API
-    # MERGES it into the live stats above at load and on every hot-swap, discounted to the live
-    # recency clock (stats_store.merge_stats). A missing, stale-era or invalid archive logs a
-    # warning and serves live-only. Empty = live-only: the rollback switch is value "" in
-    # render.yaml (deleting the entry leaves Render's stored value in place).
-    archive_stats_url: str = ""
+    # home by scripts/export_archive_stats.py from the 11.5M-game archive). The API MERGES it
+    # into the live stats above at load and on every hot-swap, discounted to the live recency
+    # clock (stats_store.merge_stats). A missing, stale-era or invalid archive logs a warning
+    # and serves live-only. Read it through `archive_url`:
+    #   unset (default) -> the stats_archive.json.gz beside a GitHub-Release STATS_URL, so the
+    #                      host needs no extra env var (Render did not pick one up from the
+    #                      Blueprint on 2026-12-02);
+    #   ""              -> off: the rollback switch (set ARCHIVE_STATS_URL="" on the host);
+    #   any URL         -> that URL.
+    archive_stats_url: Optional[str] = None
     # URL of the published player-rank index (rank_index.npz Release asset; the legacy
     # rank_index.json.gz also loads — the loader dispatches on content). When set, the API only
     # ever LOADS the tag->Ranked-tier lookup (~66 MB peak at 3M tags for the npz), degrading to
@@ -93,6 +100,16 @@ class Settings(BaseSettings):
     # tabs) don't each hit the live Supercell API. Keep it well below the poll interval so a
     # poll still refreshes. 0 disables caching (every request fetches live).
     roster_ttl_seconds: int = 90
+
+    @property
+    def archive_url(self) -> str:
+        """The archive stats URL in effect (see ``archive_stats_url``): explicit value if set
+        (``""`` = off), else the sibling of a GitHub-Release ``stats_url``, else off."""
+        if self.archive_stats_url is not None:
+            return self.archive_stats_url.strip()
+        m = re.fullmatch(r"(https://github\.com/[^/]+/[^/]+/releases/download/[^/]+/)stats\.json\.gz",
+                         self.stats_url.strip())
+        return m.group(1) + "stats_archive.json.gz" if m else ""
 
     @property
     def cors_origin_list(self):

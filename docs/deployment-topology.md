@@ -119,9 +119,13 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
     merged), `live_ts_max` is the live clock behind that factor (`0` = the live artifact is
     unstamped, so the factor stays 1.0), and `stats_archive` is `merged`, `missing`,
     `rejected`, or `""` when unset.
-  - To roll back, set `ARCHIVE_STATS_URL` to `""` in `render.yaml` (or clear it in the Render
-    dashboard) and confirm `/api/health` shows `stats_archive: ""`. Deleting the entry does not
-    unset it: Render keeps env vars that a Blueprint omits.
+  - **Which URL.** `config.archive_url`: an explicit `ARCHIVE_STATS_URL` wins (`""` = off).
+    Unset, it defaults to the `stats_archive.json.gz` beside a GitHub-Release `STATS_URL`. The
+    default exists because the Render service did not pick up the new `render.yaml` env var on
+    2026-12-02: the Blueprint's env changes do not reach the service automatically.
+  - To roll back, set `ARCHIVE_STATS_URL=""` on the service in the Render dashboard, then
+    confirm `/api/health` shows `stats_archive: ""`. Removing or blanking the `render.yaml`
+    entry alone does nothing while Blueprint changes are not synced.
 - **Balance patches.** The merged stats no longer drift to a new patch on their own: the archive
   is most of every table. Bumping `data/reference/balance_eras.json` for a reviewed patch drops
   the archive automatically (stale era → live-only). Until then the board reflects the
