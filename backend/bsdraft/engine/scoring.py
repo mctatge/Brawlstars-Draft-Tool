@@ -438,6 +438,10 @@ def _model_usable(model) -> bool:
 # still catches the one sanctioned in-place change, `stats_store.merge_stats`, which moves `n`.
 
 _CACHE_ATTR = "_draft_signal_cache"
+# Per-table bound on cached (map, mode) draftability tables. map_id and mode come from the client,
+# so an unbounded dict would grow with junk keys until the next hot-swap (~35 KB per entry).
+# Ranked runs far fewer maps than this; the oldest entry is evicted first.
+DRAFTABILITY_CACHE_MAX = 64
 
 
 def _table_key(stats) -> tuple:
@@ -554,6 +558,12 @@ def _pool_draftability(state: DraftState, pool: Sequence[int], stats, model) -> 
     if table is None:
         ids = [b.id for b in R.pickable_brawlers()]
         table = dict(zip(ids, B.draftability(state, ids, stats, model)))
+        while len(held[1]) >= DRAFTABILITY_CACHE_MAX:
+            # Requests run in a threadpool and share this dict: tolerate a racing pop/insert.
+            try:
+                held[1].pop(next(iter(held[1])), None)
+            except (RuntimeError, StopIteration):
+                break
         held[1][key] = table
     for e in pool:
         if e not in table:   # off-catalog id (offline callers only): scored alone, deterministically

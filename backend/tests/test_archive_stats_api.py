@@ -104,6 +104,7 @@ def test_health_counts_live_plus_archive(api):
     assert body["stats_sources"] == {"live": api.live_n, "archive": arch_n}
     # Live's newest game is day 19 of the era, the archive's day 14.
     assert body["archive_factor"] == pytest.approx(0.5 ** (5 / HALF))
+    assert body["live_ts_max"] > 0
 
 
 def test_a_missing_archive_serves_live_only(api):
@@ -207,6 +208,7 @@ def test_an_old_live_artifact_takes_the_archive_at_full_weight_whatever_its_mtim
     assert served[0]["info"]["archive_factor"] == 1.0
     assert served[0]["info"]["bracket_factors"] == {"Legendary": 1.0}
     assert api.health()["archive_factor"] == 1.0
+    assert api.health()["live_ts_max"] == 0     # health says why the archive is not ageing
 
 
 def test_the_rebuild_fallback_is_merged_too(api, monkeypatch):
@@ -245,6 +247,7 @@ def test_health_payload_shape_before_the_engine_loads(api):
     assert body["stats_n"] == 0
     assert body["stats_sources"] == {"live": 0, "archive": 0}
     assert body["archive_factor"] is None
+    assert body["live_ts_max"] is None
 
 
 def _run_refresh_once(monkeypatch, *, live_changed, archive_changed):

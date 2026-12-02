@@ -32,7 +32,8 @@ services:
       # scripts/export_archive_stats.py). Merged into the STATS_URL tables at load and on every
       # hot-swap, each table discounted to its live counterpart's recency clock; /api/health
       # reports stats_sources, archive_factor and stats_archive. A missing, stale-era or invalid
-      # archive serves live-only; delete this entry to switch the merge off. See
+      # archive serves live-only. To switch the merge off set value: "" and sync — deleting this
+      # entry does NOT unset it (Render keeps env vars a Blueprint omits). See
       # docs/deployment-topology.md.
       - key: ARCHIVE_STATS_URL
         value: https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/stats_archive.json.gz

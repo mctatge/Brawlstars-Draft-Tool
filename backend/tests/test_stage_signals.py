@@ -632,6 +632,42 @@ def test_exposure_rises_when_a_hard_counter_is_banned(model, board_map):
     assert without.exposure[0] > with_hunter.exposure[0]
 
 
+def test_draftability_cache_is_bounded_under_arbitrary_map_ids(model, board_map, monkeypatch):
+    """map_id and mode come from the client: junk keys must not grow the cache without limit."""
+    stats = _thick_stats(seed=9, maps=(board_map.id,))
+    monkeypatch.setattr(scoring, "DRAFTABILITY_CACHE_MAX", 4)
+    for m in range(10):
+        state = DraftState(map_id=90_000_000 + m, mode=board_map.mode)
+        scoring._pool_draftability(state, IDS[:5], stats, model)
+    held = scoring._signal_cache(stats)["draftability"][1]
+    assert len(held) == 4
+    assert (90_000_009, board_map.mode) in held and (90_000_000, board_map.mode) not in held
+
+
+def test_draftability_cache_survives_concurrent_requests(model, board_map, monkeypatch):
+    """/api/recommend runs in a threadpool: racing evictions must never fail a request."""
+    import threading
+    stats = _thick_stats(seed=10, maps=(board_map.id,))
+    monkeypatch.setattr(scoring, "DRAFTABILITY_CACHE_MAX", 2)
+    errors = []
+
+    def hammer(offset):
+        try:
+            for m in range(12):
+                state = DraftState(map_id=91_000_000 + offset * 100 + m, mode=board_map.mode)
+                scoring._pool_draftability(state, IDS[:3], stats, model)
+        except Exception as e:   # noqa: BLE001 — the assertion below reports it
+            errors.append(e)
+
+    threads = [threading.Thread(target=hammer, args=(i,)) for i in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
+    assert len(scoring._signal_cache(stats)["draftability"][1]) <= 2 + len(threads)
+
+
 def test_stage_caches_follow_the_table(model, board_map):
     """The dense lift is built once per table and rebuilt when an in-place merge moves `n`."""
     stats = _thick_stats(seed=8, maps=(board_map.id,))

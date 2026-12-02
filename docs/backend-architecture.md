@@ -12,9 +12,10 @@ match, and dedupes by a stable match key (`battleTime` + sorted tags) into `data
 engine fuses the model with empirical stats. The deployed API loads those stats from the
 current-era artifact the crawler publishes hourly (`stats.json.gz`); without it, the API
 rebuilds them from the matches at startup. Either way it then merges in the one-off
-Ranked-archive stats (`stats_archive.json.gz`), each table on its live counterpart's recency
-clock. The archive covers solo-queue Ranked from Diamond III to Masters, Nov 11 to 26, 2026. It
-is about 99.9% of the merged games, so the served rates are mostly the archive's. Details:
+Ranked-archive stats (`stats_archive.json.gz`), each table discounted to its live counterpart's
+recency clock once the live artifact carries `ts_max` (at full weight until then). The archive
+covers solo-queue Ranked from Diamond III to Masters, Nov 11 to 26, 2026. It is over 99.8% of
+the merged games, so the served rates are mostly the archive's until a balance-era bump drops it. Details:
 [deployment-topology.md](deployment-topology.md#archive-stats-merge-archive_stats_url).
 
 ## Layers (`backend/bsdraft/`)

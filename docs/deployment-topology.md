@@ -95,8 +95,8 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
 - **Coverage.** Solo-queue Ranked games from Nov 11 to Nov 26, 2026 (era `2026-11-11`),
   effectively Diamond III to Masters. It has four bracket tables: Diamond 208,555 games, Mythic
   7,782,638, Legendary 3,381,182 and Masters 110,255. There is no Pro table (3 games). Its
-  11,482,633 games are about 99.9% of the merged total (against 14,930 live games on
-  2026-12-01), so the served win rates are mostly the archive's. Rotation liveness (the
+  11,482,633 games are over 99.8% of the merged total (against about 20k live games in early
+  December), so the served win rates are mostly the archive's. Rotation liveness (the
   recent-map table) and the free set still come only from the crawler.
 - **Merge.** The file syncs like `STATS_URL`, gunzipped to `data/processed/stats_archive.json`.
   `_build_stats` loads the live stats, then calls `stats_store.merge_stats`, which adds
@@ -116,14 +116,24 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
   has none. Validation runs before the live tables are touched.
   - `/api/health`: `stats_n` is live + archive (the MATCHES counter), `stats_sources` is
     `{live, archive}`, `archive_factor` is the global table's factor (`null` when nothing is
-    merged), and `stats_archive` is `merged`, `missing`, `rejected`, or `""` when unset.
-  - To roll back, remove the env var.
+    merged), `live_ts_max` is the live clock behind that factor (`0` = the live artifact is
+    unstamped, so the factor stays 1.0), and `stats_archive` is `merged`, `missing`,
+    `rejected`, or `""` when unset.
+  - To roll back, set `ARCHIVE_STATS_URL` to `""` in `render.yaml` (or clear it in the Render
+    dashboard) and confirm `/api/health` shows `stats_archive: ""`. Deleting the entry does not
+    unset it: Render keeps env vars that a Blueprint omits.
+- **Balance patches.** The merged stats no longer drift to a new patch on their own: the archive
+  is most of every table. Bumping `data/reference/balance_eras.json` for a reviewed patch drops
+  the archive automatically (stale era → live-only). Until then the board reflects the
+  archive's balance, so bump it promptly.
 - **Live `ts_max`.** It appears in `stats.json.gz` only after the crawler restarts on code that
   serializes it (see "Code changes to artifact builders stay dark" above). Until then every
   factor is 1.0 and the archive keeps its own clock. With stamps, the 2026-12-01 crawl (newest
   game 5.6 days after the archive's) gives 0.831 for the global table and 0.827 to 0.831 per
-  bracket. So until the crawler restarts, the archive weighs about 1.2× what it should against
-  the live games. Rates barely move, because the archive is 99.9% of the games either way.
+  bracket. So until the crawler restarts, the archive weighs `1 / 0.5^(Δ/21 d)` of what it
+  should, where Δ is the gap between the newest live game and the archive's last: 1.2× on
+  Dec 1, growing about 3.4% a day. Rates barely move, because the archive is over 99.8% of the
+  games either way.
 - **Memory.** Measured with tracemalloc on a dense synthetic archive (112 brawlers × 26 maps,
   global + 5 brackets):
 

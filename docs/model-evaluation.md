@@ -25,6 +25,10 @@ June 2026 on ~40k matches, and **August 2026 on ~995k matches** — and the head
 > ~22%). **Context-dependent (per-map/mode) weighting still does not help.** Applied
 > rebalance: `model .20 → .40`, funded by `map .32 → .25`, `synergy .15 → .05` (its
 > conditional coefficient is ~0 in every mode), `counter .23 → .20`.
+>
+> **2026-12-02 (Result 4):** draft-*stage* weighting doesn't help either (tested at board level over
+> all 72 snake orders). What helped was data: merging the 11.5M-game Ranked archive into the stats
+> raised the board-level ranking AUC from .603 to .636.
 
 ## Method (leakage-free by construction)
 
@@ -104,10 +108,11 @@ empirical signal earns; the AUC columns compare **fixed** (shipped weights), **g
 - What varies is still **how much draft matters at all**: Heist (.65) vs Bounty/Knockout
   (~.59). That's a confidence signal, not a reweighting one.
 
-> **Why no draft-phase test?** Completed matches only contain final 3v3 comps — there are no
-> partial-draft labels — so "weight signals differently as picks come in" can't be measured
-> from outcomes. The engine already handles phase structurally: synergy/counter only activate
-> once allies/enemies exist, and the blend renormalizes over the active signals.
+> **Draft-phase weighting — tested 2026-12-02, no gain.** Completed matches carry no pick
+> order, so the phase test is board-level: replay every holdout board over all 72 snake orders
+> and ask whether a blend ranks the *winning* draft's picks higher. Weights fitted per stage
+> (open seats vs the last pick, plus two new safety signals) ranked new games no better than
+> `DEFAULT_WEIGHTS` (ΔAUC −0.0008, 95% [−0.0051, +0.0033]). See Result 4.
 
 ## Result 3 — the applied change: shift weight from the trio to the model
 
@@ -256,6 +261,33 @@ nudge*: it reproducibly discounts throwers and leaves everything else ~unchanged
 discounting is barely learnable from this (mid-ladder) data** — the effect is real only for
 throwers and only weakly; anything stronger or cleaner would need high-rank data (unavailable) or
 a deliberate heuristic, not more model tuning.
+
+## Result 4 — archive-fed stats and draft-stage weights (2026-12-02)
+
+Board-level test on 2,756 crawler lobby-boards played after the published model went live,
+with 1,358 more as a supplemental holdout. The method is pre-registered and the inputs are pinned:
+[`research_notes/Archive-fed signals/`](../research_notes/Archive-fed%20signals/RESULTS.md).
+The score is the AUC of D, the winning team's expected pick percentile minus the losing team's,
+averaged over the 72 snake orders. All arms use the same published model.
+
+| Blend | AUC (primary) |
+|---|---|
+| `DEFAULT_WEIGHTS`, crawler-only stats (8,660 games; production before) | 0.603 |
+| **`DEFAULT_WEIGHTS`, crawler + 11.5M-game archive (shipped)** | **0.636** |
+| Stage weights + exposure/response, same merged stats | 0.635 |
+| Model marginal alone, same merged stats | 0.636 |
+| Popularity (map use-rate) | 0.534 |
+
+- **The data was the lever, not the weights.** The archive merge adds +0.033 [+0.017, +0.049], and
+  +0.047 on the supplemental holdout. Stage-fitted weights add −0.001 over it. The fit leaned on
+  the model more at the last pick (.39 → .57), but that ranks no better on new games.
+- **Among snake seats, suggestions carry the most signal at the last pick.** The gap between
+  winners' and losers' pick percentiles is +5.5 points there, against +4.6 in open seats
+  (+4.9 on blind boards). A top-3 pick wins 8.4 points more often there, against 6.2 in open seats.
+- **On merged stats the blend ≈ the model alone** (Δ < 0.001), continuing Result 1's trend.
+- `exposure` and `response` ship dormant (zero weight, never computed). Turning them on needs a
+  fresh holdout, (c) beating `DEFAULT_WEIGHTS` with a lower bound above zero, and re-centring
+  them first: `response` is a soft minimum and sits below 0.5 for nearly every candidate.
 
 ## Reproduce
 

@@ -6,6 +6,13 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-01
 
+- **Suggestions now draw on 11.5 million Ranked games.** The map, matchup and pairing stats
+  behind every suggestion now include a public archive of games played since the Nov 11 balance
+  patch, on top of the collector's own matches. The archive was compiled from the official API
+  by Eli Fried and is MIT-licensed. The match counter now reads in the millions. On 2,756
+  drafts played after the archive ends, the suggestions ranked the winning team's picks higher
+  than before: 0.636 instead of 0.603, on a scale where 0.5 is chance.
+- The ROLE bar on the top suggestion only appears when role fit actually moves the score.
 - The draft board displays the number of Ranked matches used for its current draft statistics.
 - **Sharper win probabilities.** The draft model now learns from about 11.5 million Ranked games
   since the Nov 11 balance patch (the previous model had about 5,000). On games played after the

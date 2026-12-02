@@ -151,7 +151,9 @@ def _archive_stats(era):
     second copy. ``merge_stats`` only reads it, so one parse serves every re-merge. A rejected
     archive (unreadable, or built for another era) is remembered by its reason alone — keeping its
     tables, or an exception whose traceback still references them, would pin the very memory the
-    rejection should free — and is retried once the file or the era changes."""
+    rejection should free — and is retried once the file or the era changes. A *merge* rejection
+    (``merge_stats`` refusing this archive against the current live tables) keeps the parse
+    (~35 MB) on purpose, so the next live hot-swap can retry the merge without re-reading it."""
     global _archive_cache
     key = (sync.archive_stats_version(), era.id if era else "", era.start_ts if era else 0)
     if _archive_cache is None or _archive_cache[0] != key:
@@ -176,6 +178,14 @@ def _stats_sources() -> dict:
         return {"live": 0, "archive": 0}
     merged = getattr(_engine.stats, "stats_sources", None)
     return dict(merged) if merged else {"live": int(_engine.stats.n), "archive": 0}
+
+
+def _live_ts_max() -> Optional[int]:
+    """Newest live game stamp the archive was discounted against, or None when nothing is merged.
+    0 means the live artifact carries no ``ts_max`` (an exporter older than the merge), so every
+    archive table merges at factor 1.0 and the archive does not age."""
+    info = getattr(_engine.stats, "merge_info", None) if _engine is not None else None
+    return int(info["live_ts_max"]) if info else None
 
 
 def _archive_factor() -> Optional[float]:
@@ -514,6 +524,8 @@ def health():
         "stats_sources": _stats_sources(),
         # Weight of the archive's global table on the live recency clock (null = none merged).
         "archive_factor": _archive_factor(),
+        # Live clock behind archive_factor; 0 = the live artifact is unstamped (factor stays 1.0).
+        "live_ts_max": _live_ts_max(),
         "stats_archive": _archive_status,
         "stats_era": getattr(_engine.stats, "analysis_era_id", "") if _engine else "",
         "stats_start_ts": getattr(_engine.stats, "analysis_start_ts", 0) if _engine else 0,

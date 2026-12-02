@@ -213,3 +213,7 @@ All mtimes predate the fit start (03:22:25Z), and the fit-recorded hashes match,
 - **Weakly identified weights.** The all-snake-boards sensitivity fit gives materially different weights: counter 0, OPEN exposure 0.27, LAST model 0.86.
 
 **Serving, after scoring.** Response is biased below 0.5 because R(c) is a soft-minimum. Exposure leans the same way. Both will be re-centred per pick state (signal − state median + 0.5) so the SAFE/ANS chips and the displayed percentages read correctly. Every candidate in a state shares the same active signals, so a per-state constant shift leaves every rank, and therefore every percentile and D, unchanged. A replay check on test states will confirm this before anything ships. The unbounded draftability cache gets an LRU bound. Neither change runs unless stage weights are nonzero.
+
+## Outcome (scored 2026-12-02)
+
+The archive merge passed. The stage weights failed (c−b −0.0008 [−0.0051, +0.0033]), so they stay off. Full numbers are in [RESULTS.md](RESULTS.md).

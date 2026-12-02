@@ -48,7 +48,8 @@ class Settings(BaseSettings):
     # home by scripts/export_archive_stats.py from the 11.5M-game archive). When set, the API
     # MERGES it into the live stats above at load and on every hot-swap, discounted to the live
     # recency clock (stats_store.merge_stats). A missing, stale-era or invalid archive logs a
-    # warning and serves live-only. Unset = live-only (the rollback switch).
+    # warning and serves live-only. Empty = live-only: the rollback switch is value "" in
+    # render.yaml (deleting the entry leaves Render's stored value in place).
     archive_stats_url: str = ""
     # URL of the published player-rank index (rank_index.npz Release asset; the legacy
     # rank_index.json.gz also loads — the loader dispatches on content). When set, the API only

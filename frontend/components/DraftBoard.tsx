@@ -143,8 +143,6 @@ function swingLabel(v: number): string {
   return `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}`;
 }
 const SWING_HINT = "projected gain in your win probability if this brawler is banned, given the bans already placed and who picks first";
-// A role value this close to even prints as a flat "50" and can't reorder anything.
-const ROLE_FLAT = 0.005;
 // Meters on THE CALL: room for every blend signal (MAP SYN CTR ROLE MDL SAFE ANS); the
 // display-only personal reads (MST, YOU) fill whatever is left.
 const CALL_METERS = 7;
@@ -156,7 +154,8 @@ function pickSignals(r: PickRec): { k: string; v: number }[] {
   // ROLE is the confidence-scaled value the blend actually used (breakdown.role), not the raw class
   // prior in `role_fit`. On a well-sampled map it sits at even for every candidate, so it hides.
   const role = r.breakdown?.role;
-  if (role != null && Math.abs(role - 0.5) >= ROLE_FLAT) s.push({ k: "ROLE", v: role });
+  // Hidden exactly when it would print a flat "50": at even it can't reorder anything.
+  if (role != null && two(role) !== 50) s.push({ k: "ROLE", v: role });
   if (r.win_prob != null) s.push({ k: "MDL", v: r.win_prob });
   // Stage-aware safety signals: null outside the snake seats where they apply.
   if (r.exposure != null) s.push({ k: "SAFE", v: r.exposure });
