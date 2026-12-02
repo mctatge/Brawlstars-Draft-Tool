@@ -36,10 +36,13 @@ def test_roundtrip_is_lossless(tmp_path):
     stats = DraftStats(matches=[
         _match([1, 2, 3], [4, 5, 6]),
         _match([1, 2, 4], [3, 5, 6], a_won=False),
-    ], halflife_days=0)  # no decay -> exact float comparison is safe
+    ], halflife_days=0, analysis_start_ts=1_600_000_000,
+                         analysis_era_id="test-era")  # no decay -> exact float comparison is safe
     path = save_stats(stats, {}, tmp_path / "stats.json.gz")
     loaded, brackets = load_stats(path)
     assert loaded.n == stats.n
+    assert loaded.analysis_start_ts == stats.analysis_start_ts
+    assert loaded.analysis_era_id == stats.analysis_era_id
     assert _tables(loaded) == _tables(stats)
     assert brackets == {}
 

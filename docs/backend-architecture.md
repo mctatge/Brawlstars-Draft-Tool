@@ -9,7 +9,9 @@ cross-cutting design decisions you must not break when editing backend code.
 the player-centric official API: it seeds top players, harvests all 6 tags from each ranked
 match, and dedupes by a stable match key (`battleTime` + sorted tags) into `data/raw/`.
 `data/dataset.py` builds training rows; `models/winprob.py` trains the embedding net; the
-engine fuses the model with empirical stats. The deployed API loads those stats from the
+engine fuses the model with empirical stats. Live stats and training use the reviewed
+active-balance cutoff in `data/reference/balance_eras.json`; the raw match archive remains
+available to the separate drift/research paths. The deployed API loads those stats from the
 current-era artifact the crawler publishes hourly (`stats.json.gz`); without it, the API
 rebuilds them from the matches at startup. Either way it then merges in the one-off
 Ranked-archive stats (`stats_archive.json.gz`), each table discounted to its live counterpart's

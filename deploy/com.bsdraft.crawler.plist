@@ -23,7 +23,7 @@
     <string>--loop</string>
     <string>3600</string>
     <string>--target</string>
-    <string>800</string>
+    <string>5000</string>
     <string>--publish</string>
     <string>--itemstats</string>
     <string>--dispatch-retrain-on-shift</string>

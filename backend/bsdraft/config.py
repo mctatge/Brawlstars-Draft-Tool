@@ -85,8 +85,8 @@ class Settings(BaseSettings):
     stats_halflife_days: float = 21.0  # recency half-life (days) for empirical stats; <=0 disables decay
     # Cap the fallback empirical-stats build to the most recent N matches within the current
     # balance era (0 = all current-era matches). Bounds peak RAM on small hosts. The home
-    # artifact builder uses the full active era; --all-eras is an explicit research/backtest
-    # override in the exporter.
+    # artifact builder is already streaming and uses the full active era; --all-eras is an
+    # explicit research/backtest override in the exporter.
     stats_max_matches: int = 60000
     # The frontend re-polls the roster so a long session picks up newly unlocked/upgraded
     # brawlers. Serve a cached roster for this many seconds so that polling (and multiple

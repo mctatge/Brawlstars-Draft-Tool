@@ -145,7 +145,11 @@ w_i = 2^{-(t_{\max} - t_i)/\tau},
 $$
 
 with a configurable half-life $\tau$ (default $\approx 30$ days, so a game from a month ago carries
-about half the weight of a fresh one; the weights are normalized to mean $1$).
+about half the weight of a fresh one; the weights are normalized to mean $1$). The default training
+set is the active balance era listed in `data/reference/balance_eras.json`, so recency weighting
+handles gradual drift *within* the era rather than asking a nerfed former meta to serve as a direct
+prior. The raw archive is retained for drift analysis; `train.py --all-eras` is an explicit
+research/backtest override.
 
 - **Masked drafts.** Each epoch, every match is re-masked: with probability `--p-full` it keeps
   its full 3v3; otherwise a draft state $(k_A, k_B)$ of known picks is drawn uniformly from the
@@ -156,6 +160,9 @@ about half the weight of a fresh one; the weights are normalized to mean $1$).
 - **Recency weighting** uses the same exponential time-decay as the empirical stats table, so the
   model and the stats both lean on recent matches; pass a non-positive half-life to disable it
   (uniform weights) for backtests.
+- **Balance-era cutoff:** live training excludes matches before the reviewed current-era boundary;
+  this matters especially for thin map cells where a formerly dominant brawler could otherwise
+  carry stale post-nerf evidence forward. Historical rows are preserved, not discarded.
 - **Split:** random 85/15 train/val (seeded). Optimizer AdamW, weight decay 1e-4, early
   stopping on a fixed masked copy of the val split (same mixture as training, so full-comp
   regressions still move it); headline metrics are reported unmasked for comparability.

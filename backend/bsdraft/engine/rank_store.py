@@ -4,8 +4,8 @@ Lets the deployed API **load** a precomputed ``tag -> Ranked-tier`` index instea
 **building** it in memory from the full match dataset. The built form is a Python dict with one
 entry per crawled tag — at 1.3M tags that's ~200 MB resident and ~45 s to build, scanning the
 whole ``matches.jsonl``; it grows with the crawl and was threatening Render's 512 MB free tier
-(see ``docs`` / the OOM history). The home machine (with RAM to spare) builds the full index and
-publishes ``rank_index.json.gz``; the API syncs it and loads it into a compact NumPy-backed
+(see ``docs`` / the OOM history). The collector now builds on disk and streams both containers
+with :func:`save_rank_index_rows`; the API syncs one and loads it into a compact NumPy-backed
 lookup (~20 MB), with the match data never resident for this. Mirrors the stats/model
 publish-load split (:mod:`bsdraft.engine.stats_store`, ``winprob.npz``).
 
@@ -40,8 +40,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import zipfile
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Iterable, Optional, Tuple
 
 import numpy as np
 
@@ -207,6 +208,77 @@ def save_rank_index(idx: Dict[str, Tuple[int, int]], path) -> Path:
     else:
         path.write_bytes(data)
     return path
+
+
+def save_rank_index_rows(rows: Callable[[], Iterable[tuple]], count: int, path,
+                         *, tag_width: int) -> Path:
+    """Write an already-sorted, replayable row stream without materializing the index.
+
+    ``rows`` yields (tag, tier), with raw strings in Python lexical order for JSON and ASCII
+    bytes in stable encoded order for NPZ. The disk-backed builder supplies those two orders.
+    Each NPZ member is a standard .npy array written in 16k-row chunks; loaders see exactly the
+    same format as ``savez_compressed``. JSON's parallel arrays require two streaming passes.
+    A failed write leaves the previous artifact intact.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+
+    def values(column):
+        seen = 0
+        for tag, tier in rows():
+            if not 1 <= tier <= 22:
+                raise ValueError(f"tier out of the 1-22 Ranked range (saw {tier})")
+            seen += 1
+            yield tag if column == 0 else tier
+        if seen != count:
+            raise ValueError(f"rank stream changed size: expected {count}, saw {seen}")
+
+    try:
+        if path.suffix == ".npz":
+            if tag_width > _MAX_TAG_BYTES:
+                raise ValueError(f"tag of {tag_width} bytes exceeds the {_MAX_TAG_BYTES}-byte publish bound")
+            with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED,
+                                 compresslevel=6) as archive:
+                with archive.open("version.npy", "w", force_zip64=True) as member:
+                    np.save(member, np.array(NPZ_FORMAT_VERSION, dtype=np.int32), allow_pickle=False)
+                for name, dtype, column in (("tags", np.dtype(f"S{tag_width}"), 0),
+                                            ("tiers", np.dtype(np.uint8), 1)):
+                    with archive.open(name + ".npy", "w", force_zip64=True) as member:
+                        np.lib.format.write_array_header_1_0(member, {
+                            "descr": dtype.str, "fortran_order": False, "shape": (count,),
+                        })
+                        block = np.empty(16384, dtype=dtype)
+                        used = 0
+                        for value in values(column):
+                            if column == 0 and len(value) > tag_width:
+                                raise ValueError("rank tag exceeds declared width")
+                            block[used] = value
+                            used += 1
+                            if used == len(block):
+                                member.write(block.tobytes())
+                                used = 0
+                        if used:
+                            member.write(block[:used].tobytes())
+        else:
+            stream = (gzip.open(tmp, "wt", encoding="utf-8", compresslevel=6)
+                      if path.suffix == ".gz" else open(tmp, "w", encoding="utf-8"))
+            with stream as fh:
+                fh.write('{"version":' + str(FORMAT_VERSION) + ',"tags":[')
+                for column in (0, 1):
+                    if column:
+                        fh.write('],"tiers":[')
+                    first = True
+                    for value in values(column):
+                        if not first:
+                            fh.write(",")
+                        fh.write(json.dumps(value, separators=(",", ":")))
+                        first = False
+                fh.write("]}")
+        tmp.replace(path)
+        return path
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 # How many bytes of the tags array to decode at a time. The chunk is the only part of the index

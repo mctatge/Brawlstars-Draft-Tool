@@ -5,10 +5,10 @@
     PYTHONPATH=backend python backend/scripts/collect.py --target 500 --countries global,US
 
     # home daemon for the live site: crawl a batch, publish, sleep, repeat:
-    PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 800 --publish
+    PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 5000 --publish
 
     # …and dispatch the heavy retrain to GitHub Actions whenever the meta shifts:
-    PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 800 --publish --dispatch-retrain-on-shift
+    PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 5000 --publish --dispatch-retrain-on-shift
 
 Resumable: re-running continues from the existing matches/visited state in data/raw/. Pass
 --publish to upload matches.jsonl.gz to a GitHub Release (see collect/publish.py) so the
@@ -45,18 +45,24 @@ PROFILES_PATH = RAW_DIR / "profiles.jsonl"
 async def _run(target: int, countries: list, revisit_after: float) -> int:
     async with BrawlStarsClient() as client:
         crawler = Crawler(client, revisit_after=revisit_after)
-        seeds = [settings.player_tag] if settings.player_tag else []
-        backlog = len(crawler.frontier)  # players recovered from prior state, before seeding
-        await crawler.seed(countries, seed_tags=seeds)
-        queued = len(crawler.frontier)
-        print(f"Resuming: {len(crawler.seen_matches)} matches, "
-              f"{len(crawler.visited)} players scanned.")
-        print(f"Queued {queued} players to scan ({backlog} recovered backlog + "
-              f"{queued - backlog} new from rankings ({', '.join(countries)})).")
-        new = await crawler.run(target_matches=target)
-        print(f"\nDone. +{new} new matches  ->  {MATCHES_PATH}")
-        print(f"Total unique matches: {len(crawler.seen_matches)}")
-        return new
+        try:
+            seeds = [settings.player_tag] if settings.player_tag else []
+            backlog = len(crawler.frontier)  # players recovered from prior state, before seeding
+            await crawler.seed(countries, seed_tags=seeds)
+            queued = len(crawler.frontier)
+            print(f"Resuming: {len(crawler.seen_matches)} matches, "
+                  f"{len(crawler.visited)} players scanned.")
+            print(f"Queued {queued} players to scan ({backlog} recovered backlog + "
+                  f"{queued - backlog} new from rankings ({', '.join(countries)})).")
+            new = await crawler.run(target_matches=target)
+            print(f"\nDone. +{new} new matches  ->  {MATCHES_PATH}")
+            if new:
+                print(f"Fresh: {crawler.last_run_fresh} of {new} "
+                      f"({crawler.last_run_fresh / new:.0%}) played in the last 24h.")
+            print(f"Total unique matches: {len(crawler.seen_matches)}")
+            return new
+        finally:
+            crawler.close()
 
 
 async def _collect_profiles(limit: int, recent_days: float, revisit_days: float) -> int:
@@ -126,11 +132,13 @@ def _publish_stats() -> None:
         from bsdraft.engine.stats import build_bracketed
         from bsdraft.engine.stats_store import save_stats
         era = current_balance_era()
+        print(f"Building stats for balance era {era.id if era else 'all eras'}...", flush=True)
         g, br = build_bracketed(
             halflife_days=settings.stats_halflife_days,
             analysis_start_ts=era.start_ts if era else 0,
             analysis_era_id=era.id if era else "",
         )
+        print(f"Built current-era stats: {g.n:,} matches, {len(br)} brackets.", flush=True)
         save_stats(g, br, publisher.STATS_PATH)
         publisher.publish_stats()
     except Exception as e:  # noqa: BLE001 — a stats hiccup shouldn't kill a long crawl loop
@@ -146,14 +154,13 @@ def _publish_rank_index() -> None:
     being refreshed so that reverting RANK_INDEX_URL lands on a *current* artifact instead of a
     frozen one. The expensive part — the full matches.jsonl scan — runs once and feeds both.
 
-    Each upload is independent: a hiccup writing the new asset must not stop the legacy one the
+    Each upload is independent: a hiccup uploading the new asset must not stop the legacy one the
     deployed API may still be reading, and vice versa. Best-effort — never kills the crawl loop."""
     try:
-        from bsdraft.engine.playerrank import build_rank_index
-        from bsdraft.engine.rank_store import save_rank_index
-        idx = build_rank_index()
-        save_rank_index(idx, publisher.RANK_INDEX_PATH)
-        save_rank_index(idx, publisher.RANK_INDEX_NPZ_PATH)
+        from bsdraft.engine.playerrank import export_rank_indexes
+        print("Building rank indexes with a temporary disk index...", flush=True)
+        count = export_rank_indexes((publisher.RANK_INDEX_PATH, publisher.RANK_INDEX_NPZ_PATH))
+        print(f"Built rank indexes: {count:,} players.", flush=True)
     except Exception as e:  # noqa: BLE001 — a rank-index hiccup shouldn't kill a long crawl loop
         print(f"rank index build failed: {e}")
         return
@@ -492,6 +499,8 @@ async def _loop(target: int, countries: list, interval: int, do_publish: bool,
 
 
 def main() -> None:
+    # launchd redirects stdout to a file; make phase/idle messages visible immediately.
+    sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser(description="Crawl ranked Brawl Stars matches.")
     ap.add_argument("--target", type=int, default=2000, help="number of NEW matches to collect per run")
     ap.add_argument("--countries", default=None,

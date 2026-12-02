@@ -1,0 +1,5231 @@
+{
+  "artifact_sha256": {
+    "stats": "f274f56dd6d51f60d339ddd3e249b8de86e85ed23b993d614f2bf98f8eb914e1",
+    "model": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755"
+  },
+  "stats_n": 9947,
+  "checkpoint_training_matches": 4968,
+  "summary": {
+    "all": {
+      "decisions": 72,
+      "ranked": 72,
+      "exact": 72,
+      "definitely_top_12": 13,
+      "possibly_top_12": 13
+    },
+    "new": {
+      "decisions": 62,
+      "ranked": 62,
+      "exact": 62,
+      "definitely_top_12": 12,
+      "possibly_top_12": 12
+    }
+  },
+  "drage_seats": [
+    {
+      "video": "pvSyTXnkgNU",
+      "date": "2026-11-11",
+      "source": "patch_boundary",
+      "map": "Bridge Too Far",
+      "lock": "Pierce",
+      "time": 108,
+      "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=108s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000072,
+        "mode": "Heist",
+        "our_team": [
+          16000078,
+          16000079
+        ],
+        "their_team": [
+          16000027,
+          16000001
+        ],
+        "bans": [
+          16000040,
+          16000107,
+          16000003,
+          16000077,
+          16000039,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Eve",
+        "Tara",
+        "Nita"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 4.979,
+      "top_pick_map_effective_games_pooled": 41.098,
+      "rank_range": [
+        84,
+        84
+      ],
+      "score": 51.0667,
+      "signals": {
+        "map": 0.399,
+        "role": 0.529,
+        "synergy": 0.476,
+        "counter": 0.491,
+        "model": 0.59
+      },
+      "pick_map_effective_games_in_table": 14.938,
+      "pick_map_effective_games_pooled": 109.364
+    },
+    {
+      "video": "pvSyTXnkgNU",
+      "date": "2026-11-11",
+      "source": "patch_boundary",
+      "map": "Open Business",
+      "lock": "Berry",
+      "time": 669,
+      "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=669s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000292,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000063,
+          16000078
+        ],
+        "their_team": [
+          16000035,
+          16000102,
+          16000045
+        ],
+        "bans": [
+          16000110,
+          16000041,
+          16000040,
+          16000011,
+          16000031,
+          16000107
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Barley",
+        "Bibi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 9.942,
+      "top_pick_map_effective_games_pooled": 37.416,
+      "rank_range": [
+        40,
+        40
+      ],
+      "score": 53.265,
+      "signals": {
+        "map": 0.468,
+        "role": 0.603,
+        "synergy": 0.462,
+        "counter": 0.546,
+        "model": 0.558
+      },
+      "pick_map_effective_games_in_table": 18.818,
+      "pick_map_effective_games_pooled": 46.999
+    },
+    {
+      "video": "pvSyTXnkgNU",
+      "date": "2026-11-11",
+      "source": "patch_boundary",
+      "map": "Undermine",
+      "lock": "Amber",
+      "time": 952,
+      "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=952s",
+      "outcome": "win",
+      "slot": 1,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [],
+        "their_team": [],
+        "bans": [
+          16000047,
+          16000041,
+          16000110,
+          16000063,
+          16000096
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 100,
+      "top_with_known_bans": [
+        "Bolt",
+        "Chuck",
+        "Tara"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 2.955,
+      "rank_range": [
+        46,
+        46
+      ],
+      "score": 51.2486,
+      "signals": {
+        "map": 0.467,
+        "role": 0.644,
+        "model": 0.508
+      },
+      "pick_map_effective_games_in_table": 21.648,
+      "pick_map_effective_games_pooled": 141.703
+    },
+    {
+      "video": "pvSyTXnkgNU",
+      "date": "2026-11-11",
+      "source": "patch_boundary",
+      "map": "Sneaky Fields",
+      "lock": "Surge",
+      "time": 1446,
+      "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1446s",
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000050,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000110
+        ],
+        "their_team": [
+          16000005,
+          16000043
+        ],
+        "bans": [
+          16000004,
+          16000086,
+          16000041,
+          16000040,
+          16000035
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Melodie",
+        "Gigi",
+        "Mico"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 6.091,
+      "top_pick_map_effective_games_pooled": 19.044,
+      "rank_range": [
+        51,
+        51
+      ],
+      "score": 47.1539,
+      "signals": {
+        "map": 0.42,
+        "role": 0.48,
+        "synergy": 0.425,
+        "counter": 0.481,
+        "model": 0.503
+      },
+      "pick_map_effective_games_in_table": 29.842,
+      "pick_map_effective_games_pooled": 180.741
+    },
+    {
+      "video": "lY_FNDwO7a0",
+      "date": "2026-11-12",
+      "source": "patch_boundary",
+      "map": "Open Business",
+      "lock": "Bea",
+      "time": 139,
+      "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=139s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000292,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000078,
+          16000091
+        ],
+        "their_team": [
+          16000063,
+          16000045,
+          16000050
+        ],
+        "bans": [
+          16000041,
+          16000086,
+          16000065,
+          16000110,
+          16000040,
+          16000030
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "El Primo",
+        "Chuck",
+        "Sirius"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 2.914,
+      "top_pick_map_effective_games_pooled": 7.683,
+      "rank_range": [
+        52,
+        52
+      ],
+      "score": 49.0326,
+      "signals": {
+        "map": 0.478,
+        "role": 0.5,
+        "synergy": 0.56,
+        "counter": 0.513,
+        "model": 0.475
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 6.631
+    },
+    {
+      "video": "lY_FNDwO7a0",
+      "date": "2026-11-12",
+      "source": "patch_boundary",
+      "map": "Sneaky Fields",
+      "lock": "Ash",
+      "time": 611,
+      "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=611s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000050,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000084,
+          16000005
+        ],
+        "their_team": [
+          16000110,
+          16000089,
+          16000095
+        ],
+        "bans": [
+          16000041,
+          16000004,
+          16000040,
+          16000047,
+          16000098
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Starr Nova",
+        "Ollie",
+        "El Primo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.996,
+      "top_pick_map_effective_games_pooled": 1.996,
+      "rank_range": [
+        5,
+        5
+      ],
+      "score": 58.8926,
+      "signals": {
+        "map": 0.609,
+        "role": 0.697,
+        "synergy": 0.525,
+        "counter": 0.537,
+        "model": 0.584
+      },
+      "pick_map_effective_games_in_table": 20.687,
+      "pick_map_effective_games_pooled": 20.687
+    },
+    {
+      "video": "lY_FNDwO7a0",
+      "date": "2026-11-12",
+      "source": "patch_boundary",
+      "map": "Out in the Open",
+      "lock": "Bolt",
+      "time": 839,
+      "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=839s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000015,
+          16000110
+        ],
+        "their_team": [
+          16000042,
+          16000103
+        ],
+        "bans": [
+          16000065,
+          16000078,
+          16000047,
+          16000031,
+          16000003
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Angelo",
+        "Bo",
+        "Emz"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 186.778,
+      "top_pick_map_effective_games_pooled": 186.778,
+      "rank_range": [
+        9,
+        9
+      ],
+      "score": 56.2228,
+      "signals": {
+        "map": 0.535,
+        "role": 0.5,
+        "synergy": 0.511,
+        "counter": 0.53,
+        "model": 0.617
+      },
+      "pick_map_effective_games_in_table": 7.907,
+      "pick_map_effective_games_pooled": 7.907
+    },
+    {
+      "video": "lY_FNDwO7a0",
+      "date": "2026-11-12",
+      "source": "patch_boundary",
+      "map": "Sneaky Fields",
+      "lock": "Spike",
+      "time": 1577,
+      "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=1577s",
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000050,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000047,
+          16000084
+        ],
+        "their_team": [
+          16000004,
+          16000107,
+          16000038
+        ],
+        "bans": [
+          16000035,
+          16000041,
+          16000040,
+          16000102,
+          16000110,
+          16000095
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Melodie",
+        "Starr Nova",
+        "Bibi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 6.091,
+      "top_pick_map_effective_games_pooled": 19.044,
+      "rank_range": [
+        22,
+        22
+      ],
+      "score": 46.5402,
+      "signals": {
+        "map": 0.551,
+        "role": 0.482,
+        "synergy": 0.578,
+        "counter": 0.48,
+        "model": 0.386
+      },
+      "pick_map_effective_games_in_table": 35.737,
+      "pick_map_effective_games_pooled": 133.471
+    },
+    {
+      "video": "pcditftxwfo",
+      "date": "2026-11-13",
+      "source": "patch_early",
+      "map": "Dueling Beetles",
+      "lock": "Vince",
+      "time": 18,
+      "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=18s",
+      "outcome": "loss",
+      "slot": 1,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000306,
+        "mode": "Hot Zone",
+        "our_team": [],
+        "their_team": [],
+        "bans": [
+          16000043,
+          16000040,
+          16000064,
+          16000031,
+          16000041
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 100,
+      "top_with_known_bans": [
+        "Chuck",
+        "El Primo",
+        "Bo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.996,
+      "top_pick_map_effective_games_pooled": 20.534,
+      "rank_range": [
+        58,
+        58
+      ],
+      "score": 49.3769,
+      "signals": {
+        "map": 0.466,
+        "role": 0.587,
+        "model": 0.488
+      },
+      "pick_map_effective_games_in_table": 2.986,
+      "pick_map_effective_games_pooled": 47.453
+    },
+    {
+      "video": "pcditftxwfo",
+      "date": "2026-11-13",
+      "source": "patch_early",
+      "map": "Dry Season",
+      "lock": "Squeak",
+      "time": 455,
+      "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=455s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [
+          16000061
+        ],
+        "their_team": [
+          16000103
+        ],
+        "bans": [
+          16000065,
+          16000110,
+          16000031,
+          16000003,
+          16000078,
+          16000094
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Sprout",
+        "Janet",
+        "Edgar"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.999,
+      "top_pick_map_effective_games_pooled": 25.743,
+      "rank_range": [
+        72,
+        72
+      ],
+      "score": 50.2637,
+      "signals": {
+        "map": 0.438,
+        "role": 0.743,
+        "synergy": 0.536,
+        "counter": 0.395,
+        "model": 0.533
+      },
+      "pick_map_effective_games_in_table": 4.707,
+      "pick_map_effective_games_pooled": 50.629
+    },
+    {
+      "video": "pcditftxwfo",
+      "date": "2026-11-13",
+      "source": "patch_early",
+      "map": "Open Business",
+      "lock": "Barley",
+      "time": 908,
+      "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=908s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000292,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000078,
+          16000110
+        ],
+        "their_team": [
+          16000031,
+          16000082,
+          16000030
+        ],
+        "bans": [
+          16000041,
+          16000035,
+          16000040,
+          16000064,
+          16000047,
+          16000025
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bo",
+        "Surge"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 9.942,
+      "top_pick_map_effective_games_pooled": 37.416,
+      "rank_range": [
+        13,
+        13
+      ],
+      "score": 56.7658,
+      "signals": {
+        "map": 0.608,
+        "role": 0.603,
+        "synergy": 0.554,
+        "counter": 0.637,
+        "model": 0.5
+      },
+      "pick_map_effective_games_in_table": 18.758,
+      "pick_map_effective_games_pooled": 50.312
+    },
+    {
+      "video": "pcditftxwfo",
+      "date": "2026-11-13",
+      "source": "patch_early",
+      "map": "Out in the Open",
+      "lock": "Melodie",
+      "time": 1295,
+      "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=1295s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000003,
+          16000036
+        ],
+        "their_team": [
+          16000015,
+          16000079
+        ],
+        "bans": [
+          16000110,
+          16000047,
+          16000103,
+          16000069,
+          16000013,
+          16000031
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Max",
+        "Chuck",
+        "Darryl"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 14.804,
+      "top_pick_map_effective_games_pooled": 84.309,
+      "rank_range": [
+        12,
+        12
+      ],
+      "score": 51.498,
+      "signals": {
+        "map": 0.48,
+        "role": 0.5,
+        "synergy": 0.56,
+        "counter": 0.477,
+        "model": 0.554
+      },
+      "pick_map_effective_games_in_table": 4.854,
+      "pick_map_effective_games_pooled": 23.678
+    },
+    {
+      "video": "cIbixaeOyxo",
+      "date": "2026-11-14",
+      "source": "patch_early",
+      "map": "Center Stage",
+      "lock": "Spike",
+      "time": 104,
+      "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=104s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000132,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000040,
+          16000047
+        ],
+        "their_team": [
+          16000004,
+          16000063
+        ],
+        "bans": [
+          16000031,
+          16000110,
+          16000030,
+          16000035
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "El Primo",
+        "Starr Nova",
+        "Bolt"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.988,
+      "top_pick_map_effective_games_pooled": 36.016,
+      "rank_range": [
+        47,
+        47
+      ],
+      "score": 49.5263,
+      "signals": {
+        "map": 0.512,
+        "role": 0.543,
+        "synergy": 0.525,
+        "counter": 0.473,
+        "model": 0.48
+      },
+      "pick_map_effective_games_in_table": 26.636,
+      "pick_map_effective_games_pooled": 168.511
+    },
+    {
+      "video": "cIbixaeOyxo",
+      "date": "2026-11-14",
+      "source": "patch_early",
+      "map": "New Horizons",
+      "lock": "Brock",
+      "time": 565,
+      "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=565s",
+      "outcome": "win",
+      "slot": 1,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000703,
+        "mode": "Knockout",
+        "our_team": [],
+        "their_team": [],
+        "bans": [
+          16000103,
+          16000079,
+          16000078,
+          16000000,
+          16000031,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "Bea",
+        "Bonnie",
+        "Sprout"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 5.96,
+      "rank_range": [
+        4,
+        4
+      ],
+      "score": 56.9728,
+      "signals": {
+        "map": 0.611,
+        "role": 0.646,
+        "model": 0.525
+      },
+      "pick_map_effective_games_in_table": 34.806,
+      "pick_map_effective_games_pooled": 178.567
+    },
+    {
+      "video": "cIbixaeOyxo",
+      "date": "2026-11-14",
+      "source": "patch_early",
+      "map": "Out in the Open",
+      "lock": "Squeak",
+      "time": 1049,
+      "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1049s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000079
+        ],
+        "their_team": [
+          16000041
+        ],
+        "bans": [
+          16000103,
+          16000003,
+          16000110,
+          16000031,
+          16000078
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bonnie",
+        "Bolt"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        5,
+        5
+      ],
+      "score": 60.4346,
+      "signals": {
+        "map": 0.673,
+        "role": 0.773,
+        "synergy": 0.521,
+        "counter": 0.429,
+        "model": 0.618
+      },
+      "pick_map_effective_games_in_table": 1.999,
+      "pick_map_effective_games_pooled": 73.348
+    },
+    {
+      "video": "cIbixaeOyxo",
+      "date": "2026-11-14",
+      "source": "patch_early",
+      "map": "Bridge Too Far",
+      "lock": "Pierce",
+      "time": 1559,
+      "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1559s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000072,
+        "mode": "Heist",
+        "our_team": [
+          16000106,
+          16000079
+        ],
+        "their_team": [
+          16000041,
+          16000039
+        ],
+        "bans": [
+          16000035,
+          16000107,
+          16000078,
+          16000001,
+          16000110,
+          16000027
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Bonnie",
+        "Carl",
+        "Eve"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 4.982,
+      "top_pick_map_effective_games_pooled": 15.815,
+      "rank_range": [
+        90,
+        90
+      ],
+      "score": 48.4857,
+      "signals": {
+        "map": 0.399,
+        "role": 0.529,
+        "synergy": 0.464,
+        "counter": 0.488,
+        "model": 0.529
+      },
+      "pick_map_effective_games_in_table": 14.938,
+      "pick_map_effective_games_pooled": 109.364
+    },
+    {
+      "video": "GY1G5WpQyo0",
+      "date": "2026-11-15",
+      "source": "patch_early",
+      "map": "Undermine",
+      "lock": "Mr. P",
+      "time": 105,
+      "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=105s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000005,
+          16000032
+        ],
+        "their_team": [
+          16000041,
+          16000084,
+          16000063
+        ],
+        "bans": [
+          16000004,
+          16000110,
+          16000040,
+          16000078,
+          16000049,
+          16000095
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bolt",
+        "Bo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        10,
+        10
+      ],
+      "score": 57.5762,
+      "signals": {
+        "map": 0.484,
+        "role": 0.708,
+        "synergy": 0.542,
+        "counter": 0.473,
+        "model": 0.656
+      },
+      "pick_map_effective_games_in_table": 8.898,
+      "pick_map_effective_games_pooled": 65.11
+    },
+    {
+      "video": "GY1G5WpQyo0",
+      "date": "2026-11-15",
+      "source": "patch_early",
+      "map": "Hard Rock Mine",
+      "lock": "Mortis",
+      "time": 499,
+      "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=499s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000007,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000110,
+          16000063
+        ],
+        "their_team": [
+          16000040,
+          16000045
+        ],
+        "bans": [
+          16000102,
+          16000004,
+          16000043,
+          16000005,
+          16000041
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Chuck",
+        "Emz",
+        "El Primo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.906,
+      "rank_range": [
+        37,
+        37
+      ],
+      "score": 49.654,
+      "signals": {
+        "map": 0.523,
+        "role": 0.5,
+        "synergy": 0.501,
+        "counter": 0.554,
+        "model": 0.45
+      },
+      "pick_map_effective_games_in_table": 12.025,
+      "pick_map_effective_games_pooled": 97.109
+    },
+    {
+      "video": "GY1G5WpQyo0",
+      "date": "2026-11-15",
+      "source": "patch_early",
+      "map": "Goldarm Gulch",
+      "lock": "Lou",
+      "time": 974,
+      "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=974s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000367,
+        "mode": "Knockout",
+        "our_team": [
+          16000003,
+          16000043
+        ],
+        "their_team": [
+          16000031,
+          16000064
+        ],
+        "bans": [
+          16000004,
+          16000103,
+          16000047,
+          16000110,
+          16000091
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Angelo",
+        "Emz",
+        "Gene"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        40,
+        40
+      ],
+      "score": 55.3581,
+      "signals": {
+        "map": 0.5,
+        "role": 0.8,
+        "synergy": 0.453,
+        "counter": 0.424,
+        "model": 0.603
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 0.0
+    },
+    {
+      "video": "GY1G5WpQyo0",
+      "date": "2026-11-15",
+      "source": "patch_early",
+      "map": "Hideout",
+      "lock": "Mina",
+      "time": 1343,
+      "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=1343s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000022,
+        "mode": "Bounty",
+        "our_team": [
+          16000015
+        ],
+        "their_team": [
+          16000003
+        ],
+        "bans": [
+          16000031,
+          16000078,
+          16000110,
+          16000037,
+          16000103
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "8-Bit",
+        "Chuck",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.894,
+      "rank_range": [
+        14,
+        14
+      ],
+      "score": 53.6104,
+      "signals": {
+        "map": 0.586,
+        "role": 0.5,
+        "synergy": 0.535,
+        "counter": 0.567,
+        "model": 0.499
+      },
+      "pick_map_effective_games_in_table": 30.447,
+      "pick_map_effective_games_pooled": 119.635
+    },
+    {
+      "video": "KxbQWH1IUFg",
+      "date": "2026-11-16",
+      "source": "patch_early",
+      "map": "Flowing Springs",
+      "lock": "Tick",
+      "time": 72,
+      "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=72s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000502,
+        "mode": "Knockout",
+        "our_team": [
+          16000003,
+          16000079
+        ],
+        "their_team": [
+          16000061,
+          16000031,
+          16000015
+        ],
+        "bans": [
+          16000110,
+          16000078,
+          16000047,
+          16000103,
+          16000095,
+          16000065
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Sprout",
+        "Mina",
+        "Janet"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        35,
+        35
+      ],
+      "score": 55.1315,
+      "signals": {
+        "map": 0.5,
+        "role": 0.6,
+        "synergy": 0.532,
+        "counter": 0.468,
+        "model": 0.615
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 0.0
+    },
+    {
+      "video": "KxbQWH1IUFg",
+      "date": "2026-11-16",
+      "source": "patch_early",
+      "map": "Bridge Too Far",
+      "lock": "Colette",
+      "time": 413,
+      "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=413s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000072,
+        "mode": "Heist",
+        "our_team": [
+          16000001,
+          16000099
+        ],
+        "their_team": [
+          16000107,
+          16000027
+        ],
+        "bans": [
+          16000079,
+          16000003,
+          16000078,
+          16000015
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bolt",
+        "Leon"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 59.26,
+      "top_pick_map_effective_games_pooled": 59.26,
+      "rank_range": [
+        75,
+        75
+      ],
+      "score": 35.8972,
+      "signals": {
+        "map": 0.48,
+        "role": 0.525,
+        "synergy": 0.455,
+        "counter": 0.42,
+        "model": 0.199
+      },
+      "pick_map_effective_games_in_table": 180.265,
+      "pick_map_effective_games_pooled": 180.265
+    },
+    {
+      "video": "KxbQWH1IUFg",
+      "date": "2026-11-16",
+      "source": "patch_early",
+      "map": "Belle's Rock",
+      "lock": "Brock",
+      "time": 747,
+      "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=747s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000368,
+        "mode": "Knockout",
+        "our_team": [
+          16000041,
+          16000065
+        ],
+        "their_team": [
+          16000103,
+          16000004
+        ],
+        "bans": [
+          16000110,
+          16000043,
+          16000047,
+          16000064,
+          16000104
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Bo",
+        "Mico",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        14,
+        14
+      ],
+      "score": 56.5559,
+      "signals": {
+        "map": 0.572,
+        "role": 0.581,
+        "synergy": 0.492,
+        "counter": 0.542,
+        "model": 0.578
+      },
+      "pick_map_effective_games_in_table": 41.476,
+      "pick_map_effective_games_pooled": 219.412
+    },
+    {
+      "video": "KxbQWH1IUFg",
+      "date": "2026-11-16",
+      "source": "patch_early",
+      "map": "Flowing Springs",
+      "lock": "Najia",
+      "time": 1189,
+      "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=1189s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000502,
+        "mode": "Knockout",
+        "our_team": [
+          16000047,
+          16000042
+        ],
+        "their_team": [
+          16000031,
+          16000079
+        ],
+        "bans": [
+          16000065,
+          16000110,
+          16000003,
+          16000066
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Nani",
+        "Janet",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 1.285,
+      "top_pick_map_effective_games_pooled": 1.285,
+      "rank_range": [
+        75,
+        75
+      ],
+      "score": 39.4843,
+      "signals": {
+        "map": 0.5,
+        "role": 0.5,
+        "synergy": 0.435,
+        "counter": 0.431,
+        "model": 0.28
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 0.0
+    },
+    {
+      "video": "Fp0LVU0GAKE",
+      "date": "2026-11-17",
+      "source": "patch_early",
+      "map": "Hideout",
+      "lock": "Gray",
+      "time": 124,
+      "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=124s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000022,
+        "mode": "Bounty",
+        "our_team": [
+          16000103,
+          16000110
+        ],
+        "their_team": [
+          16000065,
+          16000097,
+          16000003
+        ],
+        "bans": [
+          16000015,
+          16000031,
+          16000078,
+          16000011,
+          16000041
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bonnie",
+        "8-Bit"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 2.959,
+      "rank_range": [
+        48,
+        48
+      ],
+      "score": 41.9032,
+      "signals": {
+        "map": 0.317,
+        "role": 0.5,
+        "synergy": 0.539,
+        "counter": 0.532,
+        "model": 0.391
+      },
+      "pick_map_effective_games_in_table": 32.871,
+      "pick_map_effective_games_pooled": 101.832
+    },
+    {
+      "video": "Fp0LVU0GAKE",
+      "date": "2026-11-17",
+      "source": "patch_early",
+      "map": "Pinball Dreams",
+      "lock": "Mortis",
+      "time": 682,
+      "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=682s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000118,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000047,
+          16000035
+        ],
+        "their_team": [
+          16000110,
+          16000038,
+          16000067
+        ],
+        "bans": [
+          16000031,
+          16000041,
+          16000040,
+          16000004,
+          16000078,
+          16000077
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Ollie",
+        "Trunk",
+        "Kaze"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 5.558,
+      "top_pick_map_effective_games_pooled": 5.558,
+      "rank_range": [
+        86,
+        86
+      ],
+      "score": 41.1529,
+      "signals": {
+        "map": 0.398,
+        "role": 0.578,
+        "synergy": 0.513,
+        "counter": 0.42,
+        "model": 0.361
+      },
+      "pick_map_effective_games_in_table": 57.31,
+      "pick_map_effective_games_pooled": 57.31
+    },
+    {
+      "video": "Fp0LVU0GAKE",
+      "date": "2026-11-17",
+      "source": "patch_early",
+      "map": "Dry Season",
+      "lock": "Buzz",
+      "time": 1115,
+      "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1115s",
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [
+          16000047,
+          16000043
+        ],
+        "their_team": [
+          16000103,
+          16000097,
+          16000078
+        ],
+        "bans": [
+          16000065,
+          16000031,
+          16000040,
+          16000003,
+          16000041
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Janet",
+        "Chuck",
+        "Shelly"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 8.899,
+      "top_pick_map_effective_games_pooled": 8.899,
+      "rank_range": [
+        89,
+        89
+      ],
+      "score": 45.4946,
+      "signals": {
+        "map": 0.482,
+        "role": 0.389,
+        "synergy": 0.526,
+        "counter": 0.455,
+        "model": 0.445
+      },
+      "pick_map_effective_games_in_table": 6.911,
+      "pick_map_effective_games_pooled": 6.911
+    },
+    {
+      "video": "Fp0LVU0GAKE",
+      "date": "2026-11-17",
+      "source": "patch_early",
+      "map": "New Horizons",
+      "lock": "Pierce",
+      "time": 1586,
+      "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1586s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000703,
+        "mode": "Knockout",
+        "our_team": [
+          16000078,
+          16000101
+        ],
+        "their_team": [
+          16000072,
+          16000035,
+          16000040
+        ],
+        "bans": [
+          16000031,
+          16000041,
+          16000047,
+          16000110,
+          16000103,
+          16000003
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Janet",
+        "Bea",
+        "Carl"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.873,
+      "top_pick_map_effective_games_pooled": 1.873,
+      "rank_range": [
+        34,
+        34
+      ],
+      "score": 48.7361,
+      "signals": {
+        "map": 0.467,
+        "role": 0.609,
+        "synergy": 0.472,
+        "counter": 0.51,
+        "model": 0.46
+      },
+      "pick_map_effective_games_in_table": 53.506,
+      "pick_map_effective_games_pooled": 53.506
+    },
+    {
+      "video": "KDwTpxLOeLk",
+      "date": "2026-11-18",
+      "source": "patch_middle",
+      "map": "Kaboom Canyon",
+      "lock": "Alli",
+      "time": 130,
+      "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=130s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000018,
+        "mode": "Heist",
+        "our_team": [
+          16000039,
+          16000001
+        ],
+        "their_team": [
+          16000079,
+          16000094,
+          16000019
+        ],
+        "bans": [
+          16000110,
+          16000040,
+          16000078,
+          16000107,
+          16000027,
+          16000041
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "R-T",
+        "Bolt"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 56.086,
+      "top_pick_map_effective_games_pooled": 56.086,
+      "rank_range": [
+        81,
+        81
+      ],
+      "score": 36.2849,
+      "signals": {
+        "map": 0.443,
+        "role": 0.536,
+        "synergy": 0.398,
+        "counter": 0.465,
+        "model": 0.214
+      },
+      "pick_map_effective_games_in_table": 36.097,
+      "pick_map_effective_games_pooled": 36.097
+    },
+    {
+      "video": "KDwTpxLOeLk",
+      "date": "2026-11-18",
+      "source": "patch_middle",
+      "map": "Undermine",
+      "lock": "Max",
+      "time": 486,
+      "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=486s",
+      "outcome": "loss",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000035
+        ],
+        "their_team": [
+          16000084
+        ],
+        "bans": [
+          16000031,
+          16000040,
+          16000110,
+          16000004
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "8-Bit",
+        "R-T",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 2.955,
+      "top_pick_map_effective_games_pooled": 2.955,
+      "rank_range": [
+        6,
+        6
+      ],
+      "score": 55.0071,
+      "signals": {
+        "map": 0.526,
+        "role": 0.601,
+        "synergy": 0.487,
+        "counter": 0.591,
+        "model": 0.54
+      },
+      "pick_map_effective_games_in_table": 19.732,
+      "pick_map_effective_games_pooled": 19.732
+    },
+    {
+      "video": "KDwTpxLOeLk",
+      "date": "2026-11-18",
+      "source": "patch_middle",
+      "map": "Dry Season",
+      "lock": "Gale",
+      "time": 1015,
+      "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1015s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [
+          16000065,
+          16000011
+        ],
+        "their_team": [
+          16000031,
+          16000078,
+          16000041
+        ],
+        "bans": [
+          16000043,
+          16000110,
+          16000040,
+          16000003,
+          16000047
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Chuck",
+        "Willow",
+        "Janet"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.978,
+      "rank_range": [
+        14,
+        14
+      ],
+      "score": 50.2223,
+      "signals": {
+        "map": 0.519,
+        "role": 0.8,
+        "synergy": 0.528,
+        "counter": 0.493,
+        "model": 0.419
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 5.043
+    },
+    {
+      "video": "KDwTpxLOeLk",
+      "date": "2026-11-18",
+      "source": "patch_middle",
+      "map": "Out in the Open",
+      "lock": "Melodie",
+      "time": 1588,
+      "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1588s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000103,
+          16000072
+        ],
+        "their_team": [
+          16000031,
+          16000079,
+          16000043
+        ],
+        "bans": [
+          16000041,
+          16000110,
+          16000003,
+          16000086,
+          16000015
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Chuck",
+        "Squeak",
+        "Bo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        12,
+        12
+      ],
+      "score": 43.4893,
+      "signals": {
+        "map": 0.48,
+        "role": 0.5,
+        "synergy": 0.538,
+        "counter": 0.506,
+        "model": 0.342
+      },
+      "pick_map_effective_games_in_table": 4.854,
+      "pick_map_effective_games_pooled": 23.678
+    },
+    {
+      "video": "ZF1_jtbiJyU",
+      "date": "2026-11-19",
+      "source": "draft-replays",
+      "map": "New Horizons",
+      "lock": "Melodie",
+      "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=95s",
+      "time": 95,
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000703,
+        "mode": "Knockout",
+        "our_team": [
+          16000015
+        ],
+        "their_team": [
+          16000065
+        ],
+        "bans": [
+          16000103,
+          16000003,
+          16000040,
+          16000110,
+          16000098
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "8-Bit",
+        "Chuck",
+        "Mico"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.958,
+      "top_pick_map_effective_games_pooled": 1.958,
+      "rank_range": [
+        21,
+        21
+      ],
+      "score": 51.6814,
+      "signals": {
+        "map": 0.535,
+        "role": 0.5,
+        "synergy": 0.558,
+        "counter": 0.572,
+        "model": 0.477
+      },
+      "pick_map_effective_games_in_table": 30.534,
+      "pick_map_effective_games_pooled": 30.534
+    },
+    {
+      "video": "ZF1_jtbiJyU",
+      "date": "2026-11-19",
+      "source": "patch_backfill",
+      "map": "Out in the Open",
+      "lock": "Max",
+      "time": 382,
+      "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=382s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000040,
+          16000021
+        ],
+        "their_team": [
+          16000079,
+          16000065
+        ],
+        "bans": [
+          16000078,
+          16000103,
+          16000047,
+          16000110,
+          16000031,
+          16000003
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "8-Bit",
+        "Chuck",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 14.711,
+      "top_pick_map_effective_games_pooled": 14.711,
+      "rank_range": [
+        20,
+        20
+      ],
+      "score": 48.4041,
+      "signals": {
+        "map": 0.575,
+        "role": 0.5,
+        "synergy": 0.475,
+        "counter": 0.482,
+        "model": 0.425
+      },
+      "pick_map_effective_games_in_table": 84.309,
+      "pick_map_effective_games_pooled": 84.309
+    },
+    {
+      "video": "ZF1_jtbiJyU",
+      "date": "2026-11-19",
+      "source": "patch_backfill",
+      "map": "Sneaky Fields",
+      "lock": "Cordelius",
+      "time": 823,
+      "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=823s",
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000050,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000004,
+          16000085
+        ],
+        "their_team": [
+          16000041,
+          16000002,
+          16000102
+        ],
+        "bans": [
+          16000110,
+          16000061,
+          16000040,
+          16000078,
+          16000047,
+          16000031
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Bolt",
+        "Buster",
+        "Ash"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 1.972,
+      "rank_range": [
+        59,
+        59
+      ],
+      "score": 49.1438,
+      "signals": {
+        "map": 0.47,
+        "role": 0.642,
+        "synergy": 0.518,
+        "counter": 0.474,
+        "model": 0.473
+      },
+      "pick_map_effective_games_in_table": 1.138,
+      "pick_map_effective_games_pooled": 8.033
+    },
+    {
+      "video": "ZF1_jtbiJyU",
+      "date": "2026-11-19",
+      "source": "draft-replays",
+      "map": "Open Business",
+      "lock": "Shade",
+      "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=1215s",
+      "time": 1215,
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000292,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000035,
+          16000031
+        ],
+        "their_team": [
+          16000078,
+          16000005,
+          16000042
+        ],
+        "bans": [
+          16000041,
+          16000043,
+          16000040,
+          16000110,
+          16000047,
+          16000022
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Nita",
+        "Starr Nova"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 9.942,
+      "top_pick_map_effective_games_pooled": 37.416,
+      "rank_range": [
+        19,
+        19
+      ],
+      "score": 59.478,
+      "signals": {
+        "map": 0.643,
+        "role": 0.5,
+        "synergy": 0.43,
+        "counter": 0.505,
+        "model": 0.654
+      },
+      "pick_map_effective_games_in_table": 1.916,
+      "pick_map_effective_games_pooled": 10.69
+    },
+    {
+      "video": "HmMxwJGS1vs",
+      "date": "2026-11-20",
+      "source": "patch_middle",
+      "map": "Parallel Plays",
+      "lock": "Melodie",
+      "time": 59,
+      "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=59s",
+      "outcome": "loss",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000293,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000032
+        ],
+        "their_team": [
+          16000035
+        ],
+        "bans": [
+          16000031,
+          16000040,
+          16000041,
+          16000102,
+          16000110
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "Chuck",
+        "Tick",
+        "Shelly"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 25.736,
+      "top_pick_map_effective_games_pooled": 70.725,
+      "rank_range": [
+        37,
+        37
+      ],
+      "score": 57.0197,
+      "signals": {
+        "map": 0.453,
+        "role": 0.5,
+        "synergy": 0.501,
+        "counter": 0.567,
+        "model": 0.671
+      },
+      "pick_map_effective_games_in_table": 26.748,
+      "pick_map_effective_games_pooled": 81.868
+    },
+    {
+      "video": "HmMxwJGS1vs",
+      "date": "2026-11-20",
+      "source": "patch_middle",
+      "map": "Goldarm Gulch",
+      "lock": "Max",
+      "time": 775,
+      "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=775s",
+      "outcome": "loss",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000367,
+        "mode": "Knockout",
+        "our_team": [
+          16000103
+        ],
+        "their_team": [
+          16000003
+        ],
+        "bans": [
+          16000031,
+          16000047,
+          16000027,
+          16000110,
+          16000043,
+          16000078
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Chuck",
+        "Penny",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        34,
+        34
+      ],
+      "score": 48.6232,
+      "signals": {
+        "map": 0.441,
+        "role": 0.5,
+        "synergy": 0.418,
+        "counter": 0.468,
+        "model": 0.528
+      },
+      "pick_map_effective_games_in_table": 1.286,
+      "pick_map_effective_games_pooled": 1.286
+    },
+    {
+      "video": "HmMxwJGS1vs",
+      "date": "2026-11-20",
+      "source": "patch_middle",
+      "map": "Kaboom Canyon",
+      "lock": "8-Bit",
+      "time": 1287,
+      "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1287s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000018,
+        "mode": "Heist",
+        "our_team": [
+          16000041
+        ],
+        "their_team": [
+          16000078
+        ],
+        "bans": [
+          16000107,
+          16000040,
+          16000110,
+          16000099,
+          16000095,
+          16000039
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Tara",
+        "R-T",
+        "Angelo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        18,
+        18
+      ],
+      "score": 51.359,
+      "signals": {
+        "map": 0.571,
+        "role": 0.667,
+        "synergy": 0.501,
+        "counter": 0.484,
+        "model": 0.456
+      },
+      "pick_map_effective_games_in_table": 27.849,
+      "pick_map_effective_games_pooled": 128.207
+    },
+    {
+      "video": "fyqhDcNoE_g",
+      "date": "2026-11-21",
+      "source": "patch_middle",
+      "map": "Sneaky Fields",
+      "lock": "Vince",
+      "time": 59,
+      "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=59s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000050,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000050
+        ],
+        "their_team": [
+          16000004
+        ],
+        "bans": [
+          16000041,
+          16000040,
+          16000005,
+          16000045,
+          16000078
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "Bolt",
+        "El Primo",
+        "Bibi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 1.972,
+      "rank_range": [
+        59,
+        59
+      ],
+      "score": 47.3636,
+      "signals": {
+        "map": 0.485,
+        "role": 0.561,
+        "synergy": 0.499,
+        "counter": 0.501,
+        "model": 0.428
+      },
+      "pick_map_effective_games_in_table": 12.849,
+      "pick_map_effective_games_pooled": 49.171
+    },
+    {
+      "video": "fyqhDcNoE_g",
+      "date": "2026-11-21",
+      "source": "patch_middle",
+      "map": "Layer Cake",
+      "lock": "Mina",
+      "time": 413,
+      "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=413s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000082,
+        "mode": "Bounty",
+        "our_team": [
+          16000040,
+          16000061
+        ],
+        "their_team": [
+          16000031,
+          16000041
+        ],
+        "bans": [
+          16000106,
+          16000078,
+          16000047,
+          16000099,
+          16000109,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Angelo",
+        "Nani",
+        "Gigi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.994,
+      "rank_range": [
+        37,
+        37
+      ],
+      "score": 50.1556,
+      "signals": {
+        "map": 0.428,
+        "role": 0.5,
+        "synergy": 0.524,
+        "counter": 0.507,
+        "model": 0.542
+      },
+      "pick_map_effective_games_in_table": 14.8,
+      "pick_map_effective_games_pooled": 98.709
+    },
+    {
+      "video": "fyqhDcNoE_g",
+      "date": "2026-11-21",
+      "source": "patch_middle",
+      "map": "Ring of Fire",
+      "lock": "Cosmo",
+      "time": 798,
+      "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=798s",
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000300,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000040
+        ],
+        "their_team": [
+          16000035,
+          16000063
+        ],
+        "bans": [
+          16000095,
+          16000047,
+          16000080,
+          16000107,
+          16000041,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Starr Nova",
+        "El Primo",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 5.925,
+      "top_pick_map_effective_games_pooled": 10.859,
+      "rank_range": [
+        81,
+        81
+      ],
+      "score": 45.1518,
+      "signals": {
+        "map": 0.608,
+        "role": 0.673,
+        "synergy": 0.564,
+        "counter": 0.413,
+        "model": 0.303
+      },
+      "pick_map_effective_games_in_table": 8.896,
+      "pick_map_effective_games_pooled": 39.189
+    },
+    {
+      "video": "fyqhDcNoE_g",
+      "date": "2026-11-21",
+      "source": "patch_middle",
+      "map": "New Horizons",
+      "lock": "Melodie",
+      "time": 1268,
+      "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1268s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000703,
+        "mode": "Knockout",
+        "our_team": [
+          16000003,
+          16000103
+        ],
+        "their_team": [
+          16000015,
+          16000064
+        ],
+        "bans": [
+          16000110,
+          16000095,
+          16000047,
+          16000065,
+          16000043
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Sprout",
+        "Melodie",
+        "Penny"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 15.845,
+      "top_pick_map_effective_games_pooled": 52.596,
+      "rank_range": [
+        2,
+        2
+      ],
+      "score": 58.2615,
+      "signals": {
+        "map": 0.563,
+        "role": 0.5,
+        "synergy": 0.571,
+        "counter": 0.557,
+        "model": 0.63
+      },
+      "pick_map_effective_games_in_table": 11.712,
+      "pick_map_effective_games_pooled": 30.534
+    },
+    {
+      "video": "CNfjOc9QMgI",
+      "date": "2026-11-22",
+      "source": "patch_middle",
+      "map": "Safe Zone",
+      "lock": "Lou",
+      "time": 123,
+      "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=123s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000019,
+        "mode": "Heist",
+        "our_team": [
+          16000001,
+          16000019
+        ],
+        "their_team": [
+          16000039,
+          16000047,
+          16000107
+        ],
+        "bans": [
+          16000110,
+          16000003,
+          16000078,
+          16000027,
+          16000094,
+          16000029
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Edgar",
+        "Darryl",
+        "Bibi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 50.383,
+      "top_pick_map_effective_games_pooled": 50.383,
+      "rank_range": [
+        76,
+        76
+      ],
+      "score": 42.7265,
+      "signals": {
+        "map": 0.438,
+        "role": 0.395,
+        "synergy": 0.455,
+        "counter": 0.512,
+        "model": 0.382
+      },
+      "pick_map_effective_games_in_table": 8.66,
+      "pick_map_effective_games_pooled": 8.66
+    },
+    {
+      "video": "CNfjOc9QMgI",
+      "date": "2026-11-22",
+      "source": "patch_middle",
+      "map": "Hard Rock Mine",
+      "lock": "Buzz",
+      "time": 452,
+      "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=452s",
+      "outcome": "draw",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000007,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000038,
+          16000041
+        ],
+        "their_team": [
+          16000004,
+          16000045,
+          16000025
+        ],
+        "bans": [
+          16000040,
+          16000110,
+          16000078,
+          16000011,
+          16000095
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Edgar",
+        "El Primo",
+        "Angelo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 81.423,
+      "top_pick_map_effective_games_pooled": 81.423,
+      "rank_range": [
+        38,
+        38
+      ],
+      "score": 53.396,
+      "signals": {
+        "map": 0.516,
+        "role": 0.5,
+        "synergy": 0.529,
+        "counter": 0.55,
+        "model": 0.546
+      },
+      "pick_map_effective_games_in_table": 37.264,
+      "pick_map_effective_games_pooled": 37.264
+    },
+    {
+      "video": "CNfjOc9QMgI",
+      "date": "2026-11-22",
+      "source": "patch_middle",
+      "map": "Triple Dribble",
+      "lock": "Stu",
+      "time": 788,
+      "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=788s",
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000025,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000078,
+          16000082
+        ],
+        "their_team": [
+          16000047,
+          16000067,
+          16000068
+        ],
+        "bans": [
+          16000041,
+          16000110,
+          16000040,
+          16000106,
+          16000004
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Darryl",
+        "Ollie",
+        "8-Bit"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 2.966,
+      "top_pick_map_effective_games_pooled": 2.966,
+      "rank_range": [
+        52,
+        52
+      ],
+      "score": 58.8066,
+      "signals": {
+        "map": 0.476,
+        "role": 0.523,
+        "synergy": 0.41,
+        "counter": 0.543,
+        "model": 0.719
+      },
+      "pick_map_effective_games_in_table": 109.582,
+      "pick_map_effective_games_pooled": 109.582
+    },
+    {
+      "video": "CNfjOc9QMgI",
+      "date": "2026-11-22",
+      "source": "patch_middle",
+      "map": "Hard Rock Mine",
+      "lock": "Amber",
+      "time": 1227,
+      "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1227s",
+      "outcome": "win",
+      "slot": 1,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000007,
+        "mode": "Gem Grab",
+        "our_team": [],
+        "their_team": [],
+        "bans": [
+          16000086,
+          16000110,
+          16000078,
+          16000041,
+          16000004
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 100,
+      "top_with_known_bans": [
+        "Chuck",
+        "Nita",
+        "Bolt"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.906,
+      "top_pick_map_effective_games_pooled": 3.906,
+      "rank_range": [
+        35,
+        35
+      ],
+      "score": 52.245,
+      "signals": {
+        "map": 0.52,
+        "role": 0.535,
+        "model": 0.521
+      },
+      "pick_map_effective_games_in_table": 151.99,
+      "pick_map_effective_games_pooled": 151.99
+    },
+    {
+      "video": "xeUk5MXdr7s",
+      "date": "2026-11-23",
+      "source": "draft-replays",
+      "map": "Parallel Plays",
+      "lock": "Shade",
+      "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=98s",
+      "time": 98,
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000293,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000078,
+          16000087
+        ],
+        "their_team": [
+          16000110,
+          16000043,
+          16000005
+        ],
+        "bans": [
+          16000067,
+          16000041,
+          16000040,
+          16000039,
+          16000031,
+          16000102
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bo",
+        "Shelly"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 70.725,
+      "top_pick_map_effective_games_pooled": 70.725,
+      "rank_range": [
+        84,
+        84
+      ],
+      "score": 43.7603,
+      "signals": {
+        "map": 0.454,
+        "role": 0.463,
+        "synergy": 0.595,
+        "counter": 0.502,
+        "model": 0.369
+      },
+      "pick_map_effective_games_in_table": 61.486,
+      "pick_map_effective_games_pooled": 61.486
+    },
+    {
+      "video": "xeUk5MXdr7s",
+      "date": "2026-11-23",
+      "source": "patch_backfill",
+      "map": "Undermine",
+      "lock": "Amber",
+      "time": 685,
+      "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=685s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000041,
+          16000030
+        ],
+        "their_team": [
+          16000110,
+          16000063
+        ],
+        "bans": [
+          16000011,
+          16000043,
+          16000047,
+          16000004,
+          16000031,
+          16000078
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "El Primo",
+        "Bolt",
+        "Carl"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 15.576,
+      "top_pick_map_effective_games_pooled": 15.576,
+      "rank_range": [
+        70,
+        70
+      ],
+      "score": 46.1887,
+      "signals": {
+        "map": 0.432,
+        "role": 0.5,
+        "synergy": 0.484,
+        "counter": 0.506,
+        "model": 0.447
+      },
+      "pick_map_effective_games_in_table": 141.703,
+      "pick_map_effective_games_pooled": 141.703
+    },
+    {
+      "video": "xeUk5MXdr7s",
+      "date": "2026-11-23",
+      "source": "draft-replays",
+      "map": "Ring Of Fire",
+      "lock": "Gale",
+      "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=1022s",
+      "time": 1022,
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000300,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000040
+        ],
+        "their_team": [
+          16000105,
+          16000110
+        ],
+        "bans": [
+          16000107,
+          16000047,
+          16000078,
+          16000027,
+          16000041,
+          16000042
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "El Primo",
+        "Trunk",
+        "Edgar"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 5.958,
+      "top_pick_map_effective_games_pooled": 5.958,
+      "rank_range": [
+        60,
+        60
+      ],
+      "score": 47.8916,
+      "signals": {
+        "map": 0.474,
+        "role": 0.547,
+        "synergy": 0.483,
+        "counter": 0.502,
+        "model": 0.453
+      },
+      "pick_map_effective_games_in_table": 85.308,
+      "pick_map_effective_games_pooled": 85.308
+    },
+    {
+      "video": "xeUk5MXdr7s",
+      "date": "2026-11-23",
+      "source": "patch_backfill",
+      "map": "Goldarm Gulch",
+      "lock": "Mina",
+      "time": 1398,
+      "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=1398s",
+      "outcome": "loss",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000367,
+        "mode": "Knockout",
+        "our_team": [
+          16000110,
+          16000064
+        ],
+        "their_team": [
+          16000003,
+          16000065
+        ],
+        "bans": [
+          16000103,
+          16000100,
+          16000047,
+          16000031,
+          16000098
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bonnie",
+        "8-Bit"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        36,
+        36
+      ],
+      "score": 53.4027,
+      "signals": {
+        "map": 0.5,
+        "role": 0.35,
+        "synergy": 0.502,
+        "counter": 0.535,
+        "model": 0.605
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 0.0
+    },
+    {
+      "video": "Qmgh6ttQN04",
+      "date": "2026-11-24",
+      "source": "patch_middle",
+      "map": "Ring of Fire",
+      "lock": "Meg",
+      "time": 108,
+      "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=108s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000300,
+        "mode": "Hot Zone",
+        "our_team": [
+          16000109,
+          16000078
+        ],
+        "their_team": [
+          16000082,
+          16000072,
+          16000045
+        ],
+        "bans": [
+          16000041,
+          16000110,
+          16000040,
+          16000015,
+          16000031,
+          16000035
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bo",
+        "El Primo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 40.333,
+      "top_pick_map_effective_games_pooled": 40.333,
+      "rank_range": [
+        48,
+        48
+      ],
+      "score": 53.7245,
+      "signals": {
+        "map": 0.5,
+        "role": 0.5,
+        "synergy": 0.5,
+        "counter": 0.493,
+        "model": 0.597
+      },
+      "pick_map_effective_games_in_table": 3.954,
+      "pick_map_effective_games_pooled": 3.954
+    },
+    {
+      "video": "Qmgh6ttQN04",
+      "date": "2026-11-24",
+      "source": "patch_middle",
+      "map": "Kaboom Canyon",
+      "lock": "Colt",
+      "time": 545,
+      "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=545s",
+      "outcome": "loss",
+      "slot": 2,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000018,
+        "mode": "Heist",
+        "our_team": [],
+        "their_team": [
+          16000039
+        ],
+        "bans": [
+          16000078,
+          16000110,
+          16000027,
+          16000107,
+          16000040
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "R-T",
+        "Nita",
+        "Finx"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.918,
+      "top_pick_map_effective_games_pooled": 3.918,
+      "rank_range": [
+        29,
+        29
+      ],
+      "score": 52.4899,
+      "signals": {
+        "map": 0.528,
+        "role": 0.532,
+        "counter": 0.495,
+        "model": 0.536
+      },
+      "pick_map_effective_games_in_table": 228.566,
+      "pick_map_effective_games_pooled": 228.566
+    },
+    {
+      "video": "Qmgh6ttQN04",
+      "date": "2026-11-24",
+      "source": "patch_middle",
+      "map": "Triple Dribble",
+      "lock": "Spike",
+      "time": 1073,
+      "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=1073s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000025,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000067,
+          16000100
+        ],
+        "their_team": [
+          16000004,
+          16000040
+        ],
+        "bans": [
+          16000110,
+          16000078,
+          16000086,
+          16000031,
+          16000082
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Bibi",
+        "Mico",
+        "Nita"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.994,
+      "top_pick_map_effective_games_pooled": 30.519,
+      "rank_range": [
+        48,
+        48
+      ],
+      "score": 47.8439,
+      "signals": {
+        "map": 0.47,
+        "role": 0.541,
+        "synergy": 0.513,
+        "counter": 0.528,
+        "model": 0.439
+      },
+      "pick_map_effective_games_in_table": 29.007,
+      "pick_map_effective_games_pooled": 138.982
+    },
+    {
+      "video": "zfVedb9S98w",
+      "date": "2026-11-25",
+      "source": "draft-replays",
+      "map": "Belles Rock",
+      "lock": "Gray",
+      "url": "https://www.youtube.com/watch?v=zfVedb9S98w&t=65s",
+      "time": 65,
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000368,
+        "mode": "Knockout",
+        "our_team": [
+          16000003
+        ],
+        "their_team": [
+          16000004
+        ],
+        "bans": [
+          16000103,
+          16000110,
+          16000031,
+          16000002,
+          16000083,
+          16000040
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Bo",
+        "Finx",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        23,
+        23
+      ],
+      "score": 52.6703,
+      "signals": {
+        "map": 0.54,
+        "role": 0.5,
+        "synergy": 0.561,
+        "counter": 0.555,
+        "model": 0.507
+      },
+      "pick_map_effective_games_in_table": 161.86,
+      "pick_map_effective_games_pooled": 161.86
+    },
+    {
+      "video": "zfVedb9S98w",
+      "date": "2026-11-25",
+      "source": "draft-replays",
+      "map": "Goldarm Gulch",
+      "lock": "Darryl",
+      "url": "https://www.youtube.com/watch?v=zfVedb9S98w&t=568s",
+      "time": 568,
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000367,
+        "mode": "Knockout",
+        "our_team": [
+          16000004,
+          16000065
+        ],
+        "their_team": [
+          16000015,
+          16000047,
+          16000011
+        ],
+        "bans": [
+          16000003,
+          16000110,
+          16000041,
+          16000021,
+          16000037,
+          16000103
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Mr. P",
+        "Amber",
+        "Nori"
+      ],
+      "map_in_checkpoint_vocabulary": false,
+      "top_pick_map_effective_games_in_table": 1.711,
+      "top_pick_map_effective_games_pooled": 1.711,
+      "rank_range": [
+        21,
+        21
+      ],
+      "score": 45.8851,
+      "signals": {
+        "map": 0.487,
+        "role": 0.5,
+        "synergy": 0.476,
+        "counter": 0.525,
+        "model": 0.396
+      },
+      "pick_map_effective_games_in_table": 1.711,
+      "pick_map_effective_games_pooled": 1.711
+    },
+    {
+      "video": "zfVedb9S98w",
+      "date": "2026-11-25",
+      "source": "draft-replays",
+      "map": "Undermine",
+      "lock": "Janet",
+      "url": "https://www.youtube.com/watch?v=zfVedb9S98w&t=1110s",
+      "time": 1110,
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Pooled",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000040,
+          16000078
+        ],
+        "their_team": [
+          16000047,
+          16000035
+        ],
+        "bans": [
+          16000031,
+          16000110,
+          16000005,
+          16000095,
+          16000041
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Pro"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Chuck",
+        "Shelly",
+        "El Primo"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        24,
+        24
+      ],
+      "score": 57.1643,
+      "signals": {
+        "map": 0.483,
+        "role": 0.5,
+        "synergy": 0.481,
+        "counter": 0.569,
+        "model": 0.658
+      },
+      "pick_map_effective_games_in_table": 59.748,
+      "pick_map_effective_games_pooled": 59.748
+    },
+    {
+      "video": "OYlVUaoW5uc",
+      "date": "2026-11-26",
+      "source": "patch_late",
+      "map": "Center Stage",
+      "lock": "Surge",
+      "time": 82,
+      "url": "https://www.youtube.com/watch?v=OYlVUaoW5uc&t=82s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000132,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000032,
+          16000110
+        ],
+        "their_team": [
+          16000063,
+          16000091
+        ],
+        "bans": [
+          16000004,
+          16000040,
+          16000084,
+          16000096,
+          16000035
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "El Primo",
+        "Hank",
+        "Melodie"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.988,
+      "top_pick_map_effective_games_pooled": 36.016,
+      "rank_range": [
+        69,
+        69
+      ],
+      "score": 49.3154,
+      "signals": {
+        "map": 0.497,
+        "role": 0.475,
+        "synergy": 0.454,
+        "counter": 0.516,
+        "model": 0.488
+      },
+      "pick_map_effective_games_in_table": 20.577,
+      "pick_map_effective_games_pooled": 160.038
+    },
+    {
+      "video": "OYlVUaoW5uc",
+      "date": "2026-11-26",
+      "source": "patch_late",
+      "map": "Flaring Phoenix",
+      "lock": "Rico",
+      "time": 584,
+      "url": "https://www.youtube.com/watch?v=OYlVUaoW5uc&t=584s",
+      "outcome": "win",
+      "slot": 5,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000440,
+        "mode": "Knockout",
+        "our_team": [
+          16000065,
+          16000097
+        ],
+        "their_team": [
+          16000003,
+          16000066
+        ],
+        "bans": [
+          16000071,
+          16000043,
+          16000047,
+          16000103,
+          16000031,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bolt",
+        "8-Bit"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 5.952,
+      "rank_range": [
+        64,
+        64
+      ],
+      "score": 44.3623,
+      "signals": {
+        "map": 0.583,
+        "role": 0.364,
+        "synergy": 0.465,
+        "counter": 0.469,
+        "model": 0.361
+      },
+      "pick_map_effective_games_in_table": 1.993,
+      "pick_map_effective_games_pooled": 14.361
+    },
+    {
+      "video": "OYlVUaoW5uc",
+      "date": "2026-11-26",
+      "source": "patch_late",
+      "map": "Out in the Open",
+      "lock": "Squeak",
+      "time": 958,
+      "url": "https://www.youtube.com/watch?v=OYlVUaoW5uc&t=958s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000548,
+        "mode": "Knockout",
+        "our_team": [
+          16000079
+        ],
+        "their_team": [
+          16000110
+        ],
+        "bans": [
+          16000031,
+          16000003,
+          16000103,
+          16000043,
+          16000024
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 98,
+      "top_with_known_bans": [
+        "Chuck",
+        "Bonnie",
+        "Janet"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        8,
+        8
+      ],
+      "score": 61.4876,
+      "signals": {
+        "map": 0.673,
+        "role": 0.773,
+        "synergy": 0.521,
+        "counter": 0.401,
+        "model": 0.658
+      },
+      "pick_map_effective_games_in_table": 1.999,
+      "pick_map_effective_games_pooled": 73.348
+    },
+    {
+      "video": "du96OToTvJE",
+      "date": "2026-11-27",
+      "source": "patch_late",
+      "map": "Triple Dribble",
+      "lock": "Willow",
+      "time": 65,
+      "url": "https://www.youtube.com/watch?v=du96OToTvJE&t=65s",
+      "outcome": "win",
+      "slot": 3,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000025,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000091
+        ],
+        "their_team": [
+          16000063
+        ],
+        "bans": [
+          16000031,
+          16000040,
+          16000041,
+          16000110,
+          16000004,
+          16000038
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 97,
+      "top_with_known_bans": [
+        "Starr Nova",
+        "Hank",
+        "Nori"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 19.287,
+      "rank_range": [
+        24,
+        24
+      ],
+      "score": 53.5618,
+      "signals": {
+        "map": 0.636,
+        "role": 0.5,
+        "synergy": 0.5,
+        "counter": 0.567,
+        "model": 0.471
+      },
+      "pick_map_effective_games_in_table": 19.899,
+      "pick_map_effective_games_pooled": 86.415
+    },
+    {
+      "video": "du96OToTvJE",
+      "date": "2026-11-27",
+      "source": "patch_late",
+      "map": "Gem Fort",
+      "lock": "El Primo",
+      "time": 505,
+      "url": "https://www.youtube.com/watch?v=du96OToTvJE&t=505s",
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000010,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000061,
+          16000043
+        ],
+        "their_team": [
+          16000031,
+          16000063,
+          16000069
+        ],
+        "bans": [
+          16000038,
+          16000040,
+          16000004,
+          16000110,
+          16000035,
+          16000107
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "El Primo",
+        "Bo",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 8.562,
+      "top_pick_map_effective_games_pooled": 28.116,
+      "rank_range": [
+        1,
+        1
+      ],
+      "score": 60.5958,
+      "signals": {
+        "map": 0.59,
+        "role": 0.57,
+        "synergy": 0.561,
+        "counter": 0.571,
+        "model": 0.648
+      },
+      "pick_map_effective_games_in_table": 8.562,
+      "pick_map_effective_games_pooled": 28.116
+    },
+    {
+      "video": "du96OToTvJE",
+      "date": "2026-11-27",
+      "source": "patch_late",
+      "map": "Hideout",
+      "lock": "Sprout",
+      "time": 947,
+      "url": "https://www.youtube.com/watch?v=du96OToTvJE&t=947s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000022,
+        "mode": "Bounty",
+        "our_team": [
+          16000003,
+          16000032
+        ],
+        "their_team": [
+          16000065,
+          16000040,
+          16000061
+        ],
+        "bans": [
+          16000101,
+          16000103,
+          16000110,
+          16000106,
+          16000031,
+          16000078
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Sprout",
+        "8-Bit",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.917,
+      "top_pick_map_effective_games_pooled": 11.874,
+      "rank_range": [
+        1,
+        1
+      ],
+      "score": 65.3298,
+      "signals": {
+        "map": 0.411,
+        "role": 0.584,
+        "synergy": 0.576,
+        "counter": 0.665,
+        "model": 0.826
+      },
+      "pick_map_effective_games_in_table": 3.917,
+      "pick_map_effective_games_pooled": 11.874
+    },
+    {
+      "video": "HgNDy8lJhbM",
+      "date": "2026-11-28",
+      "source": "patch_late",
+      "map": "Kaboom Canyon",
+      "lock": "Pierce",
+      "time": 76,
+      "url": "https://www.youtube.com/watch?v=HgNDy8lJhbM&t=76s",
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000018,
+        "mode": "Heist",
+        "our_team": [
+          16000040
+        ],
+        "their_team": [
+          16000039,
+          16000001
+        ],
+        "bans": [
+          16000110,
+          16000078,
+          16000107,
+          16000041,
+          16000027,
+          16000079
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Nita",
+        "R-T",
+        "Kaze"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 5.861,
+      "rank_range": [
+        86,
+        86
+      ],
+      "score": 47.204,
+      "signals": {
+        "map": 0.431,
+        "role": 0.638,
+        "synergy": 0.428,
+        "counter": 0.434,
+        "model": 0.481
+      },
+      "pick_map_effective_games_in_table": 8.924,
+      "pick_map_effective_games_pooled": 50.49
+    },
+    {
+      "video": "HgNDy8lJhbM",
+      "date": "2026-11-28",
+      "source": "patch_late",
+      "map": "Hideout",
+      "lock": "Belle",
+      "time": 624,
+      "url": "https://www.youtube.com/watch?v=HgNDy8lJhbM&t=624s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000022,
+        "mode": "Bounty",
+        "our_team": [
+          16000097,
+          16000032
+        ],
+        "their_team": [
+          16000031,
+          16000061,
+          16000064
+        ],
+        "bans": [
+          16000065,
+          16000003,
+          16000110,
+          16000015,
+          16000103
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Sprout",
+        "Edgar",
+        "Bonnie"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 3.917,
+      "top_pick_map_effective_games_pooled": 11.874,
+      "rank_range": [
+        47,
+        47
+      ],
+      "score": 54.3321,
+      "signals": {
+        "map": 0.526,
+        "role": 0.82,
+        "synergy": 0.523,
+        "counter": 0.445,
+        "model": 0.537
+      },
+      "pick_map_effective_games_in_table": 4.987,
+      "pick_map_effective_games_pooled": 50.777
+    },
+    {
+      "video": "HgNDy8lJhbM",
+      "date": "2026-11-28",
+      "source": "patch_late",
+      "map": "Triple Dribble",
+      "lock": "Gale",
+      "time": 1189,
+      "url": "https://www.youtube.com/watch?v=HgNDy8lJhbM&t=1189s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000025,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000067,
+          16000091
+        ],
+        "their_team": [
+          16000004,
+          16000011,
+          16000078
+        ],
+        "bans": [
+          16000040,
+          16000041,
+          16000110,
+          16000107,
+          16000043,
+          16000102
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 94,
+      "top_with_known_bans": [
+        "Starr Nova",
+        "Crow",
+        "Bibi"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 19.287,
+      "rank_range": [
+        94,
+        94
+      ],
+      "score": 32.0828,
+      "signals": {
+        "map": 0.281,
+        "role": 0.404,
+        "synergy": 0.483,
+        "counter": 0.446,
+        "model": 0.242
+      },
+      "pick_map_effective_games_in_table": 11.202,
+      "pick_map_effective_games_pooled": 44.788
+    },
+    {
+      "video": "Vx7f0RyG08M",
+      "date": "2026-11-29",
+      "source": "draft-replays",
+      "map": "Dry Season",
+      "lock": "Kit",
+      "url": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=61s",
+      "time": 61,
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [
+          16000097
+        ],
+        "their_team": [
+          16000079,
+          16000031
+        ],
+        "bans": [
+          16000060,
+          16000103,
+          16000110,
+          16000003
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "Chuck",
+        "Edgar",
+        "Kaze"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.978,
+      "rank_range": [
+        99,
+        99
+      ],
+      "score": 34.4957,
+      "signals": {
+        "map": 0.42,
+        "role": 0.5,
+        "synergy": 0.478,
+        "counter": 0.412,
+        "model": 0.209
+      },
+      "pick_map_effective_games_in_table": 0.0,
+      "pick_map_effective_games_pooled": 12.433
+    },
+    {
+      "video": "Vx7f0RyG08M",
+      "date": "2026-11-29",
+      "source": "draft-replays",
+      "map": "Dry Season",
+      "lock": "Sprout",
+      "url": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=497s",
+      "time": 497,
+      "outcome": "loss",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [
+          16000040,
+          16000079
+        ],
+        "their_team": [
+          16000064,
+          16000003,
+          16000046
+        ],
+        "bans": [
+          16000110,
+          16000097,
+          16000041,
+          16000031,
+          16000103
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "8-Bit",
+        "Penny",
+        "Sprout"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.71,
+      "top_pick_map_effective_games_pooled": 3.706,
+      "rank_range": [
+        3,
+        3
+      ],
+      "score": 59.0885,
+      "signals": {
+        "map": 0.62,
+        "role": 0.583,
+        "synergy": 0.62,
+        "counter": 0.546,
+        "model": 0.593
+      },
+      "pick_map_effective_games_in_table": 3.999,
+      "pick_map_effective_games_pooled": 25.743
+    },
+    {
+      "video": "Vx7f0RyG08M",
+      "date": "2026-11-29",
+      "source": "draft-replays",
+      "map": "Undermine",
+      "lock": "Rico",
+      "url": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=988s",
+      "time": 988,
+      "outcome": "win",
+      "slot": 2,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [],
+        "their_team": [
+          16000041
+        ],
+        "bans": [
+          16000040,
+          16000110,
+          16000095,
+          16000078,
+          16000063
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "Chuck",
+        "Tara",
+        "Bolt"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 0.0,
+      "rank_range": [
+        89,
+        89
+      ],
+      "score": 46.8411,
+      "signals": {
+        "map": 0.438,
+        "role": 0.537,
+        "counter": 0.53,
+        "model": 0.44
+      },
+      "pick_map_effective_games_in_table": 34.662,
+      "pick_map_effective_games_pooled": 156.442
+    },
+    {
+      "video": "obVJbstm4RE",
+      "date": "2026-11-30",
+      "source": "patch_late",
+      "map": "Pinball Dreams",
+      "lock": "Rico",
+      "time": 68,
+      "url": "https://www.youtube.com/watch?v=obVJbstm4RE&t=68s",
+      "outcome": "win",
+      "slot": 4,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000118,
+        "mode": "Brawl Ball",
+        "our_team": [
+          16000040
+        ],
+        "their_team": [
+          16000063,
+          16000030
+        ],
+        "bans": [
+          16000110,
+          16000067,
+          16000038,
+          16000078,
+          16000031,
+          16000041
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 96,
+      "top_with_known_bans": [
+        "Bolt",
+        "El Primo",
+        "Starr Nova"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 1.993,
+      "top_pick_map_effective_games_pooled": 1.993,
+      "rank_range": [
+        61,
+        61
+      ],
+      "score": 44.8521,
+      "signals": {
+        "map": 0.531,
+        "role": 0.546,
+        "synergy": 0.468,
+        "counter": 0.519,
+        "model": 0.335
+      },
+      "pick_map_effective_games_in_table": 23.122,
+      "pick_map_effective_games_pooled": 152.795
+    },
+    {
+      "video": "obVJbstm4RE",
+      "date": "2026-11-30",
+      "source": "patch_late",
+      "map": "Flaring Phoenix",
+      "lock": "Lou",
+      "time": 572,
+      "url": "https://www.youtube.com/watch?v=obVJbstm4RE&t=572s",
+      "outcome": "win",
+      "slot": 6,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000440,
+        "mode": "Knockout",
+        "our_team": [
+          16000064,
+          16000021
+        ],
+        "their_team": [
+          16000078,
+          16000065,
+          16000040
+        ],
+        "bans": [
+          16000003,
+          16000110,
+          16000103,
+          16000037,
+          16000043
+        ],
+        "we_pick_first": false,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 95,
+      "top_with_known_bans": [
+        "Angelo",
+        "Nani",
+        "Chuck"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 4.708,
+      "top_pick_map_effective_games_pooled": 6.707,
+      "rank_range": [
+        86,
+        86
+      ],
+      "score": 44.1308,
+      "signals": {
+        "map": 0.342,
+        "role": 0.579,
+        "synergy": 0.454,
+        "counter": 0.471,
+        "model": 0.452
+      },
+      "pick_map_effective_games_in_table": 17.824,
+      "pick_map_effective_games_pooled": 54.354
+    },
+    {
+      "video": "obVJbstm4RE",
+      "date": "2026-11-30",
+      "source": "patch_late",
+      "map": "Dry Season",
+      "lock": "Brock",
+      "time": 1207,
+      "url": "https://www.youtube.com/watch?v=obVJbstm4RE&t=1207s",
+      "outcome": "loss",
+      "slot": 1,
+      "missing_ban_slots": 0,
+      "table": "Masters",
+      "pre_pick_state": {
+        "map_id": 15000083,
+        "mode": "Bounty",
+        "our_team": [],
+        "their_team": [],
+        "bans": [
+          16000011,
+          16000043,
+          16000098,
+          16000103,
+          16000107,
+          16000110
+        ],
+        "we_pick_first": true,
+        "rank_bracket": "Masters"
+      },
+      "eligible_with_known_bans": 99,
+      "top_with_known_bans": [
+        "Chuck",
+        "Mr. P",
+        "Kaze"
+      ],
+      "map_in_checkpoint_vocabulary": true,
+      "top_pick_map_effective_games_in_table": 0.0,
+      "top_pick_map_effective_games_pooled": 3.978,
+      "rank_range": [
+        49,
+        49
+      ],
+      "score": 50.6817,
+      "signals": {
+        "map": 0.485,
+        "role": 0.649,
+        "model": 0.485
+      },
+      "pick_map_effective_games_in_table": 33.671,
+      "pick_map_effective_games_pooled": 245.13
+    }
+  ],
+  "observed_matchups": {
+    "archive_slice_sha256": "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53",
+    "enriched_games": 5000,
+    "cells": [
+      {
+        "map": "Undermine",
+        "map_games": 232,
+        "pick": "Janet",
+        "enemies_required": [
+          "Melodie"
+        ],
+        "games": 2,
+        "six_player_lobbies": 1,
+        "wins": 2,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Undermine",
+        "map_games": 232,
+        "pick": "Gus",
+        "enemies_required": [
+          "Melodie"
+        ],
+        "games": 2,
+        "six_player_lobbies": 1,
+        "wins": 2,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Sneaky Fields",
+        "map_games": 188,
+        "pick": "Cordelius",
+        "enemies_required": [
+          "Bull"
+        ],
+        "games": 0,
+        "six_player_lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Sneaky Fields",
+        "map_games": 188,
+        "pick": "Cordelius",
+        "enemies_required": [
+          "Bull",
+          "Lou",
+          "Sirius"
+        ],
+        "games": 0,
+        "six_player_lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Triple Dribble",
+        "map_games": 219,
+        "pick": "Gale",
+        "enemies_required": [
+          "Mortis"
+        ],
+        "games": 2,
+        "six_player_lobbies": 1,
+        "wins": 0,
+        "losses": 2,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Triple Dribble",
+        "map_games": 219,
+        "pick": "Gale",
+        "enemies_required": [
+          "Melodie"
+        ],
+        "games": 4,
+        "six_player_lobbies": 2,
+        "wins": 0,
+        "losses": 4,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Triple Dribble",
+        "map_games": 219,
+        "pick": "Gale",
+        "enemies_required": [
+          "Melodie",
+          "Mortis"
+        ],
+        "games": 0,
+        "six_player_lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      },
+      {
+        "map": "Out in the Open",
+        "map_games": 215,
+        "pick": "Bolt",
+        "enemies_required": [
+          "Charlie"
+        ],
+        "games": 0,
+        "six_player_lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draw_or_unlabeled": 0
+      }
+    ]
+  },
+  "separate_teammate_comparison": {
+    "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1017s",
+    "board": {
+      "map": "Undermine",
+      "mode": "Gem Grab",
+      "bans": [
+        "Squeak",
+        "Lou",
+        "Vince",
+        "Chester",
+        "Trunk",
+        "Lou"
+      ],
+      "bans_complete": true,
+      "first": true,
+      "bracket": "Masters",
+      "our": [
+        "Amber",
+        "Mortis"
+      ],
+      "their": [
+        "Melodie",
+        "Bo"
+      ]
+    },
+    "candidate_by_reply": {
+      "before_reply": {
+        "Janet": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 96,
+          "top_with_known_bans": [
+            "Tara",
+            "Bolt",
+            "Chuck"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            65,
+            65
+          ],
+          "score": 45.7402,
+          "signals": {
+            "map": 0.468,
+            "role": 0.5,
+            "synergy": 0.463,
+            "counter": 0.492,
+            "model": 0.422
+          },
+          "pick_map_effective_games_in_table": 6.987,
+          "pick_map_effective_games_pooled": 59.748
+        },
+        "Gus": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 96,
+          "top_with_known_bans": [
+            "Tara",
+            "Bolt",
+            "Chuck"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            5,
+            5
+          ],
+          "score": 54.0141,
+          "signals": {
+            "map": 0.629,
+            "role": 0.654,
+            "synergy": 0.478,
+            "counter": 0.515,
+            "model": 0.476
+          },
+          "pick_map_effective_games_in_table": 5.959,
+          "pick_map_effective_games_pooled": 48.122
+        }
+      },
+      "Doug": {
+        "Janet": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014,
+              16000071
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Tara",
+            "Bolt",
+            "Chuck"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            64,
+            64
+          ],
+          "score": 44.4549,
+          "signals": {
+            "map": 0.468,
+            "role": 0.5,
+            "synergy": 0.463,
+            "counter": 0.495,
+            "model": 0.388
+          },
+          "pick_map_effective_games_in_table": 6.987,
+          "pick_map_effective_games_pooled": 59.748
+        },
+        "Gus": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014,
+              16000071
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Tara",
+            "Bolt",
+            "Chuck"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            4,
+            4
+          ],
+          "score": 53.3453,
+          "signals": {
+            "map": 0.629,
+            "role": 0.654,
+            "synergy": 0.478,
+            "counter": 0.523,
+            "model": 0.456
+          },
+          "pick_map_effective_games_in_table": 5.959,
+          "pick_map_effective_games_pooled": 48.122
+        }
+      },
+      "Edgar": {
+        "Janet": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014,
+              16000043
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Tara",
+            "Chuck",
+            "8-Bit"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            72,
+            72
+          ],
+          "score": 42.1534,
+          "signals": {
+            "map": 0.468,
+            "role": 0.5,
+            "synergy": 0.463,
+            "counter": 0.496,
+            "model": 0.33
+          },
+          "pick_map_effective_games_in_table": 6.987,
+          "pick_map_effective_games_pooled": 59.748
+        },
+        "Gus": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000011
+            ],
+            "their_team": [
+              16000078,
+              16000014,
+              16000043
+            ],
+            "bans": [
+              16000047,
+              16000041,
+              16000110,
+              16000063,
+              16000096
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Tara",
+            "Chuck",
+            "8-Bit"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 25.144,
+          "rank_range": [
+            12,
+            12
+          ],
+          "score": 49.7716,
+          "signals": {
+            "map": 0.629,
+            "role": 0.654,
+            "synergy": 0.478,
+            "counter": 0.49,
+            "model": 0.383
+          },
+          "pick_map_effective_games_in_table": 5.959,
+          "pick_map_effective_games_pooled": 48.122
+        }
+      }
+    }
+  },
+  "named_replies": {
+    "Bolt_on_Out_in_the_Open": {
+      "before_reply": {
+        "Bolt": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Pooled",
+          "pre_pick_state": {
+            "map_id": 15000548,
+            "mode": "Knockout",
+            "our_team": [
+              16000015,
+              16000110
+            ],
+            "their_team": [
+              16000042,
+              16000103
+            ],
+            "bans": [
+              16000065,
+              16000078,
+              16000047,
+              16000031,
+              16000003
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Pro"
+          },
+          "eligible_with_known_bans": 96,
+          "top_with_known_bans": [
+            "Angelo",
+            "Bo",
+            "Emz"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 186.778,
+          "top_pick_map_effective_games_pooled": 186.778,
+          "rank_range": [
+            9,
+            9
+          ],
+          "score": 56.2228,
+          "signals": {
+            "map": 0.535,
+            "role": 0.5,
+            "synergy": 0.511,
+            "counter": 0.53,
+            "model": 0.617
+          },
+          "pick_map_effective_games_in_table": 7.907,
+          "pick_map_effective_games_pooled": 7.907
+        }
+      },
+      "Charlie": {
+        "Bolt": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Pooled",
+          "pre_pick_state": {
+            "map_id": 15000548,
+            "mode": "Knockout",
+            "our_team": [
+              16000015,
+              16000110
+            ],
+            "their_team": [
+              16000042,
+              16000103,
+              16000074
+            ],
+            "bans": [
+              16000065,
+              16000078,
+              16000047,
+              16000031,
+              16000003
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Pro"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Emz",
+            "Bo",
+            "Angelo"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 0.0,
+          "rank_range": [
+            16,
+            16
+          ],
+          "score": 60.7314,
+          "signals": {
+            "map": 0.535,
+            "role": 0.5,
+            "synergy": 0.511,
+            "counter": 0.505,
+            "model": 0.742
+          },
+          "pick_map_effective_games_in_table": 7.907,
+          "pick_map_effective_games_pooled": 7.907
+        }
+      }
+    },
+    "Amber_on_Undermine": {
+      "before_reply": {
+        "Amber": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Pooled",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000041,
+              16000030
+            ],
+            "their_team": [
+              16000110,
+              16000063
+            ],
+            "bans": [
+              16000011,
+              16000043,
+              16000047,
+              16000004,
+              16000031,
+              16000078
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Pro"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "El Primo",
+            "Bolt",
+            "Carl"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 15.576,
+          "top_pick_map_effective_games_pooled": 15.576,
+          "rank_range": [
+            70,
+            70
+          ],
+          "score": 46.1887,
+          "signals": {
+            "map": 0.432,
+            "role": 0.5,
+            "synergy": 0.484,
+            "counter": 0.506,
+            "model": 0.447
+          },
+          "pick_map_effective_games_in_table": 141.703,
+          "pick_map_effective_games_pooled": 141.703
+        }
+      },
+      "Spike": {
+        "Amber": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Pooled",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000041,
+              16000030
+            ],
+            "their_team": [
+              16000110,
+              16000063,
+              16000005
+            ],
+            "bans": [
+              16000011,
+              16000043,
+              16000047,
+              16000004,
+              16000031,
+              16000078
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Pro"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "El Primo",
+            "Bolt",
+            "Carl"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 15.576,
+          "top_pick_map_effective_games_pooled": 15.576,
+          "rank_range": [
+            62,
+            62
+          ],
+          "score": 47.1084,
+          "signals": {
+            "map": 0.432,
+            "role": 0.5,
+            "synergy": 0.484,
+            "counter": 0.493,
+            "model": 0.476
+          },
+          "pick_map_effective_games_in_table": 141.703,
+          "pick_map_effective_games_pooled": 141.703
+        }
+      },
+      "Alli": {
+        "Amber": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Pooled",
+          "pre_pick_state": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000041,
+              16000030
+            ],
+            "their_team": [
+              16000110,
+              16000063,
+              16000095
+            ],
+            "bans": [
+              16000011,
+              16000043,
+              16000047,
+              16000004,
+              16000031,
+              16000078
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Pro"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "El Primo",
+            "Carl",
+            "Bolt"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 15.576,
+          "top_pick_map_effective_games_pooled": 15.576,
+          "rank_range": [
+            53,
+            53
+          ],
+          "score": 50.8115,
+          "signals": {
+            "map": 0.432,
+            "role": 0.5,
+            "synergy": 0.484,
+            "counter": 0.532,
+            "model": 0.549
+          },
+          "pick_map_effective_games_in_table": 141.703,
+          "pick_map_effective_games_pooled": 141.703
+        }
+      }
+    },
+    "Gale_on_Triple_Dribble": {
+      "before_reply": {
+        "Gale": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Mico"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            95,
+            95
+          ],
+          "score": 31.6065,
+          "signals": {
+            "map": 0.281,
+            "role": 0.404,
+            "synergy": 0.483,
+            "counter": 0.452,
+            "model": 0.227
+          },
+          "pick_map_effective_games_in_table": 11.202,
+          "pick_map_effective_games_pooled": 44.788
+        },
+        "Bull": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Mico"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            12,
+            12
+          ],
+          "score": 46.896,
+          "signals": {
+            "map": 0.628,
+            "role": 0.9,
+            "synergy": 0.519,
+            "counter": 0.532,
+            "model": 0.224
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 8.452
+        },
+        "El Primo": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Mico"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            10,
+            10
+          ],
+          "score": 47.3982,
+          "signals": {
+            "map": 0.463,
+            "role": 0.9,
+            "synergy": 0.537,
+            "counter": 0.508,
+            "model": 0.349
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 18.749
+        },
+        "Starr Nova": {
+          "slot": 5,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": true,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 95,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Mico"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            1,
+            1
+          ],
+          "score": 52.7676,
+          "signals": {
+            "map": 0.579,
+            "role": 0.8,
+            "synergy": 0.52,
+            "counter": 0.606,
+            "model": 0.389
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 19.287
+        }
+      },
+      "Melodie": {
+        "Gale": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011,
+              16000078
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Bibi"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            94,
+            94
+          ],
+          "score": 32.0828,
+          "signals": {
+            "map": 0.281,
+            "role": 0.404,
+            "synergy": 0.483,
+            "counter": 0.446,
+            "model": 0.242
+          },
+          "pick_map_effective_games_in_table": 11.202,
+          "pick_map_effective_games_pooled": 44.788
+        },
+        "Bull": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011,
+              16000078
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Bibi"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            15,
+            15
+          ],
+          "score": 45.5932,
+          "signals": {
+            "map": 0.628,
+            "role": 0.9,
+            "synergy": 0.519,
+            "counter": 0.484,
+            "model": 0.215
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 8.452
+        },
+        "El Primo": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011,
+              16000078
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Bibi"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            12,
+            12
+          ],
+          "score": 46.0409,
+          "signals": {
+            "map": 0.463,
+            "role": 0.9,
+            "synergy": 0.537,
+            "counter": 0.491,
+            "model": 0.324
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 18.749
+        },
+        "Starr Nova": {
+          "slot": 6,
+          "missing_ban_slots": 0,
+          "table": "Masters",
+          "pre_pick_state": {
+            "map_id": 15000025,
+            "mode": "Brawl Ball",
+            "our_team": [
+              16000067,
+              16000091
+            ],
+            "their_team": [
+              16000004,
+              16000011,
+              16000078
+            ],
+            "bans": [
+              16000040,
+              16000041,
+              16000110,
+              16000107,
+              16000043,
+              16000102
+            ],
+            "we_pick_first": false,
+            "rank_bracket": "Masters"
+          },
+          "eligible_with_known_bans": 94,
+          "top_with_known_bans": [
+            "Starr Nova",
+            "Crow",
+            "Bibi"
+          ],
+          "map_in_checkpoint_vocabulary": true,
+          "top_pick_map_effective_games_in_table": 0.0,
+          "top_pick_map_effective_games_pooled": 19.287,
+          "rank_range": [
+            1,
+            1
+          ],
+          "score": 53.2295,
+          "signals": {
+            "map": 0.579,
+            "role": 0.8,
+            "synergy": 0.52,
+            "counter": 0.609,
+            "model": 0.399
+          },
+          "pick_map_effective_games_in_table": 0.0,
+          "pick_map_effective_games_pooled": 19.287
+        }
+      }
+    }
+  }
+}

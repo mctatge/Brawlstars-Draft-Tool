@@ -1,0 +1,742 @@
+{
+  "scope": "Five previously unaudited uploads from @DrageBS dated November 18–24, 2026; previously reviewed November 19 and 23 uploads excluded. 18 shown ranked sets, plus two additional losses mentioned across editing gaps.",
+  "method": "time marks the in-seat decision or nearest visible draft state; play_time points to gameplay. our and their list locked picks in seat order before Drage locks. first is first pick for Drage’s side. Ban pins preserve six on-screen slots and duplicates, read after any seat swaps. Masters denotes Masters III on his overlay; Pro is the displayed Pro rank. Individual opponents’ ranks are unknown. The November 24 recording is matched to a public November 15 battle log; other capture dates in this file remain unknown. Remarks summarize narration; gameplay notes identify what can be seen or explicitly attribute interpretations to Drage.",
+  "videos": [
+    {
+      "id": "KDwTpxLOeLk",
+      "title": "THIS IS HOW YOU PLAY ALLI LIKE A PRO PLAYER! | Road to #1",
+      "date": "2026-11-18",
+      "channel": "Drage (@DrageBS)",
+      "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk",
+      "format": "Ranked ladder recording with live draft and gameplay commentary",
+      "patch_timing_evidence": "Drage calls this his third or fourth prerecorded episode in the introduction. Exact battle dates unknown.",
+      "games": [
+        {
+          "map": "Kaboom Canyon",
+          "mode": "Heist",
+          "time": 130,
+          "play_time": 352,
+          "lock": "Alli",
+          "our": [
+            "Colette",
+            "Colt"
+          ],
+          "their": [
+            "Angelo",
+            "Kaze",
+            "Penny"
+          ],
+          "bans": [
+            "Vince",
+            "Amber",
+            "Melodie",
+            "Nori",
+            "8-Bit",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11340,
+          "slot": 6,
+          "played": "Alli",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Colette and Colt supply safe damage. Drage would have liked Nori; after realizing she is banned he chooses Alli to take mid, get kills and deny Penny a turret setup on a map with no enemy wall break.",
+          "gameplay": "Alli occupies the central grass and moves toward the enemy side while Colt and Colette fire from the flanks. Drage attributes the win to trapping the opposition away from mid.",
+          "outcome": "win",
+          "outcome_time": 406,
+          "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=130s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=352s",
+          "outcome_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=406s"
+        },
+        {
+          "map": "Undermine",
+          "mode": "Gem Grab",
+          "time": 486,
+          "play_time": 681,
+          "lock": "Max",
+          "our": [
+            "Gale"
+          ],
+          "their": [
+            "Moe"
+          ],
+          "bans": [
+            "Mr. P",
+            "Amber",
+            "Vince",
+            "Mr. P",
+            "Rico",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11429,
+          "slot": 3,
+          "played": "Max",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Dislikes giving first-picked Moe a favorable Gale lane. Locks Max and later wants one teammate to win a side so he can contest and steal center gems. Reports input delay.",
+          "gameplay": "Max is in mid holding five gems while Gale works the left. Drage later describes the team losing the lane it briefly recovered.",
+          "outcome": "loss",
+          "outcome_time": 888,
+          "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=486s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=681s",
+          "outcome_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=888s"
+        },
+        {
+          "map": "Dry Season",
+          "mode": "Bounty",
+          "time": 1015,
+          "play_time": 1340,
+          "lock": "Gale",
+          "our": [
+            "Mandy",
+            "Mortis"
+          ],
+          "their": [
+            "Mr. P",
+            "Melodie",
+            "Lou"
+          ],
+          "bans": [
+            "Edgar",
+            "Vince",
+            "Amber",
+            "Brock",
+            "Vince",
+            "Squeak"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11147,
+          "slot": 6,
+          "played": "Gale",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Wanted Najia for control. With teammate Mortis already selected and enemy Melodie revealed, takes Gale with Twister. Plans to collect the blue star and force the enemy to push.",
+          "gameplay": "Gale holds behind cover with Mandy after taking the blue star; Mortis looks for the approach. The team wins the set after a late kill on Lou.",
+          "outcome": "win",
+          "outcome_time": 1465,
+          "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1015s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1340s",
+          "outcome_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1465s"
+        },
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 1588,
+          "play_time": 1718,
+          "lock": "Melodie",
+          "our": [
+            "Najia",
+            "Pearl"
+          ],
+          "their": [
+            "Mr. P",
+            "Angelo",
+            "Edgar"
+          ],
+          "bans": [
+            "Lou",
+            "Vince",
+            "Brock",
+            "Shade",
+            "Vince",
+            "Piper"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11225,
+          "slot": 6,
+          "played": "Melodie",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Initially considers Cordelius if Edgar appears. After assessing the remaining ranged targets he chooses Melodie for pressure and health. Wants vision gear to help Pearl scan the brush.",
+          "gameplay": "The surviving Melodie fends off pressure near the bottom bushes. Later Drage urges an early push against a shield-gadget Edgar while Edgar is still waiting for his jump.",
+          "outcome": "win",
+          "outcome_time": 1854,
+          "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1588s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1718s",
+          "outcome_url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=1854s"
+        }
+      ],
+      "mentioned_unshown_games": [
+        {
+          "time": 911,
+          "outcome": "loss",
+          "reason": "Drage says he lost an intervening match with a muted microphone. The draft and play are omitted. The tracker advances a second loss before the next shown lobby.",
+          "url": "https://www.youtube.com/watch?v=KDwTpxLOeLk&t=911s"
+        }
+      ]
+    },
+    {
+      "id": "HmMxwJGS1vs",
+      "title": "IS 8 BIT THE BEST BRAWLER IN HEIST? | Road to Pro",
+      "date": "2026-11-20",
+      "channel": "Drage (@DrageBS)",
+      "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs",
+      "format": "Ranked ladder recording with live draft and gameplay commentary",
+      "patch_timing_evidence": "Introduced as the fifth day of prerecorded episodes; exact battle dates unknown.",
+      "games": [
+        {
+          "map": "Parallel Plays",
+          "mode": "Hot Zone",
+          "time": 59,
+          "play_time": 481,
+          "lock": "Melodie",
+          "our": [
+            "Max"
+          ],
+          "their": [
+            "Gale"
+          ],
+          "bans": [
+            "Mr. P",
+            "Amber",
+            "Lou",
+            "Mr. P",
+            "Sirius",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11054,
+          "slot": 3,
+          "played": "Melodie",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Takes open Melodie even against Gale; asks for a defender after Edgar appears and discusses Chester or Surge. Expects Max to play mid while he attacks the right.",
+          "gameplay": "Melodie and Max start the next round on the right side. Later Drage objects when Max follows his lane and when the team leaves its own zone. Next lobby tracker records the loss.",
+          "outcome": "loss",
+          "outcome_time": 1140,
+          "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=59s",
+          "gameplay_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=481s",
+          "outcome_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1140s"
+        },
+        {
+          "map": "Goldarm Gulch",
+          "mode": "Knockout",
+          "time": 775,
+          "play_time": 1047,
+          "lock": "Max",
+          "our": [
+            "Najia"
+          ],
+          "their": [
+            "Brock"
+          ],
+          "bans": [
+            "Mr. P",
+            "Squeak",
+            "8-Bit",
+            "Vince",
+            "Edgar",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10950,
+          "slot": 3,
+          "played": "Max",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Wants mobility against first-picked Brock and possible second sniper. Picks Max alongside Najia, then declines the Gigi swap after the enemy takes Amber and Gray.",
+          "gameplay": "With Gigi eliminated and gas advancing, Max fires alongside Najia from the lower half. A later Gigi dive leaves Max calling for Gigi to teleport back. Next lobby tracker records the loss.",
+          "outcome": "loss",
+          "outcome_time": 1140,
+          "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=775s",
+          "gameplay_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1047s",
+          "outcome_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1140s"
+        },
+        {
+          "map": "Kaboom Canyon",
+          "mode": "Heist",
+          "time": 1287,
+          "play_time": 1600,
+          "lock": "8-Bit",
+          "our": [
+            "Lou"
+          ],
+          "their": [
+            "Melodie"
+          ],
+          "bans": [
+            "Nori",
+            "Amber",
+            "Vince",
+            "Pierce",
+            "Alli",
+            "Colette"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10818,
+          "slot": 3,
+          "played": "8-Bit",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "His requested Melodie ban fails. Locks 8-Bit into her alongside Lou. Later prefers the longer-range turret setup given the reach of Colt and Brock.",
+          "gameplay": "8-Bit sets up near the central water with Lou in front. The team uses this position to stabilize after losing a shield, then keeps control through the closing attacks.",
+          "outcome": "win",
+          "outcome_time": 1806,
+          "url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1287s",
+          "gameplay_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1600s",
+          "outcome_url": "https://www.youtube.com/watch?v=HmMxwJGS1vs&t=1806s"
+        }
+      ]
+    },
+    {
+      "id": "fyqhDcNoE_g",
+      "title": "IS COSMO SECRETLY INSANE IN HOTZONE? | Road to Pro",
+      "date": "2026-11-21",
+      "channel": "Drage (@DrageBS)",
+      "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g",
+      "format": "Ranked ladder recording with live draft and gameplay commentary",
+      "patch_timing_evidence": "Introduced as prerecorded episode six; exact battle dates unknown.",
+      "games": [
+        {
+          "map": "Sneaky Fields",
+          "mode": "Brawl Ball",
+          "time": 59,
+          "play_time": 155,
+          "lock": "Vince",
+          "our": [
+            "Griff"
+          ],
+          "their": [
+            "Rico"
+          ],
+          "bans": [
+            "Lou",
+            "Amber",
+            "Spike",
+            "Stu",
+            "Amber",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10873,
+          "slot": 3,
+          "played": "Vince",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Swaps into the third seat to secure Vince because the teammate lacks him. Wants Griff wall break plus Vince and questions how much cover last-pick ally Nori will retain.",
+          "gameplay": "Vince pokes from the right while Griff fires through cover from the left. Drage collects moths and says opponents stopped contesting after a goal. The result offers little evidence for a pick effect.",
+          "outcome": "win",
+          "outcome_time": 283,
+          "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=59s",
+          "gameplay_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=155s",
+          "outcome_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=283s"
+        },
+        {
+          "map": "Layer Cake",
+          "mode": "Bounty",
+          "time": 413,
+          "play_time": 527,
+          "lock": "Mina",
+          "our": [
+            "Amber",
+            "Gus"
+          ],
+          "their": [
+            "Mr. P",
+            "Lou"
+          ],
+          "bans": [
+            "Bolt",
+            "Melodie",
+            "Squeak",
+            "Pierce",
+            "Cosmo",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 10946,
+          "slot": 5,
+          "played": "Mina",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Amber and Gus give ranged stability. Expects a possible enemy thrower at six; chooses Mina over a more committed assassin such as Edgar.",
+          "gameplay": "With blue trailing 6–7, Mina is down and Amber and Gus continue fighting from either side. Later he preserves his life while ahead and reports gaining 106 Elo.",
+          "outcome": "win",
+          "outcome_time": 706,
+          "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=413s",
+          "gameplay_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=527s",
+          "outcome_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=706s"
+        },
+        {
+          "map": "Ring of Fire",
+          "mode": "Hot Zone",
+          "time": 798,
+          "play_time": 1001,
+          "lock": "Cosmo",
+          "our": [
+            "Amber"
+          ],
+          "their": [
+            "Gale",
+            "Chester"
+          ],
+          "bans": [
+            "Alli",
+            "Squeak",
+            "Draco",
+            "Nori",
+            "Lou",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11052,
+          "slot": 4,
+          "played": "Cosmo",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Likes pairing Cosmo with Amber and wants the final ally slot to cover an enemy Edgar; asks for Surge. When discussing the Amber pick he attributes the anti-Melodie gadget advice to another player.",
+          "gameplay": "At 62%–80%, Cosmo stands on the point with Amber while facing fire from outside it. After the turnaround Drage reports going 9–1 and gaining 70 Elo.",
+          "outcome": "win",
+          "outcome_time": 1141,
+          "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=798s",
+          "gameplay_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1001s",
+          "outcome_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1141s"
+        },
+        {
+          "map": "New Horizons",
+          "mode": "Knockout",
+          "time": 1268,
+          "play_time": 1400,
+          "lock": "Melodie",
+          "our": [
+            "Brock",
+            "Najia"
+          ],
+          "their": [
+            "Piper",
+            "Gray"
+          ],
+          "bans": [
+            "Vince",
+            "Alli",
+            "Squeak",
+            "Mandy",
+            "Edgar",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11122,
+          "slot": 5,
+          "played": "Melodie",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Takes Melodie to supply health with two lower-health allies; wants to protect Najia and pressure the enemy marksman. Expresses concern about Brock eventually opening the map.",
+          "gameplay": "Melodie and an ally share the remaining space with the gas closing. In the last fight Drage dives on the isolated Piper, then reviews how Najia missed the follow-up.",
+          "outcome": "loss",
+          "outcome_time": 1543,
+          "url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1268s",
+          "gameplay_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1400s",
+          "outcome_url": "https://www.youtube.com/watch?v=fyqhDcNoE_g&t=1543s"
+        }
+      ]
+    },
+    {
+      "id": "CNfjOc9QMgI",
+      "title": "BRAWL STARS TERMINATED MY RANKED MATCH??? | Road to Pro",
+      "date": "2026-11-22",
+      "channel": "Drage (@DrageBS)",
+      "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI",
+      "format": "Ranked ladder recording with live draft and gameplay commentary",
+      "patch_timing_evidence": "The footage shows live ranked drafts and an interrupted match. The introduction does not date the recording.",
+      "games": [
+        {
+          "map": "Safe Zone",
+          "mode": "Heist",
+          "time": 123,
+          "play_time": 222,
+          "lock": "Lou",
+          "our": [
+            "Colt",
+            "Penny"
+          ],
+          "their": [
+            "Colette",
+            "Squeak",
+            "Nori"
+          ],
+          "bans": [
+            "Vince",
+            "Brock",
+            "Melodie",
+            "8-Bit",
+            "Kaze",
+            "Bea"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11436,
+          "slot": 6,
+          "played": "Lou",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Colt/Penny already supply damage and depend on landing shots. Considers Otis for enemy aggression, goes Lou, and chooses the build that reduces damage as enemies accumulate Frost.",
+          "gameplay": "Blue holds an 81%–76% safe-health lead while Lou positions by the lower center. Drage calls for wall breaks and later puts his Super on the safe.",
+          "outcome": "win",
+          "outcome_time": 327,
+          "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=123s",
+          "gameplay_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=222s",
+          "outcome_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=327s"
+        },
+        {
+          "map": "Hard Rock Mine",
+          "mode": "Gem Grab",
+          "time": 452,
+          "play_time": 628,
+          "lock": "Buzz",
+          "our": [
+            "Surge",
+            "Lou"
+          ],
+          "their": [
+            "Rico",
+            "Stu",
+            "Carl"
+          ],
+          "bans": [
+            "Amber",
+            "Vince",
+            "Melodie",
+            "Mortis",
+            "Amber",
+            "Alli"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11502,
+          "slot": 6,
+          "played": "Buzz",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Had preferred Gus or Lou into Rico and dislikes the Surge matchup. Chooses Buzz over Shade once all three targets are visible, favoring the increased stun duration.",
+          "gameplay": "Buzz waits beside left cover to charge and look for an engage. The game starts behaving abnormally and Drage restarts. Game history shows Match terminated and a draw; no Elo change.",
+          "outcome": "draw",
+          "outcome_time": 676,
+          "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=452s",
+          "gameplay_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=628s",
+          "outcome_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=676s"
+        },
+        {
+          "map": "Triple Dribble",
+          "mode": "Brawl Ball",
+          "time": 788,
+          "play_time": 1052,
+          "lock": "Stu",
+          "our": [
+            "Melodie",
+            "Berry"
+          ],
+          "their": [
+            "Squeak",
+            "Willow",
+            "Maisie"
+          ],
+          "bans": [
+            "Lou",
+            "Vince",
+            "Amber",
+            "Vince",
+            "Bolt",
+            "Rico"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11502,
+          "slot": 6,
+          "played": "Stu",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Likes Berry into Willow poison and wants to pressure first-pick Squeak with Stu. After the loss revises the idea: he wanted pressure that could survive on top of Squeak, suggesting Edgar or Mortis.",
+          "gameplay": "Stu is back at his own goal as the teams trade eliminations. Drage explains that Melodie kept failing to sustain the dive and praises Willow’s offensive and defensive Supers.",
+          "outcome": "loss",
+          "outcome_time": 1180,
+          "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=788s",
+          "gameplay_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1052s",
+          "outcome_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1180s"
+        },
+        {
+          "map": "Hard Rock Mine",
+          "mode": "Gem Grab",
+          "time": 1227,
+          "play_time": 1505,
+          "lock": "Amber",
+          "our": [],
+          "their": [],
+          "bans": [
+            "Shade",
+            "Vince",
+            "Melodie",
+            "Vince",
+            "Lou",
+            "Rico"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11388,
+          "slot": 1,
+          "played": "Amber",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Swaps into first and values Amber after Lou and Rico are banned. Once the draft closes he expects enemy Buzz to punish Mortis and Mr. P and debates who should hold mid.",
+          "gameplay": "Amber holds three of the team’s eight gems in center while Mortis carries five on the left. The team wins despite Drage scoring the completed draft heavily in favor of the opposition.",
+          "outcome": "win",
+          "outcome_time": 1669,
+          "url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1227s",
+          "gameplay_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1505s",
+          "outcome_url": "https://www.youtube.com/watch?v=CNfjOc9QMgI&t=1669s"
+        }
+      ]
+    },
+    {
+      "id": "Qmgh6ttQN04",
+      "title": "IS MEG STILL DECENT IN HIGH LEVEL RANKED? | Road to Pro",
+      "date": "2026-11-24",
+      "channel": "Drage (@DrageBS)",
+      "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04",
+      "format": "Ranked ladder recording with live draft and gameplay commentary",
+      "patch_timing_evidence": "Described as the second-to-last prerecorded video before Japan. All three shown lobbies match the public tracker’s November 15 session by brawler, teammates, map, result and consecutive set order.",
+      "games": [
+        {
+          "map": "Ring of Fire",
+          "mode": "Hot Zone",
+          "time": 108,
+          "play_time": 299,
+          "lock": "Meg",
+          "our": [
+            "Cosmo",
+            "Melodie"
+          ],
+          "their": [
+            "Berry",
+            "Pearl",
+            "Stu"
+          ],
+          "bans": [
+            "Lou",
+            "Vince",
+            "Amber",
+            "Piper",
+            "Mr. P",
+            "Gale"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11323,
+          "slot": 6,
+          "played": "Meg",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Initially considers Pierce for ranged damage. Switches to Meg for zone time and survivability. Assigns the flank and pressure to a teammate, and suggests Cosmo’s gadget may stop Berry’s dash.",
+          "gameplay": "At 25%–8%, Meg is in her small form on the right of the contested zone with Berry’s attack covering the approach. Drage’s narrated plan is to cycle the mech and accrue time. The dash/gadget interaction remains his hypothesis.",
+          "outcome": "win",
+          "outcome_time": 485,
+          "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=108s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=299s",
+          "outcome_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=485s"
+        },
+        {
+          "map": "Kaboom Canyon",
+          "mode": "Heist",
+          "time": 545,
+          "play_time": 821,
+          "lock": "Colt",
+          "our": [],
+          "their": [
+            "Colette"
+          ],
+          "bans": [
+            "Melodie",
+            "Vince",
+            "8-Bit",
+            "Melodie",
+            "Nori",
+            "Amber"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11415,
+          "slot": 2,
+          "played": "Colt",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "Swaps up to the second seat so he can take Colt for safe damage, then requests a space-maker. After ally Crow and the enemy sharpshooters lock, suggests Eve. The teammate appears to lack that option and locks Byron.",
+          "gameplay": "Colt and Crow exchange fire from below the mid water. Drage calls for the Silver Bullet wall break and later for pressure from Byron. He reports losing Elo.",
+          "outcome": "loss",
+          "outcome_time": 954,
+          "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=545s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=821s",
+          "outcome_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=954s"
+        },
+        {
+          "map": "Triple Dribble",
+          "mode": "Brawl Ball",
+          "time": 1073,
+          "play_time": 1420,
+          "lock": "Spike",
+          "our": [
+            "Willow",
+            "Gigi"
+          ],
+          "their": [
+            "Rico",
+            "Amber"
+          ],
+          "bans": [
+            "Vince",
+            "Melodie",
+            "Shade",
+            "Vince",
+            "Mr. P",
+            "Berry"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11181,
+          "slot": 5,
+          "played": "Gigi",
+          "evidence": "Source video. Numbered seats, locked portraits, six ban pins, live rank overlay and gameplay were visually checked against the English auto-caption transcript.",
+          "commentary": "After advocating Willow and asking the teammate to select Gigi, he chooses Spike to hold and play slowly. He agrees to trade brawlers before play, leaving Spike with the teammate.",
+          "gameplay": "Drage actually plays Gigi, gets a kill on Hank near the red goal, and later describes Willow’s control enabling the winning goal. Team regains Pro.",
+          "outcome": "win",
+          "outcome_time": 1444,
+          "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=1073s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=1420s",
+          "outcome_url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=1444s"
+        }
+      ],
+      "mentioned_unshown_games": [
+        {
+          "time": 991,
+          "outcome": "loss",
+          "reason": "Drage mentions a further close loss and an audio dropout. The overlay moves from 34 wins/26 losses in the Colt lobby to 34 wins/28 losses in the next shown draft. The extra game has no visible board.",
+          "url": "https://www.youtube.com/watch?v=Qmgh6ttQN04&t=991s",
+          "map_from_tracker": "Hideout",
+          "played_from_tracker": "Fang",
+          "battle_log": "https://brawlhub.gg/player/J089RQ/"
+        }
+      ],
+      "battle_date": "2026-11-15",
+      "battle_date_evidence_file": "patch_recording_dates.json",
+      "corroborating_battle_log": "https://brawlhub.gg/player/J089RQ/"
+    }
+  ],
+  "secondary_channel_check": {
+    "name": "Toxic Drage (@ToxicDrage)",
+    "channel_url": "https://www.youtube.com/channel/UC6JRbgv_l5QUqJyNDIVtNNg/videos",
+    "latest_listed_upload_at_review": "2026-03-06",
+    "latest_video": "https://www.youtube.com/watch?v=fxzb9yyC36k",
+    "review_date": "2026-11-30"
+  }
+}

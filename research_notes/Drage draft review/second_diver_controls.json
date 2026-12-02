@@ -1,0 +1,680 @@
+{
+  "batch_sha256": [
+    "cd579485eefe6118efe37a76163a426de0c2ab578be7997c8490510b155ed54e",
+    "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53"
+  ],
+  "named_defenders": [
+    "Charlie",
+    "Cordelius",
+    "Gale",
+    "Lou",
+    "Maisie",
+    "Otis",
+    "Shelly"
+  ],
+  "drage_board": [
+    {
+      "ally_with_lumi": "Willow",
+      "enemy_with_rico": "Mortis",
+      "comparisons": {
+        "Bull": {
+          "log_odds": 0.13288843631744407,
+          "score_points": 1.7790497981085558,
+          "neural_probability": 0.02345610818784505
+        },
+        "El Primo": {
+          "log_odds": 0.19650226831436146,
+          "score_points": 1.8336065104841204,
+          "neural_probability": 0.04019055604364277
+        }
+      },
+      "values": {
+        "hidden": {
+          "El Primo": {
+            "rank": 10,
+            "eligible": 95,
+            "score_points": 47.39823097602701,
+            "rank_with_two_diver_bonus": 10,
+            "neural_probability": 0.3494651507787647,
+            "log_odds": -0.621391024440527
+          },
+          "Bull": {
+            "rank": 12,
+            "eligible": 95,
+            "score_points": 46.89598017386709,
+            "rank_with_two_diver_bonus": 12,
+            "neural_probability": 0.22363045306676196,
+            "log_odds": -1.244633700698614
+          },
+          "Gale": {
+            "rank": 95,
+            "eligible": 95,
+            "score_points": 31.606481888027194,
+            "rank_with_two_diver_bonus": 95,
+            "neural_probability": 0.2270366115972875,
+            "log_odds": -1.2251203954219818
+          }
+        },
+        "revealed": {
+          "El Primo": {
+            "rank": 12,
+            "eligible": 94,
+            "score_points": 46.040942494497784,
+            "rank_with_two_diver_bonus": 12,
+            "neural_probability": 0.3244131593956865,
+            "log_odds": -0.733563819900155
+          },
+          "Bull": {
+            "rank": 15,
+            "eligible": 94,
+            "score_points": 45.59324840471343,
+            "rank_with_two_diver_bonus": 15,
+            "neural_probability": 0.21531290953948146,
+            "log_odds": -1.2931926641613245
+          },
+          "Gale": {
+            "rank": 94,
+            "eligible": 94,
+            "score_points": 32.08279991698209,
+            "rank_with_two_diver_bonus": 92,
+            "neural_probability": 0.24217517625785204,
+            "log_odds": -1.1407909225672483
+          }
+        }
+      }
+    },
+    {
+      "ally_with_lumi": "Willow",
+      "enemy_with_rico": "Griff",
+      "comparisons": {
+        "Bull": {
+          "log_odds": 0.13288831710815407,
+          "score_points": 1.6493347173144741,
+          "neural_probability": 0.024199948882972222
+        },
+        "El Primo": {
+          "log_odds": 0.1965022459626199,
+          "score_points": 2.335360300898678,
+          "neural_probability": 0.04920991255343887
+        }
+      },
+      "values": {
+        "hidden": {
+          "El Primo": {
+            "rank": 4,
+            "eligible": 95,
+            "score_points": 54.13812276499152,
+            "rank_with_two_diver_bonus": 4,
+            "neural_probability": 0.4975087923321526,
+            "log_odds": -0.009964913129806425
+          },
+          "Bull": {
+            "rank": 19,
+            "eligible": 95,
+            "score_points": 47.97406604481663,
+            "rank_with_two_diver_bonus": 19,
+            "neural_probability": 0.25266256456641845,
+            "log_odds": -1.0844619423151016
+          },
+          "Gale": {
+            "rank": 95,
+            "eligible": 95,
+            "score_points": 33.05935303076389,
+            "rank_with_two_diver_bonus": 95,
+            "neural_probability": 0.2534782017466842,
+            "log_odds": -1.0801469869911668
+          }
+        },
+        "revealed": {
+          "El Primo": {
+            "rank": 5,
+            "eligible": 94,
+            "score_points": 51.50717728970869,
+            "rank_with_two_diver_bonus": 5,
+            "neural_probability": 0.44743326049547566,
+            "log_odds": -0.21104683354496986
+          },
+          "Bull": {
+            "rank": 23,
+            "eligible": 94,
+            "score_points": 46.029146153118006,
+            "rank_with_two_diver_bonus": 23,
+            "neural_probability": 0.22759699640020814,
+            "log_odds": -1.2219299338757992
+          },
+          "Gale": {
+            "rank": 94,
+            "eligible": 94,
+            "score_points": 32.76376785637974,
+            "rank_with_two_diver_bonus": 94,
+            "neural_probability": 0.2526125824634461,
+            "log_odds": -1.0847266614437103
+          }
+        }
+      }
+    },
+    {
+      "ally_with_lumi": "Buster",
+      "enemy_with_rico": "Mortis",
+      "comparisons": {
+        "Bull": {
+          "log_odds": 0.13288846611976612,
+          "score_points": 2.1261565750899223,
+          "neural_probability": 0.03213377761237962
+        },
+        "El Primo": {
+          "log_odds": 0.19650229811668407,
+          "score_points": 2.172651559735158,
+          "neural_probability": 0.04866668227491894
+        }
+      },
+      "values": {
+        "hidden": {
+          "El Primo": {
+            "rank": 11,
+            "eligible": 95,
+            "score_points": 55.200687782374935,
+            "rank_with_two_diver_bonus": 11,
+            "neural_probability": 0.5875172682487524,
+            "log_odds": 0.353711295872927
+          },
+          "Bull": {
+            "rank": 15,
+            "eligible": 95,
+            "score_points": 53.76708759830133,
+            "rank_with_two_diver_bonus": 15,
+            "neural_probability": 0.4300708186247807,
+            "log_odds": -0.28156222030520445
+          },
+          "Gale": {
+            "rank": 92,
+            "eligible": 95,
+            "score_points": 39.91664389902581,
+            "rank_with_two_diver_bonus": 92,
+            "neural_probability": 0.4079593789152564,
+            "log_odds": -0.3724076412618161
+          }
+        },
+        "revealed": {
+          "El Primo": {
+            "rank": 13,
+            "eligible": 94,
+            "score_points": 52.47141078207282,
+            "rank_with_two_diver_bonus": 13,
+            "neural_probability": 0.5281655638963519,
+            "log_odds": 0.11278164945542825
+          },
+          "Bull": {
+            "rank": 16,
+            "eligible": 94,
+            "score_points": 51.084305582644454,
+            "rank_with_two_diver_bonus": 16,
+            "neural_probability": 0.38725201893491956,
+            "log_odds": -0.4588780347257852
+          },
+          "Gale": {
+            "rank": 91,
+            "eligible": 94,
+            "score_points": 39.36001845845885,
+            "rank_with_two_diver_bonus": 91,
+            "neural_probability": 0.3972743568377749,
+            "log_odds": -0.4168349895626307
+          }
+        }
+      }
+    },
+    {
+      "ally_with_lumi": "Buster",
+      "enemy_with_rico": "Griff",
+      "comparisons": {
+        "Bull": {
+          "log_odds": 0.1328885555267333,
+          "score_points": 1.9888788058970661,
+          "neural_probability": 0.03268855109753721
+        },
+        "El Primo": {
+          "log_odds": 0.19650241732597362,
+          "score_points": 1.9138633935106952,
+          "neural_probability": 0.03867248986873911
+        }
+      },
+      "values": {
+        "hidden": {
+          "El Primo": {
+            "rank": 4,
+            "eligible": 95,
+            "score_points": 61.272223530826686,
+            "rank_with_two_diver_bonus": 4,
+            "neural_probability": 0.7188520087893212,
+            "log_odds": 0.9387743175029756
+          },
+          "Bull": {
+            "rank": 21,
+            "eligible": 95,
+            "score_points": 55.00620424702836,
+            "rank_with_two_diver_bonus": 21,
+            "neural_probability": 0.4631286995688741,
+            "log_odds": -0.1477534174919128
+          },
+          "Gale": {
+            "rank": 92,
+            "eligible": 95,
+            "score_points": 41.469039240468106,
+            "rank_with_two_diver_bonus": 92,
+            "neural_probability": 0.4368890740322933,
+            "log_odds": -0.2537973076105118
+          }
+        },
+        "revealed": {
+          "El Primo": {
+            "rank": 5,
+            "eligible": 94,
+            "score_points": 57.79813640306977,
+            "rank_with_two_diver_bonus": 5,
+            "neural_probability": 0.6476979356407921,
+            "log_odds": 0.6089354939758774
+          },
+          "Bull": {
+            "rank": 25,
+            "eligible": 94,
+            "score_points": 51.45710170688507,
+            "rank_with_two_diver_bonus": 25,
+            "neural_probability": 0.39795856519154693,
+            "log_odds": -0.4139783792197705
+          },
+          "Gale": {
+            "rank": 93,
+            "eligible": 94,
+            "score_points": 39.908815506221885,
+            "rank_with_two_diver_bonus": 93,
+            "neural_probability": 0.4044074907525034,
+            "log_odds": -0.3871337138116362
+          }
+        }
+      }
+    }
+  ],
+  "new_batch": {
+    "side_counts": [
+      {
+        "divers": 1,
+        "guarded": false,
+        "sides": 2104,
+        "lobbies": 856
+      },
+      {
+        "divers": 1,
+        "guarded": true,
+        "sides": 301,
+        "lobbies": 130
+      },
+      {
+        "divers": 2,
+        "guarded": false,
+        "sides": 54,
+        "lobbies": 25
+      },
+      {
+        "divers": 2,
+        "guarded": true,
+        "sides": 6,
+        "lobbies": 2
+      }
+    ],
+    "two_divers_with_guard": [
+      {
+        "map": "Dry Season",
+        "defenders": [
+          "Shelly"
+        ],
+        "exposed": [
+          "Gus"
+        ],
+        "divers": [
+          "Edgar",
+          "Melodie"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "mean_deaths_per_exposed_player": 1.3333333333333333
+      },
+      {
+        "map": "Flaring Phoenix",
+        "defenders": [
+          "Lou"
+        ],
+        "exposed": [
+          "Brock",
+          "Sirius"
+        ],
+        "divers": [
+          "Darryl",
+          "Lily"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": 1.6666666666666667
+      }
+    ],
+    "same_map_and_exposed_brawler_with_all_four_groups": []
+  },
+  "new_batch_with_discussed_alternatives": {
+    "side_counts": [
+      {
+        "divers": 1,
+        "guarded": false,
+        "sides": 2012,
+        "lobbies": 818
+      },
+      {
+        "divers": 1,
+        "guarded": true,
+        "sides": 393,
+        "lobbies": 169
+      },
+      {
+        "divers": 2,
+        "guarded": false,
+        "sides": 40,
+        "lobbies": 19
+      },
+      {
+        "divers": 2,
+        "guarded": true,
+        "sides": 20,
+        "lobbies": 8
+      }
+    ],
+    "two_divers_with_guard": [
+      {
+        "map": "Dry Season",
+        "defenders": [
+          "Shelly"
+        ],
+        "exposed": [
+          "Gus"
+        ],
+        "divers": [
+          "Edgar",
+          "Melodie"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "mean_deaths_per_exposed_player": 1.3333333333333333
+      },
+      {
+        "map": "Dueling Beetles",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Bo",
+          "Rico"
+        ],
+        "divers": [
+          "Fang",
+          "Mortis"
+        ],
+        "games": 1,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": 0.0
+      },
+      {
+        "map": "Flaring Phoenix",
+        "defenders": [
+          "Lou"
+        ],
+        "exposed": [
+          "Brock",
+          "Sirius"
+        ],
+        "divers": [
+          "Darryl",
+          "Lily"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": 1.6666666666666667
+      },
+      {
+        "map": "Gem Fort",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Bo"
+        ],
+        "divers": [
+          "Edgar",
+          "Mortis"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "mean_deaths_per_exposed_player": 3.6666666666666665
+      },
+      {
+        "map": "Hot Potato",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Amber"
+        ],
+        "divers": [
+          "Edgar",
+          "Melodie"
+        ],
+        "games": 2,
+        "lobbies": 1,
+        "wins": 0,
+        "mean_deaths_per_exposed_player": 3.0
+      },
+      {
+        "map": "Parallel Plays",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Amber",
+          "Mr. P"
+        ],
+        "divers": [
+          "Edgar",
+          "Mortis"
+        ],
+        "games": 2,
+        "lobbies": 1,
+        "wins": 0,
+        "mean_deaths_per_exposed_player": 3.75
+      },
+      {
+        "map": "Pinball Dreams",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Jessie",
+          "Ziggy"
+        ],
+        "divers": [
+          "Edgar",
+          "Mortis"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": 3.5
+      },
+      {
+        "map": "Sneaky Fields",
+        "defenders": [
+          "Bull"
+        ],
+        "exposed": [
+          "Amber"
+        ],
+        "divers": [
+          "Buzz",
+          "Edgar"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "mean_deaths_per_exposed_player": 2.3333333333333335
+      }
+    ],
+    "same_map_and_exposed_brawler_with_all_four_groups": [
+      [
+        "Dueling Beetles",
+        "Bo"
+      ]
+    ]
+  },
+  "earlier_batch_coverage_only": {
+    "side_counts": [
+      {
+        "divers": 1,
+        "guarded": false,
+        "sides": 1907,
+        "lobbies": 799
+      },
+      {
+        "divers": 1,
+        "guarded": true,
+        "sides": 317,
+        "lobbies": 145
+      },
+      {
+        "divers": 2,
+        "guarded": false,
+        "sides": 77,
+        "lobbies": 38
+      },
+      {
+        "divers": 2,
+        "guarded": true,
+        "sides": 14,
+        "lobbies": 6
+      }
+    ],
+    "two_divers_with_guard": [
+      {
+        "map": "Dry Season",
+        "defenders": [
+          "Gale"
+        ],
+        "exposed": [
+          "Bea",
+          "Bo"
+        ],
+        "divers": [
+          "Edgar",
+          "Lily"
+        ],
+        "games": 1,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": null
+      },
+      {
+        "map": "Layer Cake",
+        "defenders": [
+          "Cordelius"
+        ],
+        "exposed": [
+          "Sprout"
+        ],
+        "divers": [
+          "Darryl",
+          "Edgar"
+        ],
+        "games": 2,
+        "lobbies": 1,
+        "wins": 0,
+        "mean_deaths_per_exposed_player": null
+      },
+      {
+        "map": "Open Business",
+        "defenders": [
+          "Cordelius"
+        ],
+        "exposed": [
+          "Bo"
+        ],
+        "divers": [
+          "Melodie",
+          "Mortis"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": null
+      },
+      {
+        "map": "Parallel Plays",
+        "defenders": [
+          "Cordelius"
+        ],
+        "exposed": [
+          "Tick"
+        ],
+        "divers": [
+          "Buzz",
+          "Edgar"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "mean_deaths_per_exposed_player": null
+      },
+      {
+        "map": "Safe Zone",
+        "defenders": [
+          "Cordelius"
+        ],
+        "exposed": [
+          "Amber",
+          "Colt"
+        ],
+        "divers": [
+          "Gigi",
+          "Melodie"
+        ],
+        "games": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "mean_deaths_per_exposed_player": null
+      },
+      {
+        "map": "Triple Dribble",
+        "defenders": [
+          "Shelly"
+        ],
+        "exposed": [
+          "Squeak",
+          "Willow"
+        ],
+        "divers": [
+          "Darryl",
+          "Lily"
+        ],
+        "games": 2,
+        "lobbies": 1,
+        "wins": 0,
+        "mean_deaths_per_exposed_player": null
+      }
+    ],
+    "same_map_and_exposed_brawler_with_all_four_groups": [
+      [
+        "Safe Zone",
+        "Colt"
+      ]
+    ]
+  }
+}

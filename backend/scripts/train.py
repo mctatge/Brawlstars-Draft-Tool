@@ -489,6 +489,8 @@ def main() -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     metrics = {
         "n_total": n, "n_val": int(n_val),
+        "analysis_era_id": analysis_era_id,
+        "analysis_start_ts": analysis_start_ts,
         "const": {"logloss": float(const_ll)},
         "logreg": {"logloss": float(lr_ll), "acc": lr_acc, "auc": float(lr_auc)},
         "embedding": {"logloss": float(m_ll), "acc": m_acc, "auc": float(m_auc), "ece": m_ece},

@@ -1,0 +1,156 @@
+{
+  "checked_utc": "2026-11-30T16:45:04Z",
+  "release": {
+    "workflow": "https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005",
+    "artifact": "winprob.npz",
+    "sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+    "release_asset_updated_at": "2026-11-30T16:33:44Z",
+    "recorded_era": "2026-11-11",
+    "training_dataset_rows": 4968
+  },
+  "health_url": "https://bsdraft-api.onrender.com/api/health",
+  "health_observed": {
+    "status": "ok",
+    "model": true,
+    "matches": 4182359,
+    "stats_source": "artifact",
+    "stats_n": 4968,
+    "stats_era": "2026-11-11",
+    "current_era": "2026-11-11",
+    "last_check": 1796057072.0289462
+  },
+  "recommend_url": "https://bsdraft-api.onrender.com/api/recommend",
+  "comparison_scale": "100 times blended pick score. Stored ranks are 1-based positions in the full sorted response.",
+  "completed_board_verification": [
+    {
+      "map": "Undermine",
+      "archived_request_label_in_reply_checks": "Undermine finished game plan, actual sixth pick now known",
+      "october_release_and_original_live_probability": 0.4797,
+      "november_release_probability_rounded": 0.6057,
+      "november_live_probability": 0.6057
+    },
+    {
+      "map": "Flaring Phoenix",
+      "archived_request_label_in_reply_checks": "Flaring Phoenix finished game plan",
+      "october_release_and_original_live_probability": 0.4005,
+      "november_release_probability_rounded": 0.5008,
+      "november_live_probability": 0.5008
+    },
+    {
+      "map": "Parallel Plays",
+      "archived_request_label_in_reply_checks": "Parallel Plays finished game plan",
+      "october_release_and_original_live_probability": 0.6693,
+      "november_release_probability_rounded": 0.3692,
+      "november_live_probability": 0.3692
+    }
+  ],
+  "pre_pick_cases": [
+    {
+      "map": "Flaring Phoenix",
+      "video": "https://www.youtube.com/watch?v=YitwQlb1ieA&t=431s",
+      "slot": 6,
+      "drage_lock": "Cordelius",
+      "request": {
+        "map_id": 15000440,
+        "mode": "Knockout",
+        "our_team": [
+          16000040,
+          16000047
+        ],
+        "their_team": [
+          16000103,
+          16000015,
+          16000043
+        ],
+        "bans": [
+          16000010,
+          16000100,
+          16000041,
+          16000064,
+          16000031,
+          16000003
+        ],
+        "we_pick_first": false,
+        "solo_queue": true,
+        "rank_bracket": "Masters",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "november_stats_population": "Masters, 693 matches across maps",
+      "november_eligible": 98,
+      "compared_choices": [
+        {
+          "name": "Fang",
+          "october_rank": 19,
+          "october_pick_score": 45.61,
+          "november_rank": 26,
+          "november_pick_score": 53.65085
+        },
+        {
+          "name": "Cordelius",
+          "october_rank": 22,
+          "october_pick_score": 45.47,
+          "november_rank": 44,
+          "november_pick_score": 51.48278
+        }
+      ]
+    },
+    {
+      "map": "Undermine",
+      "video": "https://www.youtube.com/watch?v=zfVedb9S98w&t=1110s",
+      "slot": 5,
+      "drage_lock": "Janet",
+      "request": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000040,
+          16000078
+        ],
+        "their_team": [
+          16000047,
+          16000035
+        ],
+        "bans": [
+          16000031,
+          16000110,
+          16000005,
+          16000095,
+          16000041
+        ],
+        "we_pick_first": true,
+        "solo_queue": true,
+        "rank_bracket": "Pro",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "november_stats_population": "all ranks (Pro fallback); unbracketed request returned the same ranking for all compared candidates",
+      "november_eligible": 100,
+      "compared_choices": [
+        {
+          "name": "Gus",
+          "october_rank": 14,
+          "october_pick_score": 54.86,
+          "november_rank": 1,
+          "november_pick_score": 61.76896
+        },
+        {
+          "name": "Janet",
+          "october_rank": 22,
+          "october_pick_score": 54.12,
+          "november_rank": 22,
+          "november_pick_score": 57.69472
+        },
+        {
+          "name": "Max",
+          "october_rank": 64,
+          "october_pick_score": 50.05,
+          "november_rank": 31,
+          "november_pick_score": 56.35473
+        }
+      ]
+    }
+  ]
+}

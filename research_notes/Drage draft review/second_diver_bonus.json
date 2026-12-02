@@ -1,0 +1,1572 @@
+{
+  "archive_sha256": [
+    "cd579485eefe6118efe37a76163a426de0c2ab578be7997c8490510b155ed54e",
+    "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53"
+  ],
+  "model_sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+  "snapshot_verified": {
+    "Fang": 26,
+    "Cordelius": 44,
+    "Gus": 1,
+    "Janet": 22,
+    "Max": 31
+  },
+  "frozen_stat_matches": 4968,
+  "new_batch_entries": 5000,
+  "excluded": {
+    "non_snake_or_unknown_bracket": 89,
+    "draw_or_unlabeled": 21
+  },
+  "total_eligible": 4890,
+  "last_old_battle_utc": "2026-11-30T16:25:46+00:00",
+  "tactic_sha256": "7d34836e76b4898bec7b1b1a6ab923af9545df05aa9c2ab981c99091a3d013ab",
+  "bonus_points": 2,
+  "divers": [
+    "Buzz",
+    "Darryl",
+    "Edgar",
+    "Fang",
+    "Gigi",
+    "Lily",
+    "Melodie",
+    "Mortis"
+  ],
+  "guards": [
+    "Charlie",
+    "Cordelius",
+    "Gale",
+    "Lou",
+    "Maisie",
+    "Otis",
+    "Shelly"
+  ],
+  "backline_classes": [
+    "Artillery",
+    "Controller",
+    "Marksman",
+    "Support"
+  ],
+  "backline_extras": [
+    "Rico",
+    "Colt"
+  ],
+  "analyses": {
+    "2": {
+      "unique_triggered_slates": 155,
+      "top_one_changed_slates": 5,
+      "legal_guard_rank_points": {
+        "n": 944,
+        "baseline_rank_median": 79.0,
+        "shadow_rank_median": 66.0,
+        "individual_rank_gain_median": 10.0,
+        "individual_rank_gain_quartiles": [
+          4.0,
+          14.0
+        ],
+        "new_top_5": 47,
+        "new_top_10": 51
+      },
+      "actually_played_guard_rank_points": {
+        "n": 21,
+        "baseline_rank_median": 52.0,
+        "shadow_rank_median": 38.0,
+        "individual_rank_gain_median": 12.0,
+        "individual_rank_gain_quartiles": [
+          7.0,
+          16.0
+        ],
+        "new_top_5": 0,
+        "new_top_10": 6
+      },
+      "legal_guard_moves_by_name": {
+        "Shelly": {
+          "n": 147,
+          "baseline_rank_median": 17.0,
+          "shadow_rank_median": 10.0,
+          "individual_rank_gain_median": 8.0,
+          "individual_rank_gain_quartiles": [
+            5.0,
+            12.0
+          ],
+          "new_top_5": 40,
+          "new_top_10": 36
+        },
+        "Gale": {
+          "n": 127,
+          "baseline_rank_median": 51.0,
+          "shadow_rank_median": 36.0,
+          "individual_rank_gain_median": 12.0,
+          "individual_rank_gain_quartiles": [
+            10.0,
+            15.0
+          ],
+          "new_top_5": 1,
+          "new_top_10": 7
+        },
+        "Maisie": {
+          "n": 155,
+          "baseline_rank_median": 97.0,
+          "shadow_rank_median": 94.0,
+          "individual_rank_gain_median": 3.0,
+          "individual_rank_gain_quartiles": [
+            1.0,
+            9.0
+          ],
+          "new_top_5": 0,
+          "new_top_10": 0
+        },
+        "Cordelius": {
+          "n": 147,
+          "baseline_rank_median": 92.0,
+          "shadow_rank_median": 83.0,
+          "individual_rank_gain_median": 8.0,
+          "individual_rank_gain_quartiles": [
+            3.0,
+            14.0
+          ],
+          "new_top_5": 1,
+          "new_top_10": 4
+        },
+        "Charlie": {
+          "n": 147,
+          "baseline_rank_median": 86.0,
+          "shadow_rank_median": 73.0,
+          "individual_rank_gain_median": 12.0,
+          "individual_rank_gain_quartiles": [
+            9.0,
+            15.0
+          ],
+          "new_top_5": 0,
+          "new_top_10": 0
+        },
+        "Otis": {
+          "n": 155,
+          "baseline_rank_median": 91.0,
+          "shadow_rank_median": 81.0,
+          "individual_rank_gain_median": 8.0,
+          "individual_rank_gain_quartiles": [
+            3.5,
+            13.0
+          ],
+          "new_top_5": 0,
+          "new_top_10": 0
+        },
+        "Lou": {
+          "n": 66,
+          "baseline_rank_median": 34.0,
+          "shadow_rank_median": 20.5,
+          "individual_rank_gain_median": 12.0,
+          "individual_rank_gain_quartiles": [
+            9.0,
+            14.75
+          ],
+          "new_top_5": 5,
+          "new_top_10": 4
+        }
+      },
+      "all": {
+        "screened_matches": 4890,
+        "triggered_matches": 58,
+        "triggered_lobbies": 25,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.00022753906593132365,
+          "ci95": [
+            -0.0016316320404871777,
+            0.002066914943905629
+          ],
+          "clusters": 2086
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.019183897110416768,
+          "ci95": [
+            -0.1376560370650669,
+            0.1714405479433491
+          ],
+          "clusters": 25
+        },
+        "triggered_by_seat_change": {
+          "4": {
+            "estimate": 0.013691886430022317,
+            "ci95": [
+              -0.045666932479600804,
+              0.06751965305244796
+            ],
+            "clusters": 25
+          },
+          "5": {
+            "estimate": 0.0372613459641374,
+            "ci95": [
+              -0.07773038645223723,
+              0.15391966708018284
+            ],
+            "clusters": 25
+          },
+          "6": {
+            "estimate": 0.006598458937090588,
+            "ci95": [
+              -0.3169995280228505,
+              0.3140332714757578
+            ],
+            "clusters": 25
+          }
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": 57.98682293032042,
+          "winner_shadow": 57.92333965648849,
+          "loser_baseline": 52.36174786322552,
+          "loser_shadow": 52.21569271416234,
+          "change_in_winner_minus_loser_gap": {
+            "estimate": 0.08257187523123648,
+            "ci95": [
+              -0.7412801658539576,
+              0.8463256635541948
+            ],
+            "clusters": 25
+          }
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 6,
+            "wins": 3,
+            "win_rate": 0.5,
+            "frozen_model_expected": 0.3769911428800639
+          },
+          "no_guard": {
+            "sides": 52,
+            "wins": 25,
+            "win_rate": 0.4807692307692308,
+            "frozen_model_expected": 0.4648148421679956
+          },
+          "guard_minus_no_guard_residual_pp": {
+            "estimate": 10.70544685187008,
+            "ci95": null,
+            "clusters": 25
+          },
+          "guard_names": {
+            "Shelly": 3,
+            "Lou": 3
+          }
+        }
+      },
+      "strict_future": {
+        "screened_matches": 1574,
+        "triggered_matches": 21,
+        "triggered_lobbies": 9,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.0019140714454789454,
+          "ci95": [
+            -0.0003155522877312906,
+            0.005098812391587768
+          ],
+          "clusters": 709
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.1434642121516124,
+          "ci95": [
+            -0.01599096009679123,
+            0.36475715891812893
+          ],
+          "clusters": 9
+        },
+        "triggered_by_seat_change": {
+          "4": {
+            "estimate": 0.04532252167015643,
+            "ci95": [
+              -0.025694791701392362,
+              0.14176904184431258
+            ],
+            "clusters": 9
+          },
+          "5": {
+            "estimate": 0.07515387107223839,
+            "ci95": [
+              -0.02938026623326823,
+              0.21440081082938217
+            ],
+            "clusters": 9
+          },
+          "6": {
+            "estimate": 0.3099162437124423,
+            "ci95": [
+              -0.0012639031376795922,
+              0.7527877130233531
+            ],
+            "clusters": 9
+          }
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": 62.82782943615785,
+          "winner_shadow": 62.58821219535644,
+          "loser_baseline": 51.72761832620079,
+          "loser_shadow": 50.89271828916109,
+          "change_in_winner_minus_loser_gap": {
+            "estimate": 0.5952827962382748,
+            "ci95": null,
+            "clusters": 9
+          }
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 0,
+            "wins": 0,
+            "win_rate": null,
+            "frozen_model_expected": null
+          },
+          "no_guard": {
+            "sides": 21,
+            "wins": 10,
+            "win_rate": 0.47619047619047616,
+            "frozen_model_expected": 0.5172182286860066
+          },
+          "guard_minus_no_guard_residual_pp": {
+            "estimate": null,
+            "ci95": null,
+            "clusters": 9
+          },
+          "guard_names": {}
+        }
+      }
+    },
+    "3": {
+      "unique_triggered_slates": 0,
+      "top_one_changed_slates": 0,
+      "legal_guard_rank_points": {
+        "n": 0
+      },
+      "actually_played_guard_rank_points": {
+        "n": 0
+      },
+      "legal_guard_moves_by_name": {},
+      "all": {
+        "screened_matches": 4890,
+        "triggered_matches": 0,
+        "triggered_lobbies": 0,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clusters": 2086
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": null,
+        "triggered_by_seat_change": {
+          "4": null,
+          "5": null,
+          "6": null
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": null,
+          "winner_shadow": null,
+          "loser_baseline": null,
+          "loser_shadow": null,
+          "change_in_winner_minus_loser_gap": null
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 0,
+            "wins": 0,
+            "win_rate": null,
+            "frozen_model_expected": null
+          },
+          "no_guard": {
+            "sides": 0,
+            "wins": 0,
+            "win_rate": null,
+            "frozen_model_expected": null
+          },
+          "guard_minus_no_guard_residual_pp": null,
+          "guard_names": {}
+        }
+      },
+      "strict_future": {
+        "screened_matches": 1574,
+        "triggered_matches": 0,
+        "triggered_lobbies": 0,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clusters": 709
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": null,
+        "triggered_by_seat_change": {
+          "4": null,
+          "5": null,
+          "6": null
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": null,
+          "winner_shadow": null,
+          "loser_baseline": null,
+          "loser_shadow": null,
+          "change_in_winner_minus_loser_gap": null
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 0,
+            "wins": 0,
+            "win_rate": null,
+            "frozen_model_expected": null
+          },
+          "no_guard": {
+            "sides": 0,
+            "wins": 0,
+            "win_rate": null,
+            "frozen_model_expected": null
+          },
+          "guard_minus_no_guard_residual_pp": null,
+          "guard_names": {}
+        }
+      }
+    },
+    "1": {
+      "unique_triggered_slates": 11013,
+      "top_one_changed_slates": 313,
+      "legal_guard_rank_points": {
+        "n": 70554,
+        "baseline_rank_median": 76.0,
+        "shadow_rank_median": 61.0,
+        "individual_rank_gain_median": 11.0,
+        "individual_rank_gain_quartiles": [
+          6.0,
+          16.0
+        ],
+        "new_top_5": 2110,
+        "new_top_10": 3957
+      },
+      "actually_played_guard_rank_points": {
+        "n": 1718,
+        "baseline_rank_median": 61.0,
+        "shadow_rank_median": 45.0,
+        "individual_rank_gain_median": 13.0,
+        "individual_rank_gain_quartiles": [
+          8.0,
+          16.0
+        ],
+        "new_top_5": 34,
+        "new_top_10": 64
+      },
+      "legal_guard_moves_by_name": {
+        "Shelly": {
+          "n": 10891,
+          "baseline_rank_median": 30.0,
+          "shadow_rank_median": 17.0,
+          "individual_rank_gain_median": 12.0,
+          "individual_rank_gain_quartiles": [
+            7.0,
+            16.0
+          ],
+          "new_top_5": 1258,
+          "new_top_10": 2063
+        },
+        "Maisie": {
+          "n": 10877,
+          "baseline_rank_median": 95.0,
+          "shadow_rank_median": 89.0,
+          "individual_rank_gain_median": 6.0,
+          "individual_rank_gain_quartiles": [
+            2.0,
+            12.0
+          ],
+          "new_top_5": 0,
+          "new_top_10": 12
+        },
+        "Cordelius": {
+          "n": 10875,
+          "baseline_rank_median": 83.0,
+          "shadow_rank_median": 70.0,
+          "individual_rank_gain_median": 12.0,
+          "individual_rank_gain_quartiles": [
+            7.0,
+            16.0
+          ],
+          "new_top_5": 67,
+          "new_top_10": 186
+        },
+        "Lou": {
+          "n": 6538,
+          "baseline_rank_median": 47.0,
+          "shadow_rank_median": 30.0,
+          "individual_rank_gain_median": 13.0,
+          "individual_rank_gain_quartiles": [
+            9.0,
+            17.0
+          ],
+          "new_top_5": 259,
+          "new_top_10": 602
+        },
+        "Charlie": {
+          "n": 10930,
+          "baseline_rank_median": 86.0,
+          "shadow_rank_median": 74.0,
+          "individual_rank_gain_median": 11.0,
+          "individual_rank_gain_quartiles": [
+            7.0,
+            15.0
+          ],
+          "new_top_5": 0,
+          "new_top_10": 6
+        },
+        "Otis": {
+          "n": 10851,
+          "baseline_rank_median": 88.0,
+          "shadow_rank_median": 78.0,
+          "individual_rank_gain_median": 10.0,
+          "individual_rank_gain_quartiles": [
+            4.0,
+            15.0
+          ],
+          "new_top_5": 14,
+          "new_top_10": 85
+        },
+        "Gale": {
+          "n": 9592,
+          "baseline_rank_median": 47.0,
+          "shadow_rank_median": 30.0,
+          "individual_rank_gain_median": 13.0,
+          "individual_rank_gain_quartiles": [
+            9.0,
+            17.0
+          ],
+          "new_top_5": 512,
+          "new_top_10": 1003
+        }
+      },
+      "all": {
+        "screened_matches": 4890,
+        "triggered_matches": 2195,
+        "triggered_lobbies": 946,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": -0.020836813346771545,
+          "ci95": [
+            -0.046349246566812954,
+            0.0027837482821057935
+          ],
+          "clusters": 2086
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": {
+          "estimate": -0.046420053424014965,
+          "ci95": [
+            -0.09950954459844204,
+            0.009876961364266962
+          ],
+          "clusters": 946
+        },
+        "triggered_by_seat_change": {
+          "4": {
+            "estimate": -0.03122807360164904,
+            "ci95": [
+              -0.0666232415993064,
+              0.0060807197731603995
+            ],
+            "clusters": 946
+          },
+          "5": {
+            "estimate": -0.043889917852332004,
+            "ci95": [
+              -0.09772883285321078,
+              0.009591941056698066
+            ],
+            "clusters": 943
+          },
+          "6": {
+            "estimate": -0.0659137383470859,
+            "ci95": [
+              -0.1481810836955039,
+              0.01702439712882942
+            ],
+            "clusters": 922
+          }
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": 55.480553316612635,
+          "winner_shadow": 55.316912185785476,
+          "loser_baseline": 53.96339405398298,
+          "loser_shadow": 53.94969184852364,
+          "change_in_winner_minus_loser_gap": {
+            "estimate": -0.14993892536790474,
+            "ci95": [
+              -0.3218862697650627,
+              0.028346916795689136
+            ],
+            "clusters": 946
+          }
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 294,
+            "wins": 132,
+            "win_rate": 0.4489795918367347,
+            "frozen_model_expected": 0.44898536567044045
+          },
+          "no_guard": {
+            "sides": 2055,
+            "wins": 1032,
+            "win_rate": 0.5021897810218978,
+            "frozen_model_expected": 0.47964758160132764
+          },
+          "guard_minus_no_guard_residual_pp": {
+            "estimate": -2.254797325427572,
+            "ci95": [
+              -9.811478048551189,
+              5.041000108956083
+            ],
+            "clusters": 922
+          },
+          "guard_names": {
+            "Lou": 156,
+            "Otis": 30,
+            "Charlie": 9,
+            "Gale": 69,
+            "Shelly": 13,
+            "Cordelius": 8,
+            "Maisie": 9
+          }
+        }
+      },
+      "strict_future": {
+        "screened_matches": 1574,
+        "triggered_matches": 744,
+        "triggered_lobbies": 336,
+        "all_match_change_winner_minus_loser_percentile_points": {
+          "estimate": -0.009736497531105854,
+          "ci95": [
+            -0.060133164685835364,
+            0.03849645649743649
+          ],
+          "clusters": 709
+        },
+        "triggered_match_change_winner_minus_loser_percentile_points": {
+          "estimate": -0.020598450421990072,
+          "ci95": [
+            -0.12438658888055246,
+            0.07950468254248765
+          ],
+          "clusters": 336
+        },
+        "triggered_by_seat_change": {
+          "4": {
+            "estimate": -0.02022211410121264,
+            "ci95": [
+              -0.0879975352581711,
+              0.04649010241665892
+            ],
+            "clusters": 336
+          },
+          "5": {
+            "estimate": -0.014921680602823202,
+            "ci95": [
+              -0.1164803563247167,
+              0.08857752376389558
+            ],
+            "clusters": 335
+          },
+          "6": {
+            "estimate": -0.027278298685830756,
+            "ci95": [
+              -0.18405932162231606,
+              0.12379156975022164
+            ],
+            "clusters": 329
+          }
+        },
+        "conditional_on_triggered_choices": {
+          "winner_baseline": 54.728608927535134,
+          "winner_shadow": 54.674955925259006,
+          "loser_baseline": 51.61402086543897,
+          "loser_shadow": 51.62542762369962,
+          "change_in_winner_minus_loser_gap": {
+            "estimate": -0.06505976053682185,
+            "ci95": [
+              -0.4037992230605549,
+              0.25757585311679804
+            ],
+            "clusters": 336
+          }
+        },
+        "actual_completed_boards": {
+          "guard": {
+            "sides": 104,
+            "wins": 55,
+            "win_rate": 0.5288461538461539,
+            "frozen_model_expected": 0.4419894906612712
+          },
+          "no_guard": {
+            "sides": 699,
+            "wins": 365,
+            "win_rate": 0.5221745350500715,
+            "frozen_model_expected": 0.47747475455804417
+          },
+          "guard_minus_no_guard_residual_pp": {
+            "estimate": 4.215688269285483,
+            "ci95": [
+              -8.690359686784815,
+              17.04893852134246
+            ],
+            "clusters": 329
+          },
+          "guard_names": {
+            "Lou": 58,
+            "Shelly": 7,
+            "Gale": 26,
+            "Cordelius": 5,
+            "Otis": 4,
+            "Charlie": 4
+          }
+        }
+      }
+    }
+  },
+  "two_divers_by_mode": {
+    "Bounty": {
+      "screened_matches": 819,
+      "triggered_matches": 14,
+      "triggered_lobbies": 6,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.048207431848173624,
+        "ci95": null,
+        "clusters": 6
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "frozen_model_expected": 0.4898684934744974
+        },
+        "no_guard": {
+          "sides": 11,
+          "wins": 6,
+          "win_rate": 0.5454545454545454,
+          "frozen_model_expected": 0.4288393894086535
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": 6.0183017146277376,
+          "ci95": null,
+          "clusters": 6
+        },
+        "guard_names": {
+          "Shelly": 3
+        }
+      }
+    },
+    "Brawl Ball": {
+      "screened_matches": 809,
+      "triggered_matches": 10,
+      "triggered_lobbies": 4,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.07169273994670806,
+        "ci95": null,
+        "clusters": 4
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 10,
+          "wins": 7,
+          "win_rate": 0.7,
+          "frozen_model_expected": 0.44838238657491375
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 4
+        },
+        "guard_names": {}
+      }
+    },
+    "Gem Grab": {
+      "screened_matches": 801,
+      "triggered_matches": 12,
+      "triggered_lobbies": 5,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.0018958071309020108,
+        "ci95": null,
+        "clusters": 5
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 12,
+          "wins": 6,
+          "win_rate": 0.5,
+          "frozen_model_expected": 0.49884436998873266
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 5
+        },
+        "guard_names": {}
+      }
+    },
+    "Heist": {
+      "screened_matches": 738,
+      "triggered_matches": 6,
+      "triggered_lobbies": 3,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.12357879778907561,
+        "ci95": null,
+        "clusters": 3
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 6,
+          "wins": 2,
+          "win_rate": 0.3333333333333333,
+          "frozen_model_expected": 0.4368018514136966
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 3
+        },
+        "guard_names": {}
+      }
+    },
+    "Hot Zone": {
+      "screened_matches": 841,
+      "triggered_matches": 11,
+      "triggered_lobbies": 5,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.11256123186064325,
+        "ci95": null,
+        "clusters": 5
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 11,
+          "wins": 4,
+          "win_rate": 0.36363636363636365,
+          "frozen_model_expected": 0.4828615283540968
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 5
+        },
+        "guard_names": {}
+      }
+    },
+    "Knockout": {
+      "screened_matches": 882,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.16954132735510616,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 3,
+          "wins": 1,
+          "win_rate": 0.3333333333333333,
+          "frozen_model_expected": 0.2641137922856306
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 0,
+          "win_rate": 0.0,
+          "frozen_model_expected": 0.5254471416247036
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": 59.466668267240635,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {
+          "Lou": 3
+        }
+      }
+    }
+  },
+  "two_divers_by_map": {
+    "Belle's Rock": {
+      "screened_matches": 236,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Bridge Too Far": {
+      "screened_matches": 186,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Center Stage": {
+      "screened_matches": 210,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Double Swoosh": {
+      "screened_matches": 172,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Dry Season": {
+      "screened_matches": 209,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.3486438832536035,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "frozen_model_expected": 0.4898684934744974
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 0,
+          "win_rate": 0.0,
+          "frozen_model_expected": 0.3146566311863416
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": 49.14548043785109,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {
+          "Shelly": 3
+        }
+      }
+    },
+    "Dueling Beetles": {
+      "screened_matches": 238,
+      "triggered_matches": 2,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.055929667040778154,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 2,
+          "win_rate": 1.0,
+          "frozen_model_expected": 0.6151479717415047
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    },
+    "Flaring Phoenix": {
+      "screened_matches": 210,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.16954132735510616,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 3,
+          "wins": 1,
+          "win_rate": 0.3333333333333333,
+          "frozen_model_expected": 0.2641137922856306
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 0,
+          "win_rate": 0.0,
+          "frozen_model_expected": 0.5254471416247036
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": 59.466668267240635,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {
+          "Lou": 3
+        }
+      }
+    },
+    "Gem Fort": {
+      "screened_matches": 171,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.10566740725470862,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 5,
+          "wins": 2,
+          "win_rate": 0.4,
+          "frozen_model_expected": 0.5769323967438245
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Hard Rock Mine": {
+      "screened_matches": 229,
+      "triggered_matches": 4,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.02738040731004264,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 4,
+          "wins": 2,
+          "win_rate": 0.5,
+          "frozen_model_expected": 0.4458874075402424
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Hideout": {
+      "screened_matches": 206,
+      "triggered_matches": 2,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.4581901489117976,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 2,
+          "win_rate": 1.0,
+          "frozen_model_expected": 0.5010398927983601
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    },
+    "Hot Potato": {
+      "screened_matches": 199,
+      "triggered_matches": 4,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.2420575390872421,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 4,
+          "wins": 0,
+          "win_rate": 0.0,
+          "frozen_model_expected": 0.3647117267662864
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Kaboom Canyon": {
+      "screened_matches": 178,
+      "triggered_matches": 2,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.11337868480725731,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 2,
+          "win_rate": 1.0,
+          "frozen_model_expected": 0.580982100708517
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    },
+    "Layer Cake": {
+      "screened_matches": 215,
+      "triggered_matches": 7,
+      "triggered_lobbies": 3,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.021705010367141644,
+        "ci95": null,
+        "clusters": 3
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 7,
+          "wins": 4,
+          "win_rate": 0.5714285714285714,
+          "frozen_model_expected": 0.4408343193608264
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 3
+        },
+        "guard_names": {}
+      }
+    },
+    "New Horizons": {
+      "screened_matches": 224,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Open Business": {
+      "screened_matches": 195,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.018631492778907514,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 5,
+          "wins": 2,
+          "win_rate": 0.4,
+          "frozen_model_expected": 0.5501667343531452
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Out in the Open": {
+      "screened_matches": 212,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Parallel Plays": {
+      "screened_matches": 205,
+      "triggered_matches": 4,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.36079758711079235,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 4,
+          "wins": 0,
+          "win_rate": 0.0,
+          "frozen_model_expected": 0.33258679916158235
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Pinball Dreams": {
+      "screened_matches": 203,
+      "triggered_matches": 5,
+      "triggered_lobbies": 2,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": 0.026726971580514635,
+        "ci95": null,
+        "clusters": 2
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 5,
+          "wins": 3,
+          "win_rate": 0.6,
+          "frozen_model_expected": 0.48335950250251347
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 2
+        },
+        "guard_names": {}
+      }
+    },
+    "Ring of Fire": {
+      "screened_matches": 203,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Safe Zone": {
+      "screened_matches": 175,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Shooting Star": {
+      "screened_matches": 189,
+      "triggered_matches": 0,
+      "triggered_lobbies": 0,
+      "triggered_match_change_winner_minus_loser_percentile_points": null,
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "guard_minus_no_guard_residual_pp": null,
+        "guard_names": {}
+      }
+    },
+    "Sneaky Fields": {
+      "screened_matches": 180,
+      "triggered_matches": 3,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.044417703829693005,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "frozen_model_expected": 0.395652417336599
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    },
+    "Triple Dribble": {
+      "screened_matches": 216,
+      "triggered_matches": 2,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.3586545729402874,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 2,
+          "wins": 2,
+          "win_rate": 1.0,
+          "frozen_model_expected": 0.4400345506133865
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    },
+    "Undermine": {
+      "screened_matches": 229,
+      "triggered_matches": 3,
+      "triggered_lobbies": 1,
+      "triggered_match_change_winner_minus_loser_percentile_points": {
+        "estimate": -0.13202190715418283,
+        "ci95": null,
+        "clusters": 1
+      },
+      "actual_completed_boards": {
+        "guard": {
+          "sides": 0,
+          "wins": 0,
+          "win_rate": null,
+          "frozen_model_expected": null
+        },
+        "no_guard": {
+          "sides": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "frozen_model_expected": 0.4393069419948999
+        },
+        "guard_minus_no_guard_residual_pp": {
+          "estimate": null,
+          "ci95": null,
+          "clusters": 1
+        },
+        "guard_names": {}
+      }
+    }
+  },
+  "method": {
+    "policy": "Exactly two named opposing divers revealed; apply a fixed 2 points to each legal reviewed guard if locked allies include a non-guard vulnerable backliner and contain no guard. At enforcement, at least two versus exactly two differs only for three visible divers; this dataset reports three separately. The one-diver calculation is a hypothetical specificity control; the actual two-diver policy gives zero bonus there.",
+    "ranking": "Unpersonalized released DraftEngine with the frozen 4,968-match stats and original November checkpoint. Only recorded six-slot ban sets from labeled Mythic+ 3v3 ranked games. Duplicate named bans across teams are accepted and deduplicated in availability. No objective, player score, outcome or unrevealed pick enters the scoring slate.",
+    "simulation": "Pick order is absent. For each side, enumerate every combination of the locked actual teammates/enemies and played candidate at seats 4, 5, 6. For each seat each assignment counts equally. The three seats count equally per side, including zero changes for inapplicable assignments. Winner and loser scores are paired within match. Percentiles give half credit for ties. This does not identify the real turn or a counterfactual win.",
+    "movement": "Rank summaries use each distinct actionable board and legal defender equally. The played-guard movement additionally repeats each potential played guard per qualifying assignment and archived entry; the match-level endpoint, not its descriptive counts, handles dependence.",
+    "outcomes": "Completed-board outcome cells count each qualifying side once; exactly two/one/three divers on the opposing completed team, \u22651 strict non-guard backliner, and zero or one reviewed guard. Residual is win minus frozen completed-board probability. Endpoint includes no boards already covered when the candidate was hidden; real rank, map, and opponents still differ across guarded/unguarded teams.",
+    "uncertainty": "Percentile 95% intervals from 3,000 bootstraps of same-six-player/same-map lobbies, preserving both sides and every recorded round. At least 8 lobbies contributing to every contrasted mean are required to display an interval. Player reuse between lobbies and composition, skill, draft order and pickup sampling remain potential confounds. The untested alternative outcome after substituting a recommendation is unavailable.",
+    "scope": "The current archive ended at the frozen first enriched 5,000 match boundary when this was run. The collection split overlaps in battle time; a second slice includes only battles strictly later than the maximum training timestamp."
+  }
+}

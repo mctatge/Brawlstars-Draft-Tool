@@ -21,6 +21,7 @@ from .geometry import (
     attack_in_range,
     can_target_point,
     position_occupiable,
+    shortest_path_distance_field,
     shortest_path_distance_to_any,
     world_to_cell,
 )
@@ -154,6 +155,81 @@ def theoretical_time_to_kill(
     if not math.isfinite(result):
         raise ValueError("hit_fraction is too small for finite TTK arithmetic")
     return result
+
+
+def time_to_kill_field(
+    world: WorldModel,
+    map_id: int,
+    mode: str,
+    attacker: PositionedBrawler,
+    defender_brawler_id: int,
+    *,
+    hit_fraction: float = 1.0,
+    attacker_can_cross_water: bool = False,
+    defender_can_cross_water: bool = False,
+    destroyed_walls: Optional[Iterable[Vec2]] = None,
+) -> Optional[Tuple[Tuple[float, ...], ...]]:
+    """Per-cell base-attack TTK from a fixed attacker position.
+
+    Each finite cell answers: if the defender profile occupied this cell centre and every shot hit
+    the point target at ``hit_fraction``, how long would the attacker's base attack take to defeat
+    it?  Target cells that are blocked, body-blocked, out of reach, or occluded are ``math.inf``.
+    Missing map/mechanics coverage or partially unknown geometry returns ``None``.
+    """
+    geometry = _complete_geometry(world, map_id, mode)
+    attacker_profile = world.brawler_for(attacker.brawler_id)
+    defender_profile = world.brawler_for(defender_brawler_id)
+    if geometry is None or attacker_profile is None or defender_profile is None:
+        return None
+
+    fraction = _fraction(hit_fraction)
+    destroyed = tuple(destroyed_walls) if destroyed_walls is not None else ()
+    if not position_occupiable(
+        geometry,
+        attacker.position,
+        body_radius_world=attacker_profile.collision_radius_world,
+        can_cross_water=attacker_can_cross_water,
+        destroyed_walls=destroyed,
+    ):
+        raise ValueError("attacker position is not occupiable")
+
+    rows = []
+    for y in range(geometry.height):
+        row = []
+        for x in range(geometry.width):
+            target = geometry.cell_center_world(Vec2(x, y))
+            if not position_occupiable(
+                geometry,
+                target,
+                body_radius_world=defender_profile.collision_radius_world,
+                can_cross_water=defender_can_cross_water,
+                destroyed_walls=destroyed,
+            ):
+                row.append(math.inf)
+                continue
+            if not can_target_point(
+                geometry,
+                attacker_profile.attack,
+                attacker.position,
+                target,
+                destroyed_walls=destroyed,
+            ):
+                row.append(math.inf)
+                continue
+            distance = math.hypot(
+                target.x - attacker.position.x,
+                target.y - attacker.position.y,
+            )
+            row.append(
+                theoretical_time_to_kill(
+                    attacker_profile,
+                    defender_profile,
+                    distance,
+                    hit_fraction=fraction,
+                )
+            )
+        rows.append(tuple(row))
+    return tuple(rows)
 
 
 def _edge_from_times(first_ttk: float, second_ttk: float, temperature: float) -> float:
@@ -362,6 +438,61 @@ def team_duel_edge(
     return None if value is None else sign * value
 
 
+def team_time_to_kill_field(
+    world: WorldModel,
+    map_id: int,
+    mode: str,
+    attackers: Sequence[PositionedBrawler],
+    defender_brawler_id: int,
+    *,
+    hit_fraction: float = 1.0,
+    attacker_can_cross_water: bool = False,
+    defender_can_cross_water: bool = False,
+    destroyed_walls: Optional[Iterable[Vec2]] = None,
+) -> Optional[Tuple[Tuple[float, ...], ...]]:
+    """Fastest per-cell base-attack TTK from a positioned team.
+
+    The result is permutation-invariant over ``attackers`` and remains a physical field: each cell
+    is the minimum finite TTK any covered attacker has against the defender profile at that cell
+    centre.  Empty attacking teams yield an all-``math.inf`` field.  Missing or partially unknown
+    map/mechanics coverage returns ``None``.
+    """
+    geometry = _complete_geometry(world, map_id, mode)
+    if geometry is None or world.brawler_for(defender_brawler_id) is None:
+        return None
+    team = _validate_team(attackers, "attackers")
+    if not team:
+        return tuple(
+            tuple(math.inf for _ in range(geometry.width))
+            for _ in range(geometry.height)
+        )
+    destroyed = tuple(destroyed_walls) if destroyed_walls is not None else ()
+
+    combined = [
+        [math.inf for _ in range(geometry.width)]
+        for _ in range(geometry.height)
+    ]
+    for attacker in team:
+        field = time_to_kill_field(
+            world,
+            map_id,
+            mode,
+            attacker,
+            defender_brawler_id,
+            hit_fraction=hit_fraction,
+            attacker_can_cross_water=attacker_can_cross_water,
+            defender_can_cross_water=defender_can_cross_water,
+            destroyed_walls=destroyed,
+        )
+        if field is None:
+            return None
+        for y, row in enumerate(field):
+            for x, value in enumerate(row):
+                if value < combined[y][x]:
+                    combined[y][x] = value
+    return tuple(tuple(row) for row in combined)
+
+
 def objective_coverage(
     world: WorldModel,
     map_id: int,
@@ -442,6 +573,36 @@ def objective_travel_time(
     return distance / profile.move_speed_world_per_second
 
 
+def objective_travel_time_field(
+    world: WorldModel,
+    map_id: int,
+    mode: str,
+    brawler_id: int,
+    *,
+    can_cross_water: bool = False,
+    destroyed_walls: Optional[Iterable[Vec2]] = None,
+) -> Optional[Tuple[Tuple[float, ...], ...]]:
+    """Per-cell travel time to the nearest verified objective for one brawler profile.
+
+    The grid is a physical influence field, not a win-probability map.  It returns ``None`` when
+    the map, mechanics, or objective coverage is unavailable; blocked or unreachable cells inside
+    an otherwise covered map are represented as ``math.inf``.
+    """
+    geometry = _complete_geometry(world, map_id, mode)
+    profile = world.brawler_for(brawler_id)
+    if geometry is None or profile is None or not geometry.objective_cells:
+        return None
+    field = shortest_path_distance_field(
+        geometry,
+        geometry.objective_cells,
+        body_radius_world=profile.collision_radius_world,
+        can_cross_water=can_cross_water,
+        destroyed_walls=destroyed_walls,
+    )
+    speed = profile.move_speed_world_per_second
+    return tuple(tuple(distance / speed for distance in row) for row in field)
+
+
 __all__ = [
     "DuelRead",
     "MAX_TEAM_SIZE",
@@ -449,7 +610,10 @@ __all__ = [
     "evaluate_duel",
     "objective_coverage",
     "objective_travel_time",
+    "objective_travel_time_field",
     "shots_to_defeat",
     "team_duel_edge",
+    "team_time_to_kill_field",
     "theoretical_time_to_kill",
+    "time_to_kill_field",
 ]

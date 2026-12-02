@@ -44,6 +44,130 @@ gui/$UID/com.bsdraft.crawler` — and an old process's next cycle silently overw
 manually published new-format artifact. Restart the crawler as part of shipping any such
 change (observed 2026-08-25 with the `map_games_recent` rotation-liveness table).
 
+### Collector memory and safe local activation
+
+The hourly `--target 5000` limits **new** matches, not the history used by artifact builders.
+As of 2026-09-15 the Mac's collector had reached a 12.2 GiB physical footprint (12.7 GiB peak)
+with about 2.7 million matches. Its previous launchd exit was `OS_REASON_JETSAM`. The primary
+cause was materializing every decoded match plus timestamp/weight lists for stats; the
+crawler's overlapping historical sets and rank export's dict/list copies added further growth.
+
+The collector now bounds working memory in all three default paths:
+
+- **Stats:** two streaming passes find the global/bracket anchors, then aggregate one row at a
+  time. Memory scales with distinct brawler/map/pair cells, not history length. Live stats use the
+  current balance era from `data/reference/balance_eras.json`; decay uses each bracket's own
+  newest labeled match within that era, while rotation/free windows use the era's dataset anchor.
+  Match order, 21-day half-life, bracket gates, and fallbacks stay the same; the artifact now also
+  records the era provenance.
+  Explicit one-use iterable inputs spill to an automatically removed temporary file; normal
+  JSONL builds reread the source without copying it. `max_matches` keeps its existing capped
+  recent-match behavior.
+- **Crawler:** match keys, visits, and the frontier use a disposable SQLite index with an 8 MiB
+  page cache and a 16,384-tag startup cache. Recovered tags queue by their newest battle seen,
+  newest first; tags with no known battle and retries queue FIFO at the tail (see *Queue order*
+  below). The original matches/visit logs remain authoritative.
+  The index is rebuilt each cycle and removed when collection finishes, before artifact builds.
+- **Rank export:** a temporary SQLite table selects each player's newest tier with unchanged
+  equal-timestamp precedence, then streams both legacy JSON and NPZ artifacts in bounded chunks.
+  Each output replaces its predecessor atomically. `build_rank_index()` remains available for
+  callers that explicitly need the old in-memory mapping; the daemon/export script bypass it.
+
+This trades memory growth for temporary disk usage and extra reads. Keep free disk space for
+these indexes, SQLite sorting, gzip output, and macOS swap. Index builders check for a 256 MiB
+reserve and abort safely if space runs low. Neither index is a historical backup. Do not delete
+old matches as a memory workaround: the raw archive is still the source for drift and explicit
+research/backtests, while live stats/model training default to the active balance era. The
+`data-latest` release asset is overwritten.
+
+### Balance-era boundary
+
+`data/reference/balance_eras.json` is the reviewed source of truth for the active balance cutoff.
+The collector's stats artifact, the API's capped fallback, personal stats, and `train.py` all use
+that era by default. The API records the era on `/api/health` and rejects a mismatched stats
+artifact. Use `export_stats.py --all-eras` or `train.py --all-eras` only for an explicit historical
+research/backtest run; those outputs must not be published as live artifacts.
+
+Before activating collector changes, compare the saved checkout for concurrent edits and apply
+only the reviewed files/hunks. Verify the current launchd PID and wait until it is sleeping with
+no match/visit writer or upload active, then `launchctl kickstart -k gui/$UID/com.bsdraft.crawler`.
+KeepAlive should immediately start the replacement; verify its PID, phase logs, successful new
+collection, and memory through the build stages. Logs are line-buffered so a stale stdout tail
+cannot hide the current phase. Do not manually publish during this check.
+
+For a reproducible stats scaling check, run each size in a fresh process (no data files written):
+
+```bash
+PYTHONPATH=backend python backend/scripts/benchmark_stats_memory.py --matches 10000
+PYTHONPATH=backend python backend/scripts/benchmark_stats_memory.py --matches 100000
+PYTHONPATH=backend python backend/scripts/benchmark_stats_memory.py --matches 1000000
+```
+
+The fixed-vocabulary synthetic runs on 2026-09-15 measured:
+
+| Path | Smaller input → larger input | Peak RSS | Temporary database at larger size |
+| --- | --- | --- | --- |
+| Stats | 10k → 100k → 1M matches | 28.30 → 29.22 → 28.44 MiB | none |
+| Crawler index (before startup tag cache) | 100k → 1M matches (200k → 2M frontier) | 63.03 → 62.47 MiB | 170.65 MiB |
+| Both rank exports | 50k → 500k → 1M unique tags | 39.58 → 58.53 → 60.30 MiB | 65.15 MiB |
+
+A read-only full-history stats build processed **2,708,582 labeled matches across seven
+brackets at 84.27 MiB peak RSS in 489.7 seconds**, while the old daemon continued running.
+No source data was copied or modified.
+
+Database sizes exclude transient sorter files. Rank runs also update half the tags.
+The focused collector/stats/rank/retrain regression run passed **149 tests**. Tests compare
+exact legacy stats tables/artifacts and rank formats, exercise cooldown/retry
+behavior and failed-index log preservation, and kill spilled SQLite processes with SIGTERM and
+SIGKILL to verify scratch cleanup. RSS alone understates compressed memory on macOS; use
+`sample` or `vmmap` physical footprint as well when checking the live daemon.
+
+#### Live activation result — 2026-09-15
+
+The saved checkout's unrelated changes were preserved. After verifying the original collector
+was sleeping with no active data files or uploader, it was restarted at **16:22 EDT**; launchd
+replaced PID 66489 with **46481** immediately. Its first normal cycle completed successfully:
+
+- Rebuilt **2,716,036 unique match keys**, **2,023,093 scanned players**, and a roughly **4.84M**
+  player frontier; the disposable crawler index used **431 MiB disk**. Startup took about
+  13 minutes under the Mac's existing disk pressure. The 16k tag cache avoids repeated lookups
+  with bounded memory, but rebuilding/sorting these indexes still has a noticeable I/O cost.
+- Collected **800 new matches** (total **2,716,836**). The previous match file's start and old
+  end were checked unchanged; the new records appended **737,085 bytes**. No history was pruned.
+- Published matches, stats (**2,709,382 labeled matches / seven brackets**), both rank formats
+  (**4,841,842 players**), and the drift report through the existing automatic pipeline.
+  The produced stats and NPZ rank artifacts also passed the normal serving loaders.
+- Returned to the normal **3,600-second sleep**, with no cycle failures. The complete cycle
+  took about **44 minutes**, including the slow 253 MB upload and the existing drift check.
+- macOS `sample` measured **163.7 MiB peak physical footprint**, **81.1 MiB at idle**, compared
+  with the old process's **12.7 GiB peak**. The separate 10-second RSS sampler peaked at
+  **172.8 MiB**; it is sampled telemetry, not a claim to capture every transient allocation.
+
+Free disk space briefly fell from about 2.8 GiB to 600 MiB during this check, then recovered
+enough to complete. Benchmark leftovers did not account for the drop. No npm cache or user
+files were deleted. Low free disk remains a separate machine constraint; this first-cycle
+result verifies the collector repair, not the absence of pressure from other applications.
+The optional ownership-profile/training paths still have different memory costs and were not
+part of the daemon's configured run (`--itemstats` and local retraining are off).
+
+Implementation and regression coverage:
+
+- Stats: [`engine/stats.py`](../backend/bsdraft/engine/stats.py),
+  [`stats_store.py`](../backend/bsdraft/engine/stats_store.py),
+  [`export_stats.py`](../backend/scripts/export_stats.py),
+  [`benchmark_stats_memory.py`](../backend/scripts/benchmark_stats_memory.py), and
+  [`test_stats_streaming.py`](../backend/tests/test_stats_streaming.py).
+- Collection: [`collect/crawler.py`](../backend/bsdraft/collect/crawler.py),
+  [`collect/state.py`](../backend/bsdraft/collect/state.py),
+  [`scripts/collect.py`](../backend/scripts/collect.py), and
+  [`test_crawler.py`](../backend/tests/test_crawler.py).
+- Rank artifacts: [`engine/playerrank.py`](../backend/bsdraft/engine/playerrank.py),
+  [`rank_store.py`](../backend/bsdraft/engine/rank_store.py),
+  [`export_rank_index.py`](../backend/scripts/export_rank_index.py), and
+  [`test_rank_export.py`](../backend/tests/test_rank_export.py).
+- Operational documentation is here; the shipped change is recorded in
+  [`CHANGELOG.md`](../CHANGELOG.md).
+
 ### IP-rotation watchdog (the recurring outage)
 
 Comcast rotates the home IP every 1–2 weeks (2026-07-11, 08-10, 08-13, 08-24); each
@@ -63,6 +187,26 @@ The watchdog re-reads `.env` each cycle, so it confirms the fix with a one-shot
 "recovered" notification. On first install, run `python3 backend/scripts/watchdog.py
 --test-notify` once and approve the notification permission so real alerts get through.
 
+### Crawl order, per-cycle target, and fresh-data volume
+
+Fresh Ranked games per day ≈ `--target` × successful cycles × fresh share. Each cycle is
+~20 min of fixed work (state import, publish, stats, rank index) + the crawl (~6 matches/s at
+the 5 req/s key limit) + the 3600 s sleep, so ~15 cycles/day when the Mac is awake. At
+`--target 800` intake was capped near 11k/day (the API sat idle ~95% of the hour); `5000`
+(since 2026-09-26) gives ~65k/day. The API never returned a 429 at 5 req/s, even at 5000.
+
+Queue order (`collect/crawler.py`): leaderboard seeds first, then players by their **newest
+battle seen** (a queued player seen in a newer battle moves up), then tags with no known
+battle, FIFO. The old salted-hash order was fine at 800, but a bigger target reached random
+inactive players whose battle logs are days old: at 5000, only ~40% of each cycle was
+<24h old. Each cycle logs `Fresh: N of M (x%) played in the last 24h`.
+
+Two outages look alike from the site: a 403 (the watchdog alerts) and **the Mac asleep**
+(lid closed on battery). Sleep stops the watchdog too, so only CI can see it; see
+`pipeline-stale` below. 2026-09-23..26 had both: a ~45 h 403, then sleep. That was 5
+successful cycles in 3.5 days instead of ~50, and every mode dropped under
+`ranked_maps.py`'s 500-game leader threshold.
+
 ## Cloud API (Render, no key)
 
 The Render API (`render.yaml`) pulls via `DATA_URL` / `MODEL_URL` / `STATS_URL` /
@@ -73,8 +217,12 @@ The Render API (`render.yaml`) pulls via `DATA_URL` / `MODEL_URL` / `STATS_URL` 
 The precomputed artifacts exist to fit Render's 512 MB free tier:
 
 - **Stats artifact** — lets the cloud API skip a full dataset replay at boot;
-  `STATS_MAX_MATCHES` only bounds the fallback rebuild if the artifact can't load. Either way,
-  the archive stats are then merged in (see "Archive stats merge" below).
+  it is stamped with the active balance era, and `STATS_MAX_MATCHES` only bounds the current-era
+  fallback rebuild if the artifact can't load. A legacy or mismatched artifact is rejected.
+  Either way, the archive stats are then merged in (see "Archive stats merge" below).
+- **Model artifact** — `winprob.npz` carries the same era stamp. The API disables the model signal
+  when an old/legacy export is present, leaving current empirical stats active until a current-era
+  retrain is exported.
 - **Rank-index artifact** (`rank_index.npz` — the serve arrays themselves) — loaded as a
   compact NumPy `tag→tier` lookup for `/api/rank`: ~66 MB peak / ~0.3 s at 3.0M tags, vs the
   ~263 MB decode peak of the legacy `rank_index.json.gz` (which OOM-killed the box on
@@ -159,7 +307,11 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
 A scheduled Action (`.github/workflows/keepwarm.yml`) pings `/api/health` to keep Render's
 free tier out of cold-sleep, and once a day checks `/api/meta` (the drift detector in
 `engine/drift.py`) — filing a `meta-alert` GitHub issue when the meta shifts or a new
-brawler appears.
+brawler appears. On every run, `pipeline-stale` reads `newest_ts` from the published
+`meta_report.json`. If the newest collected battle is more than 6 h old, it files an issue,
+and it closes that issue once fresh data returns. It used to run once a day with a 48 h
+threshold, but GitHub drops many scheduled runs (09-23..25 got no daily run), so it missed a
+2.7-day outage.
 
 The heavy retrain Action (`.github/workflows/retrain-model.yml`) is manual/dispatch-only. On
 GitHub's public standard `ubuntu-latest` runner it has 4 vCPU, 16 GB RAM, and 14 GB SSD; the repo

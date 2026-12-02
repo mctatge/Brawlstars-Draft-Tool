@@ -1,0 +1,329 @@
+{
+  "scope": "All eight ranked sets in the November 11–12, 2026, @DrageBS uploads.",
+  "method": "Numbered draft and lock screens, six map-specific ban pins by visual reference, final preparation and gameplay frames, English automatic captions, and on-screen rank card. time is a draft decision frame; play_time is a gameplay example. first means Drage’s team owns overall first pick. Bans list all six slots, duplicates retained. Masters denotes Masters III on the source card.",
+  "patch_source": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+  "patch_timing": "YouTube watch pages verify the publication dates. Supercell dates the maintenance to November 11 without a rollout hour. November 12 Open Business strongly supports post-maintenance play through the Chester gadget measurement. The November 11 upload remains boundary-uncertain. General discussion of Melodie buffs and Ash nerfs does not distinguish this maintenance from earlier notes.",
+  "videos": [
+    {
+      "id": "pvSyTXnkgNU",
+      "title": "THIS IS WHAT A PRO BERRY LOOKS LIKE! | Road to Pro",
+      "date": "2026-11-11",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Bridge Too Far",
+          "mode": "Heist",
+          "time": 108,
+          "play_time": 185,
+          "lock": "Pierce",
+          "our": [
+            "Melodie",
+            "Angelo"
+          ],
+          "their": [
+            "8-Bit",
+            "Colt"
+          ],
+          "bans": [
+            "Amber",
+            "Nori",
+            "Brock",
+            "Larry & Lawrie",
+            "Colette",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11047,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Considers Byron supporting Melodie, Belle to deny traps, and Squeak for range. Picks Pierce after the teammate takes Angelo; expects potential Piper, but treats Colt as his lane priority and counts on Angelo playing the water.",
+          "gameplay": "Starts right and attempts to split attention between stopping Colt and damaging the enemy safe. His teammates swap Angelo and Melodie after the draft; he retains Pierce.",
+          "played": "Pierce",
+          "outcome": "loss",
+          "outcome_time": 549,
+          "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=108s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=185s"
+        },
+        {
+          "map": "Open Business",
+          "mode": "Hot Zone",
+          "time": 669,
+          "play_time": 720,
+          "lock": "Berry",
+          "our": [
+            "Chester",
+            "Melodie"
+          ],
+          "their": [
+            "Gale",
+            "Sirius",
+            "Stu"
+          ],
+          "bans": [
+            "Vince",
+            "Lou",
+            "Amber",
+            "Mortis",
+            "Mr. P",
+            "Nori"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10918,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Wanted to play Berry and prefers Barley specifically against Sirius, but takes Berry after seeing the full enemy team. Worries that Chester and Melodie lack opening pressure. Plans to survive the start, earn super and establish zone control.",
+          "gameplay": "Keeps healing on the point, charges super from allies and uses the enlarged Hypercharged attack to cover the zone. Calls on the team to disengage and recover control instead of reentering one by one.",
+          "played": "Berry",
+          "outcome": "win",
+          "outcome_time": 920,
+          "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=669s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=720s"
+        },
+        {
+          "map": "Undermine",
+          "mode": "Gem Grab",
+          "time": 952,
+          "play_time": 1139,
+          "lock": "Amber",
+          "our": [],
+          "their": [],
+          "bans": [
+            "Squeak",
+            "Lou",
+            "Vince",
+            "Chester",
+            "Trunk",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11038,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Obtains first pick and takes Amber over an offered Rico. After enemy Melodie is revealed he asks for Janet mid for her escape, mentions Gus as the other survivable option, and repeats the Janet suggestion after the allied Mortis lock. Doug is picked after Janet.",
+          "gameplay": "Swaps from Amber to Janet in final preparation (17:23–17:28). On Janet he uses the gadget for early space, carries gems and plays around the Melodie–Doug dive. After the set he says his first-game death was avoidable.",
+          "played": "Janet",
+          "outcome": "win",
+          "outcome_time": 1338,
+          "coaching_decision": {
+            "time": 1017,
+            "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1017s",
+            "pick_slot": 5,
+            "team_first": true,
+            "our": [
+              "Amber",
+              "Mortis"
+            ],
+            "their": [
+              "Melodie",
+              "Bo"
+            ],
+            "pick": "Janet",
+            "explicit_alternative": "Gus",
+            "first_mention_time": 978,
+            "first_mention_context": "Drage names Janet after Melodie is shown, before the other enemy and Mortis complete their picks. The 16:57 timestamp captures his repeated advice with four picks settled.",
+            "later_enemy": "Doug",
+            "play_swap_time": 1048
+          },
+          "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=952s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1139s"
+        },
+        {
+          "map": "Sneaky Fields",
+          "mode": "Brawl Ball",
+          "time": 1446,
+          "play_time": 1530,
+          "lock": "Surge",
+          "our": [
+            "Vince"
+          ],
+          "their": [
+            "Spike",
+            "Edgar"
+          ],
+          "bans": [
+            "Rico",
+            "Shade",
+            "Lou",
+            "Amber",
+            "Gale",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11120,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Bans an assassin to protect first pick. Selects Surge into Spike and Edgar and asks the next teammate for Griff to supply wallbreak. Expects the enemy’s sixth Mortis to join Edgar in attacking Vince.",
+          "gameplay": "Plays Surge with a second anti-dive teammate. Enemy dive reaches the goal early; the final scoreboard shows Drage winning the set with most takedowns.",
+          "played": "Surge",
+          "outcome": "win",
+          "outcome_time": 1655,
+          "url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1446s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pvSyTXnkgNU&t=1530s"
+        }
+      ]
+    },
+    {
+      "id": "lY_FNDwO7a0",
+      "title": "IS BEA UNDERRATED IN THIS RANKED META? | Road to Pro",
+      "date": "2026-11-12",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Open Business",
+          "mode": "Hot Zone",
+          "time": 139,
+          "play_time": 196,
+          "lock": "Bea",
+          "our": [
+            "Melodie",
+            "Lumi"
+          ],
+          "their": [
+            "Chester",
+            "Stu",
+            "Griff"
+          ],
+          "bans": [
+            "Lou",
+            "Shade",
+            "Mandy",
+            "Vince",
+            "Amber",
+            "Emz"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11175,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Considers Berry and Gale until Griff takes the last enemy slot. Switches to Bea and explicitly calls the pick aim-dependent. Expects Lumi to have a lane and asks for safe sightlines to hit the enemy.",
+          "gameplay": "Plays Bea at the edge of the right-side zone, judging the matchups against his aim. The team wins and Drage reports a 10–2 personal score.",
+          "played": "Bea",
+          "outcome": "win",
+          "outcome_time": 419,
+          "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=139s",
+          "gameplay_url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=196s",
+          "patch_evidence": {
+            "time": 180,
+            "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=179s",
+            "observation": "The opposing Chester tosses a pair of boxes over the left-side wall. After a Lumi hit, the real box reads 2,400 HP with about two thirds of its bar full. The next hit leaves 800. In the same sequence Lumi’s two attacks reduce Chester himself from 8,500 to 7,300 then 5,700 (1,200 then 1,600).",
+            "interpretation": "A full 3,600 HP box accounts for both hits and for the health-bar fraction. Power-11 3,600 matches the post-maintenance 1,800 base value. Pre-maintenance 4,500 HP (2,250 base) would show just over half at 2,400 HP. Its full-HP number does not appear before it is hit.",
+            "official_notes": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+          }
+        },
+        {
+          "map": "Sneaky Fields",
+          "mode": "Brawl Ball",
+          "time": 611,
+          "play_time": 668,
+          "lock": "Ash",
+          "our": [
+            "Moe",
+            "Spike"
+          ],
+          "their": [
+            "Vince",
+            "Meeple",
+            "Alli"
+          ],
+          "bans": [
+            "Lou",
+            "Rico",
+            "Amber",
+            "Squeak",
+            "Lou",
+            "Ziggy"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11254,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Would have liked Melodie/Max early. Seeing two ranged mids, considers Mr. P, then abandons it when Alli locks. Chooses Ash over Edgar because he expects his super to get value and needs an answer to Alli.",
+          "gameplay": "Takes the left lane, asks the friendly Spike to handle mid, and closes against the enemy positions. Notes that Alli gives up a favorable fight by how she approaches.",
+          "played": "Ash",
+          "outcome": "win",
+          "outcome_time": 746,
+          "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=611s",
+          "gameplay_url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=668s"
+        },
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 839,
+          "play_time": 912,
+          "lock": "Bolt",
+          "our": [
+            "Piper",
+            "Vince"
+          ],
+          "their": [
+            "Byron",
+            "Najia"
+          ],
+          "bans": [
+            "Mandy",
+            "Melodie",
+            "Squeak",
+            "Mr. P",
+            "Mandy",
+            "Brock"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11318,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Picks Bolt believing the wallbreaking gadget will help, despite limited experience. Enemy Charlie comes sixth. The active gadget/gear screen at 14:03 spells out Bolt, a name the automatic captions mishear as Bo.",
+          "gameplay": "Breaks cover and rolls for pressure. Charlie and her spiders disrupt the intended play. After the loss he explicitly says he underestimated how strong her counter would be.",
+          "played": "Bolt",
+          "outcome": "loss",
+          "outcome_time": 1437,
+          "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=839s",
+          "gameplay_url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=912s"
+        },
+        {
+          "map": "Sneaky Fields",
+          "mode": "Brawl Ball",
+          "time": 1577,
+          "play_time": 1635,
+          "lock": "Spike",
+          "our": [
+            "Squeak",
+            "Moe"
+          ],
+          "their": [
+            "Rico",
+            "Nori",
+            "Surge"
+          ],
+          "bans": [
+            "Gale",
+            "Lou",
+            "Amber",
+            "Sirius",
+            "Vince",
+            "Alli"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11212,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Wants allies to pair Squeak with HP or a tank counter. After they instead take Moe, he rejects Gigi into Nori, considers Ash, and chooses Spike despite calling the resulting team passive. Later suggests Charlie could have held mid and saved super for Nori.",
+          "gameplay": "Tries to line up with the enemy Nori rather than take mid by default. The team struggles to hold space, scores late, and loses.",
+          "played": "Spike",
+          "outcome": "loss",
+          "outcome_time": 1959,
+          "url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=1577s",
+          "gameplay_url": "https://www.youtube.com/watch?v=lY_FNDwO7a0&t=1635s"
+        }
+      ],
+      "patch_timing_evidence": "November 12 Open Business independently supports post-maintenance capture through Chester’s box HP. See game 1. Capture dates for the other games are not printed."
+    }
+  ]
+}

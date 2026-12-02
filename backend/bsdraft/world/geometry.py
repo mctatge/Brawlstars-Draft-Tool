@@ -674,6 +674,97 @@ def shortest_path_distance_to_any(
     return math.inf
 
 
+def shortest_path_distance_field(
+    map_geometry: MapGeometry,
+    starts: Sequence[Vec2],
+    *,
+    body_radius_world: float = 0.0,
+    can_cross_water: bool = False,
+    destroyed_walls: Optional[Iterable[Vec2]] = None,
+) -> Tuple[Tuple[float, ...], ...]:
+    """Return nearest-source movement distance for every semantic cell.
+
+    This is the v1 influence-field primitive: a single multi-source Dijkstra search returns
+    world-unit distance from the nearest occupiable start to every occupiable cell.  Blocked,
+    body-blocked, and unreachable cells are ``math.inf``.  Malformed or out-of-bounds start cells
+    raise; blocked starts are skipped so a partially blocked region can still produce a conservative
+    field from its valid cells.
+    """
+    try:
+        start_count = len(starts)
+    except TypeError as exc:
+        raise TypeError("starts must be a finite sequence of cells") from exc
+    if start_count == 0:
+        raise ValueError("starts must not be empty")
+    if start_count > MAX_CELLS_PER_REGION:
+        raise ValueError(
+            f"starts has {start_count} entries; maximum is {MAX_CELLS_PER_REGION}"
+        )
+
+    start_cells = []
+    seen = set()
+    for index, start in enumerate(starts):
+        cell = _cell(start, label=f"starts[{index}]")
+        if not (
+            0 <= cell[0] < map_geometry.width
+            and 0 <= cell[1] < map_geometry.height
+        ):
+            raise ValueError(f"start cell {cell} is outside the map")
+        if cell not in seen:
+            seen.add(cell)
+            start_cells.append(cell)
+
+    radius = _non_negative_finite(body_radius_world, "body_radius_world")
+    destroyed = _normalise_destroyed_walls(destroyed_walls)
+
+    @lru_cache(maxsize=None)
+    def traversable(value: Cell) -> bool:
+        return _cell_has_clearance(
+            map_geometry, value, radius, can_cross_water, destroyed
+        )
+
+    cell_size = map_geometry.cell_size_world
+    sequence = count()
+    distances = [
+        [math.inf for _ in range(map_geometry.width)]
+        for _ in range(map_geometry.height)
+    ]
+    queue = []
+    for start in start_cells:
+        if not traversable(start):
+            continue
+        x, y = start
+        distances[y][x] = 0.0
+        heapq.heappush(queue, (0.0, next(sequence), start))
+
+    while queue:
+        queued_cost, _, current = heapq.heappop(queue)
+        cx, cy = current
+        current_cost = distances[cy][cx]
+        if queued_cost > current_cost + _EPSILON:
+            continue
+
+        for dx, dy in _NEIGHBOURS:
+            neighbour = (cx + dx, cy + dy)
+            if not traversable(neighbour):
+                continue
+            diagonal = dx != 0 and dy != 0
+            if diagonal and (
+                not traversable((cx + dx, cy))
+                or not traversable((cx, cy + dy))
+            ):
+                continue
+            step = cell_size * (_SQRT_2 if diagonal else 1.0)
+            tentative = current_cost + step
+            nx, ny = neighbour
+            if tentative + _EPSILON >= distances[ny][nx]:
+                continue
+            distances[ny][nx] = tentative
+            heapq.heappush(queue, (tentative, next(sequence), neighbour))
+
+    return tuple(tuple(row) for row in distances)
+
+
 __all__ = [
     "attack_in_range",
     "attackable_cells",
@@ -685,6 +776,7 @@ __all__ = [
     "position_occupiable",
     "projectile_clear",
     "shortest_path_distance",
+    "shortest_path_distance_field",
     "shortest_path_distance_to_any",
     "world_to_cell",
 ]
