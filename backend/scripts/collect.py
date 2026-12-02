@@ -420,7 +420,10 @@ def _retrain() -> None:
             [sys.executable, str(scripts / "train.py"),
              "--class-synergy",
              "--candidates", str(_RETRAIN_CANDIDATES),
-             "--max-full-delta", str(_RETRAIN_MAX_FULL_DELTA)],
+             "--max-full-delta", str(_RETRAIN_MAX_FULL_DELTA),
+             # Gate against the served winprob.npz (train.py's default) and refuse to train
+             # ungated if it is missing — an unattended run must never skip the comparison.
+             "--require-baseline"],
             [sys.executable, str(scripts / "export_model.py")],
         ]
         for cmd in commands:

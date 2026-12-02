@@ -63,10 +63,21 @@ jobs:
           PY
           df -h .
 
+      - name: Download published model as the gate baseline
+        # The regression gate must compare against the model the site is serving. The checkout's
+        # git-tracked winprob.npz can be months stale, and the runner has no winprob.pt, so without
+        # this the gate either judged a stale model or silently skipped.
+        run: |
+          set -euo pipefail
+          mkdir -p data/processed
+          gh release download data-latest --pattern winprob.npz --dir data/processed --clobber
+          sha256sum data/processed/winprob.npz
+
       - name: Train, export, and publish model
         run: |
           set -euo pipefail
-          python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035
+          python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035 \
+            --baseline data/processed/winprob.npz --require-baseline
           python backend/scripts/export_model.py
           python -m bsdraft.collect.publish --only-model
 
@@ -106,7 +117,8 @@ jobs:
             echo "Production command:"
             echo
             echo '```bash'
-            echo "PYTHONPATH=backend python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035"
+            echo "gh release download data-latest --pattern winprob.npz --dir data/processed --clobber"
+            echo "PYTHONPATH=backend python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035 --baseline data/processed/winprob.npz --require-baseline"
             echo "PYTHONPATH=backend python backend/scripts/export_model.py"
             echo "PYTHONPATH=backend python -m bsdraft.collect.publish --only-model"
             echo '```'

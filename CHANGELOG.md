@@ -7,6 +7,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 ## 2026-12-01
 
 - The draft board displays the number of Ranked matches used for its current draft statistics.
+- **Sharper win probabilities.** The draft model now learns from about 11.5 million Ranked games
+  since the Nov 11 balance patch (the previous model had about 5,000). On games played after the
+  old model went live, it picks the winning side 58% of the time instead of 52%, and its stated
+  percentages match how often teams actually win much more closely. The % shown is still the
+  chance to win one game.
 
 ## 2026-11-30
 

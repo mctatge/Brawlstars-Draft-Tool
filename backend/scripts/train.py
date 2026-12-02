@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -170,6 +171,32 @@ def _train_candidate(seed: int, cfg: ModelConfig, args, shared: dict) -> dict:
     }
 
 
+def _served_probs(path: Path, team_a: np.ndarray, team_b: np.ndarray,
+                  map_idx: np.ndarray, mode_idx: np.ndarray) -> np.ndarray:
+    """Score encoded full comps with a served ``.npz`` exactly as the API does.
+
+    The artifact carries its own pinned vocabulary, so it may come from a different trainer or
+    catalog snapshot than this run (the published model is not always this script's output).
+    Rows are decoded back to brawler/map ids and mode names and scored through
+    ``WinProbModel``; ids the artifact never pinned get its fallback rows, as in production."""
+    from bsdraft.models.serve import WinProbModel
+    served = WinProbModel(path)
+    if not served.available:
+        raise SystemExit(f"baseline {path} could not be loaded as a served model")
+    brawler_ids = {i: b for b, i in E.brawler_encoder().items()}
+    map_ids = {i: m for m, i in E.map_encoder().items()}
+    modes = {i: name for name, i in E.mode_encoder().items()}
+    probs = np.empty(len(team_a), dtype=np.float64)
+    for mi, oi in np.unique(np.stack([map_idx, mode_idx], axis=1), axis=0):
+        sel = np.flatnonzero((map_idx == mi) & (mode_idx == oi))
+        a = [[brawler_ids[int(x)] for x in row] for row in team_a[sel]]
+        b = [[brawler_ids[int(x)] for x in row] for row in team_b[sel]]
+        probs[sel] = served.prob_batch(a, b, map_ids.get(int(mi), 0), modes.get(int(oi), ""))
+    if not np.isfinite(probs).all():
+        raise SystemExit(f"baseline {path} produced non-finite probabilities")
+    return probs
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=40)
@@ -206,6 +233,15 @@ def main() -> None:
                          "logloss exceeds the previous checkpoint's by more than this on the "
                          "same rows — keeps the unattended --retrain-on-shift path from "
                          "publishing a regressed model. Set <0 to disable.")
+    ap.add_argument("--baseline", type=Path, default=None,
+                    help="model the regression gate compares against, scored on this run's val "
+                         "rows: a served .npz (what the API runs) or a .pt checkpoint. Default: "
+                         "data/processed/winprob.npz if present, else winprob.pt. Unattended "
+                         "runs should point this at the PUBLISHED artifact — the model on the "
+                         "site is not always this script's last output.")
+    ap.add_argument("--require-baseline", action="store_true",
+                    help="exit 1 (no artifacts written) if no paired baseline could be scored, "
+                         "instead of training ungated. Set on every unattended retrain.")
     ap.add_argument("--seed", type=int, default=0,
                     help="base RNG seed. The train/val split is fixed by this seed; with "
                          "--candidates N the models use seeds seed..seed+N-1 but all share "
@@ -278,13 +314,26 @@ def main() -> None:
     lr_acc = float(((p_lr > 0.5) == yv.astype(bool)).mean())
 
     # --- paired no-regression baseline ---
-    # The previous checkpoint, evaluated on THIS run's val rows (full comps). Comparing
-    # against docs/metrics.json alone would mix data drift into the delta: that file was
-    # written on a different dataset snapshot and split.
+    # The incumbent model, evaluated on THIS run's val rows (full comps). Comparing against
+    # docs/metrics.json alone would mix data drift into the delta: that file was written on a
+    # different dataset snapshot and split. The incumbent is the served .npz by default — on
+    # 2026-12-01 the published model was trained outside this script (11.5M archived Ranked
+    # games), and a CI runner has no winprob.pt at all, so a .pt-only gate silently skipped and
+    # let a small-data retrain overwrite it. If the incumbent saw some of these val games in its
+    # own training, the comparison favors it: the gate errs toward keeping the live model.
     baseline = None
-    prev_pt = PROCESSED_DIR / "winprob.pt"
-    if prev_pt.exists():
-        ck = torch.load(prev_pt, map_location="cpu", weights_only=True)
+    baseline_path = args.baseline
+    if baseline_path is None:
+        npz_default = PROCESSED_DIR / "winprob.npz"
+        baseline_path = npz_default if npz_default.exists() else PROCESSED_DIR / "winprob.pt"
+    pb = None
+    if not baseline_path.exists():
+        print(f"no baseline at {baseline_path} — the regression gate cannot run")
+    elif baseline_path.suffix == ".npz":
+        pb = _served_probs(baseline_path, ds.team_a[val_i], ds.team_b[val_i],
+                           ds.map_idx[val_i], ds.mode_idx[val_i])
+    else:
+        ck = torch.load(baseline_path, map_location="cpu", weights_only=True)
         # Filter to current ModelConfig fields so a checkpoint written with a since-removed
         # config key (e.g. a retired experimental term) still loads as the paired baseline.
         pcfg = ModelConfig(**{k: v for k, v in ck["config"].items()
@@ -296,15 +345,21 @@ def main() -> None:
             prev.eval()
             with torch.no_grad():
                 pb = torch.sigmoid(prev(ta[vai], tb[vai], mp[vai], mo[vai])).numpy()
-            baseline = {
-                "logloss": float(log_loss(yv, pb, labels=[0, 1])),
-                "acc": float(((pb > 0.5) == yv.astype(bool)).mean()),
-                "auc": float(roc_auc_score(yv, pb)),
-                "ece": float(expected_calibration_error(pb, yv)),
-            }
         else:
-            print("previous winprob.pt was trained on a different vocabulary — skipping the "
+            print(f"{baseline_path.name} was trained on a different vocabulary — skipping the "
                   "paired baseline")
+    if pb is not None:
+        baseline = {
+            "path": str(baseline_path),
+            "logloss": float(log_loss(yv, pb, labels=[0, 1])),
+            "acc": float(((pb > 0.5) == yv.astype(bool)).mean()),
+            "auc": float(roc_auc_score(yv, pb)),
+            "ece": float(expected_calibration_error(pb, yv)),
+        }
+        print(f"paired baseline: {baseline_path} (full-comp val logloss {baseline['logloss']:.4f})")
+    elif args.require_baseline:
+        raise SystemExit(f"--require-baseline: no paired baseline scored from {baseline_path} — "
+                         "no artifacts written")
 
     cfg = ModelConfig(E.num_brawlers(), E.num_maps(), E.num_modes(), mask_row=E.num_brawlers(),
                       class_synergy=args.class_synergy)
@@ -349,7 +404,7 @@ def main() -> None:
     print(f"{'always 0.5':<22}{const_ll:>10.4f}{0.5:>8.3f}{'-':>8}{'-':>8}")
     print(f"{'logreg (brawlers)':<22}{lr_ll:>10.4f}{lr_acc:>8.3f}{lr_auc:>8.3f}{'-':>8}")
     if baseline:
-        print(f"{'prev checkpoint':<22}{baseline['logloss']:>10.4f}{baseline['acc']:>8.3f}"
+        print(f"{'incumbent (baseline)':<22}{baseline['logloss']:>10.4f}{baseline['acc']:>8.3f}"
               f"{baseline['auc']:>8.3f}{baseline['ece']:>8.3f}")
     print(f"{'embedding net':<22}{m_ll:>10.4f}{m_acc:>8.3f}{m_auc:>8.3f}{m_ece:>8.3f}")
     if baseline:
