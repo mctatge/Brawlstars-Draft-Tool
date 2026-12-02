@@ -87,40 +87,6 @@ function pickSlotSequence(wePickFirst: boolean): { side: "us" | "them"; zone: Zo
   return seq;
 }
 
-// Stage-aware safety reads, in win-rate points either side of even, before they earn a line.
-const SAFETY_EDGE = 0.01;
-function safetyLine(v: number | null | undefined, good: string, bad: string): string | null {
-  if (v == null) return null;
-  if (v - 0.5 >= SAFETY_EDGE) return good;
-  if (v - 0.5 <= -SAFETY_EDGE) return bad;
-  return null;
-}
-
-// --- rationale lines, synthesized client-side from the scored signals ---
-// First line: the strongest positive signal (or "balanced pick here"). Then one line per active
-// safety signal that clears the edge. Those can be negative, so they never compete for the
-// headline: a pick can be the board's best and still be easy to answer from the seats to come.
-function pickReason(r: PickRec): string[] {
-  // gaps are loadout warnings ("no star power"), shown as tags — not a positive reason.
-  const c: [number, string][] = [];
-  if (r.counter != null) c.push([r.counter - 0.5, "counters the enemy"]);
-  if (r.synergy != null) c.push([r.synergy - 0.5, "synergy with your team"]);
-  c.push([r.map_winrate - 0.5, "top winrate on this map"]);
-  if (r.personal_winrate != null && (r.personal_games ?? 0) >= 3) c.push([(r.personal_winrate - 0.5) * 1.1, "your proven pick"]);
-  // Mastery is display-only investment context, and can still be high from trophies after the
-  // readiness layer finds a material build deficit. Do not let that context headline the card as
-  // "high mastery" while the same card is warning that this copy is under-built.
-  const underBuilt = (r.readiness ?? 0) > 0.00005 || (r.gaps || []).some((g) => g.includes("buffie"));
-  if (r.mastery != null && !underBuilt) c.push([(r.mastery - 0.5) * 0.7, "high mastery"]);
-  if (r.win_prob != null) c.push([(r.win_prob - 0.5) * 0.8, "the model favors it"]);
-  c.sort((a, b) => b[0] - a[0]);
-  const headline = c[0] && c[0][0] > 0.004 ? c[0][1] : "balanced pick here";
-  const safety = [
-    safetyLine(r.exposure, "hard to counter from here", "easy to counter from here"),
-    safetyLine(r.response, "holds up against their best answers", "their best answers hurt it"),
-  ].filter((line): line is string => line != null);
-  return [headline, ...safety];
-}
 // A ban's worth is what it denies *given the rest of the ban set* — so the line explains the
 // projection (who replaces it, whether you'd have taken it), not the brawler's raw stat line.
 // Falls back to the stat line when the backend couldn't project (no model).
@@ -1712,7 +1678,9 @@ function TheCall({ kind, r, b, accent, onPlace }: {
   const headline = swing != null ? swingLabel(swing) : pct(score);
   const scoreLabel = swing != null ? "WIN SWING" : isBan ? "THREAT" : pr.mastery != null ? "YOUR SCORE" : "SCORE";
   const col = isBan ? "var(--red)" : scoreColor(score);
-  const reasons = isBan ? [banReason(br)] : pickReason(pr);
+  // Picks carry no rationale line: the card suggests, the player reasons, and the game plan
+  // below the board is the one place that explains matchups. A ban keeps its projection line.
+  const reasons = isBan ? [banReason(br)] : [];
   const cls = b?.cls || pr.cls;
   return (
     <button onClick={onPlace} className="card-rec block w-full text-left anim-snap" style={cssVars({ "--glow": accent })}>
@@ -1736,11 +1704,13 @@ function TheCall({ kind, r, b, accent, onPlace }: {
               <div className="mono text-[9px] tracking-[0.12em] text-[var(--dim)] mt-1">{scoreLabel}</div>
             </div>
           </div>
-          <div className="mt-2 space-y-0.5">
-            {reasons.map((line) => (
-              <div key={line} className="mono text-[11px] text-[var(--muted)] leading-snug">▸ {line}</div>
-            ))}
-          </div>
+          {reasons.length > 0 && (
+            <div className="mt-2 space-y-0.5">
+              {reasons.map((line) => (
+                <div key={line} className="mono text-[11px] text-[var(--muted)] leading-snug">▸ {line}</div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <div className="px-3 pb-3 space-y-1.5">
@@ -1879,7 +1849,7 @@ function PickColumns({ general, generalReady, personal, personalError, name, byI
 }
 
 // Compact half-width row: no rank number (order implies it), the single strongest signal, and the
-// score. The full signal line + rationale live in the tooltip — a ~190px column can't fit them.
+// score. The full signal line lives in the tooltip — a ~190px column can't fit it.
 function MiniPick({ r, b, top, accent, enterHint, onClick }: {
   r: PickRec; b?: Brawler; top: boolean; accent: string; enterHint: boolean; onClick: () => void;
 }) {
@@ -1891,7 +1861,7 @@ function MiniPick({ r, b, top, accent, enterHint, onClick }: {
     <button onClick={onClick}
       className="card-rec flex items-center gap-2 w-full text-left px-2 py-1.5 border-t border-[var(--line)]"
       style={cssVars({ "--glow": accent })}
-      title={`${r.name} · ${pct(r.score)} — ${pickReason(r).join(" · ")}\n${detail}${liabilityNote}`}>
+      title={`${r.name} · ${pct(r.score)}\n${detail}${liabilityNote}`}>
       <Avatar b={b} size={top ? 40 : 30} />
       <div className="flex-1 min-w-0">
         <div className={`font-semibold truncate ${top ? "text-[13px]" : "text-[12px]"}`}>{r.name}</div>
