@@ -40,8 +40,8 @@ from bsdraft.engine.state import DraftState
 from bsdraft.engine.playerrank import build_rank_index, current_ranked_tier
 from bsdraft.engine.rank_store import RankIndex, load_rank_index
 from bsdraft.engine.stats import DraftStats, build_bracketed
-from bsdraft.engine.stats_store import load_stats
-from bsdraft.engine.tiers import (BRACKETS, NO_BAN_BRACKETS, SOLO_ONLY_BRACKETS,
+from bsdraft.engine.stats_store import load_stats, merge_stats
+from bsdraft.engine.tiers import (BLIND_PICK_BRACKETS, BRACKETS, NO_BAN_BRACKETS, SOLO_ONLY_BRACKETS,
                                  bracket_of_tier, is_mythic_plus, min_power_for_bracket, tier_label)
 from bsdraft.models.serve import WinProbModel
 
@@ -50,6 +50,8 @@ logger = logging.getLogger("bsdraft.api")
 _engine: Optional[DraftEngine] = None
 _dataset_count: int = 0    # total matches in the synced dataset (headline count; recomputed on sync change)
 _stats_source: str = ""    # "artifact" (current-era stats loaded) or "rebuild" (capped fallback)
+_archive_status: str = ""  # "" (ARCHIVE_STATS_URL unset), "missing", "rejected" or "merged"
+_archive_cache = None      # (file+era key, parsed archive pair or None, rejection reason)
 _last_check: float = 0.0   # epoch of the last sync attempt (liveness)
 _last_change: float = 0.0  # epoch of the last actual data change
 _meta_cache = None         # (data_version, MetaReport); recomputed lazily when data changes
@@ -64,36 +66,133 @@ _ROSTER_CACHE_MAX = 256    # hard bound so distinct tags can't grow the cache wi
 _rank_cache: dict = {}     # normalized tag -> (fetched_at, RankResponse); short TTL on live rank lookups
 
 
+def _require_era(stats: DraftStats, era, label: str) -> None:
+    """Raise unless ``stats`` were built for the active balance era: serving another era's tables
+    would mix the pre-patch meta into recommendations, which the era cutoff exists to prevent."""
+    if era and (
+        getattr(stats, "analysis_start_ts", 0) != era.start_ts
+        or getattr(stats, "analysis_era_id", "") != era.id
+    ):
+        raise ValueError(
+            f"{label} is for era {getattr(stats, 'analysis_era_id', '') or 'legacy'}"
+            f" / {getattr(stats, 'analysis_start_ts', 0)}, expected {era.id} / {era.start_ts}"
+        )
+
+
 def _build_stats():
     """Produce ``(global_stats, {bracket: stats})``. When STATS_URL is set the API **loads** the
     precomputed current-era stats artifact (built off-box, ~tens of MB, no OOM); otherwise it
     **rebuilds** them from the synced matches, capped to STATS_MAX_MATCHES within the current era.
     Which path won is surfaced on /api/health as ``stats_source`` — the fallback is a graceful
-    degradation (a current-era window instead of the full archive)."""
+    degradation (a current-era window instead of the full archive). Either way, the Ranked-archive
+    artifact (ARCHIVE_STATS_URL) is then folded in when present; see :func:`_with_archive`."""
     global _stats_source
     era = current_balance_era()
+    live = None
     if settings.stats_url and sync.STATS_PATH.exists():
         try:
-            result = load_stats(sync.STATS_PATH)
-            if era and (
-                getattr(result[0], "analysis_start_ts", 0) != era.start_ts
-                or getattr(result[0], "analysis_era_id", "") != era.id
-            ):
-                raise ValueError(
-                    f"stats artifact is for era {getattr(result[0], 'analysis_era_id', '') or 'legacy'}"
-                    f" / {getattr(result[0], 'analysis_start_ts', 0)}, expected {era.id} / {era.start_ts}"
-                )
+            live = load_stats(sync.STATS_PATH)
+            _require_era(live[0], era, "stats artifact")
             _stats_source = "artifact"
-            return result
         except Exception as e:  # noqa: BLE001 — a corrupt/old artifact must not break startup
             logger.warning("stats load failed (%s); rebuilding from matches", e)
-    _stats_source = "rebuild"
-    return build_bracketed(
-        halflife_days=settings.stats_halflife_days,
-        max_matches=settings.stats_max_matches,
-        analysis_start_ts=era.start_ts if era else 0,
-        analysis_era_id=era.id if era else "",
-    )
+            live = None
+    if live is None:
+        _stats_source = "rebuild"
+        live = build_bracketed(
+            halflife_days=settings.stats_halflife_days,
+            max_matches=settings.stats_max_matches,
+            analysis_start_ts=era.start_ts if era else 0,
+            analysis_era_id=era.id if era else "",
+        )
+    return _with_archive(live, era)
+
+
+def _with_archive(live, era):
+    """Fold the Ranked-archive stats into a FRESHLY built live pair, or return it unchanged.
+
+    The archive is an enhancement, so live-only is always an acceptable answer: an unsynced,
+    unreadable, stale-era or unmergeable archive logs a warning and serves the live tables as they
+    are (``merge_stats`` validates everything before it mutates the live side). Called on every
+    build, so a hot-swap of either file re-merges from scratch rather than layering onto the
+    tables being served. The merge weights come from the two artifacts' own ``ts_max`` stamps,
+    never a file time or the clock, so a restart that re-downloads the same two files serves the
+    same tables. The outcome is /api/health's ``stats_archive`` (and ``archive_factor``)."""
+    global _archive_status
+    if not settings.archive_stats_url:
+        _archive_status = ""
+        return live
+    if not sync.ARCHIVE_STATS_PATH.exists():
+        _archive_status = "missing"
+        logger.warning("archive stats not synced (%s absent); serving live-only",
+                       sync.ARCHIVE_STATS_PATH.name)
+        return live
+    try:
+        merged = merge_stats(live, _archive_stats(era))
+    except Exception as e:  # noqa: BLE001 — a bad archive must never cost the live stats
+        _archive_status = "rejected"
+        logger.warning("archive stats not merged (%s); serving live-only", e)
+        return live
+    _archive_status = "merged"
+    info = merged[0].merge_info
+    logger.info("archive stats merged: %d live + %d archive games, archive factor %.4f "
+                "(live newest %d, archive newest %d); bracket factors: %s",
+                merged[0].stats_sources["live"], merged[0].stats_sources["archive"],
+                info["archive_factor"], info["live_ts_max"], info["archive_ts_max"],
+                ", ".join(f"{k} {v:.4f}" for k, v in info["bracket_factors"].items()) or "none")
+    return merged
+
+
+def _archive_stats(era):
+    """The parsed archive pair, re-read only when the synced file (or the active era) changes.
+
+    The live artifact hot-swaps hourly and every swap re-merges, but the archive is a one-off
+    build: re-parsing it each time would spend ~1 s of the free tier's CPU and briefly hold a
+    second copy. ``merge_stats`` only reads it, so one parse serves every re-merge. A rejected
+    archive (unreadable, or built for another era) is remembered by its reason alone — keeping its
+    tables, or an exception whose traceback still references them, would pin the very memory the
+    rejection should free — and is retried once the file or the era changes. A *merge* rejection
+    (``merge_stats`` refusing this archive against the current live tables) keeps the parse
+    (~35 MB) on purpose, so the next live hot-swap can retry the merge without re-reading it."""
+    global _archive_cache
+    key = (sync.archive_stats_version(), era.id if era else "", era.start_ts if era else 0)
+    if _archive_cache is None or _archive_cache[0] != key:
+        _archive_cache = None   # release the previous parse before reading the next (peak RAM)
+        try:
+            archive = load_stats(sync.ARCHIVE_STATS_PATH)
+            _require_era(archive[0], era, "archive stats artifact")
+        except Exception as e:  # noqa: BLE001 — surfaced by the caller as a live-only fallback
+            archive = None      # drop the tables before the traceback carries this frame away
+            _archive_cache = (key, None, str(e))
+            raise
+        _archive_cache = (key, archive, "")
+    _, archive, reason = _archive_cache
+    if archive is None:
+        raise ValueError(reason)
+    return archive
+
+
+def _stats_sources() -> dict:
+    """Games behind the served tables, per source. Live-only tables carry no merge record."""
+    if _engine is None:
+        return {"live": 0, "archive": 0}
+    merged = getattr(_engine.stats, "stats_sources", None)
+    return dict(merged) if merged else {"live": int(_engine.stats.n), "archive": 0}
+
+
+def _live_ts_max() -> Optional[int]:
+    """Newest live game stamp the archive was discounted against, or None when nothing is merged.
+    0 means the live artifact carries no ``ts_max`` (an exporter older than the merge), so every
+    archive table merges at factor 1.0 and the archive does not age."""
+    info = getattr(_engine.stats, "merge_info", None) if _engine is not None else None
+    return int(info["live_ts_max"]) if info else None
+
+
+def _archive_factor() -> Optional[float]:
+    """The factor the served global table added the archive with, or None when the served tables
+    hold no archive. Read off the served tables, like ``stats_sources``, so the two always agree."""
+    info = getattr(_engine.stats, "merge_info", None) if _engine is not None else None
+    return float(info["archive_factor"]) if info else None
 
 
 def _rank_index() -> RankIndex:
@@ -316,16 +415,23 @@ async def _refresh_loop() -> None:
                     _rank_version += 1
                     logger.info("rank index artifact updated")
             # Refresh the empirical stats from their source: the published artifact (STATS_URL,
-            # loaded — no in-memory rebuild) or, failing that, a local rebuild from the matches.
-            if settings.stats_url and _engine is not None:
-                if await loop.run_in_executor(None, sync.sync_stats, settings.stats_url):
+            # loaded — no in-memory rebuild) or, failing that, a local rebuild from the matches;
+            # plus the Ranked-archive artifact merged into them (ARCHIVE_STATS_URL). A change to
+            # EITHER side rebuilds the merged pair from a fresh live load.
+            if _engine is not None:
+                if settings.stats_url:
+                    live_changed = await loop.run_in_executor(None, sync.sync_stats, settings.stats_url)
+                else:
+                    live_changed = data_changed
+                archive_changed = False
+                if settings.archive_stats_url:
+                    archive_changed = await loop.run_in_executor(
+                        None, sync.sync_archive_stats, settings.archive_stats_url)
+                if live_changed or archive_changed:
                     g, br = await loop.run_in_executor(None, _build_stats)
                     _engine.stats, _engine.bracket_stats = g, br
-                    logger.info("draft stats reloaded: %d matches, %d bracket(s)", g.n, len(br))
-            elif data_changed and _engine is not None:
-                g, br = await loop.run_in_executor(None, _build_stats)
-                _engine.stats, _engine.bracket_stats = g, br
-                logger.info("draft stats rebuilt: %d matches, %d bracket(s)", g.n, len(br))
+                    logger.info("draft stats refreshed (source=%s, archive=%s): %d matches, "
+                                "%d bracket(s)", _stats_source, _archive_status or "off", g.n, len(br))
             if settings.model_url and _engine is not None:
                 if await loop.run_in_executor(None, sync.sync_model, settings.model_url):
                     _engine.model = await loop.run_in_executor(
@@ -354,6 +460,8 @@ async def lifespan(app: FastAPI):
         await loop.run_in_executor(None, sync.sync_model, settings.model_url)
     if settings.stats_url:
         await loop.run_in_executor(None, sync.sync_stats, settings.stats_url)
+    if settings.archive_stats_url:
+        await loop.run_in_executor(None, sync.sync_archive_stats, settings.archive_stats_url)
     if settings.rank_index_url:
         await loop.run_in_executor(None, sync.sync_rank_index, settings.rank_index_url)
     if settings.meta_report_url:
@@ -383,7 +491,7 @@ async def lifespan(app: FastAPI):
         except Exception:
             _engine.roster, _engine.roster_name = None, ""
     task = None
-    if (settings.data_url or settings.model_url or settings.stats_url
+    if (settings.data_url or settings.model_url or settings.stats_url or settings.archive_stats_url
             or settings.rank_index_url or settings.meta_report_url or settings.itemstats_url
             ) and settings.refresh_seconds > 0:
         task = asyncio.create_task(_refresh_loop())
@@ -411,7 +519,14 @@ def health():
         "model": bool(_engine and _engine.model and _engine.model.available),
         "matches": _dataset_count or (_engine.stats.n if _engine else 0),
         "stats_source": _stats_source,
+        # Games behind the served tables: live + archive once merged (the board's MATCHES counter).
         "stats_n": _engine.stats.n if _engine else 0,
+        "stats_sources": _stats_sources(),
+        # Weight of the archive's global table on the live recency clock (null = none merged).
+        "archive_factor": _archive_factor(),
+        # Live clock behind archive_factor; 0 = the live artifact is unstamped (factor stays 1.0).
+        "live_ts_max": _live_ts_max(),
+        "stats_archive": _archive_status,
         "stats_era": getattr(_engine.stats, "analysis_era_id", "") if _engine else "",
         "stats_start_ts": getattr(_engine.stats, "analysis_start_ts", 0) if _engine else 0,
         "current_era": era.id if era else "",
@@ -734,11 +849,14 @@ def top_picks(req: S.TopPicksRequest):
     ownership or mastery. It re-ranks as the draft fills in: brawlers already picked/banned
     drop out, and synergy with your team / counters to theirs fold into the score. This is
     the pure population meta ('who's strongest here right now'), the deliberate counterpart
-    to /api/recommend, which personalizes to the player's roster & history."""
+    to /api/recommend, which personalizes to the player's roster & history. It takes the same
+    pick-order flags as /api/recommend, so both score the board in the same weight group and
+    print the same base score for it."""
     state = DraftState(
         map_id=req.map_id, mode=req.mode,
         our_team=list(req.our_team), their_team=list(req.their_team),
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
+        we_pick_first=req.we_pick_first, blind=_blind(req),
         rank_bracket=req.rank_bracket,
     )
     picks = _engine.recommend_picks(state, top=req.top, roster=None)  # roster=None ⇒ full loadout
@@ -852,6 +970,11 @@ def _roster_for(req: S.RecommendRequest):
     return roster
 
 
+def _blind(req) -> bool:
+    """Blind pick: the request's explicit flag, else whether its bracket drafts blind."""
+    return bool(req.blind) if req.blind is not None else req.rank_bracket in BLIND_PICK_BRACKETS
+
+
 @app.post("/api/recommend", response_model=S.RecommendResponse)
 def recommend(req: S.RecommendRequest):
     state = DraftState(
@@ -859,7 +982,7 @@ def recommend(req: S.RecommendRequest):
         our_team=list(req.our_team), their_team=list(req.their_team),
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         we_pick_first=req.we_pick_first, solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
-        rank_bracket=req.rank_bracket,
+        rank_bracket=req.rank_bracket, blind=_blind(req),
     )
     roster = _roster_for(req)
     composition = _engine.composition(state)

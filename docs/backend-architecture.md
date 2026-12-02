@@ -9,7 +9,14 @@ cross-cutting design decisions you must not break when editing backend code.
 the player-centric official API: it seeds top players, harvests all 6 tags from each ranked
 match, and dedupes by a stable match key (`battleTime` + sorted tags) into `data/raw/`.
 `data/dataset.py` builds training rows; `models/winprob.py` trains the embedding net; the
-engine fuses the model with empirical stats built at startup from the same matches.
+engine fuses the model with empirical stats. The deployed API loads those stats from the
+current-era artifact the crawler publishes hourly (`stats.json.gz`); without it, the API
+rebuilds them from the matches at startup. Either way it then merges in the one-off
+Ranked-archive stats (`stats_archive.json.gz`), each table discounted to its live counterpart's
+recency clock once the live artifact carries `ts_max` (at full weight until then). The archive
+covers solo-queue Ranked from Diamond III to Masters, Nov 11 to 26, 2026. It is over 99.8% of
+the merged games, so the served rates are mostly the archive's until a balance-era bump drops it. Details:
+[deployment-topology.md](deployment-topology.md#archive-stats-merge-archive_stats_url).
 
 ## Layers (`backend/bsdraft/`)
 
@@ -29,7 +36,9 @@ engine fuses the model with empirical stats built at startup from the same match
   through nearly everything. Core: `engine.py` (the `DraftEngine` facade) / `scoring.py`
   (pick scoring) / `bans.py` (ban valuation) / `stats.py` / `mastery.py` /
   `personal.py`. Also: `playerrank.py` (tier resolution + rank index), `tiers.py`
-  (Diamond/Masters bracket labels), `stats_store.py` (loads the precomputed stats artifact),
+  (Diamond/Masters bracket labels), `stats_store.py` (saves and loads the precomputed stats
+  artifacts, and merges the archive stats into the live ones), `stats_tables.py` (builds the
+  same tables from numpy arrays, for the 11.5M-game archive export),
   `rank_store.py` (loads the precomputed rank-index artifact into a compact NumPy lookup),
   `drift.py` (staleness/liveness), and `composition.py` + `gameplan.py` (team-composition
   reasoning surfaced through the API). `gameplan.py` is two layers: a rule-based strategic plan

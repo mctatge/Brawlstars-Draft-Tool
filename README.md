@@ -252,6 +252,8 @@ Render's free 512 MB tier and cold-starts fast; PyTorch is used only for *traini
 
 - Official Brawl Stars API — <https://developer.brawlstars.com>
 - [Brawlify / BrawlAPI](https://brawlapi.com) for reference data & images
+- Ranked archive (11.5M games, Nov 11–26, 2026) behind the draft stats: compiled by Eli Fried,
+  [brawlstars-ranked on Hugging Face](https://huggingface.co/datasets/EliF77/brawlstars-ranked), MIT License
 - Prior art / inspiration: [DraftStars](https://github.com/mcmckinley/DraftStars)
 
 Not affiliated with, endorsed by, or sponsored by Supercell. *Brawl Stars* is a trademark of

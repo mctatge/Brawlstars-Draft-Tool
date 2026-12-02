@@ -13,6 +13,11 @@ older artifacts omit it and this file skips the term). Training still uses PyTor
 (``scripts/train.py``); only inference is reimplemented here so the deployed API needs
 neither torch nor the training deps.
 
+Batch shapes: ``prob_batch`` scores one board per row; ``prob_marginals`` does the same and is
+bit-identical to calling ``prob`` per board; ``prob_cross`` scores every ``(A_i, B_j)`` pair by
+factorizing the same forward (per-team terms once, the counter head as matrix products) — it must
+change whenever ``_forward`` does.
+
 Partial drafts: artifacts trained with masked drafts carry a ``mask_row`` in their config —
 a trained "unknown slot" embedding row. When present (``supports_partial``), teams with
 fewer than 3 picks are padded with that row and scored directly; the prediction
@@ -32,6 +37,7 @@ Degrades gracefully in two ways:
 """
 from __future__ import annotations
 
+import itertools
 import json
 import logging
 from pathlib import Path
@@ -76,6 +82,8 @@ class WinProbModel:
         # class index per brawler row (len num_brawlers+2: real rows, mask, OOV/fallback), for the
         # optional class-level synergy term; None when the export has no class_syn matrix.
         self._class_rows: Optional[np.ndarray] = None
+        self._w64: Optional[Dict[str, np.ndarray]] = None   # float64 copy for prob_cross, lazy
+        self._row_index = None    # (sorted pinned ids, their rows) for vectorized row lookup, lazy
         if self.path.exists():
             data = np.load(self.path, allow_pickle=False)
             if "_analysis" in data.files:
@@ -219,6 +227,36 @@ class WinProbModel:
             rows += [int(self.cfg["mask_row"])] * (TEAM_SIZE - len(rows))
         return rows
 
+    def _rows_for(self, teams: Sequence[Sequence[int]]) -> np.ndarray:
+        """``np.array([self._team_rows(t) for t in teams])`` (N, 3) without the per-team calls,
+        which were most of the cost of building a ~100-board batch. A team that ``_team_rows``
+        would reject still raises its error."""
+        n = len(teams)
+        if not n:
+            return np.zeros((0, TEAM_SIZE), dtype=np.int64)
+        partial = self.supports_partial
+        lens = np.fromiter((len(t) for t in teams), dtype=np.int64, count=n)
+        if lens.max() > TEAM_SIZE or (not partial and lens.min() < TEAM_SIZE):
+            self._team_rows(next(t for t in teams                # raises the canonical error
+                                 if len(t) > TEAM_SIZE or (not partial and len(t) < TEAM_SIZE)))
+        ids = np.fromiter(itertools.chain.from_iterable(teams), dtype=np.int64, count=int(lens.sum()))
+        rows = np.full((n, TEAM_SIZE), int(self.cfg["mask_row"]) if partial else 0, dtype=np.int64)
+        rows[np.arange(TEAM_SIZE)[None, :] < lens[:, None]] = self._id_rows(ids)   # row-major fill
+        return rows
+
+    def _id_rows(self, ids: np.ndarray) -> np.ndarray:
+        """:meth:`_brawler_row` for an array of ids: the pinned row, or the past-the-vocabulary
+        sentinel that :meth:`_safe` turns into the mean-embedding fallback."""
+        if not self._brawler_rows:
+            return np.array([E.encode_brawler(int(x)) for x in ids.tolist()], dtype=np.int64)
+        if self._row_index is None:
+            keys = np.array(sorted(self._brawler_rows), dtype=np.int64)
+            self._row_index = (keys, np.array([self._brawler_rows[k] for k in keys.tolist()],
+                                              dtype=np.int64))
+        keys, vals = self._row_index
+        at = np.minimum(np.searchsorted(keys, ids), len(keys) - 1)
+        return np.where(keys[at] == ids, vals[at], self._vocab.get("brawler.weight", 0))
+
     def prob(self, team_a_ids: Sequence[int], team_b_ids: Sequence[int], map_id: int, mode: str) -> float:
         """P(team_a beats team_b). Teams are 0-3 brawler ids; short teams need a
         partial-draft artifact (``supports_partial``) and score the board as it stands."""
@@ -266,14 +304,16 @@ class WinProbModel:
             return [0.5] * len(teams_a)
         w = self._w
         n = len(teams_a)
+        if n == 0:
+            # np.array([]) is float64, which cannot index the embeddings: an empty batch (e.g. a
+            # roster that leaves no candidates) used to raise IndexError instead of scoring nothing.
+            return []
         # Rows come from the export's pinned vocabulary when it has one (exact, immune to catalog
         # reordering); otherwise from the live positional encoders. _safe() then steers any id the
         # export has no row for to the appended mean embedding instead of raising IndexError.
         # (The mask row pads short teams first and is a trained row, in range by construction.)
-        a = self._safe(np.array([self._team_rows(t) for t in teams_a]),
-                       "brawler.weight")                                   # (N, 3)
-        b = self._safe(np.array([self._team_rows(t) for t in teams_b]),
-                       "brawler.weight")                                   # (N, 3)
+        a = self._safe(self._rows_for(teams_a), "brawler.weight")         # (N, 3)
+        b = self._safe(self._rows_for(teams_b), "brawler.weight")         # (N, 3)
 
         # ctx = concat(map_emb, mode_emb), broadcast across the batch
         ctx = np.concatenate(
@@ -290,14 +330,22 @@ class WinProbModel:
             if rowwise:
                 # One M=1 GEMM per board: reproduces prob()'s exact accumulation order (BLAS
                 # blocks a tall matmul differently, which would perturb the logit by ~1 float32
-                # ULP). Everything else here is already batched.
+                # ULP). Everything else here is already batched. A row identical to one already
+                # scored reuses its result — the same M=1 GEMM on the same bytes gives the same
+                # bits — which halves the recommender's pass, whose enemy side is one team
+                # repeated for every candidate.
                 w0, b0 = w["strength.0.weight"].T, w["strength.0.bias"]
                 w3, b3 = w["strength.3.weight"].T, w["strength.3.bias"]
                 out = np.empty(h.shape[0], dtype=h.dtype)
+                seen: Dict[bytes, float] = {}
                 for i in range(h.shape[0]):
-                    hi = h[i:i + 1] @ w0 + b0                        # Linear (M=1)
-                    hi = np.maximum(hi, 0.0)                         # ReLU (Dropout no-op at eval)
-                    out[i] = (hi @ w3 + b3)[0, 0]
+                    key = h[i].tobytes()
+                    v = seen.get(key)
+                    if v is None:
+                        hi = h[i:i + 1] @ w0 + b0                    # Linear (M=1)
+                        hi = np.maximum(hi, 0.0)                     # ReLU (Dropout no-op at eval)
+                        v = seen[key] = (hi @ w3 + b3)[0, 0]
+                    out[i] = v
                 return out
             h = h @ w["strength.0.weight"].T + w["strength.0.bias"]  # Linear
             h = np.maximum(h, 0.0)                                   # ReLU (Dropout is a no-op at eval)
@@ -317,16 +365,83 @@ class WinProbModel:
         csyn_w = w.get("class_syn")
         if csyn_w is not None and self._class_rows is not None:
             M = csyn_w + csyn_w.T                                       # symmetrize (N_CLASSES^2)
-            cr = self._class_rows
-
-            def team_csyn(team_rows: np.ndarray) -> np.ndarray:
-                c = cr[team_rows]                                       # (N, 3) class idx
-                real = c < _N_CLASSES
-                cc = np.minimum(c, _N_CLASSES - 1)                     # safe gather
-                tot = np.zeros(team_rows.shape[0], dtype=np.float64)
-                for i, j in ((0, 1), (0, 2), (1, 2)):
-                    both = (real[:, i] & real[:, j]).astype(np.float64)
-                    tot = tot + both * M[cc[:, i], cc[:, j]]
-                return tot
-            logit = logit + (team_csyn(a) - team_csyn(b))
+            logit = logit + (self._class_synergy(a, M) - self._class_synergy(b, M))
         return _sigmoid(logit).tolist()
+
+    def _class_synergy(self, team_rows: np.ndarray, M: np.ndarray) -> np.ndarray:
+        """T(team) per row of ``team_rows`` (N, 3): the symmetric class-pair weight ``M`` summed
+        over the three slot pairs, skipping any pair with a mask / unknown-class slot."""
+        c = self._class_rows[team_rows]                                 # (N, 3) class idx
+        real = c < _N_CLASSES
+        cc = np.minimum(c, _N_CLASSES - 1)                             # safe gather
+        tot = np.zeros(team_rows.shape[0], dtype=np.float64)
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            both = (real[:, i] & real[:, j]).astype(np.float64)
+            tot = tot + both * M[cc[:, i], cc[:, j]]
+        return tot
+
+    def _weights64(self) -> Dict[str, np.ndarray]:
+        """Float64 copies of the weights, built once. The export never changes after load (a
+        retrain hot-swaps a whole new model object), so the copy cannot go stale."""
+        if self._w64 is None:
+            self._w64 = {k: v.astype(np.float64) for k, v in self._w.items()}
+        return self._w64
+
+    def prob_cross(
+        self,
+        teams_a: Sequence[Sequence[int]],
+        teams_b: Sequence[Sequence[int]],
+        map_id: int,
+        mode: str,
+    ) -> np.ndarray:
+        """``P(teams_a[i] beats teams_b[j])`` for EVERY pair, as an ``(len(teams_a),
+        len(teams_b))`` array — the same number :meth:`prob_batch` gives for that pair.
+
+        Factorized instead of batching all ``Na·Nb`` boards: every logit term splits into a part
+        that depends on one team only, plus the low-rank counter head,
+
+            logit[i, j] = [S(A_i) + T(A_i)] - [S(B_j) + T(B_j)] + PA_i·QB_j - QA_i·PB_j
+
+        so the strength MLP and the class-synergy term run once per team (``Na + Nb`` rows, not
+        ``Na·Nb``) and the counter head is two ``(Na, r) x (r, Nb)`` matrix products. That makes
+        "every candidate against every enemy reply" cost about two batched marginals.
+
+        Computed in float64 from the float32 export, so it agrees with ``prob_batch`` (float32)
+        to that path's own rounding — pinned to 1e-6 on every pair by the tests — and a pair's
+        value does not depend on what else is in the batch. Keep it in step with ``_forward``:
+        any change to the forward formula must land in both."""
+        na, nb = len(teams_a), len(teams_b)
+        if not self.available:
+            return np.full((na, nb), 0.5)
+        if na == 0 or nb == 0:
+            return np.zeros((na, nb))
+        w = self._weights64()
+        a = self._safe(self._rows_for(teams_a), "brawler.weight")         # (Na, 3)
+        b = self._safe(self._rows_for(teams_b), "brawler.weight")         # (Nb, 3)
+        ctx = np.concatenate([
+            w["map_emb.weight"][self._safe(self._map_row(map_id), "map_emb.weight")],
+            w["mode_emb.weight"][self._safe(self._mode_row(mode), "mode_emb.weight")],
+        ])
+        csyn_w = w.get("class_syn")
+        M = csyn_w + csyn_w.T if csyn_w is not None and self._class_rows is not None else None
+
+        def side(team: np.ndarray) -> np.ndarray:
+            """Everything in the logit that reads one team alone: S(team) + T(team)."""
+            team_vec = w["brawler.weight"][team].mean(axis=1)
+            h = np.concatenate([team_vec, np.broadcast_to(ctx, (team.shape[0], ctx.shape[0]))], axis=1)
+            h = np.maximum(h @ w["strength.0.weight"].T + w["strength.0.bias"], 0.0)
+            out = (h @ w["strength.3.weight"].T + w["strength.3.bias"])[:, 0]
+            return out + self._class_synergy(team, M) if M is not None else out
+
+        pa, qa = w["counter_p.weight"][a].sum(axis=1), w["counter_q.weight"][a].sum(axis=1)
+        pb, qb = w["counter_p.weight"][b].sum(axis=1), w["counter_q.weight"][b].sum(axis=1)
+        # logit = S_A - S_B + PA·QB - QA·PB, then the sigmoid — in place: the (Na, Nb) temporaries
+        # are the bulk of this call's allocation, and it runs on every open-board recommend.
+        out = pa @ qb.T
+        out -= qa @ pb.T
+        out += side(a)[:, None]
+        out -= side(b)[None, :]
+        np.negative(out, out=out)
+        np.exp(out, out=out)
+        out += 1.0
+        return np.reciprocal(out, out=out)

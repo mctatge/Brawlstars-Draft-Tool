@@ -28,6 +28,15 @@ services:
       # STATS_MAX_MATCHES below applies only to the fallback rebuild if this artifact can't load.
       - key: STATS_URL
         value: https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/stats.json.gz
+      # One-off Ranked-archive stats (11.5M games of the current era, built once at home by
+      # scripts/export_archive_stats.py). Merged into the STATS_URL tables at load and on every
+      # hot-swap, each table discounted to its live counterpart's recency clock; /api/health
+      # reports stats_sources, archive_factor and stats_archive. A missing, stale-era or invalid
+      # archive serves live-only. To switch the merge off set value: "" and sync — deleting this
+      # entry does NOT unset it (Render keeps env vars a Blueprint omits). See
+      # docs/deployment-topology.md.
+      - key: ARCHIVE_STATS_URL
+        value: https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/stats_archive.json.gz
       # Precomputed rank index (tag -> Ranked tier), built off-box from ALL matches. When set, the
       # API LOADS this .npz (the serve arrays themselves) for /api/rank's dataset fallback:
       # measured at 3.0M tags it's a 13.7 MB asset, ~0.3 s, ~66 MB peak — vs the ~263 MB decode

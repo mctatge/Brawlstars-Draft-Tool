@@ -20,6 +20,10 @@ class DraftState:
     solo_queue: bool = True                               # solo vs premade
     roster: Optional[Dict[int, dict]] = None             # brawler_id -> mastery info
     rank_bracket: Optional[str] = None
+    # Blind pick (Diamond and below): both teams draft without seeing each other, so there is no
+    # snake position and no enemy reply to plan around. The API sets it from the request's
+    # `blind` flag, or from `tiers.BLIND_PICK_BRACKETS` when the flag is absent.
+    blind: bool = False
 
     def picked_or_banned(self) -> set:
         return set(self.our_team) | set(self.their_team) | set(self.bans)

@@ -7,9 +7,22 @@ from typing import Dict, List, Optional
 from bsdraft.constants import BRAWLER_CLASSES
 from bsdraft.data import reference as R
 from bsdraft.engine.bans import BanScore
-from bsdraft.engine.scoring import PickScore, _class_of, model_marginals, score_candidate
+from bsdraft.engine.scoring import (
+    GROUP_OPEN,
+    MIN_RECO_GAMES,
+    MIN_TABLE_MATCHES,
+    STAGE_SIGNALS,
+    PickScore,
+    _class_of,
+    compute_components,
+    data_backed,
+    enemy_pool_for,
+    pick_scores,
+    weight_group,
+    weights_for,
+)
 from bsdraft.engine.state import DraftState
-from bsdraft.engine.stats import PRIOR, DraftStats
+from bsdraft.engine.stats import DraftStats
 from bsdraft.engine import bans as bans_mod
 from bsdraft.engine import composition as composition_mod
 from bsdraft.engine import gameplan as gameplan_mod
@@ -17,17 +30,10 @@ from bsdraft.engine import itemstats as itemstats_mod
 from bsdraft.engine import purchases as purchases_mod
 from bsdraft.models.serve import WinProbModel
 
-# Minimum evidence before a brawler may be *recommended*. A candidate whose global effective
-# (recency-weighted) game count is below this can only be scored from priors — a baseline-shrunk
-# map winrate, a class-level role prior, and an untrained / mean model embedding — so ranking it
-# is a guess dressed up as a number, not a recommendation (the board that motivated this showed a
-# 0-game brawler on top at "CONFIDENCE 0%"; both an unreleased catalog leak AND a brand-new
-# released brawler the crawler hasn't logged yet hit this). The floor is the stats smoothing
-# ``PRIOR``: below it, the neutral prior still outweighs the brawler's own record. MIN_TABLE_MATCHES
-# guards a cold start — below it the whole table is too thin for "unseen" to mean anything, so
-# nothing is gated and a rebuilding backend still shows a full board.
-MIN_RECO_GAMES = float(PRIOR)
-MIN_TABLE_MATCHES = 5000
+# The recommend floor (MIN_RECO_GAMES) and the cold-start guard (MIN_TABLE_MATCHES) live in
+# scoring.py beside `data_backed`, because the stage signals model the enemy's pool with the same
+# rule; they are re-exported here, where they have always been imported from.
+__all__ = ["DraftEngine", "MIN_RECO_GAMES", "MIN_TABLE_MATCHES"]
 
 
 class DraftEngine:
@@ -61,27 +67,32 @@ class DraftEngine:
 
     def _data_backed(self, cands: List[int]) -> List[int]:
         """Drop candidates the collected data has essentially never seen, so a brawler with no
-        record is never *recommended* from priors alone (see MIN_RECO_GAMES). Gates on the GLOBAL
-        table — "have we observed this brawler at all" is a global question, independent of which
-        rank-bracket table scores it or which map is up. Never returns empty: on a thin / rebuilding
-        table (``n < MIN_TABLE_MATCHES``) or the pathological all-thin case it falls back to the
-        ungated list, so a cold start still shows a full board rather than nothing."""
-        if self.stats.n < MIN_TABLE_MATCHES:
-            return cands
-        kept = [c for c in cands if self.stats.brawler_rate(c, None).games >= MIN_RECO_GAMES]
-        return kept or cands
+        record is never *recommended* from priors alone (see ``scoring.data_backed``: gated on the
+        GLOBAL table, never empty)."""
+        return data_backed(cands, self.stats)
 
     def recommend_picks(self, state: DraftState, top: int = 10, weights=None, roster=None,
                         personal=None) -> List[PickScore]:
+        """The top picks for this board, scored through ``scoring.compute_components`` +
+        ``scoring.blend`` — the same path the offline evaluation scores with.
+
+        ``weights`` is one flat weight dict for this call; None takes the board's stage group
+        weights (``scoring.weights_for``). A stage signal (exposure / response) is computed only
+        when its weight is nonzero and the board is in the ``open`` group, against the enemy pool
+        E: pickable minus picked minus banned, data-backed, and never roster-filtered — the
+        roster narrows what WE can pick, not what they can."""
         stats = self._stats_for(state)
         cands = self._data_backed(self.candidates(state, roster))
-        # One batched model pass over all candidates (they share the enemy team), then score.
-        # Bit-for-bit identical to computing each marginal inside score_candidate.
-        win_probs = model_marginals(state, cands, self.model, stats)
-        scored = [score_candidate(state, c, stats, self.model, weights, roster, personal, win_prob=wp)
-                  for c, wp in zip(cands, win_probs)]
-        scored.sort(key=lambda s: s.score, reverse=True)
-        return scored[:top]
+        w = weights or weights_for(state)
+        stage = [k for k in STAGE_SIGNALS if float(w.get(k, 0.0)) != 0.0]
+        pool = None
+        if stage and weight_group(state) == GROUP_OPEN:
+            # Without a roster our candidates ARE that pool (same filter, same gate): reuse them.
+            pool = cands if roster is None else enemy_pool_for(state, self.stats)
+        comps = compute_components(state, cands, stats, self.model, enemy_pool=pool, signals=stage)
+        # Best-first, cut to `top` (the same stable order sorting every row would give); only the
+        # returned rows are assembled.
+        return pick_scores(state, comps, w, roster=roster, personal=personal, top=top)
 
     def recommend_purchases(self, owned: Dict[int, "purchases_mod.OwnedState"],
                             top: int = 20, rank_bracket: Optional[str] = None,

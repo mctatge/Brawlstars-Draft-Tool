@@ -35,6 +35,10 @@ STATS_PATH = PROCESSED_DIR / "stats.json"
 _STATS_ETAG_PATH = PROCESSED_DIR / ".stats.etag"
 _STATS_SHA_PATH = PROCESSED_DIR / ".stats.sha"
 
+ARCHIVE_STATS_PATH = PROCESSED_DIR / "stats_archive.json"
+_ARCHIVE_STATS_ETAG_PATH = PROCESSED_DIR / ".stats_archive.etag"
+_ARCHIVE_STATS_SHA_PATH = PROCESSED_DIR / ".stats_archive.sha"
+
 RANK_INDEX_PATH = PROCESSED_DIR / "rank_index.npz"
 _RANK_ETAG_PATH = PROCESSED_DIR / ".rank_index_npz.etag"
 _RANK_SHA_PATH = PROCESSED_DIR / ".rank_index_npz.sha"
@@ -141,6 +145,27 @@ def sync_stats(url: str, timeout: float = 60.0) -> bool:
     changed, so the caller can reload and hot-swap the served stats — no in-memory rebuild from
     the full match dataset (which OOMs a small instance as the data grows)."""
     return _sync_file(url, STATS_PATH, _STATS_ETAG_PATH, _STATS_SHA_PATH, timeout, "stats")
+
+
+def sync_archive_stats(url: str, timeout: float = 60.0) -> bool:
+    """Refresh the Ranked-archive stats (stats_archive.json.gz Release asset, gunzipped to
+    ``stats_archive.json``) from ``url``. Returns True iff it changed. The API merges these into
+    the live stats.json tables at load and on every hot-swap; it is a one-off home build, so in
+    steady state this is a 304 every cycle."""
+    return _sync_file(url, ARCHIVE_STATS_PATH, _ARCHIVE_STATS_ETAG_PATH, _ARCHIVE_STATS_SHA_PATH,
+                      timeout, "archive stats")
+
+
+def archive_stats_version() -> str:
+    """Identity of the local archive stats file: the sha256 the sync recorded over its bytes, plus
+    size and mtime (which also catch a file replaced by hand, where no sha was recorded). The API
+    keys its parsed-archive cache on this, so the hourly live hot-swap re-merges without
+    re-parsing the archive. Empty when the file is absent."""
+    try:
+        st = ARCHIVE_STATS_PATH.stat()
+    except OSError:
+        return ""
+    return f"{_read(_ARCHIVE_STATS_SHA_PATH)}:{st.st_size}:{st.st_mtime_ns}"
 
 
 def sync_rank_index(url: str, timeout: float = 60.0) -> bool:

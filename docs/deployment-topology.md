@@ -66,14 +66,15 @@ The watchdog re-reads `.env` each cycle, so it confirms the fix with a one-shot
 ## Cloud API (Render, no key)
 
 The Render API (`render.yaml`) pulls via `DATA_URL` / `MODEL_URL` / `STATS_URL` /
-`RANK_INDEX_URL` / `META_REPORT_URL` / `ITEMSTATS_URL` every `REFRESH_SECONDS` and **hot-swaps rebuilt stats
-and a reloaded model with no restart** (see `data/sync.py` and the `_refresh_loop` /
-`lifespan` in `api/main.py`).
+`ARCHIVE_STATS_URL` / `RANK_INDEX_URL` / `META_REPORT_URL` / `ITEMSTATS_URL` every
+`REFRESH_SECONDS` and **hot-swaps rebuilt stats and a reloaded model with no restart** (see
+`data/sync.py` and the `_refresh_loop` / `lifespan` in `api/main.py`).
 
 The precomputed artifacts exist to fit Render's 512 MB free tier:
 
 - **Stats artifact** — lets the cloud API skip a full dataset replay at boot;
-  `STATS_MAX_MATCHES` only bounds the fallback rebuild if the artifact can't load.
+  `STATS_MAX_MATCHES` only bounds the fallback rebuild if the artifact can't load. Either way,
+  the archive stats are then merged in (see "Archive stats merge" below).
 - **Rank-index artifact** (`rank_index.npz` — the serve arrays themselves) — loaded as a
   compact NumPy `tag→tier` lookup for `/api/rank`: ~66 MB peak / ~0.3 s at 3.0M tags, vs the
   ~263 MB decode peak of the legacy `rank_index.json.gz` (which OOM-killed the box on
@@ -84,6 +85,69 @@ The precomputed artifacts exist to fit Render's 512 MB free tier:
 - **Meta-report artifact** (`meta_report.json`, a few KB, written by the crawler's per-cycle
   drift check) — what `/api/meta` serves. Recomputing drift streams the full dataset twice,
   which takes minutes on the free tier's CPU sliver and times out the frontend's meta banner.
+
+### Archive stats merge (`ARCHIVE_STATS_URL`)
+
+`stats_archive.json.gz` holds draft stats from the 11.5M-game Ranked archive. It is built once at
+home by `backend/scripts/export_archive_stats.py` and uploaded by hand to `data-latest`. It is a
+separate asset because the crawler overwrites `stats.json.gz` every hour.
+
+- **Coverage.** Solo-queue Ranked games from Nov 11 to Nov 26, 2026 (era `2026-11-11`),
+  effectively Diamond III to Masters. It has four bracket tables: Diamond 208,555 games, Mythic
+  7,782,638, Legendary 3,381,182 and Masters 110,255. There is no Pro table (3 games). Its
+  11,482,633 games are over 99.8% of the merged total (against about 20k live games in early
+  December), so the served win rates are mostly the archive's. Rotation liveness (the
+  recent-map table) and the free set still come only from the crawler.
+- **Merge.** The file syncs like `STATS_URL`, gunzipped to `data/processed/stats_archive.json`.
+  `_build_stats` loads the live stats, then calls `stats_store.merge_stats`, which adds
+  `archive_t × factor_t` into every additive table `t`, global and per bracket:
+  - `factor_t = 0.5 ** ((max(live_t.ts_max, archive_t.ts_max) − archive_t.ts_max) / 21 d)` when
+    `live_t.ts_max > 0`, else 1.0. Each table was weighted from its own newest game, so each
+    table pair gets its own factor. A bracket that only the archive has uses the global factor.
+  - Only the two artifacts' own stamps enter, never a file mtime or the clock. A restart on the
+    same two files serves identical tables.
+  - The recent-map table and the free set stay live-only.
+  - Brackets are the union of both sources and back off to the merged global table.
+  - The parsed archive is cached per file version (the sync's sha, plus size and mtime). That
+    decides only when to parse the file again, never the weights. The hourly hot-swap merges
+    again without parsing again. A change to either file rebuilds the merged pair.
+- **Safety.** The API logs a warning and serves live-only when the archive is stale-era,
+  wrong-half-life, unreadable or non-finite, or when an archive table that needs its `ts_max`
+  has none. Validation runs before the live tables are touched.
+  - `/api/health`: `stats_n` is live + archive (the MATCHES counter), `stats_sources` is
+    `{live, archive}`, `archive_factor` is the global table's factor (`null` when nothing is
+    merged), `live_ts_max` is the live clock behind that factor (`0` = the live artifact is
+    unstamped, so the factor stays 1.0), and `stats_archive` is `merged`, `missing`,
+    `rejected`, or `""` when unset.
+  - To roll back, set `ARCHIVE_STATS_URL` to `""` in `render.yaml` (or clear it in the Render
+    dashboard) and confirm `/api/health` shows `stats_archive: ""`. Deleting the entry does not
+    unset it: Render keeps env vars that a Blueprint omits.
+- **Balance patches.** The merged stats no longer drift to a new patch on their own: the archive
+  is most of every table. Bumping `data/reference/balance_eras.json` for a reviewed patch drops
+  the archive automatically (stale era → live-only). Until then the board reflects the
+  archive's balance, so bump it promptly.
+- **Live `ts_max`.** It appears in `stats.json.gz` only after the crawler restarts on code that
+  serializes it (see "Code changes to artifact builders stay dark" above). Until then every
+  factor is 1.0 and the archive keeps its own clock. With stamps, the 2026-12-01 crawl (newest
+  game 5.6 days after the archive's) gives 0.831 for the global table and 0.827 to 0.831 per
+  bracket. So until the crawler restarts, the archive weighs `1 / 0.5^(Δ/21 d)` of what it
+  should, where Δ is the gap between the newest live game and the archive's last: 1.2× on
+  Dec 1, growing about 3.4% a day. Rates barely move, because the archive is over 99.8% of the
+  games either way.
+- **Memory.** Measured with tracemalloc on a dense synthetic archive (112 brawlers × 26 maps,
+  global + 5 brackets):
+
+  | What | MB |
+  |---|---|
+  | Archive parse | 20.9 (40.4 load peak) |
+  | Merged pair | 22.7 |
+  | Both, steady state | 41.4 |
+  | Hot-swap peak | 62 |
+
+  The loader shares one key object across tables. Without that, the archive alone was 59.7 MB.
+- **Accepted imprecision (documented, not removed).**
+  - 177 crawler rows also appear in the archive, so they count twice.
+  - The archive keeps 569 near-duplicate set pairs (about 1.4k games).
 
 ## Keepwarm + drift alerts (GitHub Actions)
 

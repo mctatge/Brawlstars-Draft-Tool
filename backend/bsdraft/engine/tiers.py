@@ -22,6 +22,9 @@ _SUB = ["I", "II", "III"]
 # Supercell's November 2026 Ranked refresh requires a maxed brawler at every rank.
 RANKED_MIN_POWER = 11
 NO_BAN_BRACKETS = frozenset({"Bronze", "Silver", "Gold"})
+# Both teams pick without seeing the other's picks: the no-ban brackets, plus Diamond, which bans
+# first and then picks blind. Mythic and up draft the revealed 1-2-2-1 snake.
+BLIND_PICK_BRACKETS = NO_BAN_BRACKETS | {"Diamond"}
 SOLO_ONLY_BRACKETS = frozenset({"Masters", "Pro"})
 
 
