@@ -782,8 +782,12 @@ def test_pick_likelihood_is_the_ban_engines_draftability(stats, model, board_map
     assert B.draftability(state, pool, stats, model) == list(B._draftability(state, rows, model).values())
     pi = scoring._pick_likelihood(state, pool, stats, model)
     assert pi.sum() == pytest.approx(1.0, abs=1e-12)
+    # π reads the draftability cached for the whole catalog (one fixed batch); the reference
+    # scores only this pool. BLAS may round a different batch size differently in the last bits
+    # (~1e-11 on CI's OpenBLAS), and the softmax's small temperature amplifies that to ~1e-9, so
+    # compare relatively. A real formula change moves π by far more than 1e-6.
     assert np.allclose(pi, B.softmax(B.draftability(state, pool, stats, model), B.DRAFT_TEMP_SD),
-                       rtol=0, atol=1e-9)
+                       rtol=1e-6, atol=1e-12)
     # Without a usable model the solo read is a constant, so π is the softmax of threat alone.
     threat = [r.threat for r in rows]
     assert np.allclose(B.pick_likelihood(state, pool, stats, None),
