@@ -69,6 +69,8 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
+
 from bsdraft.constants import NUM_BANS_PER_TEAM, PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
 from bsdraft.engine.scoring import DEFAULT_WEIGHTS, _name_map
@@ -145,6 +147,70 @@ def _softmax(scores: Sequence[float], temp_sd: float) -> List[float]:
     return [x / total for x in w]
 
 
+# --- shared with the pick scorer -------------------------------------------------------------
+# The stage-aware pick signals (scoring.compute_components) model the enemy's next picks with the
+# same draftability and the same temperature convention the ban projection drafts with, so the
+# ban list and the pick list agree on who the opponent is likely to take. Public names for that
+# reuse; the ban path itself keeps calling the private ones, so its outputs are unchanged.
+
+def temperature(scores: Sequence[float], temp_sd: float) -> float:
+    """The softmax temperature convention: ``temp_sd`` population standard deviations of the
+    scores' own spread, floored at 1e-9, and 1.0 for fewer than two scores."""
+    return _temperature(scores, temp_sd)
+
+
+def softmax(scores: Sequence[float], temp_sd: float) -> List[float]:
+    """Softmax of ``scores`` at :func:`temperature` ``(scores, temp_sd)``."""
+    return _softmax(scores, temp_sd)
+
+
+def temperatures(values: np.ndarray, valid: np.ndarray, temp_sd: float) -> np.ndarray:
+    """:func:`temperature` of every row of ``values`` over that row's ``valid`` entries, at once.
+
+    The same convention per row — population sd of the valid entries times ``temp_sd``, floored
+    at 1e-9, and 1.0 for a row with fewer than two valid entries. Invalid entries may hold
+    anything, NaN included; they never reach the result."""
+    valid = np.asarray(valid, dtype=bool)
+    count = np.count_nonzero(valid, axis=1)
+    n = np.maximum(count, 1)
+    with np.errstate(invalid="ignore", over="ignore"):
+        mean = np.add.reduce(values, axis=1, where=valid) / n
+        dev = values - mean[:, None]
+        np.square(dev, out=dev)
+        var = np.add.reduce(dev, axis=1, where=valid) / n
+    return np.where(count < 2, 1.0, np.maximum(np.sqrt(var) * temp_sd, 1e-9))
+
+
+def draftability_scores(solo: Sequence[float], threat: Sequence[float]) -> List[float]:
+    """Fuse each brawler's solo model read with its standalone threat, in the pick scorer's
+    model-to-map ratio (``_MODEL_SHARE``). The one formula behind :func:`_draftability`."""
+    return [_MODEL_SHARE * p + (1.0 - _MODEL_SHARE) * t for p, t in zip(solo, threat)]
+
+
+def draftability(state: DraftState, ids: Sequence[int], stats, model) -> List[float]:
+    """:func:`_draftability` for bare brawler ids: standalone threat from ``stats`` on this map,
+    fused with the model's read of each brawler alone against an unknown board.
+
+    Without a partial-draft model the solo read is a constant 0.5. That is exactly what an
+    unavailable model's ``prob_batch`` returns, and :func:`softmax` with this temperature
+    convention is invariant to a constant shift and a positive scale, so the pick likelihood
+    falls back to the softmax of threat alone rather than failing."""
+    threat = [_threat(stats.brawler_rate(b, state.map_id).winrate, stats.use_rate(b, state.map_id))
+              for b in ids]
+    if (model is not None and getattr(model, "available", False)
+            and getattr(model, "supports_partial", False)):
+        solo = _prob_many(model, [[b] for b in ids], state.map_id, state.mode)
+    else:
+        solo = [0.5] * len(threat)
+    return draftability_scores(solo, threat)
+
+
+def pick_likelihood(state: DraftState, ids: Sequence[int], stats, model) -> List[float]:
+    """How likely the opponent is to take each of ``ids`` next: the softmax of
+    :func:`draftability` at ``DRAFT_TEMP_SD``, the ban projection's own pick-slot rule."""
+    return _softmax(draftability(state, ids, stats, model), DRAFT_TEMP_SD)
+
+
 def _draftability(state: DraftState, rows: Sequence[BanScore], model) -> Dict[int, float]:
     """How likely each brawler is to be drafted here, on a win-rate-like scale.
 
@@ -155,7 +221,7 @@ def _draftability(state: DraftState, rows: Sequence[BanScore], model) -> Dict[in
     threat = {r.brawler_id: r.threat for r in rows}
     ids = [r.brawler_id for r in rows]
     solo = _prob_many(model, [[b] for b in ids], state.map_id, state.mode)
-    return {b: _MODEL_SHARE * p + (1.0 - _MODEL_SHARE) * threat[b] for b, p in zip(ids, solo)}
+    return dict(zip(ids, draftability_scores(solo, [threat[b] for b in ids])))
 
 
 def _denial(comps: Sequence[Sequence[int]], strength: Sequence[float], hold: Dict[int, float],

@@ -4,15 +4,35 @@ and counters — each kept as a transparent, win-rate-like component for explain
 The fused score is a re-normalized weighted average over the *active* signals (synergy
 only counts once you have allies, counters once the enemy has revealed picks), so early
 and late picks are scored on what's actually known.
+
+Stage-aware weights (design of record: ``research_notes/Archive-fed signals/DESIGN.md``, v2):
+
+* :func:`draft_position` places the pick we are about to make in the 1-2-2-1 snake, and
+  :func:`weight_group` buckets the board — ``open`` (enemy picks still to come), ``last`` (no
+  enemy pick after ours) or ``default`` (blind pick, the enemy's turn, an off-snake manual board,
+  our side full). ``default`` keeps :data:`DEFAULT_WEIGHTS`, so those boards score as before.
+* Two outcome-derived signals exist only in the ``open`` group. ``exposure`` (stats) is how hard
+  the enemy's likely remaining picks find it to counter the candidate; ``response`` (model) is our
+  win chance after their soft-best reply, relative to the model's marginal. Both are win-rate
+  shaped (above 0.5 = good for us) and enter the same renormalized blend.
+* :func:`compute_components` returns every signal for every candidate as aligned arrays (NaN =
+  inactive) and :func:`blend` fuses them. :meth:`DraftEngine.recommend_picks` and the offline
+  evaluation both score through that one path, and :func:`score_candidate` (one candidate at a
+  time) is pinned to it by the tests.
 """
 from __future__ import annotations
 
+import json
+import math
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 from statistics import mean
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from bsdraft.constants import TEAM_SIZE
+import numpy as np
+
+from bsdraft.constants import PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
 from bsdraft.engine.readiness import (
     HISTORY_CAP,
@@ -23,6 +43,7 @@ from bsdraft.engine.readiness import (
     readiness,
 )
 from bsdraft.engine.state import DraftState
+from bsdraft.engine.stats import PRIOR
 
 # How much each mode rewards each class (heuristic, tunable). Absent classes default to 0.5.
 MODE_CLASS_PREF: Dict[str, Dict[str, float]] = {
@@ -60,6 +81,40 @@ DEFAULT_PREF = 0.5
 # renormalized average.
 DEFAULT_WEIGHTS = {"map": 0.25, "model": 0.40, "counter": 0.20, "synergy": 0.05, "role": 0.10}
 
+# The signals the blend reads, in the order it sums them — the order `score_candidate` has always
+# built its parts in, so the vectorized `blend` reproduces its base score bit for bit.
+BLEND_ORDER = ("map", "role", "synergy", "counter", "model", "exposure", "response")
+# The two signals that exist only while enemy picks are still to come (the `open` group).
+STAGE_SIGNALS = ("exposure", "response")
+_WEIGHT_KEYS = tuple(DEFAULT_WEIGHTS) + STAGE_SIGNALS   # canonical key order of a weight dict
+
+GROUP_OPEN, GROUP_LAST, GROUP_DEFAULT = "open", "last", "default"
+
+# Stage weights for boards with a snake position. Until an outcome fit supplies them they are
+# DEFAULT_WEIGHTS with the two stage signals at zero, which scores every board exactly as before:
+# a zero-weight signal is dropped from the blend (numerator AND denominator), and the recommender
+# does not even compute it. The fitted values land as data in `stage_weights.json` beside this
+# module (see `load_stage_weights`), not as an edit here.
+STAGE_WEIGHTS_PATH = Path(__file__).with_name("stage_weights.json")
+
+# Exposure reads the counter table pair by pair; below this many (recency-weighted) games in the
+# median pickable pair the cells are mostly prior, and the signal stays off for that table.
+EXPOSURE_MIN_MEDIAN_GAMES = 200.0
+
+# Minimum evidence before a brawler may be *recommended*. A candidate whose global effective
+# (recency-weighted) game count is below this can only be scored from priors — a baseline-shrunk
+# map winrate, a class-level role prior, and an untrained / mean model embedding — so ranking it
+# is a guess dressed up as a number, not a recommendation (the board that motivated this showed a
+# 0-game brawler on top at "CONFIDENCE 0%"; both an unreleased catalog leak AND a brand-new
+# released brawler the crawler hasn't logged yet hit this). The floor is the stats smoothing
+# ``PRIOR``: below it, the neutral prior still outweighs the brawler's own record. MIN_TABLE_MATCHES
+# guards a cold start — below it the whole table is too thin for "unseen" to mean anything, so
+# nothing is gated and a rebuilding backend still shows a full board. The same rule decides which
+# brawlers the enemy is modelled as able to pick (`enemy_pool_for`), so it lives here, beside the
+# signals that read it; `engine.py` re-exports both constants.
+MIN_RECO_GAMES = float(PRIOR)
+MIN_TABLE_MATCHES = 5000
+
 
 @dataclass
 class PickScore:
@@ -73,6 +128,12 @@ class PickScore:
     role_fit: float
     win_prob: Optional[float]
     confidence: float
+    # Stage-aware safety signals, win-rate-shaped like the rest. None outside the `open` group
+    # (blind, enemy turn, off-snake, last pick, our side full), when their weight is zero (the
+    # recommender skips them), when the enemy pool is empty, for `exposure` on a too-thin counter
+    # table, and for `response` without a partial-draft model.
+    exposure: Optional[float] = None
+    response: Optional[float] = None
     # The objective blend, before any personalization. Identical for the same board in both
     # blind-pick columns, which is what makes their percentages comparable at all.
     base_score: float = 0.0
@@ -92,6 +153,148 @@ class PickScore:
     # adjustments deliberately stay OUT of it: mixing units in one dict is the bug this phase fixes.
     breakdown: Dict[str, float] = field(default_factory=dict)
 
+
+# --- stage weights ---------------------------------------------------------------------------
+
+def _validate_weights(raw, label: str, group: str) -> Dict[str, float]:
+    """One group's weights from ``stage_weights.json``, completed with zeros, or ValueError."""
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError(f"{label}: expected a non-empty object of signal weights")
+    unknown = sorted(set(raw) - set(_WEIGHT_KEYS))
+    if unknown:
+        raise ValueError(f"{label}: unknown signals {unknown}; known: {list(_WEIGHT_KEYS)}")
+    vals: Dict[str, float] = {}
+    for key, v in raw.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+            raise ValueError(f"{label}: weight {key!r} must be a finite non-negative number, got {v!r}")
+        vals[key] = float(v)
+    total = math.fsum(vals.values())
+    if abs(total - 1.0) > 1e-9:
+        raise ValueError(f"{label}: weights sum to {total!r}, not 1")
+    if vals.get("map", 0.0) + vals.get("role", 0.0) <= 0.0:
+        # Map and role are the only signals active on every board; without either, a board where
+        # the rest are inactive (no model, nothing revealed) would have nothing to divide by.
+        raise ValueError(f"{label}: map or role must carry weight")
+    if group == GROUP_LAST and any(vals.get(k, 0.0) for k in STAGE_SIGNALS):
+        # No enemy pick follows the last one, so these can never be active there: a nonzero
+        # weight would be renormalized away and the served blend would differ from the file.
+        raise ValueError(f"{label}: exposure/response are never active in the last group")
+    return {k: vals.get(k, 0.0) for k in _WEIGHT_KEYS}
+
+
+def load_stage_weights(path=STAGE_WEIGHTS_PATH) -> Dict[str, Dict[str, float]]:
+    """``{"open": {...}, "last": {...}}`` from a stage-weights JSON, or ``{}`` when it is absent.
+
+    Format: an object whose ``"open"`` and/or ``"last"`` keys each map signal names (a subset of
+    ``map, model, counter, synergy, role, exposure, response``; missing = 0) to finite,
+    non-negative weights summing to 1 within 1e-9, with map + role > 0. Keys starting with ``_``
+    are provenance (fit id, sha, date) and are ignored. Anything else raises ``ValueError``: the
+    file ships in git beside this module, so a bad one fails the test suite instead of silently
+    serving a blend nobody validated."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path.name}: not valid JSON ({exc})") from exc
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path.name}: expected an object with 'open' and/or 'last' weights")
+    out: Dict[str, Dict[str, float]] = {}
+    for key, value in raw.items():
+        if isinstance(key, str) and key.startswith("_"):
+            continue
+        if key not in (GROUP_OPEN, GROUP_LAST):
+            raise ValueError(f"{path.name}: unknown weight group {key!r}; expected 'open' or 'last'")
+        out[key] = _validate_weights(value, f"{path.name}[{key}]", key)
+    return out
+
+
+_STAGE_WEIGHTS = load_stage_weights()
+WEIGHTS_OPEN: Dict[str, float] = _STAGE_WEIGHTS.get(GROUP_OPEN) or {
+    **DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}
+WEIGHTS_LAST: Dict[str, float] = _STAGE_WEIGHTS.get(GROUP_LAST) or {
+    **DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}
+
+
+# --- draft position --------------------------------------------------------------------------
+
+def draft_position(state: DraftState) -> Optional[int]:
+    """Index into ``PICK_ORDER`` of the pick we are about to make, or None.
+
+    ``pos = len(our) + len(their)``, returned only when the board is a real snake turn of ours:
+    not blind, our side not full, the counts match a 1-2-2-1 prefix for our seat, and
+    ``PICK_ORDER[pos]`` is our seat. None means blind pick, the enemy's turn, an off-snake manual
+    entry, or our side full — boards that keep :data:`DEFAULT_WEIGHTS`."""
+    if getattr(state, "blind", False):
+        return None
+    ours, theirs = len(state.our_team), len(state.their_team)
+    if ours >= TEAM_SIZE:
+        return None
+    pos = ours + theirs
+    if pos >= len(PICK_ORDER):
+        return None
+    seat = 0 if state.we_pick_first else 1
+    if PICK_ORDER[:pos].count(seat) != ours or PICK_ORDER[pos] != seat:
+        return None
+    return pos
+
+
+def enemy_picks_after(pos: int, we_pick_first: bool) -> int:
+    """r: how many enemy picks the snake still holds after position ``pos``."""
+    seat = 0 if we_pick_first else 1
+    return sum(1 for s in PICK_ORDER[pos + 1:] if s != seat)
+
+
+def weight_group(state: DraftState) -> str:
+    """``'open'`` (a snake turn with enemy picks still to come), ``'last'`` (a snake turn with
+    none after it) or ``'default'`` (no snake position: see :func:`draft_position`)."""
+    pos = draft_position(state)
+    if pos is None:
+        return GROUP_DEFAULT
+    return GROUP_OPEN if enemy_picks_after(pos, state.we_pick_first) > 0 else GROUP_LAST
+
+
+def weights_for(state: DraftState) -> Dict[str, float]:
+    """The blend weights for this board's group. Read at call time, so a test (or the fitted
+    ``stage_weights.json``) that replaces ``WEIGHTS_OPEN`` / ``WEIGHTS_LAST`` takes effect."""
+    group = weight_group(state)
+    if group == GROUP_OPEN:
+        return WEIGHTS_OPEN
+    if group == GROUP_LAST:
+        return WEIGHTS_LAST
+    return DEFAULT_WEIGHTS
+
+
+# --- who can still be picked -----------------------------------------------------------------
+
+def data_backed(cands: Sequence[int], global_stats) -> List[int]:
+    """Drop brawlers the collected data has essentially never seen (see ``MIN_RECO_GAMES``).
+    Gates on the GLOBAL table — "have we observed this brawler at all" is a global question,
+    independent of which rank-bracket table scores it or which map is up. Never returns empty: on
+    a thin / rebuilding table (``n < MIN_TABLE_MATCHES``) or the pathological all-thin case it
+    falls back to the ungated list, so a cold start still shows a full board."""
+    if getattr(global_stats, "n", 0) < MIN_TABLE_MATCHES:
+        return list(cands)
+    kept = [c for c in cands if global_stats.brawler_rate(c, None).games >= MIN_RECO_GAMES]
+    return kept or list(cands)
+
+
+def enemy_pool_for(state: DraftState, global_stats) -> List[int]:
+    """E: every brawler the enemy could still take — pickable, not picked, not banned, and
+    data-backed by the same rule our own candidates pass. Never roster-filtered: what WE own
+    says nothing about what THEY can field."""
+    used = state.picked_or_banned()
+    return data_backed([b.id for b in R.pickable_brawlers() if b.id not in used], global_stats)
+
+
+def _global_table(stats):
+    """The table the data-backed rule reads: a bracket table's fallback is the global one."""
+    fb = getattr(stats, "fallback", None)
+    return fb if fb is not None else stats
+
+
+# --- per-candidate helpers -------------------------------------------------------------------
 
 @lru_cache(maxsize=1)
 def _class_map() -> Dict[int, str]:
@@ -146,6 +349,40 @@ def role_fit(state: DraftState, cls: str) -> float:
     return max(0.0, min(1.0, pref - 0.15 * redundancy))
 
 
+def _objective(state: DraftState, candidate: int, stats, cls: str):
+    """``(map_rate, synergy, counter, role_fit, role_eff)`` — the stats-and-prior signals for one
+    candidate. The one implementation behind both `score_candidate` and `compute_components`."""
+    map_rate = stats.brawler_rate(candidate, state.map_id)
+    synergy = (
+        _mean_wr([stats.synergy(candidate, a).winrate for a in state.our_team])
+        if state.our_team else None
+    )
+    counter = (
+        _mean_wr([stats.counter(candidate, e).winrate for e in state.their_team])
+        if state.their_team else None
+    )
+    rfit = role_fit(state, cls)
+    # Confidence-scale the role term toward neutral 0.5 by *this candidate's own* per-(brawler,
+    # map) map-data confidence. `role_fit` is a hand-set mode+class PRIOR (unvalidated by the
+    # ablation), so it should yield to real per-map outcomes where we have them and only speak up
+    # where the map cell is thin:
+    #   role_eff = 0.5 + (1 - conf) * (role_fit - 0.5),  conf = map_rate.confidence  (games/(games+PRIOR))
+    # On a well-sampled map cell (conf -> 1) role_eff -> 0.5 for *every* candidate: a constant that
+    # drops straight out of the ranking (renormalization keeps its weight, but a flat term can't
+    # re-order picks). On a zero/thin-data map (conf -> 0) role_eff -> the full archetype fit, so a
+    # freshly-rotated map still leans on the prior. This fixes role punching ~2.5x above its 0.10
+    # weight on the maps players actually see — its wide 0.5-0.9 spread vs map_wr's compressed
+    # ~0.47-0.59 band made a 0.10-weight heuristic co-equal (~29% of ranking spread) with the
+    # 0.25-weight *empirical* map signal, flat-topping mode-archetype brawlers (e.g. a Controller
+    # ranking ~#4 on every Gem Grab map regardless of its true per-map win-rate). Confidence is
+    # keyed per (brawler, map) — the same cell as map_wr — because role is a stand-in for *this
+    # brawler's* unobserved map performance, so it should retreat exactly as that brawler's own map
+    # sample fills in. Applies uniformly to blind first picks and mid-draft (map cell only; board
+    # state doesn't change map_rate), so both recommend paths get the treatment.
+    role_eff = 0.5 + (1.0 - map_rate.confidence) * (rfit - 0.5)
+    return map_rate, synergy, counter, rfit, role_eff
+
+
 def model_marginals(state: DraftState, candidates: List[int], model, stats) -> List[Optional[float]]:
     """Vectorized :func:`model_marginal` over a candidate list — one batched model call instead
     of ~100 per-candidate ones. Every candidate shares the same enemy team and differs only by
@@ -189,46 +426,329 @@ def model_marginal(state: DraftState, candidate: int, model, stats) -> Optional[
     return model.prob(our, their, state.map_id, state.mode)
 
 
-_UNSET = object()  # sentinel: "no precomputed win_prob supplied" (distinct from a real None)
+def _model_usable(model) -> bool:
+    """A model that can read an unfinished board: what `response` needs."""
+    return (model is not None and bool(getattr(model, "available", False))
+            and bool(getattr(model, "supports_partial", False)))
 
 
-def score_candidate(state: DraftState, candidate: int, stats, model=None, weights=None,
-                    roster=None, personal=None, *, win_prob=_UNSET) -> PickScore:
-    weights = weights or DEFAULT_WEIGHTS
-    cls = _class_of(candidate)
+# --- per-table caches for the stage signals --------------------------------------------------
+# Kept on the DraftStats object itself, so they live exactly as long as the table and a hot-swap
+# (new objects) starts fresh. Tables are treated as immutable once they are served; the key below
+# still catches the one sanctioned in-place change, `stats_store.merge_stats`, which moves `n`.
 
-    map_rate = stats.brawler_rate(candidate, state.map_id)
-    synergy = (
-        _mean_wr([stats.synergy(candidate, a).winrate for a in state.our_team])
-        if state.our_team else None
+_CACHE_ATTR = "_draft_signal_cache"
+
+
+def _table_key(stats) -> tuple:
+    key = (getattr(stats, "n", None), getattr(stats, "ts_max", None))
+    fb = getattr(stats, "fallback", None)
+    return key if fb is None else key + (getattr(fb, "n", None), getattr(fb, "ts_max", None))
+
+
+def _signal_cache(stats) -> Optional[dict]:
+    key = _table_key(stats)
+    cache = getattr(stats, _CACHE_ATTR, None)
+    if isinstance(cache, dict) and cache.get("key") == key:
+        return cache
+    cache = {"key": key}
+    try:
+        setattr(stats, _CACHE_ATTR, cache)
+    except (AttributeError, TypeError):   # an object that cannot carry attributes: no cache
+        return None
+    return cache
+
+
+@dataclass(eq=False)
+class _LiftTable:
+    index: Dict[int, int]     # brawler id -> row/column
+    lift: np.ndarray          # L[e, c], attacker e (rows) against defender c (columns)
+    conf: np.ndarray          # the counter cell's confidence, games / (games + PRIOR)
+    median_games: float       # median cnt_games over ordered pairs of distinct pickable brawlers
+    by_defender: np.ndarray   # L.T, contiguous: row c holds every e's lift against c
+
+    def against(self, cands: Sequence[int], pool: Sequence[int]) -> np.ndarray:
+        """``M[i, j] = L[pool[j], cands[i]]``: one row per candidate, one column per enemy."""
+        ci = np.fromiter((self.index[c] for c in cands), dtype=np.intp, count=len(cands))
+        ei = np.fromiter((self.index[e] for e in pool), dtype=np.intp, count=len(pool))
+        return self.by_defender.take(ci, axis=0).take(ei, axis=1)
+
+
+def _dense_counter(stats, index: Dict[int, int]) -> Tuple[np.ndarray, np.ndarray]:
+    """``(winrate, games)`` of every counter cell over ``index`` — the numbers
+    ``stats.counter(a, d)`` returns (same smoothing, same backoff to the fallback table), read
+    from the dict tables without inserting the missing keys a defaultdict lookup would."""
+    n = len(index)
+    games, wins = np.zeros((n, n)), np.zeros((n, n))
+    for table, out in ((stats.cnt_games, games), (stats.cnt_wins, wins)):
+        for (a, d), v in table.items():
+            i, j = index.get(a), index.get(d)
+            if i is not None and j is not None:
+                out[i, j] = v
+    fb = getattr(stats, "fallback", None)
+    prior_rate = _dense_counter(fb, index)[0] if fb is not None else 0.5
+    return (wins + PRIOR * prior_rate) / (games + PRIOR), games
+
+
+def _dense_brawler(stats, ids: Sequence[int]) -> np.ndarray:
+    """``stats.brawler_rate(b, None).winrate`` for every id, vectorized the same way."""
+    games = np.array([stats.b_games.get(b, 0.0) for b in ids], dtype=float)
+    wins = np.array([stats.b_wins.get(b, 0.0) for b in ids], dtype=float)
+    fb = getattr(stats, "fallback", None)
+    prior_rate = _dense_brawler(fb, ids) if fb is not None else 0.5
+    return (wins + PRIOR * prior_rate) / (games + PRIOR)
+
+
+def _logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-12, 1.0 - 1e-12)
+    return np.log(p) - np.log1p(-p)
+
+
+def _build_lift(stats, ids: Sequence[int]) -> _LiftTable:
+    """Dense lift over ``ids``: ``L[e, c] = conf_ec · (logit cnt(e, c) − (logit b(e) − logit b(c)))``.
+    The parenthesis is how much better e does against c than their two overall win rates predict,
+    in log-odds; ``conf_ec`` shrinks a thin cell's claim toward zero."""
+    index = {b: i for i, b in enumerate(ids)}
+    rate, games = _dense_counter(stats, index)
+    conf = games / (games + PRIOR)
+    base = _logit(_dense_brawler(stats, ids))
+    lift = conf * (_logit(rate) - (base[:, None] - base[None, :]))
+    pick = [index[b.id] for b in R.pickable_brawlers() if b.id in index]
+    sub = games[np.ix_(pick, pick)]
+    off = ~np.eye(len(pick), dtype=bool)
+    median = float(np.median(sub[off])) if off.any() else 0.0
+    return _LiftTable(index=index, lift=lift, conf=conf, median_games=median,
+                      by_defender=np.ascontiguousarray(lift.T))
+
+
+def _lift_table(stats, need: Iterable[int]) -> Optional[_LiftTable]:
+    """The table's dense lift, built on first use and cached on the table (``need`` = ids the
+    caller will index; an id the cached table lacks triggers a rebuild that includes it)."""
+    if not all(hasattr(stats, a) for a in ("cnt_games", "cnt_wins", "b_games", "b_wins")):
+        return None
+    need = set(need)
+    cache = _signal_cache(stats)
+    table = cache.get("lift") if cache is not None else None
+    if table is None or not need.issubset(table.index):
+        ids = sorted(set(R.brawler_index()) | need | (set(table.index) if table is not None else set()))
+        table = _build_lift(stats, ids)
+        if cache is not None:
+            cache["lift"] = table
+    return table
+
+
+def _pool_draftability(state: DraftState, pool: Sequence[int], stats, model) -> List[float]:
+    """bans.py's draftability for each id in ``pool`` on this map. Computed once per (table,
+    model, map, mode) for the whole pickable catalog in one fixed batch and cached on the table,
+    so a brawler's value never depends on which other brawlers this request asked about."""
+    from bsdraft.engine import bans as B   # bans imports this module at load: import at call time
+    cache = _signal_cache(stats)
+    if cache is None:
+        return B.draftability(state, list(pool), stats, model)
+    held = cache.get("draftability")
+    if held is None or held[0] is not model:    # holding the model keeps its id from being reused
+        held = (model, {})
+        cache["draftability"] = held
+    key = (state.map_id, state.mode)
+    table = held[1].get(key)
+    if table is None:
+        ids = [b.id for b in R.pickable_brawlers()]
+        table = dict(zip(ids, B.draftability(state, ids, stats, model)))
+        held[1][key] = table
+    for e in pool:
+        if e not in table:   # off-catalog id (offline callers only): scored alone, deterministically
+            table[e] = B.draftability(state, [e], stats, model)[0]
+    return [table[e] for e in pool]
+
+
+def _pick_likelihood(state: DraftState, pool: Sequence[int], stats, model) -> np.ndarray:
+    """π over the pool: the softmax of bans.py's draftability at its pick-slot temperature."""
+    from bsdraft.engine import bans as B
+    return np.asarray(B.softmax(_pool_draftability(state, pool, stats, model), B.DRAFT_TEMP_SD),
+                      dtype=float)
+
+
+def _soft_mean(values: np.ndarray, valid: np.ndarray, pi: np.ndarray, sharpness: float) -> np.ndarray:
+    """Per row c: ``Σ_e w_e v[c, e] / Σ_e w_e`` over the row's valid e, where
+    ``w_e ∝ π_e · exp(sharpness · (v[c, e] − ref_c) / τ_c)`` and ``τ_c = TEAM_TEMP_SD · sd`` of the
+    row's valid values (bans.py's convention). Positive sharpness leans toward the row's largest
+    values (ref = max), negative toward its smallest (ref = min); ``ref`` only keeps ``exp`` in
+    range — it cancels in the ratio. NaN for a row with no valid entry."""
+    from bsdraft.engine import bans as B
+    tau = B.temperatures(values, valid, B.TEAM_TEMP_SD)
+    if sharpness >= 0:
+        ref = np.max(values, axis=1, where=valid, initial=-np.inf)
+    else:
+        ref = np.min(values, axis=1, where=valid, initial=np.inf)
+    # In place on one (C, E) buffer: this runs twice per open-board recommend.
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        w = values - ref[:, None]
+        w *= (sharpness / tau)[:, None]
+        np.exp(w, out=w)                     # <= 1 on valid cells
+        w *= pi
+        np.putmask(w, ~valid, 0.0)           # also clears any overflow on a masked cell
+        total = w.sum(axis=1)
+        w *= values                          # values are finite, so masked cells stay 0
+        out = w.sum(axis=1) / total
+    return np.where(total > 0, out, np.nan)
+
+
+def _exposure(stats, cands: List[int], pool: List[int], pi: np.ndarray,
+              valid: np.ndarray) -> np.ndarray:
+    """``σ(−Threat(c))`` per candidate, ``Threat(c) = Σ_e w_e L[e, c]`` over e in the pool, e ≠ c,
+    with ``w_e ∝ π_e · exp(L[e, c] / τ_c)`` and ``τ_c = TEAM_TEMP_SD · sd_e L[·, c]``: the lift the
+    enemy can still bring against c, softly concentrated on its best counters and weighted by how
+    likely they are to pick them. NaN everywhere when the counter table is too thin."""
+    table = _lift_table(stats, cands + pool)
+    if table is None or table.median_games < EXPOSURE_MIN_MEDIAN_GAMES:
+        return np.full(len(cands), np.nan)
+    threat = _soft_mean(table.against(cands, pool), valid, pi, 1.0)
+    with np.errstate(invalid="ignore"):
+        return 1.0 / (1.0 + np.exp(threat))
+
+
+def _cross(model, teams_a: List[List[int]], teams_b: List[List[int]], map_id: int, mode: str) -> np.ndarray:
+    """Every (a, b) pair's win prob as an (A, B) array: ``prob_cross`` when the model has it,
+    else ``prob_batch`` over all pairs (identical numbers, just slower — test doubles)."""
+    fn = getattr(model, "prob_cross", None)
+    if callable(fn):
+        return np.asarray(fn(teams_a, teams_b, map_id, mode), dtype=float)
+    flat = model.prob_batch([a for a in teams_a for _ in teams_b],
+                            [b for _ in teams_a for b in teams_b], map_id, mode)
+    return np.asarray(flat, dtype=float).reshape(len(teams_a), len(teams_b))
+
+
+def _response(state: DraftState, cands: List[int], pool: List[int], pi: np.ndarray,
+              valid: np.ndarray, model, r: int, marginal: np.ndarray) -> np.ndarray:
+    """``0.5 + (R(c) − m(c))`` per candidate. ``R(c) = Σ_e w_ce P[c, e]``, ``P[c, e] = P(our+c vs
+    their+e)`` with e = c masked, ``w_ce ∝ π_e · exp(−r_eff · (P[c, e] − min_e P[c, e]) / τ_c)``,
+    ``τ_c = TEAM_TEMP_SD · sd_e P[c, ·]`` and ``r_eff = min(r, 2)``: our win chance once the
+    enemy answers, softly assuming they find the reply that hurts most (harder with more picks
+    left), as a residual on the model marginal ``m(c)`` it would otherwise double-count."""
+    teams_a = [(state.our_team + [c])[:TEAM_SIZE] for c in cands]
+    teams_b = [(state.their_team + [e])[:TEAM_SIZE] for e in pool]
+    p = _cross(model, teams_a, teams_b, state.map_id, state.mode)       # (|C|, |E|)
+    after = _soft_mean(p, valid, pi, -float(min(r, 2)))
+    return 0.5 + (after - marginal)
+
+
+# --- the component API -----------------------------------------------------------------------
+
+@dataclass(eq=False)
+class Components:
+    """Every blend signal for a list of candidates on one board, as arrays aligned with
+    ``candidates``. A NaN entry means the signal is inactive for that candidate here (synergy
+    with no allies, counter with no revealed enemy, model without an artifact, the stage signals
+    outside the ``open`` group / on a thin table / with an empty pool)."""
+    group: str                         # 'open' | 'last' | 'default'
+    position: Optional[int]            # draft_position(state)
+    enemy_picks_left: Optional[int]    # r = enemy_picks_after(position), None off-position
+    candidates: List[int]
+    map: np.ndarray                    # smoothed per-map win rate
+    confidence: np.ndarray             # that map cell's confidence
+    role_fit: np.ndarray               # raw mode/class prior (display)
+    role: np.ndarray                   # confidence-scaled role term (what the blend reads)
+    synergy: np.ndarray
+    counter: np.ndarray
+    model: np.ndarray                  # model marginal m(c)
+    exposure: np.ndarray
+    response: np.ndarray
+    enemy_pool: Optional[List[int]] = None   # the pool E the stage signals read, when they ran
+
+    def active(self, name: str) -> np.ndarray:
+        return ~np.isnan(getattr(self, name))
+
+
+def compute_components(state: DraftState, candidates: Sequence[int], stats, model, *,
+                       enemy_pool: Optional[Sequence[int]] = None,
+                       signals: Optional[Iterable[str]] = None) -> Components:
+    """Score every signal for every candidate on this board.
+
+    ``enemy_pool`` is E for the stage signals; None computes the default — pickable minus picked
+    minus banned, data-backed against the global table (``stats.fallback`` for a bracket table),
+    never roster-filtered (:func:`enemy_pool_for`). A pool passed in still loses anything picked
+    or banned. ``signals`` names which stage signals to compute (default: both); the recommender
+    passes only those with nonzero weight so a zero-weight signal costs nothing.
+
+    The map / synergy / counter / role / model values are computed exactly as
+    :func:`score_candidate` computes them, so :func:`blend` over these arrays reproduces its base
+    score bit for bit."""
+    cands = [int(c) for c in candidates]
+    n = len(cands)
+    pos = draft_position(state)
+    group = weight_group(state)
+    r = enemy_picks_after(pos, state.we_pick_first) if pos is not None else None
+    want = set(STAGE_SIGNALS if signals is None else signals)
+    unknown = want - set(STAGE_SIGNALS)
+    if unknown:
+        raise ValueError(f"unknown stage signals {sorted(unknown)}")
+
+    nan = float("nan")
+    map_wr, conf, rfit, role, syn, cnt = [], [], [], [], [], []
+    for c in cands:
+        map_rate, s, k, rf, re = _objective(state, c, stats, _class_of(c))
+        map_wr.append(map_rate.winrate)
+        conf.append(map_rate.confidence)
+        rfit.append(rf)
+        role.append(re)
+        syn.append(nan if s is None else s)
+        cnt.append(nan if k is None else k)
+    marginal = np.array([nan if p is None else p for p in model_marginals(state, cands, model, stats)],
+                        dtype=float)
+
+    exposure, response, pool = np.full(n, nan), np.full(n, nan), None
+    if group == GROUP_OPEN and want and n:
+        used = state.picked_or_banned()
+        if enemy_pool is None:
+            pool = enemy_pool_for(state, _global_table(stats))
+        else:
+            pool = [e for e in dict.fromkeys(int(x) for x in enemy_pool) if e not in used]
+        if pool:
+            pi = _pick_likelihood(state, pool, stats, model)
+            valid = np.asarray(cands)[:, None] != np.asarray(pool)[None, :]   # e != c
+            if "exposure" in want:
+                exposure = _exposure(stats, cands, pool, pi, valid)
+            if "response" in want and _model_usable(model):
+                response = _response(state, cands, pool, pi, valid, model, r, marginal)
+
+    as_array = lambda xs: np.array(xs, dtype=float)   # noqa: E731
+    return Components(
+        group=group, position=pos, enemy_picks_left=r, candidates=cands,
+        map=as_array(map_wr), confidence=as_array(conf), role_fit=as_array(rfit),
+        role=as_array(role), synergy=as_array(syn), counter=as_array(cnt), model=marginal,
+        exposure=exposure, response=response, enemy_pool=pool,
     )
-    counter = (
-        _mean_wr([stats.counter(candidate, e).winrate for e in state.their_team])
-        if state.their_team else None
-    )
-    rfit = role_fit(state, cls)
-    # Confidence-scale the role term toward neutral 0.5 by *this candidate's own* per-(brawler,
-    # map) map-data confidence. `role_fit` is a hand-set mode+class PRIOR (unvalidated by the
-    # ablation), so it should yield to real per-map outcomes where we have them and only speak up
-    # where the map cell is thin:
-    #   role_eff = 0.5 + (1 - conf) * (role_fit - 0.5),  conf = map_rate.confidence  (games/(games+PRIOR))
-    # On a well-sampled map cell (conf -> 1) role_eff -> 0.5 for *every* candidate: a constant that
-    # drops straight out of the ranking (renormalization keeps its weight, but a flat term can't
-    # re-order picks). On a zero/thin-data map (conf -> 0) role_eff -> the full archetype fit, so a
-    # freshly-rotated map still leans on the prior. This fixes role punching ~2.5x above its 0.10
-    # weight on the maps players actually see — its wide 0.5-0.9 spread vs map_wr's compressed
-    # ~0.47-0.59 band made a 0.10-weight heuristic co-equal (~29% of ranking spread) with the
-    # 0.25-weight *empirical* map signal, flat-topping mode-archetype brawlers (e.g. a Controller
-    # ranking ~#4 on every Gem Grab map regardless of its true per-map win-rate). Confidence is
-    # keyed per (brawler, map) — the same cell as map_wr — because role is a stand-in for *this
-    # brawler's* unobserved map performance, so it should retreat exactly as that brawler's own map
-    # sample fills in. Applies uniformly to blind first picks and mid-draft (map cell only; board
-    # state doesn't change map_rate), so both recommend paths get the treatment.
-    role_eff = 0.5 + (1.0 - map_rate.confidence) * (rfit - 0.5)
-    # `win_prob` may be precomputed by the batched recommender (model_marginals); otherwise
-    # fall back to the per-candidate marginal. A precomputed None (model off) is respected.
-    win_prob = model_marginal(state, candidate, model, stats) if win_prob is _UNSET else win_prob
 
+
+def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
+    """Base score per candidate: the weighted average of its active signals, renormalized over
+    exactly those. A signal with zero weight is skipped outright — it adds nothing to the
+    numerator or the denominator — so zero-weight signals cannot move a score. Sums in
+    :data:`BLEND_ORDER`, the order :func:`score_candidate` uses, so the two agree bit for bit."""
+    n = len(components.candidates)
+    num, den = np.zeros(n), np.zeros(n)
+    for name in BLEND_ORDER:
+        w = float(weights.get(name, 0.0))
+        if w == 0.0:
+            continue
+        v = getattr(components, name)
+        active = ~np.isnan(v)
+        num = num + np.where(active, v * w, 0.0)
+        den = den + np.where(active, w, 0.0)
+    if n and not (den != 0.0).all():
+        raise ValueError("no active signal carries weight for some candidate")
+    return num / den if n else num
+
+
+def _none_if_nan(x: float) -> Optional[float]:
+    return None if x != x else x
+
+
+def _personalize(state: DraftState, candidate: int, base: float, roster, personal) -> tuple:
+    """The account adjustments for one candidate and the score they produce:
+    ``(score, deficit, reasons, item_adj, history_adj, mastery, personal_wr, personal_games,
+    owned, gaps)``. Shared by `score_candidate` and `pick_scores`, so both paths produce
+    field-for-field identical rows."""
     mastery_val: Optional[float] = None
     owned = True
     gaps: List[str] = []
@@ -256,20 +776,6 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
             personal_wr = pr.winrate
             personal_games = pr.games
             personal_conf = pr.confidence
-
-    # --- the objective blend -------------------------------------------------------------
-    # `parts["role"]` carries the confidence-scaled `role_eff` (what actually moves the score and
-    # shows in `breakdown`); the raw `role_fit` field below keeps the un-scaled archetype value.
-    parts: Dict[str, tuple] = {"map": (map_rate.winrate, weights["map"]), "role": (role_eff, weights["role"])}
-    if synergy is not None:
-        parts["synergy"] = (synergy, weights["synergy"])
-    if counter is not None:
-        parts["counter"] = (counter, weights["counter"])
-    if win_prob is not None:
-        parts["model"] = (win_prob, weights["model"])
-
-    wsum = sum(w for _, w in parts.values())
-    base = sum(v * w for v, w in parts.values()) / wsum
 
     # --- personalization, applied after the blend ------------------------------------------
     # Each correction is a signed win-rate-point delta on `base`, individually capped and (for
@@ -301,18 +807,29 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
         history_adj = max(-HISTORY_CAP, min(HISTORY_CAP, own))
 
     score = clamp_score(base - deficit + item_adj + history_adj)
+    return (score, deficit, reasons, item_adj, history_adj, mastery_val, personal_wr,
+            personal_games, owned, gaps)
 
+
+def _assemble(candidate: int, cls: str, adjusted: tuple, *, map_winrate: float,
+              confidence: float, synergy: Optional[float], counter: Optional[float], rfit: float,
+              win_prob: Optional[float], exposure: Optional[float], response: Optional[float],
+              base: float, breakdown: Dict[str, float]) -> PickScore:
+    (score, deficit, reasons, item_adj, history_adj, mastery_val, personal_wr, personal_games,
+     owned, gaps) = adjusted
     return PickScore(
         brawler_id=candidate,
         name=_name_map().get(candidate, str(candidate)),
         cls=cls,
         score=score,
-        map_winrate=map_rate.winrate,
+        map_winrate=map_winrate,
         synergy=synergy,
         counter=counter,
         role_fit=rfit,
         win_prob=win_prob,
-        confidence=map_rate.confidence,
+        confidence=confidence,
+        exposure=exposure,
+        response=response,
         base_score=base,
         readiness=deficit,
         readiness_reasons=reasons,
@@ -323,5 +840,74 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
         personal_games=personal_games,
         owned=owned,
         gaps=gaps,
-        breakdown={k: round(v, 3) for k, (v, _) in parts.items()},
+        breakdown=breakdown,
+    )
+
+
+def pick_scores(state: DraftState, components: Components, weights: Mapping[str, float],
+                roster=None, personal=None, top: Optional[int] = None) -> List[PickScore]:
+    """PickScores from :func:`blend` plus the same personalization :func:`score_candidate`
+    applies. ``top=None``: one row per candidate, in candidate order. Otherwise best-first by
+    score, cut with list-slice semantics, in exactly the order a stable sort of every row gives
+    (ties keep candidate order) — and only the rows that survive the cut are built."""
+    base = blend(components, weights).tolist()
+    cands = components.candidates
+    adjusted = [_personalize(state, c, base[i], roster, personal) for i, c in enumerate(cands)]
+    order = range(len(cands))
+    if top is not None:
+        order = sorted(order, key=lambda i: adjusted[i][0], reverse=True)[:top]
+    cols = {name: getattr(components, name).tolist() for name in BLEND_ORDER}
+    conf, rfit = components.confidence.tolist(), components.role_fit.tolist()
+    blended = [k for k in BLEND_ORDER if float(weights.get(k, 0.0)) != 0.0]
+    out: List[PickScore] = []
+    for i in order:
+        c = cands[i]
+        # Python floats (exactly the values the arrays hold), None for an inactive signal.
+        val = {k: _none_if_nan(cols[k][i]) for k in BLEND_ORDER}
+        out.append(_assemble(
+            c, _class_of(c), adjusted[i], map_winrate=val["map"], confidence=conf[i],
+            synergy=val["synergy"], counter=val["counter"], rfit=rfit[i], win_prob=val["model"],
+            exposure=val["exposure"], response=val["response"], base=base[i],
+            breakdown={k: round(val[k], 3) for k in blended if val[k] is not None},
+        ))
+    return out
+
+
+_UNSET = object()  # sentinel: "no precomputed win_prob supplied" (distinct from a real None)
+
+
+def score_candidate(state: DraftState, candidate: int, stats, model=None, weights=None,
+                    roster=None, personal=None, *, win_prob=_UNSET,
+                    exposure: Optional[float] = None,
+                    response: Optional[float] = None) -> PickScore:
+    """Score one candidate. ``weights`` defaults to this board's group weights
+    (:func:`weights_for`). The stage signals are not computed here — they need the whole enemy
+    pool — but precomputed ``exposure`` / ``response`` values enter the blend like any other."""
+    weights = weights or weights_for(state)
+    cls = _class_of(candidate)
+    map_rate, synergy, counter, rfit, role_eff = _objective(state, candidate, stats, cls)
+    # `win_prob` may be precomputed by the batched recommender (model_marginals); otherwise
+    # fall back to the per-candidate marginal. A precomputed None (model off) is respected.
+    win_prob = model_marginal(state, candidate, model, stats) if win_prob is _UNSET else win_prob
+
+    # --- the objective blend -------------------------------------------------------------
+    # `parts["role"]` carries the confidence-scaled `role_eff` (what actually moves the score and
+    # shows in `breakdown`); the raw `role_fit` field keeps the un-scaled archetype value. An
+    # inactive signal (None) or a zero-weight one is left out of both sums.
+    values = {"map": map_rate.winrate, "role": role_eff, "synergy": synergy, "counter": counter,
+              "model": win_prob, "exposure": exposure, "response": response}
+    parts: Dict[str, tuple] = {}
+    for name in BLEND_ORDER:
+        w = float(weights.get(name, 0.0))
+        if values[name] is not None and w != 0.0:
+            parts[name] = (values[name], w)
+
+    wsum = sum(w for _, w in parts.values())
+    base = sum(v * w for v, w in parts.values()) / wsum
+
+    return _assemble(
+        candidate, cls, _personalize(state, candidate, base, roster, personal),
+        map_winrate=map_rate.winrate, confidence=map_rate.confidence, synergy=synergy,
+        counter=counter, rfit=rfit, win_prob=win_prob, exposure=exposure, response=response,
+        base=base, breakdown={k: round(v, 3) for k, (v, _) in parts.items()},
     )

@@ -87,8 +87,20 @@ function pickSlotSequence(wePickFirst: boolean): { side: "us" | "them"; zone: Zo
   return seq;
 }
 
-// --- one-line rationale, synthesized client-side from the scored signals ---
-function pickReason(r: PickRec): string {
+// Stage-aware safety reads, in win-rate points either side of even, before they earn a line.
+const SAFETY_EDGE = 0.01;
+function safetyLine(v: number | null | undefined, good: string, bad: string): string | null {
+  if (v == null) return null;
+  if (v - 0.5 >= SAFETY_EDGE) return good;
+  if (v - 0.5 <= -SAFETY_EDGE) return bad;
+  return null;
+}
+
+// --- rationale lines, synthesized client-side from the scored signals ---
+// First line: the strongest positive signal (or "balanced pick here"). Then one line per active
+// safety signal that clears the edge. Those can be negative, so they never compete for the
+// headline: a pick can be the board's best and still be easy to answer from the seats to come.
+function pickReason(r: PickRec): string[] {
   // gaps are loadout warnings ("no star power"), shown as tags — not a positive reason.
   const c: [number, string][] = [];
   if (r.counter != null) c.push([r.counter - 0.5, "counters the enemy"]);
@@ -102,7 +114,12 @@ function pickReason(r: PickRec): string {
   if (r.mastery != null && !underBuilt) c.push([(r.mastery - 0.5) * 0.7, "high mastery"]);
   if (r.win_prob != null) c.push([(r.win_prob - 0.5) * 0.8, "the model favors it"]);
   c.sort((a, b) => b[0] - a[0]);
-  return c[0] && c[0][0] > 0.004 ? c[0][1] : "balanced pick here";
+  const headline = c[0] && c[0][0] > 0.004 ? c[0][1] : "balanced pick here";
+  const safety = [
+    safetyLine(r.exposure, "hard to counter from here", "easy to counter from here"),
+    safetyLine(r.response, "holds up against their best answers", "their best answers hurt it"),
+  ].filter((line): line is string => line != null);
+  return [headline, ...safety];
 }
 // A ban's worth is what it denies *given the rest of the ban set* — so the line explains the
 // projection (who replaces it, whether you'd have taken it), not the brawler's raw stat line.
@@ -126,13 +143,24 @@ function swingLabel(v: number): string {
   return `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}`;
 }
 const SWING_HINT = "projected gain in your win probability if this brawler is banned, given the bans already placed and who picks first";
+// A role value this close to even prints as a flat "50" and can't reorder anything.
+const ROLE_FLAT = 0.005;
+// Meters on THE CALL: room for every blend signal (MAP SYN CTR ROLE MDL SAFE ANS); the
+// display-only personal reads (MST, YOU) fill whatever is left.
+const CALL_METERS = 7;
 // present signals for a pick, in a stable display order
 function pickSignals(r: PickRec): { k: string; v: number }[] {
   const s: { k: string; v: number }[] = [{ k: "MAP", v: r.map_winrate }];
   if (r.synergy != null) s.push({ k: "SYN", v: r.synergy });
   if (r.counter != null) s.push({ k: "CTR", v: r.counter });
-  s.push({ k: "ROLE", v: r.role_fit });
+  // ROLE is the confidence-scaled value the blend actually used (breakdown.role), not the raw class
+  // prior in `role_fit`. On a well-sampled map it sits at even for every candidate, so it hides.
+  const role = r.breakdown?.role;
+  if (role != null && Math.abs(role - 0.5) >= ROLE_FLAT) s.push({ k: "ROLE", v: role });
   if (r.win_prob != null) s.push({ k: "MDL", v: r.win_prob });
+  // Stage-aware safety signals: null outside the snake seats where they apply.
+  if (r.exposure != null) s.push({ k: "SAFE", v: r.exposure });
+  if (r.response != null) s.push({ k: "ANS", v: r.response });
   if (r.mastery != null) s.push({ k: "MST", v: r.mastery });
   if (r.personal_winrate != null) s.push({ k: "YOU", v: r.personal_winrate });
   return s;
@@ -988,7 +1016,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       our_team: our.filter((x): x is number => x != null),
       their_team: blindPick ? [] : their.filter((x): x is number => x != null),
       bans: bans.filter((x): x is number => x != null),
-      we_pick_first: wePickFirst, solo_queue: solo, phase,
+      we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, phase,
       personalize: myTurn,
       personal_tag: myTurn ? personalTag : null,
       // Only brawlers you can actually field this bracket (owned + at/above the power floor); a
@@ -1023,7 +1051,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       our_team: our.filter((x): x is number => x != null),
       their_team: [],                     // blind pick: the enemy is never visible
       bans: bans.filter((x): x is number => x != null),
-      we_pick_first: true, solo_queue: solo, phase: "pick" as const,
+      // Same pick-order flags as the META fetch, so both columns score the same board.
+      we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, phase: "pick" as const,
       personalize: true, personal_tag: personalTag,
       roster: fieldableOwned, rank_bracket: bracket, top: 12,
     };
@@ -1035,7 +1064,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         .finally(() => setPersonalLoading(false));
     }, 120);
     return () => clearTimeout(t);
-  }, [blindPick, personalizeReady, mapId, mode, our, bans, solo, phase, fieldableOwned, bracket, personalTag]);
+  }, [blindPick, personalizeReady, mapId, mode, our, bans, wePickFirst, solo, phase, fieldableOwned, bracket, personalTag]);
 
   useEffect(() => {
     if (!mapId || !mode) return;
@@ -1044,6 +1073,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       our_team: our.filter((x): x is number => x != null),
       their_team: blindPick ? [] : their.filter((x): x is number => x != null),
       bans: bans.filter((x): x is number => x != null),
+      // The rail scores the same seat as the pick list, so it needs the same pick-order flags.
+      we_pick_first: wePickFirst, blind: blindPick,
       rank_bracket: bracket, top: 10,
     };
     let cancelled = false;
@@ -1053,7 +1084,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         .catch(() => { if (!cancelled) setRailOk(false); });
     }, 120);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [mapId, mode, our, their, bans, bracket, blindPick]);
+  }, [mapId, mode, our, their, bans, wePickFirst, bracket, blindPick]);
 
   const setZone = (zone: Zone, idx: number, val: number | null) => {
     const apply = (arr: (number | null)[]) => arr.map((x, i) => (i === idx ? val : x));
@@ -1682,7 +1713,7 @@ function TheCall({ kind, r, b, accent, onPlace }: {
   const headline = swing != null ? swingLabel(swing) : pct(score);
   const scoreLabel = swing != null ? "WIN SWING" : isBan ? "THREAT" : pr.mastery != null ? "YOUR SCORE" : "SCORE";
   const col = isBan ? "var(--red)" : scoreColor(score);
-  const reason = isBan ? banReason(br) : pickReason(pr);
+  const reasons = isBan ? [banReason(br)] : pickReason(pr);
   const cls = b?.cls || pr.cls;
   return (
     <button onClick={onPlace} className="card-rec block w-full text-left anim-snap" style={cssVars({ "--glow": accent })}>
@@ -1706,7 +1737,11 @@ function TheCall({ kind, r, b, accent, onPlace }: {
               <div className="mono text-[9px] tracking-[0.12em] text-[var(--dim)] mt-1">{scoreLabel}</div>
             </div>
           </div>
-          <div className="mono text-[11px] text-[var(--muted)] mt-2 leading-snug">▸ {reason}</div>
+          <div className="mt-2 space-y-0.5">
+            {reasons.map((line) => (
+              <div key={line} className="mono text-[11px] text-[var(--muted)] leading-snug">▸ {line}</div>
+            ))}
+          </div>
         </div>
       </div>
       <div className="px-3 pb-3 space-y-1.5">
@@ -1720,7 +1755,7 @@ function TheCall({ kind, r, b, accent, onPlace }: {
             </div>
           </>
         ) : (
-          pickSignals(pr).slice(0, 5).map((s) => <Meter key={s.k} k={s.k} v={s.v} />)
+          pickSignals(pr).slice(0, CALL_METERS).map((s) => <Meter key={s.k} k={s.k} v={s.v} />)
         )}
         <div className="flex items-center justify-between pt-1.5 border-t border-[var(--line)]">
           <span className="label">CONFIDENCE {pct((r as PickRec).confidence ?? (r as BanRec).confidence)}</span>
@@ -1857,7 +1892,7 @@ function MiniPick({ r, b, top, accent, enterHint, onClick }: {
     <button onClick={onClick}
       className="card-rec flex items-center gap-2 w-full text-left px-2 py-1.5 border-t border-[var(--line)]"
       style={cssVars({ "--glow": accent })}
-      title={`${r.name} · ${pct(r.score)} — ${pickReason(r)}\n${detail}${liabilityNote}`}>
+      title={`${r.name} · ${pct(r.score)} — ${pickReason(r).join(" · ")}\n${detail}${liabilityNote}`}>
       <Avatar b={b} size={top ? 40 : 30} />
       <div className="flex-1 min-w-0">
         <div className={`font-semibold truncate ${top ? "text-[13px]" : "text-[12px]"}`}>{r.name}</div>

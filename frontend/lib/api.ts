@@ -8,6 +8,13 @@ export type PickRec = {
   brawler_id: number; name: string; cls: string; score: number; map_winrate: number;
   synergy: number | null; counter: number | null; role_fit: number;
   win_prob: number | null; confidence: number;
+  // Stage-aware safety signals, win-rate-shaped like the rest (above 0.5 = good for you). Null
+  // wherever they don't apply: blind pick, the enemy's turn, an off-snake board, or the last pick
+  // (nothing is left to answer it); `exposure` also when the counter table is too thin to trust.
+  // An API that predates them omits both keys, so read them with `!= null`, which also catches
+  // undefined, never `!== null`.
+  exposure: number | null;   // how hard the enemy's remaining picks find it to counter (SAFE)
+  response: number | null;   // the model's read after their best answers, vs its average (ANS)
   // Aggregate meta baseline plus the signed, account-specific adjustments that produce `score`.
   // Optional for deploy skew: Pages and the scoring backend do not always roll at the same time.
   base_score?: number; readiness?: number; readiness_reasons?: ReadinessReason[];
@@ -192,6 +199,8 @@ export type TopPick = {
 };
 export type TopPicksBody = {
   map_id: number; mode: string; our_team: number[]; their_team: number[]; bans: number[];
+  // Same draft-position inputs as RecommendBody, so the rail and the list score the same seat.
+  we_pick_first: boolean; blind: boolean;
   rank_bracket?: string | null; top: number;
 };
 export type TopPicksResponse = {
@@ -201,6 +210,9 @@ export type TopPicksResponse = {
 export type RecommendBody = {
   map_id: number; mode: string; our_team: number[]; their_team: number[]; bans: number[];
   we_pick_first: boolean; solo_queue: boolean; rank_bracket?: string | null; phase: "pick" | "ban";
+  // True when the bracket drafts blind (BLIND_PICK_BRACKETS in DraftBoard.tsx). Sent explicitly so
+  // the backend's draft-position logic follows the board rather than re-deriving it from the bracket.
+  blind: boolean;
   personalize: boolean; personal_tag?: string | null; top: number;
   // The player's owned brawlers + mastery + loadout gaps, sent so the public backend (which can't
   // fetch the roster itself — IP-locked out of Supercell) can personalize the suggestions.

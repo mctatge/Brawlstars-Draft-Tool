@@ -70,6 +70,9 @@ class RecommendRequest(BaseModel):
     we_pick_first: bool = True
     solo_queue: bool = True
     rank_bracket: Optional[str] = None   # condition stats on this rank bracket, e.g. "Masters"
+    # Blind pick (no snake position, no visible enemy). None = infer from the bracket: True in
+    # tiers.BLIND_PICK_BRACKETS (Bronze..Diamond). It selects the draft-position weight group.
+    blind: Optional[bool] = None
     phase: str = "pick"          # "pick" | "ban"
     personalize: bool = False    # weight by the player's roster / mastery
     personal_tag: Optional[str] = None   # fold in this player's own win rates (resolved from data)
@@ -109,6 +112,11 @@ class PickRec(BaseModel):
     role_fit: float
     win_prob: Optional[float] = None
     confidence: float
+    # Stage-aware safety signals, win-rate-shaped (above 0.5 = good for us). Null unless the board
+    # is our snake turn with enemy picks still to come AND the signal carries blend weight;
+    # `exposure` also when the counter table is too thin, `response` without a partial-draft model.
+    exposure: Optional[float] = None   # how hard their likely remaining picks find it to counter us
+    response: Optional[float] = None   # the model's read after their best reply, vs its marginal
     # The objective blend before personalization. Identical for the same board on both the meta
     # and roster reads, which is what makes those two percentages comparable.
     base_score: float = 0.0
@@ -304,6 +312,10 @@ class TopPicksRequest(BaseModel):
     their_team: List[int] = []
     bans: List[int] = []
     rank_bracket: Optional[str] = None
+    # The same draft-position inputs as RecommendRequest, so the rail scores the seat the pick
+    # list scores (same weight group, same base score for the same board).
+    we_pick_first: bool = True
+    blind: Optional[bool] = None         # None = infer from rank_bracket (BLIND_PICK_BRACKETS)
     top: int = 10
 
 

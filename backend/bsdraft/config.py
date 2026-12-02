@@ -44,6 +44,12 @@ class Settings(BaseSettings):
     # publishes it; see scripts/export_stats.py. An artifact from an older era is rejected.
     # Unset = rebuild the current era locally (capped, below).
     stats_url: str = ""
+    # URL of the one-off Ranked-archive stats (stats_archive.json.gz Release asset, built once at
+    # home by scripts/export_archive_stats.py from the 11.5M-game archive). When set, the API
+    # MERGES it into the live stats above at load and on every hot-swap, discounted to the live
+    # recency clock (stats_store.merge_stats). A missing, stale-era or invalid archive logs a
+    # warning and serves live-only. Unset = live-only (the rollback switch).
+    archive_stats_url: str = ""
     # URL of the published player-rank index (rank_index.npz Release asset; the legacy
     # rank_index.json.gz also loads — the loader dispatches on content). When set, the API only
     # ever LOADS the tag->Ranked-tier lookup (~66 MB peak at 3M tags for the npz), degrading to
