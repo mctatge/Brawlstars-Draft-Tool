@@ -4,6 +4,12 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-02
+
+- Pick suggestions no longer come with a one-line reason ("top winrate on this map", "high
+  mastery" and similar). Each one shows the brawler, its score and its stat bars; the game plan
+  below the board is where matchups are explained. Ban suggestions keep their line.
+
 ## 2026-12-01
 
 - **Suggestions now draw on 11.5 million Ranked games.** The map, matchup and pairing stats
