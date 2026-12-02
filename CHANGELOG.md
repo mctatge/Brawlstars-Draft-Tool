@@ -6,6 +6,14 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-02
 
+- **Gear suggestions now match what pros run.** Checked against 52 loadouts from pro ranked
+  games: Shield is now always suggested, with Damage as the second gear and Vision in Gem Grab.
+  Health, which pros almost never run, is no longer a default pick. The suggested gears now
+  match 94 of 104 pro gear slots, up from 58.
+- **Better gadget and star power reads.** Effects like "runs faster", "takes less damage",
+  hypnotize and charm are now recognized, and an ability's ammo cost no longer counts as a
+  reload effect. When both gadgets do the same kind of thing, a secondary effect now decides,
+  instead of whichever was listed first.
 - Pick suggestions no longer come with a one-line reason ("top winrate on this map", "high
   mastery" and similar). Each one shows the brawler, its score and its stat bars; the game plan
   below the board is where matchups are explained. Ban suggestions keep their line.

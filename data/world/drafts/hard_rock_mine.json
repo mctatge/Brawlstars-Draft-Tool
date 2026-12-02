@@ -1,0 +1,164 @@
+{
+ "status": "unverified draft: the strict world-model loader rejects it until a person checks it against the source image",
+ "map": {
+  "map_id": 15000007,
+  "name": "Hard Rock Mine",
+  "mode": "Gem Grab",
+  "revision": "brawlify-regular-15000007",
+  "annotation_method": "unverified",
+  "verified_at": null,
+  "cell_size_world": 1.0,
+  "width": 23,
+  "height": 35,
+  "terrain": [
+   "#######################",
+   "#++.................++#",
+   "#++.................++#",
+   "#++...................#",
+   "#.....................#",
+   "#.....................#",
+   "#......+++......++.bbb#",
+   "#bb++.......++.....bbb#",
+   "#bb++..............bbb#",
+   "#bbbb.............++bb#",
+   "#bbbbbb##+bb+++bbb++bb#",
+   "#bbbbbbbbbbbbbbbbb++bb#",
+   "#bb++...............bb#",
+   "#bb++................b#",
+   "#bb...bb#.......b++..b#",
+   "#b....b##.......bb+...#",
+   "#b....................#",
+   "#.....................#",
+   "#....................b#",
+   "#...+bb.......##b....b#",
+   "#b..++b.......#bb...bb#",
+   "#b................++bb#",
+   "#bb...............++bb#",
+   "#bb++bbbbbbbbbbbbbbbbb#",
+   "#bb++bbb+++bb+##bbbbbb#",
+   "#bb++.............bbbb#",
+   "#bbb..............++bb#",
+   "#bbb.....++.......++bb#",
+   "#bbb.++......+++......#",
+   "#.....................#",
+   "#.....................#",
+   "#...................++#",
+   "#++.................++#",
+   "#++.................++#",
+   "#######################"
+  ],
+  "objective_cells": [
+   [
+    10,
+    16
+   ],
+   [
+    11,
+    16
+   ],
+   [
+    12,
+    16
+   ],
+   [
+    10,
+    17
+   ],
+   [
+    11,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    10,
+    18
+   ],
+   [
+    11,
+    18
+   ],
+   [
+    12,
+    18
+   ]
+  ],
+  "ally_spawn_cells": [
+   [
+    9,
+    33
+   ],
+   [
+    11,
+    33
+   ],
+   [
+    13,
+    33
+   ]
+  ],
+  "enemy_spawn_cells": [
+   [
+    9,
+    1
+   ],
+   [
+    11,
+    1
+   ],
+   [
+    13,
+    1
+   ]
+  ],
+  "source": {
+   "uri": "https://cdn.brawlify.com/maps/regular/15000007.png",
+   "sha256": "c8f984f6cf75f5208266829ec5e840dc38206216c792880824810401e82b2b18",
+   "width_px": 690,
+   "height_px": 1050,
+   "grid_origin_x_px": 0,
+   "grid_origin_y_px": 0,
+   "pixels_per_cell": 30
+  }
+ },
+ "review": {
+  "decoder": "backend/scripts/decode_mine_map.py (Mine-environment palette vote on the central 18x18 px of each 30 px cell)",
+  "retrieved_at": "2026-12-02T16:44:00Z",
+  "independent_census": {
+   "source": {
+    "uri": "https://brawlstars.fandom.com/wiki/Hard_Rock_Mine?oldid=223095",
+    "revid": 223095,
+    "wikitext_sha256": "b81e4fcc9eb214f1330409edc3a1845c4606647afdf8af3d935fc209ec93ac21"
+   },
+   "wiki_infobox": {
+    "Bush": 138,
+    "IndestructibleWall": 10,
+    "Block1": 28,
+    "Block2": 14,
+    "Box": 10,
+    "Barrel": 24
+   },
+   "decoded": {
+    "bush": 138,
+    "indestructible (#, excluding margin)": 10,
+    "breakable (+)": 76
+   },
+   "result": "exact match: 138 bush, 10 indestructible, 76 breakable = 28 + 14 + 10 + 24"
+  },
+  "symmetry": "grid equals its 180-degree rotation cell for cell",
+  "assumptions": [
+   "The outer one-cell ring is the catalog render's margin around the 21x33 arena and is marked '#'. The arena size matches standard 3v3 maps but the margin itself is not documented by the source.",
+   "Rocks, pink crystals, boxes and barrels are all '+' (breakable); grey X crates are '#' (the wiki's IndestructibleWall count of 10 matches them exactly). The crystal/rock split into Block1/Block2 is not modelled.",
+   "Ally = blue pads at the bottom (row 33), enemy = red pads at the top (row 1). Swap freely: the grid is symmetric.",
+   "The gem mine cell (11,17) is walkable floor and the objective region is the 3x3 block around it. Schema v1 objective_cells means a walkable control region, not the mine's own collision shape.",
+   "No water on this map; '~' never appears."
+  ],
+  "checklist_for_reviewer": [
+   "Open the source PNG with a 30 px grid and spot-check the bush edges in rows 6-28 (bush sprites overhang upward; the decoder samples cell centres).",
+   "Confirm the mine is walkable in game.",
+   "Confirm a brawler cannot enter the one-cell margin."
+  ]
+ }
+}
