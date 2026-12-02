@@ -203,16 +203,20 @@ help prepare a trace, but it must not turn image guesses or incomplete scraping 
 truth. There is deliberately **no `data/reference/world_model.json` in the first build**. A production
 bundle will be added only after its mechanics and geometry have verifiable sources and review.
 
-### First source-image probe
+### Source-image probes
 
-The first bootstrap probe used the catalog image for Bridge Too Far (`map_id=15000072`). The exact
-indexed PNG inspected on 2026-09-09 is 690×1050 pixels and hashes to
-`f28011e1ea840fca1a1b5c9d2517fa4c2bf41fb9a36ee11d387c37ffd0c70cec`. Declaring 30 pixels per cell
-produces an exact 23×35 grid with no remainder. That establishes a plausible image-to-grid transform
-for this revision, not collision semantics: the bootstrap output intentionally leaves all 805 cells
-as `?` until walls, water, bushes, objectives, and spawns are independently verified. The same scale
-must be checked rather than assumed on every additional source image. The reproducible URI, catalog
-snapshot hash, retrieval timestamp, byte count, transform candidate, and verification status are in
+The first bootstrap probe used the catalog image for Bridge Too Far (`map_id=15000072`). Its exact
+indexed PNG inspected on 2026-09-09 was 690×1050 pixels and hashed to
+`f28011e1ea840fca1a1b5c9d2517fa4c2bf41fb9a36ee11d387c37ffd0c70cec`. The current probe manifest is
+now refreshed by `backend/scripts/probe_ranked_map_sources.py` from the stats-filtered Ranked
+rotation; as of the 2026-09-14 run, all 26 probed source PNGs share the same 690×1050 dimensions,
+so declaring 30 pixels per cell produces an exact 23×35 grid with no remainder.
+
+That establishes a plausible image-to-grid transform for these source revisions, not collision
+semantics: bootstrap output still leaves all cells as `?` until walls, water, bushes, objectives,
+and spawns are independently verified. The same scale must be checked rather than assumed on every
+future source image. The reproducible URI, catalog snapshot hash, stats artifact hash, retrieval
+timestamp, byte count, transform candidate, and verification status are in
 `docs/world-model-source-probes.json`.
 
 Production data must ship as one patch-versioned, internally consistent bundle. The offline
@@ -236,12 +240,14 @@ The initial implementation surface is intentionally small:
 - `backend/bsdraft/world/__init__.py` — the package's public imports.
 - `backend/bsdraft/world/schema.py` — frozen value objects, strict schema validation, bounded bundle
   loading, and coverage lookups.
-- `backend/bsdraft/world/geometry.py` — deterministic line-of-sight, clearance-aware traversal, and
-  attack-reach primitives.
+- `backend/bsdraft/world/geometry.py` — deterministic line-of-sight, clearance-aware traversal,
+  bounded distance fields, and attack-reach primitives.
 - `backend/bsdraft/world/evaluator.py` — factorized, team-order-invariant and explicitly
-  antisymmetric mechanics evaluation.
+  antisymmetric mechanics evaluation plus offline objective and TTK influence reads.
 - `backend/scripts/bootstrap_map_geometry.py` — source-image/bootstrap support that produces data
   for human verification, not automatic production truth.
+- `backend/scripts/probe_ranked_map_sources.py` — refreshes the current Ranked source-image probe
+  manifest from the stats-filtered map rotation.
 - `docs/world-model-source-probes.json` — reproducible metadata for real source-image transform
   probes; it is evidence about source bytes, not verified collision geometry.
 - A test-only synthetic bundle under `backend/tests/fixtures/` and
