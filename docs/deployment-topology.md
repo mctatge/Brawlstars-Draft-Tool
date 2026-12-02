@@ -122,6 +122,11 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
   - To roll back, set `ARCHIVE_STATS_URL` to `""` in `render.yaml` (or clear it in the Render
     dashboard) and confirm `/api/health` shows `stats_archive: ""`. Deleting the entry does not
     unset it: Render keeps env vars that a Blueprint omits.
+  - **Env changes land after the code.** A new or changed `render.yaml` env var reaches the
+    service through a separate Blueprint sync and restart, a few minutes after the code deploy.
+    On 2026-12-02 the new code served `stats_archive: ""` for about 4 minutes before the
+    sync applied `ARCHIVE_STATS_URL` and it flipped to `merged`. Wait for that before
+    concluding the variable was dropped.
 - **Balance patches.** The merged stats no longer drift to a new patch on their own: the archive
   is most of every table. Bumping `data/reference/balance_eras.json` for a reviewed patch drops
   the archive automatically (stale era → live-only). Until then the board reflects the
