@@ -1,0 +1,1200 @@
+{
+  "frozen_checkpoint_sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+  "checkpoint_training_era": "2026-11-11",
+  "archive_byte_offset": 3852032792,
+  "archive_slice_sha256": "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53",
+  "match_count": 5000,
+  "collection_order": "First 5,000 enriched rows, newly appended after the 4,968-game retrain dataset. A match may predate the training release in battle time.",
+  "source_fingerprints": {
+    "tactics_sha256": "7d34836e76b4898bec7b1b1a6ab923af9545df05aa9c2ab981c99091a3d013ab",
+    "catalog_sha256": "a615efb07c404190dac92be48d47c0abc08160ad9907536dd13d181d861011ac",
+    "class_overrides_sha256": "9ab4dae8e33a2019e13fc4ecc081c2f33211ecfe59a347e5530f5d726b1b174d"
+  },
+  "training_release_newest_battle_utc": "2026-11-30T16:25:46+00:00",
+  "strict_future_matches": 1585,
+  "strict_future_labeled_matches": 1575,
+  "match_dates_utc": [
+    "2026-11-26T16:27:00+00:00",
+    "2026-11-30T17:11:36+00:00"
+  ],
+  "draws_excluded_from_binary_outcomes": 21,
+  "unique_players": 7752,
+  "max_matches_for_one_player": 37,
+  "random_greedy_player_disjoint_matches_including_draws": 253,
+  "shipped_defender_names": [
+    "Gale",
+    "Cordelius",
+    "Otis",
+    "Charlie",
+    "Maisie",
+    "Shelly",
+    "Lou"
+  ],
+  "shipped_diver_names": [
+    "Mortis",
+    "Buzz",
+    "Edgar",
+    "Darryl",
+    "Fang",
+    "Lily",
+    "Melodie",
+    "Gigi"
+  ],
+  "shipped_backline_classes": [
+    "Artillery",
+    "Controller",
+    "Marksman",
+    "Support"
+  ],
+  "also_backline": [
+    "Rico",
+    "Colt"
+  ],
+  "definition": "Strict exposure requires at least one backline ally other than any named guard. Guard credit follows shipped priority. Diver means an enemy with a listed access tool. The generous sensitivity admits every team with any backline. No loadout or observed interruption is inferred.",
+  "estimand": "For both orientations of each labeled match, residual = win minus first-November neural P(win | complete teams, map, mode). Guard gap = mean residual with credited guard minus without one. Dive-specific difference subtracts the same guard gap when no enemy is a named diver. Descriptive, conditional on collected teams.",
+  "intervals": "Percentile intervals from 3000 Poisson(1) draws. Main intervals use a shared weight per match; lobby intervals use a shared weight for all meetings on the same map by the same six tags regardless of side or time. Intervals are suppressed if any required cell has fewer than eight distinct resampling units. Different lobbies can still share players; a separate seeded greedy sensitivity allows at most one game per player tag. No multiple-testing adjustment.",
+  "deaths": "Descriptive mean of each side's mean exposed-player deaths over the ranked battle. Set length, respawns, map, outcome, and match duration can affect totals. Missing lane, target, engagement and interrupt events prevent attributing protection to the credited guard.",
+  "focused_overlap": {
+    "Flaring Phoenix": {
+      "Cordelius_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "Cordelius_credited_with_exposed_ally_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "Amber_Squeak_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "exact_first_five_Allies_Amber_Squeak_enemy_Najia_Piper_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "exact_six_sided_lineup": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      }
+    },
+    "Knockout": {
+      "Cordelius_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "Cordelius_credited_with_exposed_ally_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "Amber_Squeak_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "exact_first_five_Allies_Amber_Squeak_enemy_Najia_Piper_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "exact_six_sided_lineup": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      }
+    },
+    "all_modes": {
+      "Cordelius_vs_Edgar": {
+        "sides": 5,
+        "unique_matches": 5,
+        "wins": 3,
+        "losses": 2,
+        "draws": 0,
+        "sum_expected_wins": 1.093662521999358
+      },
+      "Cordelius_credited_with_exposed_ally_vs_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "Amber_Squeak_vs_Edgar": {
+        "sides": 2,
+        "unique_matches": 2,
+        "wins": 0,
+        "losses": 2,
+        "draws": 0,
+        "sum_expected_wins": 1.0187744274455024
+      },
+      "exact_first_five_Allies_Amber_Squeak_enemy_Najia_Piper_Edgar": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      },
+      "exact_six_sided_lineup": {
+        "sides": 0,
+        "unique_matches": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0
+      }
+    }
+  },
+  "main": {
+    "all_modes": {
+      "unique_analyzed_matches": 4924,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 4017,
+          "side_count": 5567,
+          "wins": 2782,
+          "win_rate": 0.4997305550565834,
+          "mean_model_p": 0.515554128879538,
+          "mean_win_minus_model_pp": -1.5823573822954584,
+          "mean_deaths_per_exposed_player": 2.27848631818454
+        },
+        "no_dive_guard": {
+          "match_count": 744,
+          "side_count": 776,
+          "wins": 373,
+          "win_rate": 0.4806701030927835,
+          "mean_model_p": 0.46463413061103753,
+          "mean_win_minus_model_pp": 1.6035972481745862,
+          "mean_deaths_per_exposed_player": 2.4722938144329896
+        },
+        "dive_no_guard": {
+          "match_count": 1974,
+          "side_count": 2158,
+          "wins": 1075,
+          "win_rate": 0.49814643188137164,
+          "mean_model_p": 0.47926634722613193,
+          "mean_win_minus_model_pp": 1.8880084655239722,
+          "mean_deaths_per_exposed_player": 2.353877046648131
+        },
+        "dive_guard": {
+          "match_count": 307,
+          "side_count": 307,
+          "wins": 138,
+          "win_rate": 0.4495114006514658,
+          "mean_model_p": 0.44612416204297667,
+          "mean_win_minus_model_pp": 0.3387238608489193,
+          "mean_deaths_per_exposed_player": 2.714983713355049
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 3.185954630470045,
+          "match_bootstrap_95_pp": [
+            -0.789040145591909,
+            7.159967048761683
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": -1.5492846046750528,
+          "match_bootstrap_95_pp": [
+            -7.877040474079464,
+            4.463261741681925
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -4.735239235145097,
+          "match_bootstrap_95_pp": [
+            -12.049121346233223,
+            2.646192681765793
+          ]
+        }
+      }
+    },
+    "Knockout": {
+      "unique_analyzed_matches": 897,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 811,
+          "side_count": 1229,
+          "wins": 618,
+          "win_rate": 0.5028478437754271,
+          "mean_model_p": 0.510695189215551,
+          "mean_win_minus_model_pp": -0.7847345440123783,
+          "mean_deaths_per_exposed_player": 1.4781665310550585
+        },
+        "no_dive_guard": {
+          "match_count": 68,
+          "side_count": 73,
+          "wins": 31,
+          "win_rate": 0.4246575342465753,
+          "mean_model_p": 0.4726258966955213,
+          "mean_win_minus_model_pp": -4.796836244894592,
+          "mean_deaths_per_exposed_player": 1.4246575342465753
+        },
+        "dive_no_guard": {
+          "match_count": 341,
+          "side_count": 376,
+          "wins": 190,
+          "win_rate": 0.5053191489361702,
+          "mean_model_p": 0.4779020738397067,
+          "mean_win_minus_model_pp": 2.741707509646352,
+          "mean_deaths_per_exposed_player": 1.4840425531914894
+        },
+        "dive_guard": {
+          "match_count": 50,
+          "side_count": 50,
+          "wins": 24,
+          "win_rate": 0.48,
+          "mean_model_p": 0.432932352323295,
+          "mean_win_minus_model_pp": 4.706764767670504,
+          "mean_deaths_per_exposed_player": 1.57
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -4.012101700882213,
+          "match_bootstrap_95_pp": [
+            -16.444642370550778,
+            7.470685945113807
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 1.9650572580241517,
+          "match_bootstrap_95_pp": [
+            -12.895075010348153,
+            16.70149708304862
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": 5.977158958906364,
+          "match_bootstrap_95_pp": [
+            -12.695901257938177,
+            25.361684722813788
+          ]
+        }
+      }
+    },
+    "Flaring Phoenix": {
+      "unique_analyzed_matches": 215,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 189,
+          "side_count": 272,
+          "wins": 138,
+          "win_rate": 0.5073529411764706,
+          "mean_model_p": 0.5183798439333717,
+          "mean_win_minus_model_pp": -1.102690275690128,
+          "mean_deaths_per_exposed_player": 1.457107843137255
+        },
+        "no_dive_guard": {
+          "match_count": 20,
+          "side_count": 20,
+          "wins": 6,
+          "win_rate": 0.3,
+          "mean_model_p": 0.5071558459825593,
+          "mean_win_minus_model_pp": -20.715584598255926,
+          "mean_deaths_per_exposed_player": 1.65
+        },
+        "dive_no_guard": {
+          "match_count": 85,
+          "side_count": 95,
+          "wins": 49,
+          "win_rate": 0.5157894736842106,
+          "mean_model_p": 0.4780022729414829,
+          "mean_win_minus_model_pp": 3.778720074272764,
+          "mean_deaths_per_exposed_player": 1.4701754385964914
+        },
+        "dive_guard": {
+          "match_count": 22,
+          "side_count": 22,
+          "wins": 9,
+          "win_rate": 0.4090909090909091,
+          "mean_model_p": 0.40818757714793286,
+          "mean_win_minus_model_pp": 0.090333194297627,
+          "mean_deaths_per_exposed_player": 1.5909090909090908
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -19.6128943225658,
+          "match_bootstrap_95_pp": [
+            -42.35973881473139,
+            4.049134195496867
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": -3.688386879975137,
+          "match_bootstrap_95_pp": [
+            -26.546623958041966,
+            19.73705104883959
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": 15.92450744259066,
+          "match_bootstrap_95_pp": [
+            -15.941264557329585,
+            46.84016014322836
+          ]
+        }
+      }
+    }
+  },
+  "unique_lobbies_including_draws": 2175,
+  "lobby_clustered": {
+    "all_modes": {
+      "unique_analyzed_matches": 4924,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 4017,
+          "side_count": 5567,
+          "wins": 2782,
+          "win_rate": 0.4997305550565834,
+          "mean_model_p": 0.5155541288795381,
+          "mean_win_minus_model_pp": -1.5823573822954604,
+          "mean_deaths_per_exposed_player": 2.27848631818454,
+          "lobby_count": 1751
+        },
+        "no_dive_guard": {
+          "match_count": 744,
+          "side_count": 776,
+          "wins": 373,
+          "win_rate": 0.4806701030927835,
+          "mean_model_p": 0.46463413061103764,
+          "mean_win_minus_model_pp": 1.603597248174593,
+          "mean_deaths_per_exposed_player": 2.4722938144329896,
+          "lobby_count": 322
+        },
+        "dive_no_guard": {
+          "match_count": 1974,
+          "side_count": 2158,
+          "wins": 1075,
+          "win_rate": 0.49814643188137164,
+          "mean_model_p": 0.47926634722613193,
+          "mean_win_minus_model_pp": 1.8880084655239702,
+          "mean_deaths_per_exposed_player": 2.353877046648131,
+          "lobby_count": 877
+        },
+        "dive_guard": {
+          "match_count": 307,
+          "side_count": 307,
+          "wins": 138,
+          "win_rate": 0.4495114006514658,
+          "mean_model_p": 0.44612416204297656,
+          "mean_win_minus_model_pp": 0.33872386084891587,
+          "mean_deaths_per_exposed_player": 2.714983713355049,
+          "lobby_count": 132
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 3.1859546304700532,
+          "lobby_bootstrap_95_pp": [
+            -1.2425424348448824,
+            7.771012699912788
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": -1.5492846046750541,
+          "lobby_bootstrap_95_pp": [
+            -8.638939071930949,
+            5.753515062697853
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -4.735239235145107,
+          "lobby_bootstrap_95_pp": [
+            -13.003798812279003,
+            3.6116066151385877
+          ]
+        }
+      },
+      "unique_analyzed_lobbies": 2149,
+      "unique_dive_lobbies_with_or_without_guard": 993
+    },
+    "Knockout": {
+      "unique_analyzed_matches": 897,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 811,
+          "side_count": 1229,
+          "wins": 618,
+          "win_rate": 0.5028478437754271,
+          "mean_model_p": 0.510695189215551,
+          "mean_win_minus_model_pp": -0.7847345440123811,
+          "mean_deaths_per_exposed_player": 1.4781665310550585,
+          "lobby_count": 342
+        },
+        "no_dive_guard": {
+          "match_count": 68,
+          "side_count": 73,
+          "wins": 31,
+          "win_rate": 0.4246575342465753,
+          "mean_model_p": 0.4726258966955213,
+          "mean_win_minus_model_pp": -4.796836244894595,
+          "mean_deaths_per_exposed_player": 1.4246575342465753,
+          "lobby_count": 27
+        },
+        "dive_no_guard": {
+          "match_count": 341,
+          "side_count": 376,
+          "wins": 190,
+          "win_rate": 0.5053191489361702,
+          "mean_model_p": 0.47790207383970656,
+          "mean_win_minus_model_pp": 2.7417075096463566,
+          "mean_deaths_per_exposed_player": 1.4840425531914894,
+          "lobby_count": 147
+        },
+        "dive_guard": {
+          "match_count": 50,
+          "side_count": 50,
+          "wins": 24,
+          "win_rate": 0.48,
+          "mean_model_p": 0.4329323523232951,
+          "mean_win_minus_model_pp": 4.706764767670503,
+          "mean_deaths_per_exposed_player": 1.57,
+          "lobby_count": 21
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -4.012101700882214,
+          "lobby_bootstrap_95_pp": [
+            -16.518865232956514,
+            8.523904299680586
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 1.9650572580241463,
+          "lobby_bootstrap_95_pp": [
+            -15.227942833858368,
+            17.987112070983702
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": 5.977158958906361,
+          "lobby_bootstrap_95_pp": [
+            -14.64933154818385,
+            26.54637215767423
+          ]
+        }
+      },
+      "unique_analyzed_lobbies": 380,
+      "unique_dive_lobbies_with_or_without_guard": 168
+    },
+    "Flaring Phoenix": {
+      "unique_analyzed_matches": 215,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 189,
+          "side_count": 272,
+          "wins": 138,
+          "win_rate": 0.5073529411764706,
+          "mean_model_p": 0.5183798439333718,
+          "mean_win_minus_model_pp": -1.102690275690128,
+          "mean_deaths_per_exposed_player": 1.457107843137255,
+          "lobby_count": 82
+        },
+        "no_dive_guard": {
+          "match_count": 20,
+          "side_count": 20,
+          "wins": 6,
+          "win_rate": 0.3,
+          "mean_model_p": 0.5071558459825593,
+          "mean_win_minus_model_pp": -20.71558459825593,
+          "mean_deaths_per_exposed_player": 1.65,
+          "lobby_count": 8
+        },
+        "dive_no_guard": {
+          "match_count": 85,
+          "side_count": 95,
+          "wins": 49,
+          "win_rate": 0.5157894736842106,
+          "mean_model_p": 0.47800227294148295,
+          "mean_win_minus_model_pp": 3.778720074272765,
+          "mean_deaths_per_exposed_player": 1.4701754385964914,
+          "lobby_count": 38
+        },
+        "dive_guard": {
+          "match_count": 22,
+          "side_count": 22,
+          "wins": 9,
+          "win_rate": 0.4090909090909091,
+          "mean_model_p": 0.40818757714793286,
+          "mean_win_minus_model_pp": 0.09033319429762547,
+          "mean_deaths_per_exposed_player": 1.5909090909090908,
+          "lobby_count": 10
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -19.612894322565804,
+          "lobby_bootstrap_95_pp": [
+            -41.94468008684054,
+            6.711067865739517
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": -3.68838687997514,
+          "lobby_bootstrap_95_pp": [
+            -34.217069769648496,
+            25.787613240999885
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": 15.924507442590663,
+          "lobby_bootstrap_95_pp": [
+            -21.54890651389174,
+            52.36307177066701
+          ]
+        }
+      },
+      "unique_analyzed_lobbies": 94,
+      "unique_dive_lobbies_with_or_without_guard": 48
+    }
+  },
+  "credited_guard_frequency_against_dive_strict_exposed_sides": {
+    "Lou": 159,
+    "Otis": 34,
+    "Shelly": 17,
+    "Charlie": 9,
+    "Gale": 71,
+    "Cordelius": 8,
+    "Maisie": 9
+  },
+  "strict_future_primary": {
+    "all_modes": {
+      "unique_analyzed_matches": 1563,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 1266,
+          "side_count": 1751,
+          "wins": 849,
+          "win_rate": 0.48486579097658483,
+          "mean_model_p": 0.5160852545689525,
+          "mean_win_minus_model_pp": -3.1219463592367664,
+          "mean_deaths_per_exposed_player": 2.2371977917380543
+        },
+        "no_dive_guard": {
+          "match_count": 250,
+          "side_count": 255,
+          "wins": 132,
+          "win_rate": 0.5176470588235295,
+          "mean_model_p": 0.4646905446443528,
+          "mean_win_minus_model_pp": 5.295651417917652,
+          "mean_deaths_per_exposed_player": 2.4705882352941178
+        },
+        "dive_no_guard": {
+          "match_count": 644,
+          "side_count": 720,
+          "wins": 375,
+          "win_rate": 0.5208333333333334,
+          "mean_model_p": 0.47863393975590957,
+          "mean_win_minus_model_pp": 4.219939357742385,
+          "mean_deaths_per_exposed_player": 2.465509259259259
+        },
+        "dive_guard": {
+          "match_count": 106,
+          "side_count": 106,
+          "wins": 55,
+          "win_rate": 0.5188679245283019,
+          "mean_model_p": 0.43942610659817566,
+          "mean_win_minus_model_pp": 7.944181793012622,
+          "mean_deaths_per_exposed_player": 2.542452830188679
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 8.417597777154418,
+          "match_bootstrap_95_pp": [
+            1.0304922178243285,
+            15.40497838035658
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 3.724242435270237,
+          "match_bootstrap_95_pp": [
+            -6.717609898329326,
+            13.66001870519983
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -4.693355341884181,
+          "match_bootstrap_95_pp": [
+            -17.0901379995608,
+            7.590524684600407
+          ]
+        }
+      }
+    },
+    "Knockout": {
+      "unique_analyzed_matches": 296,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 275,
+          "side_count": 432,
+          "wins": 204,
+          "win_rate": 0.4722222222222222,
+          "mean_model_p": 0.5040725740910937,
+          "mean_win_minus_model_pp": -3.1850351868871516,
+          "mean_deaths_per_exposed_player": 1.5227623456790123
+        },
+        "no_dive_guard": {
+          "match_count": 14,
+          "side_count": 14,
+          "wins": 8,
+          "win_rate": 0.5714285714285714,
+          "mean_model_p": 0.5549105954321288,
+          "mean_win_minus_model_pp": 1.6517975996442638,
+          "mean_deaths_per_exposed_player": 1.1785714285714286
+        },
+        "dive_no_guard": {
+          "match_count": 107,
+          "side_count": 117,
+          "wins": 65,
+          "win_rate": 0.5555555555555556,
+          "mean_model_p": 0.47681295360198156,
+          "mean_win_minus_model_pp": 7.874260195357395,
+          "mean_deaths_per_exposed_player": 1.49002849002849
+        },
+        "dive_guard": {
+          "match_count": 18,
+          "side_count": 18,
+          "wins": 11,
+          "win_rate": 0.6111111111111112,
+          "mean_model_p": 0.49757486907461357,
+          "mean_win_minus_model_pp": 11.353624203649753,
+          "mean_deaths_per_exposed_player": 1.4444444444444444
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 4.836832786531415,
+          "match_bootstrap_95_pp": [
+            -28.657945731052603,
+            36.781340837077295
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 3.4793640082923574,
+          "match_bootstrap_95_pp": [
+            -21.20871016855682,
+            26.633398306672042
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -1.3574687782390584,
+          "match_bootstrap_95_pp": [
+            -41.555626698069425,
+            38.1750377631106
+          ]
+        }
+      }
+    },
+    "Flaring Phoenix": {
+      "unique_analyzed_matches": 81,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 77,
+          "side_count": 117,
+          "wins": 54,
+          "win_rate": 0.46153846153846156,
+          "mean_model_p": 0.5083265868277596,
+          "mean_win_minus_model_pp": -4.6788125289298055,
+          "mean_deaths_per_exposed_player": 1.4544159544159545
+        },
+        "no_dive_guard": {
+          "match_count": 4,
+          "side_count": 4,
+          "wins": 2,
+          "win_rate": 0.5,
+          "mean_model_p": 0.5727490131652899,
+          "mean_win_minus_model_pp": -7.274901316528987,
+          "mean_deaths_per_exposed_player": 1.25
+        },
+        "dive_no_guard": {
+          "match_count": 28,
+          "side_count": 30,
+          "wins": 19,
+          "win_rate": 0.6333333333333333,
+          "mean_model_p": 0.48928716097193553,
+          "mean_win_minus_model_pp": 14.404617236139774,
+          "mean_deaths_per_exposed_player": 1.4277777777777778
+        },
+        "dive_guard": {
+          "match_count": 9,
+          "side_count": 9,
+          "wins": 4,
+          "win_rate": 0.4444444444444444,
+          "mean_model_p": 0.43680383253447436,
+          "mean_win_minus_model_pp": 0.7640611909970069,
+          "mean_deaths_per_exposed_player": 1.4444444444444444
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -2.5960887875991814,
+          "match_bootstrap_95_pp": null
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": -13.640556045142768,
+          "match_bootstrap_95_pp": [
+            -49.10173334284168,
+            25.263199944693554
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -11.044467257543586,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    }
+  },
+  "Cordelius_only_vs_Edgar_or_no_diver": {
+    "all_modes": {
+      "unique_analyzed_matches": 4274,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 4017,
+          "side_count": 5567,
+          "wins": 2782,
+          "win_rate": 0.4997305550565834,
+          "mean_model_p": 0.5155541288795381,
+          "mean_win_minus_model_pp": -1.5823573822954584,
+          "mean_deaths_per_exposed_player": 2.27848631818454
+        },
+        "no_dive_guard": {
+          "match_count": 23,
+          "side_count": 23,
+          "wins": 6,
+          "win_rate": 0.2608695652173913,
+          "mean_model_p": 0.42082862284646483,
+          "mean_win_minus_model_pp": -15.995905762907354,
+          "mean_deaths_per_exposed_player": 3.152173913043478
+        },
+        "dive_no_guard": {
+          "match_count": 591,
+          "side_count": 593,
+          "wins": 260,
+          "win_rate": 0.43844856661045534,
+          "mean_model_p": 0.4420489892036163,
+          "mean_win_minus_model_pp": -0.3600422593160931,
+          "mean_deaths_per_exposed_player": 2.529792017987633
+        },
+        "dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -14.413548380611896,
+          "match_bootstrap_95_pp": [
+            -32.21523414781299,
+            4.347782843473067
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    },
+    "Knockout": {
+      "unique_analyzed_matches": 843,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 811,
+          "side_count": 1229,
+          "wins": 618,
+          "win_rate": 0.5028478437754271,
+          "mean_model_p": 0.510695189215551,
+          "mean_win_minus_model_pp": -0.7847345440123783,
+          "mean_deaths_per_exposed_player": 1.4781665310550585
+        },
+        "no_dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        },
+        "dive_no_guard": {
+          "match_count": 134,
+          "side_count": 134,
+          "wins": 56,
+          "win_rate": 0.417910447761194,
+          "mean_model_p": 0.4423261925214777,
+          "mean_win_minus_model_pp": -2.44157447602837,
+          "mean_deaths_per_exposed_player": 1.6218905472636818
+        },
+        "dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    },
+    "Flaring Phoenix": {
+      "unique_analyzed_matches": 198,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 189,
+          "side_count": 272,
+          "wins": 138,
+          "win_rate": 0.5073529411764706,
+          "mean_model_p": 0.5183798439333717,
+          "mean_win_minus_model_pp": -1.102690275690128,
+          "mean_deaths_per_exposed_player": 1.457107843137255
+        },
+        "no_dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        },
+        "dive_no_guard": {
+          "match_count": 46,
+          "side_count": 46,
+          "wins": 19,
+          "win_rate": 0.41304347826086957,
+          "mean_model_p": 0.4246396164075252,
+          "mean_win_minus_model_pp": -1.1596138146655635,
+          "mean_deaths_per_exposed_player": 1.6231884057971016
+        },
+        "dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    }
+  },
+  "player_disjoint": {
+    "all_modes": {
+      "unique_analyzed_matches": 250,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 201,
+          "side_count": 280,
+          "wins": 143,
+          "win_rate": 0.5107142857142857,
+          "mean_model_p": 0.5133725092774378,
+          "mean_win_minus_model_pp": -0.2658223563152059,
+          "mean_deaths_per_exposed_player": 2.399404761904762
+        },
+        "no_dive_guard": {
+          "match_count": 39,
+          "side_count": 39,
+          "wins": 21,
+          "win_rate": 0.5384615384615384,
+          "mean_model_p": 0.477857275018318,
+          "mean_win_minus_model_pp": 6.060426344322047,
+          "mean_deaths_per_exposed_player": 2.4743589743589745
+        },
+        "dive_no_guard": {
+          "match_count": 104,
+          "side_count": 112,
+          "wins": 48,
+          "win_rate": 0.42857142857142855,
+          "mean_model_p": 0.4963205007620086,
+          "mean_win_minus_model_pp": -6.77490721905801,
+          "mean_deaths_per_exposed_player": 2.2574404761904763
+        },
+        "dive_guard": {
+          "match_count": 20,
+          "side_count": 20,
+          "wins": 9,
+          "win_rate": 0.45,
+          "mean_model_p": 0.4863984521095193,
+          "mean_win_minus_model_pp": -3.63984521095193,
+          "mean_deaths_per_exposed_player": 2.575
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 6.326248700637252,
+          "match_bootstrap_95_pp": [
+            -12.918258480360759,
+            25.456209948243664
+          ]
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 3.13506200810608,
+          "match_bootstrap_95_pp": [
+            -21.07803325706408,
+            26.894978012871245
+          ]
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": -3.191186692531171,
+          "match_bootstrap_95_pp": [
+            -33.94948349047513,
+            28.10199985424559
+          ]
+        }
+      }
+    },
+    "Knockout": {
+      "unique_analyzed_matches": 44,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 40,
+          "side_count": 57,
+          "wins": 31,
+          "win_rate": 0.543859649122807,
+          "mean_model_p": 0.5193459813435434,
+          "mean_win_minus_model_pp": 2.4513667779263684,
+          "mean_deaths_per_exposed_player": 1.4298245614035088
+        },
+        "no_dive_guard": {
+          "match_count": 3,
+          "side_count": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "mean_model_p": 0.4562074301220494,
+          "mean_win_minus_model_pp": 21.045923654461728,
+          "mean_deaths_per_exposed_player": 1.0
+        },
+        "dive_no_guard": {
+          "match_count": 21,
+          "side_count": 23,
+          "wins": 9,
+          "win_rate": 0.391304347826087,
+          "mean_model_p": 0.4748532809757394,
+          "mean_win_minus_model_pp": -8.354893314965247,
+          "mean_deaths_per_exposed_player": 1.5362318840579707
+        },
+        "dive_guard": {
+          "match_count": 3,
+          "side_count": 3,
+          "wins": 2,
+          "win_rate": 0.6666666666666666,
+          "mean_model_p": 0.42019064310868126,
+          "mean_win_minus_model_pp": 24.647602355798536,
+          "mean_deaths_per_exposed_player": 1.1666666666666667
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": 18.594556876535357,
+          "match_bootstrap_95_pp": null
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": 33.002495670763786,
+          "match_bootstrap_95_pp": null
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": 14.407938794228425,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    },
+    "Flaring Phoenix": {
+      "unique_analyzed_matches": 9,
+      "cells": {
+        "no_dive_no_guard": {
+          "match_count": 8,
+          "side_count": 11,
+          "wins": 5,
+          "win_rate": 0.45454545454545453,
+          "mean_model_p": 0.5175988381946176,
+          "mean_win_minus_model_pp": -6.305338364916308,
+          "mean_deaths_per_exposed_player": 1.2727272727272727
+        },
+        "no_dive_guard": {
+          "match_count": 2,
+          "side_count": 2,
+          "wins": 1,
+          "win_rate": 0.5,
+          "mean_model_p": 0.5671521671452201,
+          "mean_win_minus_model_pp": -6.715216714522009,
+          "mean_deaths_per_exposed_player": 1.5
+        },
+        "dive_no_guard": {
+          "match_count": 4,
+          "side_count": 5,
+          "wins": 3,
+          "win_rate": 0.6,
+          "mean_model_p": 0.43442168911375323,
+          "mean_win_minus_model_pp": 16.55783108862468,
+          "mean_deaths_per_exposed_player": 0.9333333333333333
+        },
+        "dive_guard": {
+          "match_count": 0,
+          "side_count": 0,
+          "wins": 0,
+          "win_rate": null,
+          "mean_model_p": null,
+          "mean_win_minus_model_pp": null,
+          "mean_deaths_per_exposed_player": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_no_dive": {
+          "residual_difference_pp": -0.40987834960570235,
+          "match_bootstrap_95_pp": null
+        },
+        "guard_gap_vs_dive": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        },
+        "dive_specific_difference": {
+          "residual_difference_pp": null,
+          "match_bootstrap_95_pp": null
+        }
+      }
+    }
+  },
+  "all_backline_sensitivity": {
+    "unique_analyzed_matches": 4963,
+    "cells": {
+      "no_dive_no_guard": {
+        "match_count": 4125,
+        "side_count": 5778,
+        "wins": 2894,
+        "win_rate": 0.5008653513326411,
+        "mean_model_p": 0.5156018133020859,
+        "mean_win_minus_model_pp": -1.4736461969444905,
+        "mean_deaths_per_exposed_player": 2.27848631818454
+      },
+      "no_dive_guard": {
+        "match_count": 769,
+        "side_count": 801,
+        "wins": 388,
+        "win_rate": 0.484394506866417,
+        "mean_model_p": 0.4629302539412542,
+        "mean_win_minus_model_pp": 2.146425292516276,
+        "mean_deaths_per_exposed_player": 2.4722938144329896
+      },
+      "dive_no_guard": {
+        "match_count": 2024,
+        "side_count": 2230,
+        "wins": 1113,
+        "win_rate": 0.49910313901345293,
+        "mean_model_p": 0.47854562825812175,
+        "mean_win_minus_model_pp": 2.0557510755331267,
+        "mean_deaths_per_exposed_player": 2.353877046648131
+      },
+      "dive_guard": {
+        "match_count": 322,
+        "side_count": 322,
+        "wins": 144,
+        "win_rate": 0.4472049689440994,
+        "mean_model_p": 0.44365193923846674,
+        "mean_win_minus_model_pp": 0.3553029705632692,
+        "mean_deaths_per_exposed_player": 2.714983713355049
+      }
+    },
+    "contrasts": {
+      "guard_gap_no_dive": {
+        "residual_difference_pp": 3.620071489460766,
+        "match_bootstrap_95_pp": [
+          -0.26733686531285555,
+          7.471487541923095
+        ]
+      },
+      "guard_gap_vs_dive": {
+        "residual_difference_pp": -1.7004481049698574,
+        "match_bootstrap_95_pp": [
+          -7.515491602826775,
+          4.2052559634754845
+        ]
+      },
+      "dive_specific_difference": {
+        "residual_difference_pp": -5.320519594430624,
+        "match_bootstrap_95_pp": [
+          -12.363388094117907,
+          1.6211155140544584
+        ]
+      }
+    }
+  },
+  "limitations": "Frozen net is opponent/composition/map-adjusted, not player-, bracket-, backline-seat-, or draft-order-adjusted. Guard choice, teammates, map selection, roles, player skill and acquisition may confound differences. Residuals demonstrate model error for the selected group, not a causal counterpick benefit."
+}

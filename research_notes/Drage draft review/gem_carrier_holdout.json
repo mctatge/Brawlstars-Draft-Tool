@@ -1,0 +1,726 @@
+{
+  "source": {
+    "raw_batch_sha256": "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53",
+    "raw_battle_days": {
+      "20261129": 930,
+      "20261130": 3961,
+      "20261128": 89,
+      "20261127": 15,
+      "20261126": 5
+    },
+    "mode_counts": {
+      "gemGrab": 815,
+      "bounty": 834,
+      "brawlBall": 838,
+      "knockout": 898,
+      "heist": 763,
+      "hotZone": 852
+    },
+    "unique_participants_in_labeled_gem_grab": 1750,
+    "model_coverage": {
+      "draw_or_unlabeled_gem_grab": 0,
+      "matches_with_fallback_vocab": 0
+    },
+    "max_abs_predicted_team_swap_error": 2.220446049250313e-16,
+    "batch_start_byte": 3852032792,
+    "batch_entries": 5000,
+    "training_collection_latest_battle": "20261130T162546.000Z",
+    "strictly_later_gem_grab_matches": 239,
+    "exact_drage_revealed_four_picks_any_candidates_on_undermine": 0,
+    "model_sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+    "model_era": "2026-11-11",
+    "release_backend_commit": "766ddbc23c2d84b0fcf7aaa79220b17f87fe4836",
+    "gem_grab_labeled_matches": 815,
+    "gem_grab_teams": 1630,
+    "gem_grab_maps": {
+      "Gem Fort": 173,
+      "Hard Rock Mine": 234,
+      "Double Swoosh": 176,
+      "Undermine": 232
+    },
+    "distinct_map_and_six_player_lobbies": 347,
+    "lobby_group_sizes": {
+      "2": 190,
+      "1": 18,
+      "3": 139
+    },
+    "match_counts_by_vetted_sides": {
+      "0": 592,
+      "1": 216,
+      "2": 7
+    },
+    "assigned_complete_teams": 1630,
+    "teams_with_complete_objective": 1630,
+    "vetted_carriers": [
+      "GENE",
+      "GRAY",
+      "GUS",
+      "JANET",
+      "PAM"
+    ]
+  },
+  "objective_tests": {
+    "sole_vetted_vs_other_two": {
+      "n": 225,
+      "lobby_clusters": 91,
+      "focal_mean": 3.3422222222222224,
+      "other_teammate_mean": 2.017777777777778,
+      "paired_difference": 1.3244444444444445,
+      "difference_95pct_cluster_ci": [
+        0.6013289830926817,
+        2.0817861029317632
+      ],
+      "strictly_most_rate": 0.36,
+      "team_zero": 47,
+      "focal_zero": 109,
+      "share_n": 178,
+      "mean_focal_share_positive_team": 0.42695803471332217
+    },
+    "sole_vetted_winning_teams": {
+      "n": 116,
+      "lobby_clusters": 67,
+      "focal_mean": 5.75,
+      "other_teammate_mean": 3.4870689655172415,
+      "paired_difference": 2.2629310344827585,
+      "difference_95pct_cluster_ci": [
+        0.9674523467923756,
+        3.564689736499675
+      ],
+      "strictly_most_rate": 0.5172413793103449,
+      "team_zero": 0,
+      "focal_zero": 27,
+      "share_n": 116,
+      "mean_focal_share_positive_team": 0.4660519158833053
+    },
+    "sole_vetted_losing_teams": {
+      "n": 109,
+      "lobby_clusters": 67,
+      "focal_mean": 0.7798165137614679,
+      "other_teammate_mean": 0.4541284403669725,
+      "paired_difference": 0.3256880733944954,
+      "difference_95pct_cluster_ci": [
+        -0.028638392857142835,
+        0.7136525974025975
+      ],
+      "strictly_most_rate": 0.1926605504587156,
+      "team_zero": 47,
+      "focal_zero": 82,
+      "share_n": 62,
+      "mean_focal_share_positive_team": 0.3538146441372248
+    },
+    "released_assigned_carrier_all_teams": {
+      "n": 1630,
+      "lobby_clusters": 347,
+      "focal_mean": 2.38159509202454,
+      "other_teammate_mean": 2.3328220858895707,
+      "paired_difference": 0.04877300613496933,
+      "difference_95pct_cluster_ci": [
+        -0.21693669017212142,
+        0.30877204749247983
+      ],
+      "strictly_most_rate": 0.2588957055214724,
+      "team_zero": 422,
+      "focal_zero": 944,
+      "share_n": 1208,
+      "mean_focal_share_positive_team": 0.34806293489651186
+    },
+    "released_assigned_a_vetted_kit": {
+      "n": 230,
+      "lobby_clusters": 93,
+      "focal_mean": 3.282608695652174,
+      "other_teammate_mean": 2.032608695652174,
+      "paired_difference": 1.25,
+      "difference_95pct_cluster_ci": [
+        0.5128855363984675,
+        1.9852264467059075
+      ],
+      "strictly_most_rate": 0.3521739130434783,
+      "team_zero": 49,
+      "focal_zero": 113,
+      "share_n": 181,
+      "mean_focal_share_positive_team": 0.420856357829871
+    },
+    "released_assigned_another_teammate_despite_vetted_option": {
+      "n": 0,
+      "lobby_clusters": 0
+    },
+    "released_assigned_when_no_vetted_kit": {
+      "n": 1400,
+      "lobby_clusters": 343,
+      "focal_mean": 2.2335714285714285,
+      "other_teammate_mean": 2.382142857142857,
+      "paired_difference": -0.14857142857142858,
+      "difference_95pct_cluster_ci": [
+        -0.43065712996248623,
+        0.14014073516026365
+      ],
+      "strictly_most_rate": 0.24357142857142858,
+      "team_zero": 373,
+      "focal_zero": 831,
+      "share_n": 1027,
+      "mean_focal_share_positive_team": 0.3352337143016355
+    },
+    "sole_vetted_by_map": {
+      "Double Swoosh": {
+        "n": 59,
+        "lobby_clusters": 22,
+        "focal_mean": 2.5762711864406778,
+        "other_teammate_mean": 1.5677966101694916,
+        "paired_difference": 1.0084745762711864,
+        "difference_95pct_cluster_ci": [
+          -0.4287177985948477,
+          2.4661016949152543
+        ],
+        "strictly_most_rate": 0.288135593220339,
+        "team_zero": 16,
+        "focal_zero": 35,
+        "share_n": 43,
+        "mean_focal_share_positive_team": 0.3947945852597015
+      },
+      "Gem Fort": {
+        "n": 26,
+        "lobby_clusters": 11,
+        "focal_mean": 4.076923076923077,
+        "other_teammate_mean": 1.8461538461538463,
+        "paired_difference": 2.230769230769231,
+        "difference_95pct_cluster_ci": [
+          0.4166666666666667,
+          3.9444444444444446
+        ],
+        "strictly_most_rate": 0.4230769230769231,
+        "team_zero": 4,
+        "focal_zero": 11,
+        "share_n": 22,
+        "mean_focal_share_positive_team": 0.45677953953355027
+      },
+      "Hard Rock Mine": {
+        "n": 86,
+        "lobby_clusters": 34,
+        "focal_mean": 3.813953488372093,
+        "other_teammate_mean": 2.3372093023255816,
+        "paired_difference": 1.4767441860465116,
+        "difference_95pct_cluster_ci": [
+          0.2975649350649351,
+          2.6964561287477955
+        ],
+        "strictly_most_rate": 0.37209302325581395,
+        "team_zero": 15,
+        "focal_zero": 37,
+        "share_n": 71,
+        "mean_focal_share_positive_team": 0.4286564213656177
+      },
+      "Undermine": {
+        "n": 54,
+        "lobby_clusters": 24,
+        "focal_mean": 3.074074074074074,
+        "other_teammate_mean": 2.0833333333333335,
+        "paired_difference": 0.9907407407407407,
+        "difference_95pct_cluster_ci": [
+          -0.550021186440678,
+          2.3909577922077925
+        ],
+        "strictly_most_rate": 0.3888888888888889,
+        "team_zero": 12,
+        "focal_zero": 26,
+        "share_n": 42,
+        "mean_focal_share_positive_team": 0.4413954101454101
+      }
+    },
+    "each_named_pick_vs_own_teammates": {
+      "GENE": {
+        "n": 12,
+        "lobby_clusters": 5,
+        "focal_mean": 0.6666666666666666,
+        "other_teammate_mean": 4.0,
+        "paired_difference": -3.3333333333333335,
+        "difference_95pct_cluster_ci": [
+          -4.461538461538462,
+          -1.75
+        ],
+        "strictly_most_rate": 0.16666666666666666,
+        "team_zero": 1,
+        "focal_zero": 8,
+        "share_n": 11,
+        "mean_focal_share_positive_team": 0.16893534273213417
+      },
+      "GRAY": {
+        "n": 1,
+        "lobby_clusters": 1,
+        "focal_mean": 0.0,
+        "other_teammate_mean": 7.5,
+        "paired_difference": -7.5,
+        "difference_95pct_cluster_ci": null,
+        "strictly_most_rate": 0.0,
+        "team_zero": 0,
+        "focal_zero": 1,
+        "share_n": 1,
+        "mean_focal_share_positive_team": 0.0
+      },
+      "GUS": {
+        "n": 109,
+        "lobby_clusters": 46,
+        "focal_mean": 3.834862385321101,
+        "other_teammate_mean": 2.110091743119266,
+        "paired_difference": 1.724770642201835,
+        "difference_95pct_cluster_ci": [
+          0.8480094064652888,
+          2.669799833194329
+        ],
+        "strictly_most_rate": 0.3486238532110092,
+        "team_zero": 24,
+        "focal_zero": 48,
+        "share_n": 85,
+        "mean_focal_share_positive_team": 0.4412009059759924
+      },
+      "JANET": {
+        "n": 113,
+        "lobby_clusters": 46,
+        "focal_mean": 2.982300884955752,
+        "other_teammate_mean": 1.7079646017699115,
+        "paired_difference": 1.2743362831858407,
+        "difference_95pct_cluster_ci": [
+          0.19911504424778761,
+          2.271939614661654
+        ],
+        "strictly_most_rate": 0.37168141592920356,
+        "team_zero": 26,
+        "focal_zero": 58,
+        "share_n": 87,
+        "mean_focal_share_positive_team": 0.4399473483094173
+      },
+      "MAX": {
+        "n": 49,
+        "lobby_clusters": 22,
+        "focal_mean": 2.4489795918367347,
+        "other_teammate_mean": 1.7346938775510203,
+        "paired_difference": 0.7142857142857143,
+        "difference_95pct_cluster_ci": [
+          -0.5784313725490197,
+          2.0937998670212767
+        ],
+        "strictly_most_rate": 0.22448979591836735,
+        "team_zero": 16,
+        "focal_zero": 28,
+        "share_n": 33,
+        "mean_focal_share_positive_team": 0.3947948383355082
+      },
+      "PAM": {
+        "n": 0,
+        "lobby_clusters": 0
+      }
+    },
+    "sole_vetted_strictly_after_training_collection_last_battle": {
+      "n": 73,
+      "lobby_clusters": 29,
+      "focal_mean": 3.3424657534246576,
+      "other_teammate_mean": 1.9452054794520548,
+      "paired_difference": 1.3972602739726028,
+      "difference_95pct_cluster_ci": [
+        0.11835686777920412,
+        2.6447850877192987
+      ],
+      "strictly_most_rate": 0.3561643835616438,
+      "team_zero": 17,
+      "focal_zero": 37,
+      "share_n": 56,
+      "mean_focal_share_positive_team": 0.4394643848215277
+    }
+  },
+  "win_residuals": {
+    "vetted_kit_on_one_side_only": {
+      "n": 216,
+      "lobby_clusters": 89,
+      "wins": 111,
+      "win_rate": 0.5138888888888888,
+      "expected": 0.5045616850968765,
+      "observed_minus_expected_pp": 0.9327203792012375,
+      "residual_95pct_cluster_ci_pp": [
+        -6.35237326401238,
+        8.29887749060538
+      ],
+      "equal_lobby_weight_residual_pp": 0.8653522492237051
+    },
+    "one_vetted_vs_none": {
+      "n": 211,
+      "lobby_clusters": 87,
+      "wins": 109,
+      "win_rate": 0.5165876777251185,
+      "expected": 0.5028410155418443,
+      "observed_minus_expected_pp": 1.374666218327404,
+      "residual_95pct_cluster_ci_pp": [
+        -6.068764259431814,
+        8.737211949553036
+      ],
+      "equal_lobby_weight_residual_pp": 1.4934028515035116
+    },
+    "exposed_is_side_a": {
+      "n": 116,
+      "lobby_clusters": 47,
+      "wins": 61,
+      "win_rate": 0.5258620689655172,
+      "expected": 0.523804456583269,
+      "observed_minus_expected_pp": 0.20576123822482442,
+      "residual_95pct_cluster_ci_pp": [
+        -9.042046817261209,
+        9.58937587949606
+      ],
+      "equal_lobby_weight_residual_pp": 0.5260102503485516
+    },
+    "exposed_is_side_b": {
+      "n": 100,
+      "lobby_clusters": 42,
+      "wins": 50,
+      "win_rate": 0.5,
+      "expected": 0.48224007017266146,
+      "observed_minus_expected_pp": 1.7759929827338767,
+      "residual_95pct_cluster_ci_pp": [
+        -9.1613452302791,
+        12.88724582689672
+      ],
+      "equal_lobby_weight_residual_pp": 1.2450921051078063
+    },
+    "opposite_orientation_check": {
+      "n": 216,
+      "lobby_clusters": 89,
+      "wins": 105,
+      "win_rate": 0.4861111111111111,
+      "expected": 0.4954383149031234,
+      "observed_minus_expected_pp": -0.9327203792012354,
+      "residual_95pct_cluster_ci_pp": [
+        -8.298877490605376,
+        6.352373264012388
+      ],
+      "equal_lobby_weight_residual_pp": -0.8653522492237051
+    },
+    "exposed_by_map": {
+      "Double Swoosh": {
+        "n": 51,
+        "lobby_clusters": 20,
+        "wins": 18,
+        "win_rate": 0.35294117647058826,
+        "expected": 0.5358267725159586,
+        "observed_minus_expected_pp": -18.288559604537024,
+        "residual_95pct_cluster_ci_pp": [
+          -31.148635365841145,
+          -4.8553582209151624
+        ],
+        "equal_lobby_weight_residual_pp": -19.882846364764433
+      },
+      "Gem Fort": {
+        "n": 24,
+        "lobby_clusters": 10,
+        "wins": 13,
+        "win_rate": 0.5416666666666666,
+        "expected": 0.5360210243767379,
+        "observed_minus_expected_pp": 0.5645642289928522,
+        "residual_95pct_cluster_ci_pp": [
+          -20.6619483468507,
+          24.182116511646196
+        ],
+        "equal_lobby_weight_residual_pp": 2.255743773175183
+      },
+      "Hard Rock Mine": {
+        "n": 82,
+        "lobby_clusters": 33,
+        "wins": 49,
+        "win_rate": 0.5975609756097561,
+        "expected": 0.5016414147358175,
+        "observed_minus_expected_pp": 9.591956087393875,
+        "residual_95pct_cluster_ci_pp": [
+          -1.3090235591804709,
+          19.535067904726674
+        ],
+        "equal_lobby_weight_residual_pp": 8.37434025816411
+      },
+      "Undermine": {
+        "n": 59,
+        "lobby_clusters": 26,
+        "wins": 31,
+        "win_rate": 0.5254237288135594,
+        "expected": 0.4687975930378423,
+        "observed_minus_expected_pp": 5.662613577571692,
+        "residual_95pct_cluster_ci_pp": [
+          -9.572076854154286,
+          20.23434518474179
+        ],
+        "equal_lobby_weight_residual_pp": 6.760100431731961
+      }
+    },
+    "median_masters_or_up": {
+      "n": 38,
+      "lobby_clusters": 16,
+      "wins": 20,
+      "win_rate": 0.5263157894736842,
+      "expected": 0.5129995508884965,
+      "observed_minus_expected_pp": 1.3316238585187794,
+      "residual_95pct_cluster_ci_pp": [
+        -18.805110543193035,
+        21.28845303617869
+      ],
+      "equal_lobby_weight_residual_pp": 2.077156100385148
+    },
+    "per_brawler_any_map": {
+      "GENE": {
+        "n": 10,
+        "lobby_clusters": 4,
+        "wins": 6,
+        "win_rate": 0.6,
+        "expected": 0.5878879545295189,
+        "observed_minus_expected_pp": 1.2112045470481125,
+        "residual_95pct_cluster_ci_pp": [
+          -31.296795909535224,
+          16.75824353134775
+        ],
+        "equal_lobby_weight_residual_pp": -2.0282484926086792
+      },
+      "GRAY": {
+        "n": 1,
+        "lobby_clusters": 1,
+        "wins": 1,
+        "win_rate": 1.0,
+        "expected": 0.40639004482571756,
+        "observed_minus_expected_pp": 59.360995517428236,
+        "residual_95pct_cluster_ci_pp": null,
+        "equal_lobby_weight_residual_pp": 59.360995517428236
+      },
+      "GUS": {
+        "n": 109,
+        "lobby_clusters": 46,
+        "wins": 63,
+        "win_rate": 0.5779816513761468,
+        "expected": 0.5338387630350288,
+        "observed_minus_expected_pp": 4.414288834111794,
+        "residual_95pct_cluster_ci_pp": [
+          -6.3259648126338135,
+          15.265923771775203
+        ],
+        "equal_lobby_weight_residual_pp": 5.413088171177105
+      },
+      "JANET": {
+        "n": 113,
+        "lobby_clusters": 46,
+        "wins": 49,
+        "win_rate": 0.4336283185840708,
+        "expected": 0.47254423824409214,
+        "observed_minus_expected_pp": -3.8915919660021414,
+        "residual_95pct_cluster_ci_pp": [
+          -13.478337107144156,
+          6.017669779193738
+        ],
+        "equal_lobby_weight_residual_pp": -6.003117503046222
+      },
+      "MAX": {
+        "n": 47,
+        "lobby_clusters": 21,
+        "wins": 18,
+        "win_rate": 0.3829787234042553,
+        "expected": 0.5455448465227405,
+        "observed_minus_expected_pp": -16.25661231184852,
+        "residual_95pct_cluster_ci_pp": [
+          -31.568664389141233,
+          -1.0649392096639558
+        ],
+        "equal_lobby_weight_residual_pp": -17.951119835719073
+      },
+      "PAM": {
+        "n": 0,
+        "lobby_clusters": 0
+      }
+    },
+    "strictly_after_training_collection_last_battle": {
+      "n": 68,
+      "lobby_clusters": 28,
+      "wins": 36,
+      "win_rate": 0.5294117647058824,
+      "expected": 0.4466989540698251,
+      "observed_minus_expected_pp": 8.271281063605715,
+      "residual_95pct_cluster_ci_pp": [
+        -5.494920215811227,
+        21.565093569937694
+      ],
+      "equal_lobby_weight_residual_pp": 8.042638216850863
+    }
+  },
+  "undermine_drage_comparators": {
+    "JANET": {
+      "all_undermine": {
+        "n": 32,
+        "lobby_clusters": 13,
+        "wins": 15,
+        "win_rate": 0.46875,
+        "expected": 0.4349833182427509,
+        "observed_minus_expected_pp": 3.376668175724918,
+        "residual_95pct_cluster_ci_pp": [
+          -16.023841587262854,
+          22.601834311965618
+        ],
+        "equal_lobby_weight_residual_pp": 2.1602785438695467
+      },
+      "opposing_mortis": {
+        "n": 2,
+        "lobby_clusters": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "expected": 0.343646987592199,
+        "observed_minus_expected_pp": -34.364698759219905,
+        "residual_95pct_cluster_ci_pp": null,
+        "equal_lobby_weight_residual_pp": -34.364698759219905
+      },
+      "opposing_mortis_masters_or_up": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_pre_pick_composition_plus_candidate_any_last_enemy": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_final_composition": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_gus": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_max": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "gems_on_undermine": {
+        "n": 32,
+        "lobby_clusters": 13,
+        "focal_mean": 2.9375,
+        "other_teammate_mean": 1.78125,
+        "paired_difference": 1.15625,
+        "difference_95pct_cluster_ci": [
+          -1.0003787878787878,
+          3.270299227799228
+        ],
+        "strictly_most_rate": 0.40625,
+        "team_zero": 8,
+        "focal_zero": 16,
+        "share_n": 24,
+        "mean_focal_share_positive_team": 0.4780995046620046
+      }
+    },
+    "GUS": {
+      "all_undermine": {
+        "n": 28,
+        "lobby_clusters": 13,
+        "wins": 15,
+        "win_rate": 0.5357142857142857,
+        "expected": 0.5262872939800143,
+        "observed_minus_expected_pp": 0.9426991734271337,
+        "residual_95pct_cluster_ci_pp": [
+          -23.416658642900224,
+          25.56712675385267
+        ],
+        "equal_lobby_weight_residual_pp": 1.3981439305558765
+      },
+      "opposing_mortis": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "opposing_mortis_masters_or_up": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_pre_pick_composition_plus_candidate_any_last_enemy": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_final_composition": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_janet": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_max": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "gems_on_undermine": {
+        "n": 28,
+        "lobby_clusters": 13,
+        "focal_mean": 2.857142857142857,
+        "other_teammate_mean": 2.125,
+        "paired_difference": 0.7321428571428571,
+        "difference_95pct_cluster_ci": [
+          -0.6610067733990147,
+          2.0
+        ],
+        "strictly_most_rate": 0.32142857142857145,
+        "team_zero": 7,
+        "focal_zero": 13,
+        "share_n": 21,
+        "mean_focal_share_positive_team": 0.40595254418783827
+      }
+    },
+    "MAX": {
+      "all_undermine": {
+        "n": 5,
+        "lobby_clusters": 2,
+        "wins": 4,
+        "win_rate": 0.8,
+        "expected": 0.5472703881466766,
+        "observed_minus_expected_pp": 25.27296118533233,
+        "residual_95pct_cluster_ci_pp": [
+          18.02263229877075,
+          36.1484545151747
+        ],
+        "equal_lobby_weight_residual_pp": 27.08554340697272
+      },
+      "opposing_mortis": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "opposing_mortis_masters_or_up": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_pre_pick_composition_plus_candidate_any_last_enemy": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "exact_final_composition": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_gus": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "head_to_head_janet": {
+        "n": 0,
+        "lobby_clusters": 0
+      },
+      "gems_on_undermine": {
+        "n": 5,
+        "lobby_clusters": 2,
+        "focal_mean": 1.2,
+        "other_teammate_mean": 4.0,
+        "paired_difference": -2.8,
+        "difference_95pct_cluster_ci": [
+          -4.0,
+          -1.0
+        ],
+        "strictly_most_rate": 0.0,
+        "team_zero": 0,
+        "focal_zero": 3,
+        "share_n": 5,
+        "mean_focal_share_positive_team": 0.11333333333333333
+      }
+    }
+  },
+  "inference": {
+    "bootstrap_seed": 20261130,
+    "cluster_bootstrap_repetitions": 4000,
+    "cluster": "Map and same six participant tags, irrespective of team order/round/date.",
+    "exposure": "Pregame roster only. Primary objective comparison uses one reviewed kit and two other teammates. Primary win comparison uses only boards with reviewed kit(s) on one side.",
+    "unit": "One match per primary win comparison. Per-team objective and named-pick analyses are clustered by lobby.",
+    "scope": "Frozen net on completed boards. Observational, prospective by archive append only; repeated players between lobbies, skill, selection, allied behavior and timing remain potential dependencies. No objective statistic used as a model input. No experiment on assigning players to lanes or following advice.",
+    "caveat": "Pointwise intervals; many exploratory subgroups, some with very few lobbies. API's round-vs-series stat semantics are not independently established."
+  }
+}

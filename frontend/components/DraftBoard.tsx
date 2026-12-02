@@ -75,6 +75,31 @@ const two = (x: number) => Math.round(x * 100);
 const cssVars = (vars: Record<string, string | number | undefined>) => vars as React.CSSProperties;
 const scoreColor = (v: number) => (v >= 0.5 ? "var(--green)" : "var(--gold)");
 
+type MetapickDraft = {
+  map?: string;
+  teamA: number[];
+  teamB: number[];
+  bans: number[];
+  firstPick: "Allies" | "Enemies";
+};
+
+function parseMetapickUrl(text: string): MetapickDraft | null {
+  const t = text.trim();
+  let url: URL;
+  try { url = new URL(t); } catch { return null; }
+  if (!url.hostname.includes("metapick") || !url.pathname.includes("draft-tool")) return null;
+  const p = url.searchParams;
+  const ids = (v: string | null) => (v ? v.split(",").map(Number).filter((n) => n > 0) : []);
+  const fp = p.get("firstPick");
+  return {
+    map: p.get("map") ?? undefined,
+    teamA: ids(p.get("teamA")),
+    teamB: ids(p.get("teamB")),
+    bans: ids(p.get("bans")),
+    firstPick: fp === "Enemies" ? "Enemies" : "Allies",
+  };
+}
+
 function pickSlotSequence(wePickFirst: boolean): { side: "us" | "them"; zone: Zone; index: number }[] {
   const seq: { side: "us" | "them"; zone: Zone; index: number }[] = [];
   const counts = { us: 0, them: 0 };
@@ -717,6 +742,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const [err, setErr] = useState<string | null>(null);
   const [bootNonce, setBootNonce] = useState(0);
   const [slowBoot, setSlowBoot] = useState(false);
+  const [importToast, setImportToast] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const focusSearch = () => searchRef.current?.focus({ preventScroll: true });
@@ -1268,6 +1294,52 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => window.removeEventListener("keydown", onKey);
   }, [query, placeHistory, bans, our, their]);
 
+  const importDraft = (draft: MetapickDraft) => {
+    if (!ref) return;
+    const known = new Set(ref.brawlers.map((b) => b.id));
+    const valid = (ids: number[]) => ids.filter((id) => known.has(id));
+    const newBans = Array(BAN_N).fill(null) as (number | null)[];
+    valid(draft.bans).slice(0, BAN_N).forEach((id, i) => { newBans[i] = id; });
+    const newOur = Array(TEAM_N).fill(null) as (number | null)[];
+    valid(draft.teamA).slice(0, TEAM_N).forEach((id, i) => { newOur[i] = id; });
+    const newTheir = Array(TEAM_N).fill(null) as (number | null)[];
+    valid(draft.teamB).slice(0, TEAM_N).forEach((id, i) => { newTheir[i] = id; });
+    setBans(newBans);
+    setOur(newOur);
+    setTheir(newTheir);
+    setWePickFirst(draft.firstPick !== "Enemies");
+    setActiveOverride(null);
+    setPlaceHistory([]);
+    setLoadouts({});
+    if (draft.map) {
+      const norm = draft.map.toLowerCase();
+      const match = ref.maps.find((m) => m.name.toLowerCase() === norm);
+      if (match) setMapId(match.id);
+    }
+    const placed = [draft.bans.length, draft.teamA.length, draft.teamB.length].reduce((a, b) => a + b, 0);
+    setImportToast(`Imported ${placed} pick${placed !== 1 ? "s" : ""} from MetaPick`);
+  };
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const el = document.activeElement as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      const draft = parseMetapickUrl(text);
+      if (!draft) return;
+      e.preventDefault();
+      importDraft(draft);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  });
+
+  useEffect(() => {
+    if (!importToast) return;
+    const t = setTimeout(() => setImportToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [importToast]);
+
   const isCurrent = (zone: Zone, index: number) =>
     step.kind !== "done" && step.slot.zone === zone && step.slot.index === index;
 
@@ -1370,9 +1442,27 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               <span className="text-[var(--dim)]">MATCHES</span>
             </span>
           )}
+          <button onClick={async () => {
+            try {
+              const text = await navigator.clipboard.readText();
+              const draft = parseMetapickUrl(text);
+              if (draft) importDraft(draft);
+              else setImportToast("No MetaPick draft found in clipboard");
+            } catch {
+              setImportToast("Clipboard access denied — paste with Ctrl+V");
+            }
+          }} className="seg px-2.5 py-1.5" title="Import a draft from MetaPick (or paste a MetaPick URL)">IMPORT</button>
           <button onClick={reset} className="seg px-2.5 py-1.5">RESET</button>
         </div>
       </header>
+
+      {importToast && (
+        <div className="panel px-3 py-2 mb-3 mono text-[12px] flex items-center gap-2"
+          style={{ borderColor: "var(--green)", color: "var(--green)" }}>
+          <span>▸ {importToast}</span>
+          <button onClick={() => setImportToast(null)} className="ml-auto text-[var(--muted)] hover:text-[var(--text)]">✕</button>
+        </div>
+      )}
 
       {seasonBoosted.length > 0 && (
         <section aria-label="Boosted brawlers this season"

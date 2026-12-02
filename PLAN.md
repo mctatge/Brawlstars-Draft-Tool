@@ -97,8 +97,9 @@ Each is an **explicit, tunable parameter** in the engine — exposed in the UI a
 - [ ] **Phase 5 — Polish:** methodology write-up, model card, eval charts, demo GIF, deploy, license.
 - [ ] **Phase 6 — Spatial world model:** ✓ dark, offline foundation (patch-pinned mechanics/map
   schema, semantic collision grid, line of sight, body-clearance pathing, point-target reach, static
-  TTK/team reads, strict provenance and resource gates); next is independently verified mechanics
-  and map annotation, followed by temporal/cold-start evaluation before any scoring weight. See
+  TTK/team reads, bounded distance/objective-time/pressure fields, strict provenance and resource
+  gates); next is independently verified mechanics and map annotation, followed by
+  temporal/cold-start evaluation before any scoring weight. See
   [`docs/spatial-world-model.md`](docs/spatial-world-model.md).
 
 ## 9. Reference-data notes (from the fetched Brawlify data)

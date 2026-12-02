@@ -1,9 +1,11 @@
 """Serialize built ``DraftStats`` to a compact artifact, load it back, and merge two of them.
 
 Lets the deployed API **load** precomputed current-balance-era empirical stats instead of
-replaying the match history at boot. The home machine publishes ``stats.json.gz``; the API syncs
-and loads it in tens of MB, with the match data never resident. Era provenance is serialized so
-an old all-era artifact cannot be mistaken for a live one. Mirrors the model's publish/load split.
+replaying the match history at boot. This originally prevented list-based builds from exhausting
+Render's 512 MB free tier. Builders now stream, but replay still takes minutes. The home machine
+publishes ``stats.json.gz``; the API syncs and loads it in tens of MB, with the match data never
+resident. Era provenance is serialized so an old all-era artifact cannot be mistaken for a live
+one. Mirrors the model's publish/load split.
 
 A second, one-off artifact (``stats_archive.json.gz``, the 11.5M-game Ranked archive) is folded
 into the live tables at load by :func:`merge_stats`. It is merged on the API side rather than

@@ -1,0 +1,637 @@
+[
+  {
+    "label": "Hard Rock Mine before the third pick",
+    "request": {
+      "map_id": 15000007,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040
+      ],
+      "their_team": [
+        16000032
+      ],
+      "bans": [
+        16000110,
+        16000063,
+        16000041,
+        16000107,
+        16000086,
+        16000043
+      ],
+      "we_pick_first": false,
+      "solo_queue": true,
+      "rank_bracket": "Masters",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [
+      "Gus",
+      "Rico"
+    ],
+    "values": [
+      {
+        "rank": 1,
+        "name": "Ash",
+        "score": 60.09,
+        "net_probability": 0.6237790220167988
+      },
+      {
+        "rank": 12,
+        "name": "Rico",
+        "score": 57.07,
+        "net_probability": 0.6202902341753017
+      },
+      {
+        "rank": 25,
+        "name": "Gus",
+        "score": 55.06,
+        "net_probability": 0.5844414369541261
+      }
+    ],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        }
+      ],
+      "assignments": [],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "",
+      "model_read": null
+    }
+  },
+  {
+    "label": "Same third pick with Chester ban changed to Gigi",
+    "request": {
+      "map_id": 15000007,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040
+      ],
+      "their_team": [
+        16000032
+      ],
+      "bans": [
+        16000110,
+        16000100,
+        16000041,
+        16000107,
+        16000086,
+        16000043
+      ],
+      "we_pick_first": false,
+      "solo_queue": true,
+      "rank_bracket": "Masters",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [
+      "Gus",
+      "Rico"
+    ],
+    "values": [
+      {
+        "rank": 1,
+        "name": "Ash",
+        "score": 60.09,
+        "net_probability": 0.6237790220167988
+      },
+      {
+        "rank": 12,
+        "name": "Rico",
+        "score": 57.07,
+        "net_probability": 0.6202902341753017
+      },
+      {
+        "rank": 26,
+        "name": "Gus",
+        "score": 55.06,
+        "net_probability": 0.5844414369541261
+      }
+    ],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        }
+      ],
+      "assignments": [],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "",
+      "model_read": null
+    },
+    "survivor_count": 99,
+    "max_change_in_remaining_pick_scores": 0.0
+  },
+  {
+    "label": "Undermine if Mortis answers",
+    "request": {
+      "map_id": 15000011,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040,
+        16000078
+      ],
+      "their_team": [
+        16000047,
+        16000035,
+        16000011
+      ],
+      "bans": [
+        16000031,
+        16000110,
+        16000005,
+        16000095,
+        16000041
+      ],
+      "we_pick_first": true,
+      "solo_queue": true,
+      "rank_bracket": "Pro",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [
+      "Janet",
+      "Gus",
+      "Max"
+    ],
+    "values": [
+      {
+        "rank": 1,
+        "name": "Bolt",
+        "score": 58.59,
+        "net_probability": 0.6425843841007388
+      },
+      {
+        "rank": 12,
+        "name": "Gus",
+        "score": 54.12,
+        "net_probability": 0.5562302607061632
+      },
+      {
+        "rank": 34,
+        "name": "Janet",
+        "score": 50.73,
+        "net_probability": 0.4796888685523865
+      },
+      {
+        "rank": 65,
+        "name": "Max",
+        "score": 47.51,
+        "net_probability": 0.45128882708335794
+      }
+    ],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        }
+      ],
+      "assignments": [],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "",
+      "model_read": null
+    }
+  },
+  {
+    "label": "Undermine if Buzz answers",
+    "request": {
+      "map_id": 15000011,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040,
+        16000078
+      ],
+      "their_team": [
+        16000047,
+        16000035,
+        16000049
+      ],
+      "bans": [
+        16000031,
+        16000110,
+        16000005,
+        16000095,
+        16000041
+      ],
+      "we_pick_first": true,
+      "solo_queue": true,
+      "rank_bracket": "Pro",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [
+      "Janet",
+      "Gus",
+      "Max"
+    ],
+    "values": [
+      {
+        "rank": 1,
+        "name": "Bo",
+        "score": 57.91,
+        "net_probability": 0.6064484953907191
+      },
+      {
+        "rank": 10,
+        "name": "Gus",
+        "score": 54.47,
+        "net_probability": 0.5640100673945191
+      },
+      {
+        "rank": 29,
+        "name": "Janet",
+        "score": 52.18,
+        "net_probability": 0.504968595728043
+      },
+      {
+        "rank": 72,
+        "name": "Max",
+        "score": 47.71,
+        "net_probability": 0.45842008512073473
+      }
+    ],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        }
+      ],
+      "assignments": [],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "",
+      "model_read": null
+    }
+  },
+  {
+    "label": "Undermine if Edgar answers",
+    "request": {
+      "map_id": 15000011,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040,
+        16000078
+      ],
+      "their_team": [
+        16000047,
+        16000035,
+        16000043
+      ],
+      "bans": [
+        16000031,
+        16000110,
+        16000005,
+        16000095,
+        16000041
+      ],
+      "we_pick_first": true,
+      "solo_queue": true,
+      "rank_bracket": "Pro",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [
+      "Janet",
+      "Gus",
+      "Max"
+    ],
+    "values": [
+      {
+        "rank": 1,
+        "name": "Clancy",
+        "score": 55.73,
+        "net_probability": 0.5915320786341507
+      },
+      {
+        "rank": 10,
+        "name": "Gus",
+        "score": 53.26,
+        "net_probability": 0.5404001814535555
+      },
+      {
+        "rank": 19,
+        "name": "Janet",
+        "score": 52.07,
+        "net_probability": 0.5115563724199607
+      },
+      {
+        "rank": 61,
+        "name": "Max",
+        "score": 47.26,
+        "net_probability": 0.4489972513495194
+      }
+    ],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        }
+      ],
+      "assignments": [],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "",
+      "model_read": null
+    }
+  },
+  {
+    "label": "Undermine finished game plan, actual sixth pick now known",
+    "request": {
+      "map_id": 15000011,
+      "mode": "Gem Grab",
+      "our_team": [
+        16000040,
+        16000078,
+        16000057
+      ],
+      "their_team": [
+        16000047,
+        16000035,
+        16000011
+      ],
+      "bans": [
+        16000031,
+        16000110,
+        16000005,
+        16000095,
+        16000041
+      ],
+      "we_pick_first": true,
+      "solo_queue": true,
+      "rank_bracket": "Pro",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [],
+    "values": [],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        },
+        {
+          "name": "Janet",
+          "cls": "Marksman",
+          "role": "Backline \u2014 hold range and deal damage from safety."
+        }
+      ],
+      "assignments": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "start": "mine",
+          "position": "CENTER \u00b7 MINE",
+          "job": "Start near the mine, collect only when the lane is safe, and retreat first once you hold most gems or the countdown begins. Spend ammo on the route into the objective, not on targets already leaving it.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "start": "pressure_lane",
+          "position": "PRESSURE LANE",
+          "job": "Take the lane that gives you cover into mid and pinch the enemy mine player after winning it. Stay hidden until they spend ammo, then enter and leave instead of anchoring in open ground.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Janet",
+          "cls": "Marksman",
+          "start": "cover_lane",
+          "position": "CARRIER COVER",
+          "job": "Hold the other lane and stay available to peel; do not cross the mine while your carrier has no exit. Hold the longest safe sightline and move up only after your damage forces them back.",
+          "tracks": null,
+          "adjust": ""
+        }
+      ],
+      "objective": "Hold 10 gems through the 15-second countdown.",
+      "win_condition": "Stay flexible: control the mine and protect your carry.",
+      "formation": "Open 1\u20131\u20131: one brawler owns the mine, one creates side pressure, and one keeps the carrier's exit open.",
+      "model_read": {
+        "win_prob": 0.4797,
+        "verdict": "Coin flip on the draft alone",
+        "note": "Draft only \u2014 the model sees six brawlers and the map, nothing about how either team plays."
+      }
+    }
+  },
+  {
+    "label": "Flaring Phoenix finished game plan",
+    "request": {
+      "map_id": 15000440,
+      "mode": "Knockout",
+      "our_team": [
+        16000040,
+        16000047,
+        16000070
+      ],
+      "their_team": [
+        16000103,
+        16000015,
+        16000043
+      ],
+      "bans": [
+        16000010,
+        16000100,
+        16000041,
+        16000064,
+        16000031,
+        16000003
+      ],
+      "we_pick_first": false,
+      "solo_queue": true,
+      "rank_bracket": "Masters",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [],
+    "values": [],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Squeak",
+          "cls": "Controller",
+          "role": "Zoner \u2014 lock down chokes and control space."
+        },
+        {
+          "name": "Cordelius",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        }
+      ],
+      "assignments": [
+        {
+          "name": "Amber",
+          "cls": "Controller",
+          "start": "safe_sightline",
+          "position": "SAFE SIGHTLINE",
+          "job": "Take the route with the cleanest retreat and preserve your life while you establish the first line of fire. Spend ammo on the route into the objective, not on targets already leaving it.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Cordelius",
+          "cls": "Assassin",
+          "start": "crossfire",
+          "position": "CROSS-FIRE ANGLE",
+          "job": "Open on a separate angle, pressure sideways across their cover, and collapse only after somebody is low. Stay hidden until they spend ammo, then enter and leave instead of anchoring in open ground.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Squeak",
+          "cls": "Controller",
+          "start": "trade",
+          "position": "TRADE / PEEL",
+          "job": "Stay one rotation from both teammates, enter trade range before first contact, and punish the enemy who commits first. Spend ammo on the route into the objective, not on targets already leaving it.",
+          "tracks": null,
+          "adjust": ""
+        }
+      ],
+      "objective": "Win 2 of 3 rounds \u2014 no respawns, so every life is precious.",
+      "win_condition": "Stay flexible: play for picks and win the numbers game.",
+      "formation": "Build a cross-fire without isolating: one safe sightline, one pressure angle, and one teammate close enough to trade either lane.",
+      "model_read": {
+        "win_prob": 0.4005,
+        "verdict": "Drafted into an uphill match",
+        "note": "Draft only \u2014 the model sees six brawlers and the map, nothing about how either team plays."
+      }
+    }
+  },
+  {
+    "label": "Parallel Plays finished game plan",
+    "request": {
+      "map_id": 15000293,
+      "mode": "Hot Zone",
+      "our_team": [
+        16000078,
+        16000087,
+        16000086
+      ],
+      "their_team": [
+        16000110,
+        16000043,
+        16000005
+      ],
+      "bans": [
+        16000067,
+        16000041,
+        16000040,
+        16000039,
+        16000031,
+        16000102
+      ],
+      "we_pick_first": false,
+      "solo_queue": true,
+      "rank_bracket": "Pro",
+      "phase": "pick",
+      "personalize": false,
+      "top": 128
+    },
+    "focus": [],
+    "values": [],
+    "game_plan": {
+      "roles": [
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        },
+        {
+          "name": "Juju",
+          "cls": "Artillery",
+          "role": "Poke \u2014 chip from range and deny areas with throws."
+        },
+        {
+          "name": "Shade",
+          "cls": "Assassin",
+          "role": "Flanker \u2014 catch isolated targets and delete their carry."
+        }
+      ],
+      "assignments": [
+        {
+          "name": "Juju",
+          "cls": "Artillery",
+          "start": "home_zone",
+          "position": "BOTTOM-LEFT \u00b7 NEAR ZONE",
+          "job": "Open on the near bottom-left zone and hold its near-side entrance. Staying alive near the circle matters more than chasing a low target. Keep hard cover between you and their lane and deny the landing area before they step in.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Melodie",
+          "cls": "Assassin",
+          "start": "away_zone",
+          "position": "TOP-RIGHT \u00b7 FAR ZONE",
+          "job": "Take the right route into the far top-right zone and contest from its near edge. Retreat through center rather than feeding on their side. Stay hidden until they spend ammo, then enter and leave instead of anchoring in open ground.",
+          "tracks": null,
+          "adjust": ""
+        },
+        {
+          "name": "Shade",
+          "cls": "Assassin",
+          "start": "flex",
+          "position": "CENTER FENCE \u00b7 SUPPORT FAR",
+          "job": "Set up behind the center fence and pressure the far zone from a separate angle. Rotate near only if the anchor dies or gets a 2v1; do not ping-pong between even fights. Stay hidden until they spend ammo, then enter and leave instead of anchoring in open ground.",
+          "tracks": null,
+          "adjust": ""
+        }
+      ],
+      "objective": "Control the zone(s) to fill your meter faster.",
+      "win_condition": "Stay flexible: hold the zone and out-rotate them.",
+      "formation": "Start 1\u20132: one anchor holds the near bottom-left zone, one player enters the far top-right zone, and one supports far from behind the center fence. Once near is complete, collapse far\u2014unless the enemy can finish near before you win far; then the anchor stalls.",
+      "model_read": {
+        "win_prob": 0.6693,
+        "verdict": "The draft is on your side",
+        "note": "Draft only \u2014 the model sees six brawlers and the map, nothing about how either team plays."
+      }
+    }
+  }
+]

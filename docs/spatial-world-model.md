@@ -219,6 +219,9 @@ future source image. The reproducible URI, catalog snapshot hash, stats artifact
 timestamp, byte count, transform candidate, and verification status are in
 `docs/world-model-source-probes.json`.
 
+The first real-source drafts (Hard Rock Mine plus 10 brawlers' base mechanics, 2026-12-02) live
+in `data/world/drafts/`; its README lists what was checked and every flagged assumption.
+
 Production data must ship as one patch-versioned, internally consistent bundle. The offline
 publisher must retrieve or open every declared mechanics/map source and reproduce its SHA-256 before
 it can label the bundle verified; the runtime loader validates the manifest, not remote source bytes.

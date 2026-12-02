@@ -82,6 +82,17 @@ def test_absent_tag_builds_empty():
     assert PersonalStats("ZZZ", MATCHES, fallback=None, halflife_days=0.0).n == 0
 
 
+def test_analysis_cutoff_excludes_old_personal_matches():
+    rows = [
+        mk("old", [("AAA", 1)], [("D", 4), ("E", 5), ("F", 6)], True, 100, ts=10),
+        mk("current", [("AAA", 1)], [("D", 4), ("E", 5), ("F", 6)], False, 200, ts=20),
+    ]
+    ps = PersonalStats("AAA", rows, halflife_days=0.0, analysis_start_ts=20)
+    assert ps.n == 1
+    assert ps.games_on(1) == 1.0
+    assert ps.brawler_rate(1).raw_winrate == 0.0
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:

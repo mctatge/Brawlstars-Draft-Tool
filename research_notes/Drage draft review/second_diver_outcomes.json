@@ -1,0 +1,2250 @@
+{
+  "archive": {
+    "public_gzip_asset": "https://api.github.com/repos/mctatge/Brawlstars-Draft-Tool/releases/assets/813646347",
+    "release": "https://github.com/mctatge/Brawlstars-Draft-Tool/releases/tag/data-latest",
+    "public_gzip_sha256": "92af9f0addf1b80eedad1b99fad9cd76589e6f1621b8f32b9099d7611a5d066d",
+    "public_last_updated_utc": "2026-11-30T17:13:05Z",
+    "public_gzip_verified_on_this_run": true,
+    "original_public_gzip_bytes": 401739304,
+    "raw_start": 3852032792,
+    "raw_eof": 3862684134,
+    "tail_sha256": "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53",
+    "tail_rows": 5000,
+    "unique_match_keys": 5000,
+    "matches_with_outcome": 4979,
+    "lobbies_including_draws": 2175,
+    "slots_with_named_ban_id_and_stats": 29898,
+    "battle_span_utc": [
+      "2026-11-26T16:27:00+00:00",
+      "2026-11-30T17:11:36+00:00"
+    ]
+  },
+  "model": {
+    "training_release_rows": 4968,
+    "sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+    "era": "2026-11-11",
+    "training_release_newest_battle_utc": "2026-11-30T16:25:46+00:00"
+  },
+  "rules": {
+    "defenders_in_credit_order": [
+      "Gale",
+      "Cordelius",
+      "Otis",
+      "Charlie",
+      "Maisie",
+      "Shelly",
+      "Lou"
+    ],
+    "divers": [
+      "Mortis",
+      "Buzz",
+      "Edgar",
+      "Darryl",
+      "Fang",
+      "Lily",
+      "Melodie",
+      "Gigi"
+    ],
+    "vulnerable": "At least one non-_PEEL teammate in shipped _backline (Artillery, Marksman, Controller, Support, plus Rico or Colt). Guard presence is credited by shipped dive_defense, which prioritizes the first eligible _PEEL kit.",
+    "tactics_sha256": "7d34836e76b4898bec7b1b1a6ab923af9545df05aa9c2ab981c99091a3d013ab",
+    "catalog_sha256": "a615efb07c404190dac92be48d47c0abc08160ad9907536dd13d181d861011ac",
+    "class_overrides_sha256": "9ab4dae8e33a2019e13fc4ecc081c2f33211ecfe59a347e5530f5d726b1b174d"
+  },
+  "estimand": "For completed board orientations with a vulnerable ally, compare guarded minus unguarded mean win minus frozen neural probability. The second-diver contrast subtracts that gap for exactly one opposing listed diver from that for exactly two. Draws are excluded. Post-battle stats and bans do not enter the probabilities, exposure or contrast.",
+  "uncertainty": "Shared Poisson(1) multiplier per map and same six player tags, across repeated battles and both sides, 3000 bootstrap draws. Landing on different teams in the same six-person lobby is allowed. As in the preceding audit, a nominal 95% interval requires at least 8 contributing lobbies in every required cell. For thinner cells, nonempty-draw percentiles are only descriptive; missing cells make the contrast unestimable. Separate lobbies can share players.",
+  "eligible_labeled_sides_by_exact_diver_count": {
+    "0": 6343,
+    "1": 2405,
+    "2": 60,
+    "3": 0
+  },
+  "all_labeled": {
+    "all_modes": {
+      "cells": {
+        "one_unguarded": {
+          "sides": 2104,
+          "unique_matches": 1929,
+          "lobbies": 856,
+          "wins": 1049,
+          "losses": 1055,
+          "draws": 0,
+          "sum_expected_wins": 1009.1310644578655,
+          "win_rate": 0.498574144486692,
+          "model_rate": 0.47962503063586764,
+          "residual_pp": 1.8949113850824393
+        },
+        "one_guarded": {
+          "sides": 301,
+          "unique_matches": 301,
+          "lobbies": 130,
+          "wins": 135,
+          "losses": 166,
+          "draws": 0,
+          "sum_expected_wins": 134.6981708551596,
+          "win_rate": 0.4485049833887043,
+          "model_rate": 0.44750222875468304,
+          "residual_pp": 0.10027546340213002
+        },
+        "two_unguarded": {
+          "sides": 54,
+          "unique_matches": 54,
+          "lobbies": 25,
+          "wins": 26,
+          "losses": 28,
+          "draws": 0,
+          "sum_expected_wins": 25.125712856127155,
+          "win_rate": 0.48148148148148145,
+          "model_rate": 0.4652909788171695,
+          "residual_pp": 1.6190502664311945
+        },
+        "two_guarded": {
+          "sides": 6,
+          "unique_matches": 6,
+          "lobbies": 2,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.2619468920342487,
+          "win_rate": 0.5,
+          "model_rate": 0.37699114867237477,
+          "residual_pp": 12.300885132762522
+        }
+      },
+      "contrasts": {
+        "guard_gap_one": {
+          "estimate_pp": -1.7946359216803016,
+          "lobby_bootstrap_95_pp": [
+            -9.450293398937736,
+            5.216794370772256
+          ],
+          "min_contributing_lobbies": 130,
+          "nonempty_bootstrap_draws": 3000,
+          "bootstrap_draws": 3000
+        },
+        "guard_gap_two": {
+          "estimate_pp": 10.681834866331355,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2539,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            -6.879370006477964,
+            28.930840384337376
+          ]
+        },
+        "two_minus_one_gap": {
+          "estimate_pp": 12.476470788011657,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2539,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            -6.218067999313547,
+            33.18301514508829
+          ]
+        }
+      }
+    },
+    "Brawl Ball": {
+      "cells": {
+        "one_unguarded": {
+          "sides": 230,
+          "unique_matches": 219,
+          "lobbies": 102,
+          "wins": 120,
+          "losses": 110,
+          "draws": 0,
+          "sum_expected_wins": 110.64987280795474,
+          "win_rate": 0.5217391304347826,
+          "model_rate": 0.4810864035128467,
+          "residual_pp": 4.065272692193592
+        },
+        "one_guarded": {
+          "sides": 76,
+          "unique_matches": 76,
+          "lobbies": 33,
+          "wins": 37,
+          "losses": 39,
+          "draws": 0,
+          "sum_expected_wins": 34.287404140235374,
+          "win_rate": 0.4868421052631579,
+          "model_rate": 0.45115005447678125,
+          "residual_pp": 3.5692050786376663
+        },
+        "two_unguarded": {
+          "sides": 10,
+          "unique_matches": 10,
+          "lobbies": 4,
+          "wins": 7,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 4.483823784611046,
+          "win_rate": 0.7,
+          "model_rate": 0.44838237846110457,
+          "residual_pp": 25.161762153889544
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_one": {
+          "estimate_pp": -0.49606761355592655,
+          "lobby_bootstrap_95_pp": [
+            -16.25023222117723,
+            14.598765806467927
+          ],
+          "min_contributing_lobbies": 33,
+          "nonempty_bootstrap_draws": 3000,
+          "bootstrap_draws": 3000
+        },
+        "guard_gap_two": {
+          "estimate_pp": null,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 0,
+          "nonempty_bootstrap_draws": 0,
+          "bootstrap_draws": 3000
+        },
+        "two_minus_one_gap": {
+          "estimate_pp": null,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 0,
+          "nonempty_bootstrap_draws": 0,
+          "bootstrap_draws": 3000
+        }
+      }
+    },
+    "Triple Dribble": {
+      "cells": {
+        "one_unguarded": {
+          "sides": 71,
+          "unique_matches": 65,
+          "lobbies": 29,
+          "wins": 37,
+          "losses": 34,
+          "draws": 0,
+          "sum_expected_wins": 34.959749926736144,
+          "win_rate": 0.5211267605633803,
+          "model_rate": 0.4923908440385372,
+          "residual_pp": 2.8735916524843037
+        },
+        "one_guarded": {
+          "sides": 27,
+          "unique_matches": 27,
+          "lobbies": 12,
+          "wins": 9,
+          "losses": 18,
+          "draws": 0,
+          "sum_expected_wins": 13.033920709696224,
+          "win_rate": 0.3333333333333333,
+          "model_rate": 0.48273780406282313,
+          "residual_pp": -14.940447072948976
+        },
+        "two_unguarded": {
+          "sides": 2,
+          "unique_matches": 2,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0.8800690865399415,
+          "win_rate": 1.0,
+          "model_rate": 0.44003454326997077,
+          "residual_pp": 55.99654567300292
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "contrasts": {
+        "guard_gap_one": {
+          "estimate_pp": -17.81403872543327,
+          "lobby_bootstrap_95_pp": [
+            -43.16128374471937,
+            3.586285715437018
+          ],
+          "min_contributing_lobbies": 12,
+          "nonempty_bootstrap_draws": 3000,
+          "bootstrap_draws": 3000
+        },
+        "guard_gap_two": {
+          "estimate_pp": null,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 0,
+          "nonempty_bootstrap_draws": 0,
+          "bootstrap_draws": 3000
+        },
+        "two_minus_one_gap": {
+          "estimate_pp": null,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 0,
+          "nonempty_bootstrap_draws": 0,
+          "bootstrap_draws": 3000
+        }
+      }
+    }
+  },
+  "strict_future_by_battle_time": {
+    "labeled_matches": 1575,
+    "scopes": {
+      "all_modes": {
+        "cells": {
+          "one_unguarded": {
+            "sides": 699,
+            "unique_matches": 630,
+            "lobbies": 282,
+            "wins": 365,
+            "losses": 334,
+            "draws": 0,
+            "sum_expected_wins": 333.7548538584736,
+            "win_rate": 0.5221745350500715,
+            "model_rate": 0.47747475516233706,
+            "residual_pp": 4.469977988773447
+          },
+          "one_guarded": {
+            "sides": 106,
+            "unique_matches": 106,
+            "lobbies": 51,
+            "wins": 55,
+            "losses": 51,
+            "draws": 0,
+            "sum_expected_wins": 46.57916729940658,
+            "win_rate": 0.5188679245283019,
+            "model_rate": 0.43942610659817527,
+            "residual_pp": 7.944181793012662
+          },
+          "two_unguarded": {
+            "sides": 21,
+            "unique_matches": 21,
+            "lobbies": 9,
+            "wins": 10,
+            "losses": 11,
+            "draws": 0,
+            "sum_expected_wins": 10.861582765781746,
+            "win_rate": 0.47619047619047616,
+            "model_rate": 0.5172182269419879,
+            "residual_pp": -4.102775075151171
+          },
+          "two_guarded": {
+            "sides": 0,
+            "unique_matches": 0,
+            "lobbies": 0,
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "sum_expected_wins": 0,
+            "win_rate": null,
+            "model_rate": null,
+            "residual_pp": null
+          }
+        },
+        "contrasts": {
+          "guard_gap_one": {
+            "estimate_pp": 3.4742038042391163,
+            "lobby_bootstrap_95_pp": [
+              -9.067063465571927,
+              15.610273292913293
+            ],
+            "min_contributing_lobbies": 51,
+            "nonempty_bootstrap_draws": 3000,
+            "bootstrap_draws": 3000
+          },
+          "guard_gap_two": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          },
+          "two_minus_one_gap": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          }
+        }
+      },
+      "Brawl Ball": {
+        "cells": {
+          "one_unguarded": {
+            "sides": 78,
+            "unique_matches": 74,
+            "lobbies": 33,
+            "wins": 41,
+            "losses": 37,
+            "draws": 0,
+            "sum_expected_wins": 36.47657245258091,
+            "win_rate": 0.5256410256410257,
+            "model_rate": 0.4676483647766783,
+            "residual_pp": 5.79926608643473
+          },
+          "one_guarded": {
+            "sides": 26,
+            "unique_matches": 26,
+            "lobbies": 13,
+            "wins": 12,
+            "losses": 14,
+            "draws": 0,
+            "sum_expected_wins": 11.237034586829557,
+            "win_rate": 0.46153846153846156,
+            "model_rate": 0.43219363795498295,
+            "residual_pp": 2.9344823583478576
+          },
+          "two_unguarded": {
+            "sides": 2,
+            "unique_matches": 2,
+            "lobbies": 1,
+            "wins": 2,
+            "losses": 0,
+            "draws": 0,
+            "sum_expected_wins": 1.289653273123196,
+            "win_rate": 1.0,
+            "model_rate": 0.644826636561598,
+            "residual_pp": 35.5173363438402
+          },
+          "two_guarded": {
+            "sides": 0,
+            "unique_matches": 0,
+            "lobbies": 0,
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "sum_expected_wins": 0,
+            "win_rate": null,
+            "model_rate": null,
+            "residual_pp": null
+          }
+        },
+        "contrasts": {
+          "guard_gap_one": {
+            "estimate_pp": -2.864783728086842,
+            "lobby_bootstrap_95_pp": [
+              -28.460503248859368,
+              21.195897545092198
+            ],
+            "min_contributing_lobbies": 13,
+            "nonempty_bootstrap_draws": 3000,
+            "bootstrap_draws": 3000
+          },
+          "guard_gap_two": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          },
+          "two_minus_one_gap": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          }
+        }
+      },
+      "Triple Dribble": {
+        "cells": {
+          "one_unguarded": {
+            "sides": 26,
+            "unique_matches": 26,
+            "lobbies": 11,
+            "wins": 14,
+            "losses": 12,
+            "draws": 0,
+            "sum_expected_wins": 11.66793542005622,
+            "win_rate": 0.5384615384615384,
+            "model_rate": 0.44876674692523927,
+            "residual_pp": 8.96947915362992
+          },
+          "one_guarded": {
+            "sides": 5,
+            "unique_matches": 5,
+            "lobbies": 3,
+            "wins": 0,
+            "losses": 5,
+            "draws": 0,
+            "sum_expected_wins": 2.4030713924742697,
+            "win_rate": 0.0,
+            "model_rate": 0.48061427849485394,
+            "residual_pp": -48.06142784948539
+          },
+          "two_unguarded": {
+            "sides": 0,
+            "unique_matches": 0,
+            "lobbies": 0,
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "sum_expected_wins": 0,
+            "win_rate": null,
+            "model_rate": null,
+            "residual_pp": null
+          },
+          "two_guarded": {
+            "sides": 0,
+            "unique_matches": 0,
+            "lobbies": 0,
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "sum_expected_wins": 0,
+            "win_rate": null,
+            "model_rate": null,
+            "residual_pp": null
+          }
+        },
+        "contrasts": {
+          "guard_gap_one": {
+            "estimate_pp": -57.030907003115324,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 3,
+            "nonempty_bootstrap_draws": 2860,
+            "bootstrap_draws": 3000,
+            "nonempty_draw_percentiles_pp_descriptive_only": [
+              -83.96580390139616,
+              -30.440872583223385
+            ]
+          },
+          "guard_gap_two": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          },
+          "two_minus_one_gap": {
+            "estimate_pp": null,
+            "lobby_bootstrap_95_pp": null,
+            "min_contributing_lobbies": 0,
+            "nonempty_bootstrap_draws": 0,
+            "bootstrap_draws": 3000
+          }
+        }
+      }
+    }
+  },
+  "overlap_sensitivity": {
+    "maps_with_two_guarded_sides": [
+      "Dry Season",
+      "Flaring Phoenix"
+    ],
+    "observed_defenders": [
+      "Lou",
+      "Shelly"
+    ],
+    "only_these_maps": {
+      "cells": {
+        "one_unguarded": {
+          "sides": 215,
+          "unique_matches": 186,
+          "lobbies": 83,
+          "wins": 113,
+          "losses": 102,
+          "draws": 0,
+          "sum_expected_wins": 103.94724543473367,
+          "win_rate": 0.5255813953488372,
+          "model_rate": 0.48347556016155196,
+          "residual_pp": 4.210583518728524
+        },
+        "one_guarded": {
+          "sides": 29,
+          "unique_matches": 29,
+          "lobbies": 14,
+          "wins": 10,
+          "losses": 19,
+          "draws": 0,
+          "sum_expected_wins": 13.106329416242247,
+          "win_rate": 0.3448275862068966,
+          "model_rate": 0.45194239366352573,
+          "residual_pp": -10.71148074566292
+        },
+        "two_unguarded": {
+          "sides": 4,
+          "unique_matches": 4,
+          "lobbies": 2,
+          "wins": 0,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 1.6802075199148654,
+          "win_rate": 0.0,
+          "model_rate": 0.42005187997871635,
+          "residual_pp": -42.00518799787164
+        },
+        "two_guarded": {
+          "sides": 6,
+          "unique_matches": 6,
+          "lobbies": 2,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.2619468920342487,
+          "win_rate": 0.5,
+          "model_rate": 0.37699114867237477,
+          "residual_pp": 12.300885132762522
+        }
+      },
+      "contrasts": {
+        "guard_gap_one": {
+          "estimate_pp": -14.922064264391437,
+          "lobby_bootstrap_95_pp": [
+            -39.918689329533414,
+            10.715914523160915
+          ],
+          "min_contributing_lobbies": 14,
+          "nonempty_bootstrap_draws": 3000,
+          "bootstrap_draws": 3000
+        },
+        "guard_gap_two": {
+          "estimate_pp": 54.30607313063416,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2245,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            38.38761477958102,
+            70.2245314816873
+          ]
+        },
+        "two_minus_one_gap": {
+          "estimate_pp": 69.2281373950256,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2245,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            37.77842919106143,
+            100.13564918198121
+          ]
+        }
+      }
+    },
+    "only_these_maps_and_guard_identities": {
+      "cells": {
+        "one_unguarded": {
+          "sides": 215,
+          "unique_matches": 186,
+          "lobbies": 83,
+          "wins": 113,
+          "losses": 102,
+          "draws": 0,
+          "sum_expected_wins": 103.94724543473367,
+          "win_rate": 0.5255813953488372,
+          "model_rate": 0.48347556016155196,
+          "residual_pp": 4.210583518728524
+        },
+        "one_guarded": {
+          "sides": 19,
+          "unique_matches": 19,
+          "lobbies": 9,
+          "wins": 6,
+          "losses": 13,
+          "draws": 0,
+          "sum_expected_wins": 9.39546940969325,
+          "win_rate": 0.3157894736842105,
+          "model_rate": 0.49449838998385526,
+          "residual_pp": -17.870891629964476
+        },
+        "two_unguarded": {
+          "sides": 4,
+          "unique_matches": 4,
+          "lobbies": 2,
+          "wins": 0,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 1.6802075199148654,
+          "win_rate": 0.0,
+          "model_rate": 0.42005187997871635,
+          "residual_pp": -42.00518799787164
+        },
+        "two_guarded": {
+          "sides": 6,
+          "unique_matches": 6,
+          "lobbies": 2,
+          "wins": 3,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.2619468920342487,
+          "win_rate": 0.5,
+          "model_rate": 0.37699114867237477,
+          "residual_pp": 12.300885132762522
+        }
+      },
+      "contrasts": {
+        "guard_gap_one": {
+          "estimate_pp": -22.081475148692995,
+          "lobby_bootstrap_95_pp": [
+            -53.59874946408749,
+            10.445527741052047
+          ],
+          "min_contributing_lobbies": 9,
+          "nonempty_bootstrap_draws": 2999,
+          "bootstrap_draws": 3000
+        },
+        "guard_gap_two": {
+          "estimate_pp": 54.30607313063416,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2238,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            38.38761477958102,
+            70.2245314816873
+          ]
+        },
+        "two_minus_one_gap": {
+          "estimate_pp": 76.38754827932715,
+          "lobby_bootstrap_95_pp": null,
+          "min_contributing_lobbies": 2,
+          "nonempty_bootstrap_draws": 2237,
+          "bootstrap_draws": 3000,
+          "nonempty_draw_percentiles_pp_descriptive_only": [
+            41.11104939075501,
+            112.90777433539195
+          ]
+        }
+      }
+    },
+    "two_guarded_lobbies": [
+      {
+        "map": "Dry Season",
+        "guard": "Shelly",
+        "allies": [
+          "Gus",
+          "Najia",
+          "Shelly"
+        ],
+        "enemies": [
+          "Edgar",
+          "Leon",
+          "Melodie"
+        ],
+        "divers": [
+          "Edgar",
+          "Melodie"
+        ],
+        "summary": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.4696054804234921,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.4898684934744974,
+          "residual_pp": 17.679817319216927
+        },
+        "two_diver_gap_pp_without_this_lobby": 5.302902679876945
+      },
+      {
+        "map": "Flaring Phoenix",
+        "guard": "Lou",
+        "allies": [
+          "Brock",
+          "Lou",
+          "Sirius"
+        ],
+        "enemies": [
+          "Darryl",
+          "Lily",
+          "Max"
+        ],
+        "divers": [
+          "Darryl",
+          "Lily"
+        ],
+        "summary": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 1,
+          "losses": 2,
+          "draws": 0,
+          "sum_expected_wins": 0.7923414116107568,
+          "win_rate": 0.3333333333333333,
+          "model_rate": 0.26411380387025224,
+          "residual_pp": 6.9219529463081075
+        },
+        "two_diver_gap_pp_without_this_lobby": 16.060767052785764
+      }
+    ]
+  },
+  "cross_map_and_defender_support": {
+    "by_map": {
+      "Belle's Rock": {
+        "one_diver": {
+          "sides": 133,
+          "unique_matches": 118,
+          "lobbies": 49,
+          "wins": 63,
+          "losses": 70,
+          "draws": 0,
+          "sum_expected_wins": 65.21531918003645,
+          "win_rate": 0.47368421052631576,
+          "model_rate": 0.49034074571455977,
+          "residual_pp": -1.665653518824395
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Bridge Too Far": {
+        "one_diver": {
+          "sides": 96,
+          "unique_matches": 89,
+          "lobbies": 41,
+          "wins": 49,
+          "losses": 47,
+          "draws": 0,
+          "sum_expected_wins": 41.37457682925307,
+          "win_rate": 0.5104166666666666,
+          "model_rate": 0.4309851753047195,
+          "residual_pp": 7.943149136194716
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Center Stage": {
+        "one_diver": {
+          "sides": 65,
+          "unique_matches": 61,
+          "lobbies": 27,
+          "wins": 33,
+          "losses": 32,
+          "draws": 0,
+          "sum_expected_wins": 32.13618531514113,
+          "win_rate": 0.5076923076923077,
+          "model_rate": 0.4944028510021712,
+          "residual_pp": 1.3289456690136512
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Double Swoosh": {
+        "one_diver": {
+          "sides": 89,
+          "unique_matches": 85,
+          "lobbies": 36,
+          "wins": 34,
+          "losses": 55,
+          "draws": 0,
+          "sum_expected_wins": 39.29674229333815,
+          "win_rate": 0.38202247191011235,
+          "model_rate": 0.4415364302622264,
+          "residual_pp": -5.951395835211403
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Dry Season": {
+        "one_diver": {
+          "sides": 132,
+          "unique_matches": 111,
+          "lobbies": 50,
+          "wins": 66,
+          "losses": 66,
+          "draws": 0,
+          "sum_expected_wins": 64.50646791914072,
+          "win_rate": 0.5,
+          "model_rate": 0.48868536302379334,
+          "residual_pp": 1.1314636976206682
+        },
+        "two_divers": {
+          "sides": 5,
+          "unique_matches": 5,
+          "lobbies": 2,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.09891871708895,
+          "win_rate": 0.4,
+          "model_rate": 0.41978374341778996,
+          "residual_pp": -1.9783743417789967
+        },
+        "two_guarded": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.4696054804234921,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.4898684934744974,
+          "residual_pp": 17.679817319216927
+        }
+      },
+      "Dueling Beetles": {
+        "one_diver": {
+          "sides": 128,
+          "unique_matches": 110,
+          "lobbies": 49,
+          "wins": 64,
+          "losses": 64,
+          "draws": 0,
+          "sum_expected_wins": 61.06298474869787,
+          "win_rate": 0.5,
+          "model_rate": 0.4770545683492021,
+          "residual_pp": 2.2945431650797876
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 2,
+          "wins": 3,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 1.7720766482414068,
+          "win_rate": 1.0,
+          "model_rate": 0.590692216080469,
+          "residual_pp": 40.930778391953105
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Flaring Phoenix": {
+        "one_diver": {
+          "sides": 112,
+          "unique_matches": 104,
+          "lobbies": 47,
+          "wins": 57,
+          "losses": 55,
+          "draws": 0,
+          "sum_expected_wins": 52.5471069318352,
+          "win_rate": 0.5089285714285714,
+          "model_rate": 0.4691705976056714,
+          "residual_pp": 3.975797382289998
+        },
+        "two_divers": {
+          "sides": 5,
+          "unique_matches": 5,
+          "lobbies": 2,
+          "wins": 1,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 1.8432356948601638,
+          "win_rate": 0.2,
+          "model_rate": 0.3686471389720328,
+          "residual_pp": -16.864713897203277
+        },
+        "two_guarded": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 1,
+          "losses": 2,
+          "draws": 0,
+          "sum_expected_wins": 0.7923414116107568,
+          "win_rate": 0.3333333333333333,
+          "model_rate": 0.26411380387025224,
+          "residual_pp": 6.9219529463081075
+        }
+      },
+      "Gem Fort": {
+        "one_diver": {
+          "sides": 69,
+          "unique_matches": 67,
+          "lobbies": 31,
+          "wins": 34,
+          "losses": 35,
+          "draws": 0,
+          "sum_expected_wins": 33.68888945784761,
+          "win_rate": 0.4927536231884058,
+          "model_rate": 0.4882447747514146,
+          "residual_pp": 0.4508848436991183
+        },
+        "two_divers": {
+          "sides": 5,
+          "unique_matches": 5,
+          "lobbies": 2,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.8846620060647923,
+          "win_rate": 0.4,
+          "model_rate": 0.5769324012129584,
+          "residual_pp": -17.693240121295847
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Hard Rock Mine": {
+        "one_diver": {
+          "sides": 130,
+          "unique_matches": 119,
+          "lobbies": 51,
+          "wins": 64,
+          "losses": 66,
+          "draws": 0,
+          "sum_expected_wins": 61.82614878366382,
+          "win_rate": 0.49230769230769234,
+          "model_rate": 0.47558575987433704,
+          "residual_pp": 1.6721932433355244
+        },
+        "two_divers": {
+          "sides": 4,
+          "unique_matches": 4,
+          "lobbies": 2,
+          "wins": 2,
+          "losses": 2,
+          "draws": 0,
+          "sum_expected_wins": 1.783549622737523,
+          "win_rate": 0.5,
+          "model_rate": 0.44588740568438073,
+          "residual_pp": 5.411259431561927
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Hideout": {
+        "one_diver": {
+          "sides": 140,
+          "unique_matches": 115,
+          "lobbies": 54,
+          "wins": 66,
+          "losses": 74,
+          "draws": 0,
+          "sum_expected_wins": 71.68229380263077,
+          "win_rate": 0.4714285714285714,
+          "model_rate": 0.5120163843045055,
+          "residual_pp": -4.058781287593405
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 2,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.415640255776719,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.4718800852589063,
+          "residual_pp": 19.478658140776037
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Hot Potato": {
+        "one_diver": {
+          "sides": 99,
+          "unique_matches": 96,
+          "lobbies": 40,
+          "wins": 48,
+          "losses": 51,
+          "draws": 0,
+          "sum_expected_wins": 47.59323695113728,
+          "win_rate": 0.48484848484848486,
+          "model_rate": 0.4807397671832048,
+          "residual_pp": 0.41087176652800167
+        },
+        "two_divers": {
+          "sides": 4,
+          "unique_matches": 4,
+          "lobbies": 2,
+          "wins": 0,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 1.4588469247405285,
+          "win_rate": 0.0,
+          "model_rate": 0.3647117311851321,
+          "residual_pp": -36.471173118513214
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Kaboom Canyon": {
+        "one_diver": {
+          "sides": 92,
+          "unique_matches": 85,
+          "lobbies": 38,
+          "wins": 47,
+          "losses": 45,
+          "draws": 0,
+          "sum_expected_wins": 40.97306575491088,
+          "win_rate": 0.5108695652173914,
+          "model_rate": 0.4453594103794661,
+          "residual_pp": 6.551015483792526
+        },
+        "two_divers": {
+          "sides": 2,
+          "unique_matches": 2,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 1.1619641433759615,
+          "win_rate": 1.0,
+          "model_rate": 0.5809820716879808,
+          "residual_pp": 41.901792831201924
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Layer Cake": {
+        "one_diver": {
+          "sides": 130,
+          "unique_matches": 114,
+          "lobbies": 50,
+          "wins": 62,
+          "losses": 68,
+          "draws": 0,
+          "sum_expected_wins": 66.36973120876976,
+          "win_rate": 0.47692307692307695,
+          "model_rate": 0.5105363939136136,
+          "residual_pp": -3.3613316990536646
+        },
+        "two_divers": {
+          "sides": 7,
+          "unique_matches": 7,
+          "lobbies": 3,
+          "wins": 4,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 3.085840264701092,
+          "win_rate": 0.5714285714285714,
+          "model_rate": 0.4408343235287274,
+          "residual_pp": 13.059424789984403
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "New Horizons": {
+        "one_diver": {
+          "sides": 97,
+          "unique_matches": 89,
+          "lobbies": 37,
+          "wins": 49,
+          "losses": 48,
+          "draws": 0,
+          "sum_expected_wins": 44.171249912282256,
+          "win_rate": 0.5051546391752577,
+          "model_rate": 0.4553737104358995,
+          "residual_pp": 4.978092873935818
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Open Business": {
+        "one_diver": {
+          "sides": 63,
+          "unique_matches": 63,
+          "lobbies": 27,
+          "wins": 35,
+          "losses": 28,
+          "draws": 0,
+          "sum_expected_wins": 30.440203525281383,
+          "win_rate": 0.5555555555555556,
+          "model_rate": 0.48317783373462514,
+          "residual_pp": 7.2377721820930425
+        },
+        "two_divers": {
+          "sides": 5,
+          "unique_matches": 5,
+          "lobbies": 2,
+          "wins": 2,
+          "losses": 3,
+          "draws": 0,
+          "sum_expected_wins": 2.750833657550903,
+          "win_rate": 0.4,
+          "model_rate": 0.5501667315101806,
+          "residual_pp": -15.016673151018063
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Out in the Open": {
+        "one_diver": {
+          "sides": 79,
+          "unique_matches": 77,
+          "lobbies": 34,
+          "wins": 44,
+          "losses": 35,
+          "draws": 0,
+          "sum_expected_wins": 37.56088566088032,
+          "win_rate": 0.5569620253164557,
+          "model_rate": 0.47545424887190274,
+          "residual_pp": 8.150777644455294
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Parallel Plays": {
+        "one_diver": {
+          "sides": 108,
+          "unique_matches": 99,
+          "lobbies": 40,
+          "wins": 48,
+          "losses": 60,
+          "draws": 0,
+          "sum_expected_wins": 50.538170747256586,
+          "win_rate": 0.4444444444444444,
+          "model_rate": 0.467946025437561,
+          "residual_pp": -2.350158099311654
+        },
+        "two_divers": {
+          "sides": 4,
+          "unique_matches": 4,
+          "lobbies": 2,
+          "wins": 0,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 1.3303472354612298,
+          "win_rate": 0.0,
+          "model_rate": 0.33258680886530745,
+          "residual_pp": -33.25868088653075
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Pinball Dreams": {
+        "one_diver": {
+          "sides": 82,
+          "unique_matches": 79,
+          "lobbies": 39,
+          "wins": 52,
+          "losses": 30,
+          "draws": 0,
+          "sum_expected_wins": 36.39736815422191,
+          "win_rate": 0.6341463414634146,
+          "model_rate": 0.44387034334416964,
+          "residual_pp": 19.027599811924503
+        },
+        "two_divers": {
+          "sides": 5,
+          "unique_matches": 5,
+          "lobbies": 2,
+          "wins": 3,
+          "losses": 2,
+          "draws": 0,
+          "sum_expected_wins": 2.416797403304824,
+          "win_rate": 0.6,
+          "model_rate": 0.4833594806609648,
+          "residual_pp": 11.664051933903519
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Ring of Fire": {
+        "one_diver": {
+          "sides": 101,
+          "unique_matches": 90,
+          "lobbies": 42,
+          "wins": 53,
+          "losses": 48,
+          "draws": 0,
+          "sum_expected_wins": 46.8232115387018,
+          "win_rate": 0.5247524752475248,
+          "model_rate": 0.46359615384853264,
+          "residual_pp": 6.115632139899209
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Safe Zone": {
+        "one_diver": {
+          "sides": 99,
+          "unique_matches": 89,
+          "lobbies": 41,
+          "wins": 40,
+          "losses": 59,
+          "draws": 0,
+          "sum_expected_wins": 49.141816465727715,
+          "win_rate": 0.40404040404040403,
+          "model_rate": 0.49638198450230014,
+          "residual_pp": -9.234158046189611
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Shooting Star": {
+        "one_diver": {
+          "sides": 98,
+          "unique_matches": 89,
+          "lobbies": 40,
+          "wins": 51,
+          "losses": 47,
+          "draws": 0,
+          "sum_expected_wins": 45.089660175094735,
+          "win_rate": 0.5204081632653061,
+          "model_rate": 0.4600985732152524,
+          "residual_pp": 6.030959005005372
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Sneaky Fields": {
+        "one_diver": {
+          "sides": 61,
+          "unique_matches": 58,
+          "lobbies": 26,
+          "wins": 26,
+          "losses": 35,
+          "draws": 0,
+          "sum_expected_wins": 28.41005284239473,
+          "win_rate": 0.4262295081967213,
+          "model_rate": 0.46573857118679884,
+          "residual_pp": -3.950906299007755
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.1869572947662803,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.3956524315887601,
+          "residual_pp": 27.101423507790656
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Triple Dribble": {
+        "one_diver": {
+          "sides": 98,
+          "unique_matches": 87,
+          "lobbies": 39,
+          "wins": 46,
+          "losses": 52,
+          "draws": 0,
+          "sum_expected_wins": 47.99367063643238,
+          "win_rate": 0.46938775510204084,
+          "model_rate": 0.4897313330248202,
+          "residual_pp": -2.0343577922779357
+        },
+        "two_divers": {
+          "sides": 2,
+          "unique_matches": 2,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0.8800690865399415,
+          "win_rate": 1.0,
+          "model_rate": 0.44003454326997077,
+          "residual_pp": 55.99654567300292
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Undermine": {
+        "one_diver": {
+          "sides": 104,
+          "unique_matches": 97,
+          "lobbies": 42,
+          "wins": 53,
+          "losses": 51,
+          "draws": 0,
+          "sum_expected_wins": 48.99019647834851,
+          "win_rate": 0.5096153846153846,
+          "model_rate": 0.4710595815225818,
+          "residual_pp": 3.8555803092802803
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.3179207929511028,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.43930693098370094,
+          "residual_pp": 22.735973568296576
+        },
+        "two_guarded": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      }
+    },
+    "by_guard": {
+      "unguarded": {
+        "one_diver": {
+          "sides": 2104,
+          "unique_matches": 1929,
+          "lobbies": 856,
+          "wins": 1049,
+          "losses": 1055,
+          "draws": 0,
+          "sum_expected_wins": 1009.1310644578655,
+          "win_rate": 0.498574144486692,
+          "model_rate": 0.47962503063586764,
+          "residual_pp": 1.8949113850824393
+        },
+        "two_divers": {
+          "sides": 54,
+          "unique_matches": 54,
+          "lobbies": 25,
+          "wins": 26,
+          "losses": 28,
+          "draws": 0,
+          "sum_expected_wins": 25.125712856127155,
+          "win_rate": 0.48148148148148145,
+          "model_rate": 0.4652909788171695,
+          "residual_pp": 1.6190502664311945
+        }
+      },
+      "Gale": {
+        "one_diver": {
+          "sides": 71,
+          "unique_matches": 71,
+          "lobbies": 31,
+          "wins": 30,
+          "losses": 41,
+          "draws": 0,
+          "sum_expected_wins": 31.43174274106486,
+          "win_rate": 0.4225352112676056,
+          "model_rate": 0.442700601986829,
+          "residual_pp": -2.016539071922337
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Cordelius": {
+        "one_diver": {
+          "sides": 8,
+          "unique_matches": 8,
+          "lobbies": 4,
+          "wins": 4,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 3.8063488275813997,
+          "win_rate": 0.5,
+          "model_rate": 0.47579360344767496,
+          "residual_pp": 2.420639655232504
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Otis": {
+        "one_diver": {
+          "sides": 34,
+          "unique_matches": 34,
+          "lobbies": 15,
+          "wins": 13,
+          "losses": 21,
+          "draws": 0,
+          "sum_expected_wins": 11.865064280794028,
+          "win_rate": 0.38235294117647056,
+          "model_rate": 0.3489724788468832,
+          "residual_pp": 3.33804623295874
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Charlie": {
+        "one_diver": {
+          "sides": 9,
+          "unique_matches": 9,
+          "lobbies": 4,
+          "wins": 4,
+          "losses": 5,
+          "draws": 0,
+          "sum_expected_wins": 2.6634028647455597,
+          "win_rate": 0.4444444444444444,
+          "model_rate": 0.2959336516383955,
+          "residual_pp": 14.851079280604893
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Maisie": {
+        "one_diver": {
+          "sides": 9,
+          "unique_matches": 9,
+          "lobbies": 4,
+          "wins": 5,
+          "losses": 4,
+          "draws": 0,
+          "sum_expected_wins": 2.8943534531523105,
+          "win_rate": 0.5555555555555556,
+          "model_rate": 0.3215948281280345,
+          "residual_pp": 23.396072742752107
+        },
+        "two_divers": {
+          "sides": 0,
+          "unique_matches": 0,
+          "lobbies": 0,
+          "wins": 0,
+          "losses": 0,
+          "draws": 0,
+          "sum_expected_wins": 0,
+          "win_rate": null,
+          "model_rate": null,
+          "residual_pp": null
+        }
+      },
+      "Shelly": {
+        "one_diver": {
+          "sides": 14,
+          "unique_matches": 14,
+          "lobbies": 6,
+          "wins": 9,
+          "losses": 5,
+          "draws": 0,
+          "sum_expected_wins": 8.350863139401136,
+          "win_rate": 0.6428571428571429,
+          "model_rate": 0.5964902242429383,
+          "residual_pp": 4.636691861420455
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 2,
+          "losses": 1,
+          "draws": 0,
+          "sum_expected_wins": 1.4696054804234921,
+          "win_rate": 0.6666666666666666,
+          "model_rate": 0.4898684934744974,
+          "residual_pp": 17.679817319216927
+        }
+      },
+      "Lou": {
+        "one_diver": {
+          "sides": 156,
+          "unique_matches": 156,
+          "lobbies": 66,
+          "wins": 70,
+          "losses": 86,
+          "draws": 0,
+          "sum_expected_wins": 73.68639554842026,
+          "win_rate": 0.44871794871794873,
+          "model_rate": 0.47234868941295044,
+          "residual_pp": -2.3630740695001697
+        },
+        "two_divers": {
+          "sides": 3,
+          "unique_matches": 3,
+          "lobbies": 1,
+          "wins": 1,
+          "losses": 2,
+          "draws": 0,
+          "sum_expected_wins": 0.7923414116107568,
+          "win_rate": 0.3333333333333333,
+          "model_rate": 0.26411380387025224,
+          "residual_pp": 6.9219529463081075
+        }
+      }
+    }
+  },
+  "specific_lineup_support_including_draws": {
+    "all_modes": {
+      "Willow_exposed_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_one": {
+        "sides": 3,
+        "unique_matches": 3,
+        "lobbies": 1,
+        "wins": 1,
+        "losses": 2,
+        "draws": 0,
+        "sum_expected_wins": 1.439112441390603,
+        "win_rate": 0.3333333333333333,
+        "model_rate": 0.479704147130201,
+        "residual_pp": -14.637081379686762
+      },
+      "Gale_Willow_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_vs_any_two_including_without_exposed_backliner": {
+        "sides": 3,
+        "unique_matches": 3,
+        "lobbies": 1,
+        "wins": 2,
+        "losses": 1,
+        "draws": 0,
+        "sum_expected_wins": 0.8300837772278911,
+        "win_rate": 0.6666666666666666,
+        "model_rate": 0.276694592409297,
+        "residual_pp": 38.99720742573697
+      },
+      "Gale_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_first_five": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_six": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      }
+    },
+    "Brawl Ball": {
+      "Willow_exposed_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_one": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_vs_any_two_including_without_exposed_backliner": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_first_five": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_six": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      }
+    },
+    "Triple Dribble": {
+      "Willow_exposed_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_one": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_two": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_vs_any_two_including_without_exposed_backliner": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "Gale_Willow_vs_Mortis_Melodie": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_first_five": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      },
+      "filmed_six": {
+        "sides": 0,
+        "unique_matches": 0,
+        "lobbies": 0,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "sum_expected_wins": 0,
+        "win_rate": null,
+        "model_rate": null,
+        "residual_pp": null
+      }
+    }
+  },
+  "limitations": "Collection-order holdout overlaps the model training period by battle time. Frozen probabilities condition on both complete teams, map and mode. They do not control skill, rank, roster, choices available when picking, player or lane assignments, or patch-time changes. Exposures reflect kits; there is no dive, displacement, target or protection event. Comparisons are associative. The common-map/guard check is a descriptive support restriction, not randomization; no multiple-comparison adjustment."
+}

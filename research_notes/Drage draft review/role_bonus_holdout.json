@@ -1,0 +1,104 @@
+{
+  "batch_sha256": [
+    "cd579485eefe6118efe37a76163a426de0c2ab578be7997c8490510b155ed54e",
+    "7d30692ef452940791663dfde660f9eb0e195a6d0ce34b19d75fd302213ceb53"
+  ],
+  "model_sha256": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755",
+  "bonus": 0.02,
+  "saved_board_shadow_ranks": {
+    "Cordelius": {
+      "baseline": 48,
+      "shadow": 35
+    },
+    "Janet": {
+      "baseline": 24,
+      "shadow": 12
+    }
+  },
+  "baseline_stats_rows": 4968,
+  "reproduced_first_release_ranks": {
+    "Fang": 26,
+    "Cordelius": 44,
+    "Gus": 1,
+    "Janet": 22,
+    "Max": 31
+  },
+  "latest_first_batch_battle_utc": "2026-11-30T16:25:46+00:00",
+  "role_definitions": {
+    "carrier": [
+      "Gene",
+      "Gray",
+      "Gus",
+      "Janet",
+      "Pam"
+    ],
+    "defender": [
+      "Charlie",
+      "Cordelius",
+      "Gale",
+      "Lou",
+      "Maisie",
+      "Otis",
+      "Shelly"
+    ]
+  },
+  "modes": {
+    "Gem Grab": {
+      "counts": {
+        "raw": 815,
+        "blind_or_unknown": 14
+      },
+      "all": {
+        "matches": 801,
+        "six_player_map_groups": 333,
+        "baseline_winner_minus_loser_percentile_points": 1.1671083100508026,
+        "shadow_winner_minus_loser_percentile_points": 1.2029146729235793,
+        "change_points": 0.035806362872776824,
+        "change_95pct_interval": [
+          -0.12073833436504612,
+          0.19814573806420377
+        ]
+      },
+      "strictly_after_last_first_batch_battle": {
+        "matches": 239,
+        "six_player_map_groups": 108,
+        "baseline_winner_minus_loser_percentile_points": -3.1968286744138505,
+        "shadow_winner_minus_loser_percentile_points": -3.1342986118837888,
+        "change_points": 0.06253006253006191,
+        "change_95pct_interval": [
+          -0.21743995286673656,
+          0.35122192690309684
+        ]
+      }
+    },
+    "Knockout": {
+      "counts": {
+        "raw": 898,
+        "blind_or_unknown": 15,
+        "draw": 1
+      },
+      "all": {
+        "matches": 882,
+        "six_player_map_groups": 365,
+        "baseline_winner_minus_loser_percentile_points": 1.5736386317706728,
+        "shadow_winner_minus_loser_percentile_points": 1.5835668897728294,
+        "change_points": 0.009928258002156812,
+        "change_95pct_interval": [
+          -0.07477588208204582,
+          0.0983777018524091
+        ]
+      },
+      "strictly_after_last_first_batch_battle": {
+        "matches": 295,
+        "six_player_map_groups": 129,
+        "baseline_winner_minus_loser_percentile_points": -1.4484730170808884,
+        "shadow_winner_minus_loser_percentile_points": -1.3955784528161632,
+        "change_points": 0.05289456426472508,
+        "change_95pct_interval": [
+          -0.11063459023496194,
+          0.23181716170663397
+        ]
+      }
+    }
+  }
+}

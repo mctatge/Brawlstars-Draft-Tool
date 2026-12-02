@@ -1,0 +1,2240 @@
+{
+  "replayed_on": "2026-11-30",
+  "api": "https://bsdraft-api.onrender.com/api/recommend",
+  "score_scale": "100 times blended pick score",
+  "production_reference": {
+    "release": "https://github.com/mctatge/Brawlstars-Draft-Tool/releases/tag/data-latest",
+    "latest_observed_match_utc": "2026-10-19T15:18:55Z",
+    "assets": {
+      "matches.jsonl.gz": {
+        "sha256": "e3a093913146df03edec711ff7086adf051c1494430777f2b60372858616e672",
+        "updated_at": "2026-10-19T15:35:58Z"
+      },
+      "meta_report.json": {
+        "sha256": "97c6b4aac7472892daab4b5c2a100115360a346becc8d84b8acc9dcc08123b6b",
+        "updated_at": "2026-10-19T15:54:39Z"
+      },
+      "stats.json.gz": {
+        "sha256": "d24eddc9549fa2650ed5e72ab54b614d75ad357c1edf33418c043ff9b2f60e0f",
+        "updated_at": "2026-10-19T15:40:44Z"
+      },
+      "winprob.npz": {
+        "sha256": "088c1108228377ca7443a75bd1dc4ac1c612b6e13d46eedf1ec075b6b4df4215",
+        "updated_at": "2026-10-19T14:09:07Z"
+      }
+    }
+  },
+  "replay_method": "The bracket on Drage’s card is the rank proxy. Pro falls back to the pooled table. No account roster was supplied. Each payload includes unique bans and only the locks visible before that seat. These are rankings of the population meta, not recommendations personalized to Drage.",
+  "cases": [
+    {
+      "video": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=61s",
+      "upload_date": "2026-11-29",
+      "map": "Dry Season",
+      "mode": "Bounty",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Mina",
+        "Angelo",
+        "Mr. P",
+        "Kit",
+        "Gus",
+        "Buster"
+      ],
+      "unique_bans": [
+        "Sam",
+        "Najia",
+        "Vince",
+        "Brock"
+      ],
+      "decisions": [
+        {
+          "slot": 4,
+          "selector": "Drage",
+          "selection": "Kit",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000083,
+            "mode": "Bounty",
+            "our_team": [
+              16000097
+            ],
+            "their_team": [
+              16000079,
+              16000031
+            ],
+            "bans": [
+              16000060,
+              16000103,
+              16000110,
+              16000003
+            ],
+            "we_pick_first": true,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 101,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Bolt",
+              "pick_score": 58.32,
+              "breakdown": {
+                "map": 0.566,
+                "role": 0.5,
+                "synergy": 0.56,
+                "counter": 0.59,
+                "model": 0.615
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Mico",
+              "pick_score": 55.31,
+              "breakdown": {
+                "map": 0.552,
+                "role": 0.5,
+                "synergy": 0.476,
+                "counter": 0.595,
+                "model": 0.556
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Amber",
+              "pick_score": 55.06,
+              "breakdown": {
+                "map": 0.552,
+                "role": 0.657,
+                "synergy": 0.537,
+                "counter": 0.567,
+                "model": 0.517
+              }
+            },
+            {
+              "rank": 74,
+              "name": "Kit",
+              "pick_score": 46.33,
+              "breakdown": {
+                "map": 0.442,
+                "role": 0.5,
+                "synergy": 0.395,
+                "counter": 0.459,
+                "model": 0.478
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=497s",
+      "upload_date": "2026-11-29",
+      "map": "Dry Season",
+      "mode": "Bounty",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Gray",
+        "Amber",
+        "Angelo",
+        "Brock",
+        "Belle",
+        "Sprout"
+      ],
+      "unique_bans": [
+        "Vince",
+        "Mina",
+        "Lou",
+        "Mr. P",
+        "Najia"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Sprout",
+          "alternatives_discussed": [
+            "Max",
+            "Squeak",
+            "Gus",
+            "Byron"
+          ],
+          "request": {
+            "map_id": 15000083,
+            "mode": "Bounty",
+            "our_team": [
+              16000040,
+              16000079
+            ],
+            "their_team": [
+              16000064,
+              16000003,
+              16000046
+            ],
+            "bans": [
+              16000110,
+              16000097,
+              16000041,
+              16000031,
+              16000103
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 98,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Ollie",
+              "pick_score": 59.18,
+              "breakdown": {
+                "map": 0.598,
+                "role": 0.5,
+                "synergy": 0.58,
+                "counter": 0.558,
+                "model": 0.63
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bolt",
+              "pick_score": 56.74,
+              "breakdown": {
+                "map": 0.566,
+                "role": 0.5,
+                "synergy": 0.531,
+                "counter": 0.563,
+                "model": 0.592
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Bonnie",
+              "pick_score": 55.25,
+              "breakdown": {
+                "map": 0.534,
+                "role": 0.707,
+                "synergy": 0.523,
+                "counter": 0.503,
+                "model": 0.554
+              }
+            },
+            {
+              "rank": 11,
+              "name": "Max",
+              "pick_score": 53.21,
+              "breakdown": {
+                "map": 0.526,
+                "role": 0.5,
+                "synergy": 0.565,
+                "counter": 0.519,
+                "model": 0.546
+              }
+            },
+            {
+              "rank": 20,
+              "name": "Sprout",
+              "pick_score": 51.86,
+              "breakdown": {
+                "map": 0.557,
+                "role": 0.559,
+                "synergy": 0.518,
+                "counter": 0.543,
+                "model": 0.473
+              }
+            },
+            {
+              "rank": 30,
+              "name": "Gus",
+              "pick_score": 50.51,
+              "breakdown": {
+                "map": 0.488,
+                "role": 0.5,
+                "synergy": 0.56,
+                "counter": 0.493,
+                "model": 0.516
+              }
+            },
+            {
+              "rank": 48,
+              "name": "Squeak",
+              "pick_score": 48.72,
+              "breakdown": {
+                "map": 0.515,
+                "role": 0.65,
+                "synergy": 0.47,
+                "counter": 0.432,
+                "model": 0.459
+              }
+            },
+            {
+              "rank": 89,
+              "name": "Byron",
+              "pick_score": 44.96,
+              "breakdown": {
+                "map": 0.474,
+                "role": 0.5,
+                "synergy": 0.372,
+                "counter": 0.418,
+                "model": 0.447
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=Vx7f0RyG08M&t=988s",
+      "upload_date": "2026-11-29",
+      "map": "Undermine",
+      "mode": "Gem Grab",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Lou",
+        "Rico",
+        "Gus",
+        "Janet",
+        "Nori",
+        "Surge"
+      ],
+      "unique_bans": [
+        "Amber",
+        "Vince",
+        "Alli",
+        "Melodie",
+        "Chester"
+      ],
+      "decisions": [
+        {
+          "slot": 2,
+          "selector": "Drage",
+          "selection": "Rico",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [],
+            "their_team": [
+              16000041
+            ],
+            "bans": [
+              16000040,
+              16000110,
+              16000095,
+              16000078,
+              16000063
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 102,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Mr. P",
+              "pick_score": 60.18,
+              "breakdown": {
+                "map": 0.505,
+                "role": 0.8,
+                "counter": 0.58,
+                "model": 0.623
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Jessie",
+              "pick_score": 59.13,
+              "breakdown": {
+                "map": 0.538,
+                "role": 0.8,
+                "counter": 0.609,
+                "model": 0.564
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Eve",
+              "pick_score": 57.8,
+              "breakdown": {
+                "map": 0.518,
+                "role": 0.6,
+                "counter": 0.589,
+                "model": 0.605
+              }
+            },
+            {
+              "rank": 5,
+              "name": "Rico",
+              "pick_score": 56.6,
+              "breakdown": {
+                "map": 0.463,
+                "role": 0.511,
+                "counter": 0.698,
+                "model": 0.578
+              }
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "selector": "teammate",
+          "selection": "Surge",
+          "alternatives_discussed": [
+            "Stu"
+          ],
+          "request": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000004,
+              16000061
+            ],
+            "their_team": [
+              16000041,
+              16000057,
+              16000107
+            ],
+            "bans": [
+              16000040,
+              16000110,
+              16000095,
+              16000078,
+              16000063
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 98,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Mr. P",
+              "pick_score": 64.85,
+              "breakdown": {
+                "map": 0.505,
+                "role": 0.8,
+                "synergy": 0.527,
+                "counter": 0.576,
+                "model": 0.752
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Jessie",
+              "pick_score": 61.08,
+              "breakdown": {
+                "map": 0.538,
+                "role": 0.8,
+                "synergy": 0.568,
+                "counter": 0.553,
+                "model": 0.644
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Buster",
+              "pick_score": 60.98,
+              "breakdown": {
+                "map": 0.522,
+                "role": 0.6,
+                "synergy": 0.528,
+                "counter": 0.584,
+                "model": 0.69
+              }
+            },
+            {
+              "rank": 29,
+              "name": "Surge",
+              "pick_score": 55.63,
+              "breakdown": {
+                "map": 0.475,
+                "role": 0.481,
+                "synergy": 0.5,
+                "counter": 0.528,
+                "model": 0.647
+              }
+            },
+            {
+              "rank": 37,
+              "name": "Stu",
+              "pick_score": 54.94,
+              "breakdown": {
+                "map": 0.549,
+                "role": 0.5,
+                "synergy": 0.489,
+                "counter": 0.513,
+                "model": 0.587
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=YitwQlb1ieA&t=46s",
+      "upload_date": "2026-11-06",
+      "map": "Hard Rock Mine",
+      "mode": "Gem Grab",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Max",
+        "Amber",
+        "Gus",
+        "Rico",
+        "Spike",
+        "Gigi"
+      ],
+      "unique_bans": [
+        "Vince",
+        "Chester",
+        "Lou",
+        "Nori",
+        "Shade",
+        "Edgar"
+      ],
+      "decisions": [
+        {
+          "slot": 3,
+          "selector": "teammate",
+          "selection": "Gus",
+          "alternatives_discussed": [
+            "Rico"
+          ],
+          "request": {
+            "map_id": 15000007,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040
+            ],
+            "their_team": [
+              16000032
+            ],
+            "bans": [
+              16000110,
+              16000063,
+              16000041,
+              16000107,
+              16000086,
+              16000043
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 100,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Ash",
+              "pick_score": 60.09,
+              "breakdown": {
+                "map": 0.633,
+                "role": 0.521,
+                "synergy": 0.597,
+                "counter": 0.556,
+                "model": 0.624
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Doug",
+              "pick_score": 59.73,
+              "breakdown": {
+                "map": 0.553,
+                "role": 0.7,
+                "synergy": 0.595,
+                "counter": 0.545,
+                "model": 0.626
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Bibi",
+              "pick_score": 58.34,
+              "breakdown": {
+                "map": 0.563,
+                "role": 0.576,
+                "synergy": 0.536,
+                "counter": 0.521,
+                "model": 0.635
+              }
+            },
+            {
+              "rank": 12,
+              "name": "Rico",
+              "pick_score": 57.07,
+              "breakdown": {
+                "map": 0.556,
+                "role": 0.511,
+                "synergy": 0.473,
+                "counter": 0.545,
+                "model": 0.62
+              }
+            },
+            {
+              "rank": 25,
+              "name": "Gus",
+              "pick_score": 55.06,
+              "breakdown": {
+                "map": 0.533,
+                "role": 0.523,
+                "synergy": 0.607,
+                "counter": 0.505,
+                "model": 0.584
+              }
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Gigi",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000007,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000061
+            ],
+            "their_team": [
+              16000032,
+              16000004,
+              16000005
+            ],
+            "bans": [
+              16000110,
+              16000063,
+              16000041,
+              16000107,
+              16000086,
+              16000043
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 97,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Mr. P",
+              "pick_score": 60.7,
+              "breakdown": {
+                "map": 0.524,
+                "role": 0.65,
+                "synergy": 0.553,
+                "counter": 0.545,
+                "model": 0.686
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bibi",
+              "pick_score": 60.39,
+              "breakdown": {
+                "map": 0.563,
+                "role": 0.576,
+                "synergy": 0.52,
+                "counter": 0.559,
+                "model": 0.669
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Bo",
+              "pick_score": 60.15,
+              "breakdown": {
+                "map": 0.594,
+                "role": 0.641,
+                "synergy": 0.593,
+                "counter": 0.538,
+                "model": 0.629
+              }
+            },
+            {
+              "rank": 53,
+              "name": "Gigi",
+              "pick_score": 53.16,
+              "breakdown": {
+                "map": 0.428,
+                "role": 0.5,
+                "synergy": 0.445,
+                "counter": 0.46,
+                "model": 0.651
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=YitwQlb1ieA&t=431s",
+      "upload_date": "2026-11-06",
+      "map": "Flaring Phoenix",
+      "mode": "Knockout",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Najia",
+        "Amber",
+        "Squeak",
+        "Piper",
+        "Edgar",
+        "Cordelius"
+      ],
+      "unique_bans": [
+        "El Primo",
+        "Gigi",
+        "Lou",
+        "Gray",
+        "Mr. P",
+        "Brock"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Cordelius",
+          "alternatives_discussed": [
+            "Fang",
+            "Berry"
+          ],
+          "request": {
+            "map_id": 15000440,
+            "mode": "Knockout",
+            "our_team": [
+              16000040,
+              16000047
+            ],
+            "their_team": [
+              16000103,
+              16000015,
+              16000043
+            ],
+            "bans": [
+              16000010,
+              16000100,
+              16000041,
+              16000064,
+              16000031,
+              16000003
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 96,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Doug",
+              "pick_score": 53.24,
+              "breakdown": {
+                "map": 0.616,
+                "role": 0.5,
+                "synergy": 0.551,
+                "counter": 0.573,
+                "model": 0.466
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bull",
+              "pick_score": 50.03,
+              "breakdown": {
+                "map": 0.604,
+                "role": 0.5,
+                "synergy": 0.58,
+                "counter": 0.557,
+                "model": 0.397
+              }
+            },
+            {
+              "rank": 3,
+              "name": "R-T",
+              "pick_score": 49.94,
+              "breakdown": {
+                "map": 0.5,
+                "role": 0.5,
+                "synergy": 0.498,
+                "counter": 0.532,
+                "model": 0.483
+              }
+            },
+            {
+              "rank": 19,
+              "name": "Fang",
+              "pick_score": 45.61,
+              "breakdown": {
+                "map": 0.505,
+                "role": 0.5,
+                "synergy": 0.483,
+                "counter": 0.528,
+                "model": 0.375
+              }
+            },
+            {
+              "rank": 22,
+              "name": "Cordelius",
+              "pick_score": 45.47,
+              "breakdown": {
+                "map": 0.49,
+                "role": 0.5,
+                "synergy": 0.464,
+                "counter": 0.494,
+                "model": 0.4
+              }
+            },
+            {
+              "rank": 88,
+              "name": "Berry",
+              "pick_score": 37.46,
+              "breakdown": {
+                "map": 0.459,
+                "role": 0.5,
+                "synergy": 0.378,
+                "counter": 0.406,
+                "model": 0.274
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=YitwQlb1ieA&t=1080s",
+      "upload_date": "2026-11-06",
+      "map": "Belles Rock",
+      "mode": "Knockout",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Rico",
+        "Najia",
+        "Gray",
+        "Squeak",
+        "Tick",
+        "Ollie"
+      ],
+      "unique_bans": [
+        "Mandy",
+        "Lou",
+        "Brock",
+        "Edgar",
+        "Mina",
+        "Stu"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Ollie",
+          "alternatives_discussed": [
+            "Mortis"
+          ],
+          "request": {
+            "map_id": 15000368,
+            "mode": "Knockout",
+            "our_team": [
+              16000103,
+              16000064
+            ],
+            "their_team": [
+              16000004,
+              16000047,
+              16000022
+            ],
+            "bans": [
+              16000065,
+              16000041,
+              16000003,
+              16000043,
+              16000097,
+              16000045
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 96,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Mr. P",
+              "pick_score": 62.58,
+              "breakdown": {
+                "map": 0.54,
+                "role": 0.8,
+                "synergy": 0.565,
+                "counter": 0.554,
+                "model": 0.679
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Grom",
+              "pick_score": 61.01,
+              "breakdown": {
+                "map": 0.573,
+                "role": 0.6,
+                "synergy": 0.562,
+                "counter": 0.526,
+                "model": 0.684
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Mico",
+              "pick_score": 61.0,
+              "breakdown": {
+                "map": 0.586,
+                "role": 0.5,
+                "synergy": 0.517,
+                "counter": 0.583,
+                "model": 0.678
+              }
+            },
+            {
+              "rank": 8,
+              "name": "Ollie",
+              "pick_score": 58.39,
+              "breakdown": {
+                "map": 0.475,
+                "role": 0.5,
+                "synergy": 0.556,
+                "counter": 0.581,
+                "model": 0.678
+              }
+            },
+            {
+              "rank": 10,
+              "name": "Mortis",
+              "pick_score": 57.58,
+              "breakdown": {
+                "map": 0.514,
+                "role": 0.5,
+                "synergy": 0.455,
+                "counter": 0.55,
+                "model": 0.661
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=YitwQlb1ieA&t=1347s",
+      "upload_date": "2026-11-06",
+      "map": "Dry Season",
+      "mode": "Bounty",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Mandy",
+        "Squeak",
+        "Gray",
+        "Najia",
+        "Mortis",
+        "Buzz"
+      ],
+      "unique_bans": [
+        "Mr. P",
+        "Brock",
+        "Lou",
+        "Bolt",
+        "Melodie",
+        "Gale"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Buzz",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000083,
+            "mode": "Bounty",
+            "our_team": [
+              16000047,
+              16000064
+            ],
+            "their_team": [
+              16000065,
+              16000103,
+              16000011
+            ],
+            "bans": [
+              16000031,
+              16000003,
+              16000041,
+              16000106,
+              16000078,
+              16000035
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 96,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Ollie",
+              "pick_score": 53.15,
+              "breakdown": {
+                "map": 0.598,
+                "role": 0.5,
+                "synergy": 0.534,
+                "counter": 0.527,
+                "model": 0.5
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Doug",
+              "pick_score": 51.89,
+              "breakdown": {
+                "map": 0.514,
+                "role": 0.377,
+                "synergy": 0.513,
+                "counter": 0.608,
+                "model": 0.513
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Maisie",
+              "pick_score": 51.53,
+              "breakdown": {
+                "map": 0.527,
+                "role": 0.836,
+                "synergy": 0.478,
+                "counter": 0.48,
+                "model": 0.45
+              }
+            },
+            {
+              "rank": 61,
+              "name": "Buzz",
+              "pick_score": 44.5,
+              "breakdown": {
+                "map": 0.413,
+                "role": 0.5,
+                "synergy": 0.413,
+                "counter": 0.499,
+                "model": 0.428
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=zfVedb9S98w&t=65s",
+      "upload_date": "2026-11-25",
+      "map": "Belles Rock",
+      "mode": "Knockout",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Rico",
+        "Brock",
+        "Gray",
+        "Melodie",
+        "Mandy",
+        "Lou"
+      ],
+      "unique_bans": [
+        "Najia",
+        "Vince",
+        "Mr. P",
+        "Bull",
+        "Clancy",
+        "Amber"
+      ],
+      "decisions": [
+        {
+          "slot": 3,
+          "selector": "Drage",
+          "selection": "Gray",
+          "alternatives_discussed": [
+            "Squeak"
+          ],
+          "request": {
+            "map_id": 15000368,
+            "mode": "Knockout",
+            "our_team": [
+              16000003
+            ],
+            "their_team": [
+              16000004
+            ],
+            "bans": [
+              16000103,
+              16000110,
+              16000031,
+              16000002,
+              16000083,
+              16000040
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 100,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Grom",
+              "pick_score": 58.83,
+              "breakdown": {
+                "map": 0.573,
+                "role": 0.5,
+                "synergy": 0.548,
+                "counter": 0.585,
+                "model": 0.626
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Sprout",
+              "pick_score": 56.73,
+              "breakdown": {
+                "map": 0.555,
+                "role": 0.5,
+                "synergy": 0.56,
+                "counter": 0.565,
+                "model": 0.593
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Juju",
+              "pick_score": 55.34,
+              "breakdown": {
+                "map": 0.546,
+                "role": 0.505,
+                "synergy": 0.546,
+                "counter": 0.567,
+                "model": 0.565
+              }
+            },
+            {
+              "rank": 11,
+              "name": "Gray",
+              "pick_score": 53.19,
+              "breakdown": {
+                "map": 0.533,
+                "role": 0.5,
+                "synergy": 0.545,
+                "counter": 0.521,
+                "model": 0.543
+              }
+            },
+            {
+              "rank": 35,
+              "name": "Squeak",
+              "pick_score": 50.78,
+              "breakdown": {
+                "map": 0.484,
+                "role": 0.502,
+                "synergy": 0.474,
+                "counter": 0.489,
+                "model": 0.538
+              }
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "selector": "teammate",
+          "selection": "Lou",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000368,
+            "mode": "Knockout",
+            "our_team": [
+              16000003,
+              16000064
+            ],
+            "their_team": [
+              16000004,
+              16000078,
+              16000065
+            ],
+            "bans": [
+              16000103,
+              16000110,
+              16000031,
+              16000002,
+              16000083,
+              16000040
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 97,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Grom",
+              "pick_score": 60.8,
+              "breakdown": {
+                "map": 0.573,
+                "role": 0.5,
+                "synergy": 0.563,
+                "counter": 0.545,
+                "model": 0.694
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Doug",
+              "pick_score": 60.75,
+              "breakdown": {
+                "map": 0.507,
+                "role": 0.495,
+                "synergy": 0.545,
+                "counter": 0.588,
+                "model": 0.716
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Pearl",
+              "pick_score": 60.22,
+              "breakdown": {
+                "map": 0.549,
+                "role": 0.5,
+                "synergy": 0.546,
+                "counter": 0.519,
+                "model": 0.71
+              }
+            },
+            {
+              "rank": 88,
+              "name": "Lou",
+              "pick_score": 49.89,
+              "breakdown": {
+                "map": 0.398,
+                "role": 0.521,
+                "synergy": 0.404,
+                "counter": 0.462,
+                "model": 0.586
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=zfVedb9S98w&t=568s",
+      "upload_date": "2026-11-25",
+      "map": "Goldarm Gulch",
+      "mode": "Knockout",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Piper",
+        "Rico",
+        "Mandy",
+        "Squeak",
+        "Mortis",
+        "Darryl"
+      ],
+      "unique_bans": [
+        "Brock",
+        "Vince",
+        "Lou",
+        "Gene",
+        "Sprout",
+        "Najia"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Darryl",
+          "alternatives_discussed": [
+            "Mico"
+          ],
+          "request": {
+            "map_id": 15000367,
+            "mode": "Knockout",
+            "our_team": [
+              16000004,
+              16000065
+            ],
+            "their_team": [
+              16000015,
+              16000047,
+              16000011
+            ],
+            "bans": [
+              16000003,
+              16000110,
+              16000041,
+              16000021,
+              16000037,
+              16000103
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 97,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Ollie",
+              "pick_score": 56.75,
+              "breakdown": {
+                "map": 0.613,
+                "role": 0.5,
+                "synergy": 0.566,
+                "counter": 0.555,
+                "model": 0.562
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Ash",
+              "pick_score": 55.72,
+              "breakdown": {
+                "map": 0.577,
+                "role": 0.5,
+                "synergy": 0.518,
+                "counter": 0.598,
+                "model": 0.544
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Bolt",
+              "pick_score": 55.29,
+              "breakdown": {
+                "map": 0.476,
+                "role": 0.5,
+                "synergy": 0.531,
+                "counter": 0.61,
+                "model": 0.588
+              }
+            },
+            {
+              "rank": 11,
+              "name": "Mico",
+              "pick_score": 53.13,
+              "breakdown": {
+                "map": 0.522,
+                "role": 0.5,
+                "synergy": 0.547,
+                "counter": 0.593,
+                "model": 0.513
+              }
+            },
+            {
+              "rank": 12,
+              "name": "Darryl",
+              "pick_score": 52.96,
+              "breakdown": {
+                "map": 0.538,
+                "role": 0.5,
+                "synergy": 0.478,
+                "counter": 0.53,
+                "model": 0.538
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=zfVedb9S98w&t=1110s",
+      "upload_date": "2026-11-25",
+      "map": "Undermine",
+      "mode": "Gem Grab",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Amber",
+        "Squeak",
+        "Gale",
+        "Melodie",
+        "Janet",
+        "Mortis"
+      ],
+      "unique_bans": [
+        "Mr. P",
+        "Vince",
+        "Spike",
+        "Alli",
+        "Lou"
+      ],
+      "decisions": [
+        {
+          "slot": 5,
+          "selector": "Drage",
+          "selection": "Janet",
+          "alternatives_discussed": [
+            "Gus",
+            "Max"
+          ],
+          "request": {
+            "map_id": 15000011,
+            "mode": "Gem Grab",
+            "our_team": [
+              16000040,
+              16000078
+            ],
+            "their_team": [
+              16000047,
+              16000035
+            ],
+            "bans": [
+              16000031,
+              16000110,
+              16000005,
+              16000095,
+              16000041
+            ],
+            "we_pick_first": true,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 99,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Bo",
+              "pick_score": 58.88,
+              "breakdown": {
+                "map": 0.56,
+                "role": 0.5,
+                "synergy": 0.555,
+                "counter": 0.604,
+                "model": 0.625
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bolt",
+              "pick_score": 57.76,
+              "breakdown": {
+                "map": 0.552,
+                "role": 0.502,
+                "synergy": 0.551,
+                "counter": 0.546,
+                "model": 0.632
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Wendy",
+              "pick_score": 57.58,
+              "breakdown": {
+                "map": 0.539,
+                "role": 0.501,
+                "synergy": 0.582,
+                "counter": 0.586,
+                "model": 0.611
+              }
+            },
+            {
+              "rank": 14,
+              "name": "Gus",
+              "pick_score": 54.86,
+              "breakdown": {
+                "map": 0.525,
+                "role": 0.5,
+                "synergy": 0.519,
+                "counter": 0.56,
+                "model": 0.573
+              }
+            },
+            {
+              "rank": 22,
+              "name": "Janet",
+              "pick_score": 54.12,
+              "breakdown": {
+                "map": 0.556,
+                "role": 0.5,
+                "synergy": 0.457,
+                "counter": 0.536,
+                "model": 0.556
+              }
+            },
+            {
+              "rank": 64,
+              "name": "Max",
+              "pick_score": 50.05,
+              "breakdown": {
+                "map": 0.492,
+                "role": 0.502,
+                "synergy": 0.489,
+                "counter": 0.497,
+                "model": 0.509
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=95s",
+      "upload_date": "2026-11-19",
+      "map": "New Horizons",
+      "mode": "Knockout",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Mandy",
+        "Piper",
+        "Melodie",
+        "Gus",
+        "Gray",
+        "Doug"
+      ],
+      "unique_bans": [
+        "Najia",
+        "Brock",
+        "Amber",
+        "Vince",
+        "Ziggy"
+      ],
+      "decisions": [
+        {
+          "slot": 3,
+          "selector": "Drage",
+          "selection": "Melodie",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000703,
+            "mode": "Knockout",
+            "our_team": [
+              16000015
+            ],
+            "their_team": [
+              16000065
+            ],
+            "bans": [
+              16000103,
+              16000003,
+              16000040,
+              16000110,
+              16000098
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 101,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Wendy",
+              "pick_score": 57.17,
+              "breakdown": {
+                "map": 0.574,
+                "role": 0.5,
+                "synergy": 0.551,
+                "counter": 0.583,
+                "model": 0.585
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Mico",
+              "pick_score": 57.07,
+              "breakdown": {
+                "map": 0.579,
+                "role": 0.5,
+                "synergy": 0.532,
+                "counter": 0.628,
+                "model": 0.56
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Grom",
+              "pick_score": 57.06,
+              "breakdown": {
+                "map": 0.554,
+                "role": 0.501,
+                "synergy": 0.549,
+                "counter": 0.592,
+                "model": 0.591
+              }
+            },
+            {
+              "rank": 84,
+              "name": "Melodie",
+              "pick_score": 46.18,
+              "breakdown": {
+                "map": 0.372,
+                "role": 0.5,
+                "synergy": 0.446,
+                "counter": 0.57,
+                "model": 0.456
+              }
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "selector": "teammate",
+          "selection": "Doug",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000703,
+            "mode": "Knockout",
+            "our_team": [
+              16000015,
+              16000078
+            ],
+            "their_team": [
+              16000065,
+              16000061,
+              16000064
+            ],
+            "bans": [
+              16000103,
+              16000003,
+              16000040,
+              16000110,
+              16000098
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 98,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Juju",
+              "pick_score": 52.58,
+              "breakdown": {
+                "map": 0.539,
+                "role": 0.505,
+                "synergy": 0.567,
+                "counter": 0.536,
+                "model": 0.513
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Grom",
+              "pick_score": 51.81,
+              "breakdown": {
+                "map": 0.554,
+                "role": 0.501,
+                "synergy": 0.529,
+                "counter": 0.543,
+                "model": 0.486
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Wendy",
+              "pick_score": 51.67,
+              "breakdown": {
+                "map": 0.574,
+                "role": 0.5,
+                "synergy": 0.571,
+                "counter": 0.552,
+                "model": 0.461
+              }
+            },
+            {
+              "rank": 4,
+              "name": "Doug",
+              "pick_score": 51.21,
+              "breakdown": {
+                "map": 0.529,
+                "role": 0.5,
+                "synergy": 0.537,
+                "counter": 0.57,
+                "model": 0.473
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=1215s",
+      "upload_date": "2026-11-19",
+      "map": "Open Business",
+      "mode": "Hot Zone",
+      "bracket_on_Drages_card": "Masters",
+      "full_order": [
+        "Melodie",
+        "Gale",
+        "Mr. P",
+        "Spike",
+        "Byron",
+        "Shade"
+      ],
+      "unique_bans": [
+        "Lou",
+        "Edgar",
+        "Amber",
+        "Vince",
+        "Squeak",
+        "Tick"
+      ],
+      "decisions": [
+        {
+          "slot": 3,
+          "selector": "teammate",
+          "selection": "Mr. P",
+          "alternatives_discussed": [
+            "Sirius"
+          ],
+          "request": {
+            "map_id": 15000292,
+            "mode": "Hot Zone",
+            "our_team": [
+              16000035
+            ],
+            "their_team": [
+              16000078
+            ],
+            "bans": [
+              16000041,
+              16000043,
+              16000040,
+              16000110,
+              16000047,
+              16000022
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 100,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Doug",
+              "pick_score": 65.11,
+              "breakdown": {
+                "map": 0.555,
+                "role": 0.7,
+                "synergy": 0.565,
+                "counter": 0.644,
+                "model": 0.713
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Nita",
+              "pick_score": 59.89,
+              "breakdown": {
+                "map": 0.553,
+                "role": 0.6,
+                "synergy": 0.537,
+                "counter": 0.585,
+                "model": 0.642
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Jessie",
+              "pick_score": 58.64,
+              "breakdown": {
+                "map": 0.521,
+                "role": 0.732,
+                "synergy": 0.523,
+                "counter": 0.552,
+                "model": 0.616
+              }
+            },
+            {
+              "rank": 29,
+              "name": "Mr. P",
+              "pick_score": 54.24,
+              "breakdown": {
+                "map": 0.501,
+                "role": 0.75,
+                "synergy": 0.293,
+                "counter": 0.462,
+                "model": 0.588
+              }
+            },
+            {
+              "rank": 38,
+              "name": "Sirius",
+              "pick_score": 53.46,
+              "breakdown": {
+                "map": 0.46,
+                "role": 0.605,
+                "synergy": 0.48,
+                "counter": 0.552,
+                "model": 0.562
+              }
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Shade",
+          "alternatives_discussed": [
+            "Ash"
+          ],
+          "request": {
+            "map_id": 15000292,
+            "mode": "Hot Zone",
+            "our_team": [
+              16000035,
+              16000031
+            ],
+            "their_team": [
+              16000078,
+              16000005,
+              16000042
+            ],
+            "bans": [
+              16000041,
+              16000043,
+              16000040,
+              16000110,
+              16000047,
+              16000022
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Masters",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 97,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Doug",
+              "pick_score": 71.19,
+              "breakdown": {
+                "map": 0.555,
+                "role": 0.7,
+                "synergy": 0.585,
+                "counter": 0.598,
+                "model": 0.886
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Wendy",
+              "pick_score": 67.69,
+              "breakdown": {
+                "map": 0.625,
+                "role": 0.538,
+                "synergy": 0.598,
+                "counter": 0.555,
+                "model": 0.815
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Ash",
+              "pick_score": 67.18,
+              "breakdown": {
+                "map": 0.619,
+                "role": 0.5,
+                "synergy": 0.544,
+                "counter": 0.566,
+                "model": 0.817
+              }
+            },
+            {
+              "rank": 13,
+              "name": "Shade",
+              "pick_score": 64.91,
+              "breakdown": {
+                "map": 0.583,
+                "role": 0.5,
+                "synergy": 0.53,
+                "counter": 0.534,
+                "model": 0.8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=98s",
+      "upload_date": "2026-11-23",
+      "map": "Parallel Plays",
+      "mode": "Hot Zone",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Vince",
+        "Melodie",
+        "Juju",
+        "Edgar",
+        "Spike",
+        "Shade"
+      ],
+      "unique_bans": [
+        "Willow",
+        "Lou",
+        "Amber",
+        "Colette",
+        "Mr. P",
+        "Sirius"
+      ],
+      "decisions": [
+        {
+          "slot": 6,
+          "selector": "Drage",
+          "selection": "Shade",
+          "alternatives_discussed": [
+            "Cordelius",
+            "Gale",
+            "R-T"
+          ],
+          "request": {
+            "map_id": 15000293,
+            "mode": "Hot Zone",
+            "our_team": [
+              16000078,
+              16000087
+            ],
+            "their_team": [
+              16000110,
+              16000043,
+              16000005
+            ],
+            "bans": [
+              16000067,
+              16000041,
+              16000040,
+              16000039,
+              16000031,
+              16000102
+            ],
+            "we_pick_first": false,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 97,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "R-T",
+              "pick_score": 63.51,
+              "breakdown": {
+                "map": 0.595,
+                "role": 0.501,
+                "synergy": 0.606,
+                "counter": 0.549,
+                "model": 0.741
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bibi",
+              "pick_score": 61.97,
+              "breakdown": {
+                "map": 0.58,
+                "role": 0.5,
+                "synergy": 0.583,
+                "counter": 0.55,
+                "model": 0.714
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Doug",
+              "pick_score": 61.57,
+              "breakdown": {
+                "map": 0.588,
+                "role": 0.501,
+                "synergy": 0.56,
+                "counter": 0.559,
+                "model": 0.697
+              }
+            },
+            {
+              "rank": 7,
+              "name": "Shade",
+              "pick_score": 58.88,
+              "breakdown": {
+                "map": 0.551,
+                "role": 0.5,
+                "synergy": 0.572,
+                "counter": 0.524,
+                "model": 0.669
+              }
+            },
+            {
+              "rank": 20,
+              "name": "Cordelius",
+              "pick_score": 54.91,
+              "breakdown": {
+                "map": 0.488,
+                "role": 0.499,
+                "synergy": 0.498,
+                "counter": 0.487,
+                "model": 0.637
+              }
+            },
+            {
+              "rank": 39,
+              "name": "Gale",
+              "pick_score": 52.37,
+              "breakdown": {
+                "map": 0.443,
+                "role": 0.508,
+                "synergy": 0.49,
+                "counter": 0.494,
+                "model": 0.597
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "video": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=1022s",
+      "upload_date": "2026-11-23",
+      "map": "Ring Of Fire",
+      "mode": "Hot Zone",
+      "bracket_on_Drages_card": "Pro",
+      "full_order": [
+        "Amber",
+        "Starr Nova",
+        "Vince",
+        "Gale",
+        "Mina",
+        "Stu"
+      ],
+      "unique_bans": [
+        "Nori",
+        "Squeak",
+        "Melodie",
+        "8-Bit",
+        "Lou",
+        "Byron"
+      ],
+      "decisions": [
+        {
+          "slot": 4,
+          "selector": "Drage",
+          "selection": "Gale",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000300,
+            "mode": "Hot Zone",
+            "our_team": [
+              16000040
+            ],
+            "their_team": [
+              16000105,
+              16000110
+            ],
+            "bans": [
+              16000107,
+              16000047,
+              16000078,
+              16000027,
+              16000041,
+              16000042
+            ],
+            "we_pick_first": true,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 99,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Wendy",
+              "pick_score": 57.78,
+              "breakdown": {
+                "map": 0.6,
+                "role": 0.501,
+                "synergy": 0.574,
+                "counter": 0.519,
+                "model": 0.613
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bo",
+              "pick_score": 57.08,
+              "breakdown": {
+                "map": 0.595,
+                "role": 0.5,
+                "synergy": 0.553,
+                "counter": 0.51,
+                "model": 0.606
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Clancy",
+              "pick_score": 56.65,
+              "breakdown": {
+                "map": 0.538,
+                "role": 0.503,
+                "synergy": 0.576,
+                "counter": 0.528,
+                "model": 0.618
+              }
+            },
+            {
+              "rank": 21,
+              "name": "Gale",
+              "pick_score": 53.33,
+              "breakdown": {
+                "map": 0.512,
+                "role": 0.504,
+                "synergy": 0.518,
+                "counter": 0.504,
+                "model": 0.57
+              }
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "selector": "teammate",
+          "selection": "Mina",
+          "alternatives_discussed": [],
+          "request": {
+            "map_id": 15000300,
+            "mode": "Hot Zone",
+            "our_team": [
+              16000040,
+              16000035
+            ],
+            "their_team": [
+              16000105,
+              16000110
+            ],
+            "bans": [
+              16000107,
+              16000047,
+              16000078,
+              16000027,
+              16000041,
+              16000042
+            ],
+            "we_pick_first": true,
+            "solo_queue": true,
+            "rank_bracket": "Pro",
+            "phase": "pick",
+            "personalize": false,
+            "top": 128
+          },
+          "eligible": 98,
+          "recommendations": [
+            {
+              "rank": 1,
+              "name": "Wendy",
+              "pick_score": 59.8,
+              "breakdown": {
+                "map": 0.6,
+                "role": 0.501,
+                "synergy": 0.557,
+                "counter": 0.519,
+                "model": 0.665
+              }
+            },
+            {
+              "rank": 2,
+              "name": "Bo",
+              "pick_score": 59.0,
+              "breakdown": {
+                "map": 0.595,
+                "role": 0.5,
+                "synergy": 0.544,
+                "counter": 0.51,
+                "model": 0.655
+              }
+            },
+            {
+              "rank": 3,
+              "name": "Draco",
+              "pick_score": 58.78,
+              "breakdown": {
+                "map": 0.541,
+                "role": 0.5,
+                "synergy": 0.471,
+                "counter": 0.513,
+                "model": 0.691
+              }
+            },
+            {
+              "rank": 24,
+              "name": "Mina",
+              "pick_score": 54.85,
+              "breakdown": {
+                "map": 0.533,
+                "role": 0.501,
+                "synergy": 0.508,
+                "counter": 0.488,
+                "model": 0.605
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

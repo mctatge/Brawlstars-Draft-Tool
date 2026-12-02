@@ -1,0 +1,6092 @@
+{
+  "api_snapshot": "november-second-collection-replays.json",
+  "production_merge": "89f6e09",
+  "artifact_sha256": {
+    "stats": "f274f56dd6d51f60d339ddd3e249b8de86e85ed23b993d614f2bf98f8eb914e1",
+    "model": "a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755"
+  },
+  "source_sha256": {
+    "backend/bsdraft/engine/engine.py": "44ee1846de419e45e2a250f52d6ff5ecf6ea3c4749db8f9e47ec29075ce8f187",
+    "backend/bsdraft/engine/scoring.py": "00e4a5b2710c2bb7d44dab93ecccf13c2ab9a1ad64044aacdad627076ee4d661",
+    "backend/bsdraft/engine/stats.py": "d0a42ad69210b1c5dbb6829aa1dc6205d5e9535ebef5c1fd3215e94db3099ae7",
+    "backend/bsdraft/engine/stats_store.py": "b8341663eeeaede5ec7a27fe5c4a0c09fba1daabc09528cd11307f71a25ae254",
+    "backend/bsdraft/models/serve.py": "7dfd9c9f1bfa0d7a4e93e949159dcf4f26bbb791a7f95c2f3722295c023ea5f3",
+    "backend/bsdraft/data/reference.py": "a5e2879d382c29d4d5b667edf2bdb1216c13ce75545076bc54a598d5e40a8994",
+    "data/reference/brawlers.json": "a615efb07c404190dac92be48d47c0abc08160ad9907536dd13d181d861011ac",
+    "backend/bsdraft/data/class_overrides.json": "9ab4dae8e33a2019e13fc4ecc081c2f33211ecfe59a347e5530f5d726b1b174d"
+  },
+  "score_units": "100 times the unrounded no-roster fused pick score; score is not calibrated win probability.",
+  "support_units": "21-day time-weighted appearances. Pairs pool all maps/modes within the selected table. A zero local count inherits the prior completely.",
+  "neural_units": "Additive log-odds before sigmoid. Terms are isolated on disposable checkpoint copies with the other two terms zeroed, and their sum is checked against the original probability. These are separate from the five fused-score contributions.",
+  "rate_prior_pseudogames": 20.0,
+  "eligible_floor_global_games": 20.0,
+  "eligibility_gate_table_threshold": 5000,
+  "ablation_method": "Same legal, data-backed candidate set throughout; remove one signal and renormalize surviving weights, or use one signal alone. Stable ties follow catalog ID. No retraining.",
+  "boards": [
+    {
+      "map": "Flaring Phoenix",
+      "chosen": "Cordelius",
+      "pick_number": 6,
+      "replay_request": {
+        "map_id": 15000440,
+        "mode": "Knockout",
+        "our_team": [
+          16000040,
+          16000047
+        ],
+        "their_team": [
+          16000103,
+          16000015,
+          16000043
+        ],
+        "bans": [
+          16000010,
+          16000100,
+          16000041,
+          16000064,
+          16000031,
+          16000003
+        ],
+        "we_pick_first": false,
+        "solo_queue": true,
+        "rank_bracket": "Masters",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "selected_population": "Masters",
+      "stats_games": 1608,
+      "map_total_effective_games": 60.378737,
+      "candidate_filter": {
+        "catalog_count": 112,
+        "released": 109,
+        "available_after_picks_and_bans": 98,
+        "data_backed": 94,
+        "removed_by_effective_games_floor": {
+          "Pam": 19.501663,
+          "Sam": 12.123152,
+          "Wendy": 17.34771,
+          "Thunder Frogs": 0.0
+        }
+      },
+      "map_has_checkpoint_vocab_row": true,
+      "active_normalized_weights": {
+        "map": 0.24999999999999994,
+        "model": 0.3999999999999999,
+        "counter": 0.19999999999999996,
+        "synergy": 0.04999999999999999,
+        "role": 0.09999999999999998
+      },
+      "top_12": [
+        "Angelo",
+        "R-T",
+        "Chester",
+        "Nani",
+        "Sprout",
+        "Melodie",
+        "Kaze",
+        "8-Bit",
+        "Chuck",
+        "Bo",
+        "Bonnie",
+        "Shelly"
+      ],
+      "focus": [
+        "Angelo",
+        "Shelly",
+        "Fang",
+        "Cordelius",
+        "Berry"
+      ],
+      "alternatives_vs_chosen": {
+        "Angelo": {
+          "alternative_minus_chosen_score_points": 10.326622199061717,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": -0.7187076193104946,
+            "model": 4.845072798602558,
+            "counter": 2.6250564417358344,
+            "synergy": 0.3373470919563615,
+            "role": 3.2378534860774524
+          }
+        },
+        "Shelly": {
+          "alternative_minus_chosen_score_points": 5.4367772879384475,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": -1.349682619831258,
+            "model": 5.440147251761491,
+            "counter": 1.0980254603451023,
+            "synergy": 0.24828719566311896,
+            "role": 0.0
+          }
+        },
+        "Fang": {
+          "alternative_minus_chosen_score_points": 3.6427838158310237,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": -0.7989892637031097,
+            "model": 2.117606435569119,
+            "counter": 1.8956297549669046,
+            "synergy": 0.42853688899810516,
+            "role": 0.0
+          }
+        },
+        "Berry": {
+          "alternative_minus_chosen_score_points": -3.372125189725857,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": -4.421841547868015,
+            "model": -0.23861574633351879,
+            "counter": 1.176774084612049,
+            "synergy": 0.11155801986362412,
+            "role": 0.0
+          }
+        }
+      },
+      "fixed_candidate_ablations": {
+        "without_map": {
+          "Angelo": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 63.611809774385286
+          },
+          "Shelly": {
+            "rank": 9,
+            "tie_range": [
+              9,
+              9
+            ],
+            "score_points": 57.933316560248635
+          },
+          "Fang": {
+            "rank": 23,
+            "tie_range": [
+              23,
+              23
+            ],
+            "score_points": 54.80706745593452
+          },
+          "Berry": {
+            "rank": 55,
+            "tie_range": [
+              55,
+              55
+            ],
+            "score_points": 50.284325160745226
+          },
+          "Cordelius": {
+            "rank": 63,
+            "tie_range": [
+              63,
+              63
+            ],
+            "score_points": 48.88470334988901
+          }
+        },
+        "without_model": {
+          "Angelo": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 59.93630044346327
+          },
+          "Fang": {
+            "rank": 17,
+            "tie_range": [
+              17,
+              17
+            ],
+            "score_points": 53.34234707646784
+          },
+          "Cordelius": {
+            "rank": 39,
+            "tie_range": [
+              39,
+              39
+            ],
+            "score_points": 50.80038477603134
+          },
+          "Shelly": {
+            "rank": 40,
+            "tie_range": [
+              40,
+              40
+            ],
+            "score_points": 50.79476816965962
+          },
+          "Berry": {
+            "rank": 84,
+            "tie_range": [
+              84,
+              84
+            ],
+            "score_points": 45.5778690370441
+          }
+        },
+        "without_counter": {
+          "Angelo": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 61.06957147618147
+          },
+          "Shelly": {
+            "rank": 12,
+            "tie_range": [
+              12,
+              12
+            ],
+            "score_points": 56.86605406401582
+          },
+          "Fang": {
+            "rank": 33,
+            "tie_range": [
+              33,
+              33
+            ],
+            "score_points": 53.62655685560427
+          },
+          "Cordelius": {
+            "rank": 46,
+            "tie_range": [
+              46,
+              46
+            ],
+            "score_points": 51.44261427952412
+          },
+          "Berry": {
+            "rank": 80,
+            "tie_range": [
+              80,
+              80
+            ],
+            "score_points": 45.75649018660174
+          }
+        },
+        "without_synergy": {
+          "Angelo": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 61.29584810757319
+          },
+          "Shelly": {
+            "rank": 12,
+            "tie_range": [
+              12,
+              12
+            ],
+            "score_points": 56.24239019722581
+          },
+          "Fang": {
+            "rank": 24,
+            "tie_range": [
+              24,
+              24
+            ],
+            "score_points": 54.1642394967601
+          },
+          "Cordelius": {
+            "rank": 47,
+            "tie_range": [
+              47,
+              47
+            ],
+            "score_points": 50.780821679041246
+          },
+          "Berry": {
+            "rank": 76,
+            "tie_range": [
+              76,
+              76
+            ],
+            "score_points": 47.11378672157863
+          }
+        },
+        "without_role": {
+          "Angelo": {
+            "rank": 3,
+            "tie_range": [
+              3,
+              3
+            ],
+            "score_points": 58.44664316136919
+          },
+          "Shelly": {
+            "rank": 10,
+            "tie_range": [
+              10,
+              10
+            ],
+            "score_points": 56.611097133540525
+          },
+          "Fang": {
+            "rank": 18,
+            "tie_range": [
+              18,
+              18
+            ],
+            "score_points": 54.61777105342115
+          },
+          "Cordelius": {
+            "rank": 46,
+            "tie_range": [
+              46,
+              46
+            ],
+            "score_points": 50.57023348027557
+          },
+          "Berry": {
+            "rank": 73,
+            "tie_range": [
+              73,
+              73
+            ],
+            "score_points": 46.8234277139135
+          }
+        },
+        "map_only": {
+          "Cordelius": {
+            "rank": 11,
+            "tie_range": [
+              11,
+              11
+            ],
+            "score_points": 55.39873047932503
+          },
+          "Angelo": {
+            "rank": 25,
+            "tie_range": [
+              25,
+              25
+            ],
+            "score_points": 52.52390000208305
+          },
+          "Fang": {
+            "rank": 32,
+            "tie_range": [
+              32,
+              32
+            ],
+            "score_points": 52.20277342451259
+          },
+          "Shelly": {
+            "rank": 37,
+            "tie_range": [
+              37,
+              49
+            ],
+            "score_points": 50.0
+          },
+          "Berry": {
+            "rank": 92,
+            "tie_range": [
+              92,
+              92
+            ],
+            "score_points": 37.711364287852966
+          }
+        },
+        "model_only": {
+          "Shelly": {
+            "rank": 4,
+            "tie_range": [
+              4,
+              4
+            ],
+            "score_points": 63.682816295976764
+          },
+          "Angelo": {
+            "rank": 8,
+            "tie_range": [
+              8,
+              8
+            ],
+            "score_points": 62.19513016307943
+          },
+          "Fang": {
+            "rank": 36,
+            "tie_range": [
+              36,
+              36
+            ],
+            "score_points": 55.37646425549583
+          },
+          "Cordelius": {
+            "rank": 57,
+            "tie_range": [
+              57,
+              57
+            ],
+            "score_points": 50.08244816657303
+          },
+          "Berry": {
+            "rank": 59,
+            "tie_range": [
+              59,
+              59
+            ],
+            "score_points": 49.48590880073924
+          }
+        },
+        "counter_only": {
+          "Angelo": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 59.92087575182274
+          },
+          "Fang": {
+            "rank": 7,
+            "tie_range": [
+              7,
+              7
+            ],
+            "score_points": 56.2737423179781
+          },
+          "Berry": {
+            "rank": 20,
+            "tie_range": [
+              20,
+              20
+            ],
+            "score_points": 52.67946396620381
+          },
+          "Shelly": {
+            "rank": 23,
+            "tie_range": [
+              23,
+              23
+            ],
+            "score_points": 52.28572084486908
+          },
+          "Cordelius": {
+            "rank": 74,
+            "tie_range": [
+              74,
+              74
+            ],
+            "score_points": 46.79559354314357
+          }
+        },
+        "synergy_only": {
+          "Fang": {
+            "rank": 9,
+            "tie_range": [
+              9,
+              9
+            ],
+            "score_points": 53.99932852313878
+          },
+          "Angelo": {
+            "rank": 25,
+            "tie_range": [
+              25,
+              25
+            ],
+            "score_points": 52.17553258230391
+          },
+          "Shelly": {
+            "rank": 36,
+            "tie_range": [
+              36,
+              36
+            ],
+            "score_points": 50.39433465643906
+          },
+          "Berry": {
+            "rank": 56,
+            "tie_range": [
+              56,
+              56
+            ],
+            "score_points": 47.65975114044916
+          },
+          "Cordelius": {
+            "rank": 70,
+            "tie_range": [
+              70,
+              70
+            ],
+            "score_points": 45.42859074317668
+          }
+        },
+        "role_only": {
+          "Angelo": {
+            "rank": 8,
+            "tie_range": [
+              8,
+              8
+            ],
+            "score_points": 82.37853486077454
+          },
+          "Shelly": {
+            "rank": 17,
+            "tie_range": [
+              17,
+              94
+            ],
+            "score_points": 50.0
+          },
+          "Fang": {
+            "rank": 53,
+            "tie_range": [
+              17,
+              94
+            ],
+            "score_points": 50.0
+          },
+          "Cordelius": {
+            "rank": 62,
+            "tie_range": [
+              17,
+              94
+            ],
+            "score_points": 50.0
+          },
+          "Berry": {
+            "rank": 72,
+            "tie_range": [
+              17,
+              94
+            ],
+            "score_points": 50.0
+          }
+        }
+      },
+      "edgar_only_empirical_counter_other_terms_fixed": {
+        "Angelo": {
+          "rank": 1,
+          "tie_range": [
+            1,
+            1
+          ],
+          "score_points": 63.10023408551574
+        },
+        "Shelly": {
+          "rank": 9,
+          "tie_range": [
+            9,
+            9
+          ],
+          "score_points": 56.8642757581341
+        },
+        "Fang": {
+          "rank": 26,
+          "tie_range": [
+            26,
+            26
+          ],
+          "score_points": 53.167399915462084
+        },
+        "Cordelius": {
+          "rank": 48,
+          "tie_range": [
+            48,
+            48
+          ],
+          "score_points": 49.93318076967888
+        },
+        "Berry": {
+          "rank": 67,
+          "tie_range": [
+            67,
+            67
+          ],
+          "score_points": 47.55635723270967
+        }
+      },
+      "candidates": [
+        {
+          "name": "Angelo",
+          "rank": 1,
+          "id": 16000079,
+          "class": "Marksman",
+          "score_points": 60.839832331309736,
+          "signals": {
+            "map": 0.5252390000208306,
+            "model": 0.6219513016307943,
+            "counter": 0.5992087575182274,
+            "synergy": 0.5217553258230391,
+            "role": 0.8237853486077453
+          },
+          "weighted_points": {
+            "map": 13.13097500052076,
+            "model": 24.878052065231767,
+            "counter": 11.984175150364546,
+            "synergy": 2.608776629115195,
+            "role": 8.237853486077451
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.19053662848063688,
+          "support": {
+            "global_eligibility_effective_games": 882.386843,
+            "map": {
+              "effective_games": 4.707727,
+              "raw_rate": 0.6666794824763628,
+              "smoothed_rate": 0.5252390000208306,
+              "data_fraction": 0.19053662848063688,
+              "shrinkage_prior_rate": 0.4919458411133838,
+              "pooled_effective_games": 6.707196
+            },
+            "versus": {
+              "Najia": {
+                "effective_games": 19.709885,
+                "raw_rate": 0.4507595046850857,
+                "smoothed_rate": 0.48947311260525966,
+                "data_fraction": 0.4963470682425799,
+                "shrinkage_prior_rate": 0.5276251506073455,
+                "pooled_effective_games": 70.01055
+              },
+              "Piper": {
+                "effective_games": 26.761119,
+                "raw_rate": 0.6277879859956528,
+                "smoothed_rate": 0.595924314720895,
+                "data_fraction": 0.5722942387242701,
+                "shrinkage_prior_rate": 0.5532889397828612,
+                "pooled_effective_games": 160.733911
+              },
+              "Edgar": {
+                "effective_games": 13.716647,
+                "raw_rate": 0.7860138851717916,
+                "smoothed_rate": 0.7122288452285275,
+                "data_fraction": 0.40682120615374356,
+                "shrinkage_prior_rate": 0.6616246778893949,
+                "pooled_effective_games": 35.423897
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 18.684969,
+                "raw_rate": 0.5266806169172665,
+                "smoothed_rate": 0.5229332336701444,
+                "data_fraction": 0.48300333393055067,
+                "shrinkage_prior_rate": 0.5194322466799646,
+                "pooled_effective_games": 64.011979
+              },
+              "Squeak": {
+                "effective_games": 4.690349,
+                "raw_rate": 0.4548377956523064,
+                "smoothed_rate": 0.5205774179759337,
+                "data_fraction": 0.18996689759225355,
+                "shrinkage_prior_rate": 0.5359945065672338,
+                "pooled_effective_games": 26.103049
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.7873128056526186,
+            "learned_opponent_pairs": -0.2190669775009156,
+            "within_team_class_pairs": -0.07040705066174278
+          }
+        },
+        {
+          "name": "R-T",
+          "rank": 2,
+          "id": 16000066,
+          "class": "Damage Dealer",
+          "score_points": 58.71454791710142,
+          "signals": {
+            "map": 0.5718536561386397,
+            "model": 0.6553090777397048,
+            "counter": 0.5220031700326421,
+            "synergy": 0.5531560006788787,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.296341403465988,
+            "model": 26.21236310958819,
+            "counter": 10.44006340065284,
+            "synergy": 2.765780003394393,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.08872534546422153
+        },
+        {
+          "name": "Chester",
+          "rank": 3,
+          "id": 16000063,
+          "class": "Damage Dealer",
+          "score_points": 58.486443598147034,
+          "signals": {
+            "map": 0.5825504240473665,
+            "model": 0.6236020241374463,
+            "counter": 0.5796247407691997,
+            "synergy": 0.4772214432162043,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.563760601184157,
+            "model": 24.944080965497847,
+            "counter": 11.592494815383992,
+            "synergy": 2.386107216081021,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Nani",
+          "rank": 4,
+          "id": 16000036,
+          "class": "Marksman",
+          "score_points": 58.27818564333312,
+          "signals": {
+            "map": 0.5709816741349354,
+            "model": 0.5789139740991344,
+            "counter": 0.47969416582258967,
+            "synergy": 0.4506403019085111,
+            "role": 0.9
+          },
+          "weighted_points": {
+            "map": 14.27454185337338,
+            "model": 23.15655896396537,
+            "counter": 9.593883316451791,
+            "synergy": 2.253201509542555,
+            "role": 8.999999999999998
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Sprout",
+          "rank": 5,
+          "id": 16000037,
+          "class": "Artillery",
+          "score_points": 57.8460495385323,
+          "signals": {
+            "map": 0.5886170611654189,
+            "model": 0.5738062040937356,
+            "counter": 0.5752719655216619,
+            "synergy": 0.5871081365301087,
+            "role": 0.5737394852563614
+          },
+          "weighted_points": {
+            "map": 14.715426529135469,
+            "model": 22.95224816374942,
+            "counter": 11.505439310433237,
+            "synergy": 2.9355406826505432,
+            "role": 5.737394852563614
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.26260514743638597
+        },
+        {
+          "name": "Melodie",
+          "rank": 6,
+          "id": 16000078,
+          "class": "Assassin",
+          "score_points": 57.26976262483815,
+          "signals": {
+            "map": 0.5328887908060216,
+            "model": 0.6321764998000093,
+            "counter": 0.5484644415151854,
+            "synergy": 0.5382388064767052,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.322219770150536,
+            "model": 25.28705999200037,
+            "counter": 10.969288830303705,
+            "synergy": 2.6911940323835255,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.23195833650470535
+        },
+        {
+          "name": "Kaze",
+          "rank": 7,
+          "id": 16000094,
+          "class": "Assassin",
+          "score_points": 57.21290734212163,
+          "signals": {
+            "map": 0.523616021174315,
+            "model": 0.6374104713404215,
+            "counter": 0.5564796891913133,
+            "synergy": 0.499298835064126,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.090400529357872,
+            "model": 25.496418853616856,
+            "counter": 11.129593783826264,
+            "synergy": 2.4964941753206293,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "8-Bit",
+          "rank": 8,
+          "id": 16000027,
+          "class": "Damage Dealer",
+          "score_points": 56.93330942001356,
+          "signals": {
+            "map": 0.5584179954625176,
+            "model": 0.6108521526449662,
+            "counter": 0.5618824046542915,
+            "synergy": 0.4602250669132284,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.960449886562936,
+            "model": 24.43408610579864,
+            "counter": 11.237648093085829,
+            "synergy": 2.3011253345661418,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Chuck",
+          "rank": 9,
+          "id": 16000073,
+          "class": "Controller",
+          "score_points": 56.395805498972116,
+          "signals": {
+            "map": 0.5382259412349291,
+            "model": 0.6088571295840539,
+            "counter": 0.5466249282753424,
+            "synergy": 0.5306746438459775,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.455648530873223,
+            "model": 24.35428518336215,
+            "counter": 10.932498565506846,
+            "synergy": 2.653373219229887,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Bo",
+          "rank": 10,
+          "id": 16000014,
+          "class": "Controller",
+          "score_points": 56.330471539110825,
+          "signals": {
+            "map": 0.5523887717826502,
+            "model": 0.5883555337698307,
+            "counter": 0.5765012683130445,
+            "synergy": 0.49130110549809114,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.809719294566252,
+            "model": 23.534221350793224,
+            "counter": 11.530025366260888,
+            "synergy": 2.4565055274904553,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Bonnie",
+          "rank": 11,
+          "id": 16000058,
+          "class": "Marksman",
+          "score_points": 56.09310560172591,
+          "signals": {
+            "map": 0.48896936377019956,
+            "model": 0.5777510823097726,
+            "counter": 0.4794894313757751,
+            "synergy": 0.537841620724776,
+            "role": 0.8479831483940643
+          },
+          "weighted_points": {
+            "map": 12.224234094254985,
+            "model": 23.1100432923909,
+            "counter": 9.5897886275155,
+            "synergy": 2.6892081036238795,
+            "role": 8.479831483940641
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.13004212901483925
+        },
+        {
+          "name": "Shelly",
+          "rank": 12,
+          "id": 16000000,
+          "class": "Damage Dealer",
+          "score_points": 55.94998742018647,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6368281629597676,
+            "counter": 0.5228572084486908,
+            "synergy": 0.5039433465643905,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.4731265183907,
+            "counter": 10.457144168973814,
+            "synergy": 2.5197167328219523,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 83.654037,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.5,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": 0.0
+            },
+            "versus": {
+              "Najia": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": 0.0
+              },
+              "Piper": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": 0.0
+              },
+              "Edgar": {
+                "effective_games": 2.910337,
+                "raw_rate": 0.6666791509024556,
+                "smoothed_rate": 0.5685716253460724,
+                "data_fraction": 0.12703161022904205,
+                "shrinkage_prior_rate": 0.554295327265813,
+                "pooled_effective_games": 26.279093
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5531602988171536,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5531602988171536,
+                "pooled_effective_games": 6.611993
+              },
+              "Squeak": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.4547263943116274,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.4547263943116274,
+                "pooled_effective_games": 1.991246
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.5341652035713192,
+            "learned_opponent_pairs": -0.03467477858066576,
+            "within_team_class_pairs": 0.06213331688195496
+          }
+        },
+        {
+          "name": "Leon",
+          "rank": 13,
+          "id": 16000023,
+          "class": "Assassin",
+          "score_points": 55.729728093800524,
+          "signals": {
+            "map": 0.5896296839540447,
+            "model": 0.598714749883441,
+            "counter": 0.48867152648062906,
+            "synergy": 0.45339309399983707,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.740742098851113,
+            "model": 23.948589995337635,
+            "counter": 9.773430529612579,
+            "synergy": 2.266965469999185,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.13026612986692204
+        },
+        {
+          "name": "Mico",
+          "rank": 14,
+          "id": 16000075,
+          "class": "Assassin",
+          "score_points": 55.5477561087795,
+          "signals": {
+            "map": 0.48720849557802676,
+            "model": 0.611897024470116,
+            "counter": 0.5745029923893996,
+            "synergy": 0.4803205785472405,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.180212389450665,
+            "model": 24.475880978804636,
+            "counter": 11.49005984778799,
+            "synergy": 2.401602892736202,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Emz",
+          "rank": 15,
+          "id": 16000030,
+          "class": "Controller",
+          "score_points": 55.46363743807662,
+          "signals": {
+            "map": 0.5904564999438309,
+            "model": 0.5715930020602533,
+            "counter": 0.521568692080665,
+            "synergy": 0.48142620309148343,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.761412498595767,
+            "model": 22.86372008241013,
+            "counter": 10.431373841613299,
+            "synergy": 2.407131015457417,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.13040234283522403
+        },
+        {
+          "name": "Belle",
+          "rank": 16,
+          "id": 16000046,
+          "class": "Marksman",
+          "score_points": 55.29968526343121,
+          "signals": {
+            "map": 0.47559756910511614,
+            "model": 0.5475387817546323,
+            "counter": 0.5443714606258871,
+            "synergy": 0.4557155299897714,
+            "role": 0.8342187903151417
+          },
+          "weighted_points": {
+            "map": 11.8899392276279,
+            "model": 21.90155127018529,
+            "counter": 10.887429212517741,
+            "synergy": 2.2785776499488564,
+            "role": 8.342187903151416
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.16445302421214603
+        },
+        {
+          "name": "Damian",
+          "rank": 17,
+          "id": 16000104,
+          "class": "Tank",
+          "score_points": 55.279102247409625,
+          "signals": {
+            "map": 0.5217284489901164,
+            "model": 0.6254606014736394,
+            "counter": 0.48719646577423464,
+            "synergy": 0.4947075296452901,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.043211224752906,
+            "model": 25.01842405894557,
+            "counter": 9.74392931548469,
+            "synergy": 2.47353764822645,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.13026612986692204
+        },
+        {
+          "name": "Spike",
+          "rank": 18,
+          "id": 16000005,
+          "class": "Damage Dealer",
+          "score_points": 54.90916728447959,
+          "signals": {
+            "map": 0.6698816301163742,
+            "model": 0.511446369370458,
+            "counter": 0.5038431402745439,
+            "synergy": 0.5254817902522074,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 16.747040752909353,
+            "model": 20.457854774818315,
+            "counter": 10.076862805490876,
+            "synergy": 2.6274089512610366,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.16661360773302566
+        },
+        {
+          "name": "Mandy",
+          "rank": 19,
+          "id": 16000065,
+          "class": "Marksman",
+          "score_points": 54.794795611449295,
+          "signals": {
+            "map": 0.4208198307429114,
+            "model": 0.6068265481431897,
+            "counter": 0.5605799984395577,
+            "synergy": 0.38229648833665963,
+            "role": 0.6878155506674472
+          },
+          "weighted_points": {
+            "map": 10.520495768572783,
+            "model": 24.273061925727585,
+            "counter": 11.211599968791154,
+            "synergy": 1.9114824416832978,
+            "role": 6.87815550667447
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.5304611233313821
+        },
+        {
+          "name": "Janet",
+          "rank": 20,
+          "id": 16000057,
+          "class": "Marksman",
+          "score_points": 54.587430522504896,
+          "signals": {
+            "map": 0.4585259507259084,
+            "model": 0.5352308704828247,
+            "counter": 0.5212358589450494,
+            "synergy": 0.4580659512286407,
+            "role": 0.9
+          },
+          "weighted_points": {
+            "map": 11.463148768147708,
+            "model": 21.409234819312985,
+            "counter": 10.424717178900986,
+            "synergy": 2.290329756143203,
+            "role": 8.999999999999998
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Hank",
+          "rank": 21,
+          "id": 16000069,
+          "class": "Tank",
+          "score_points": 54.47510744713511,
+          "signals": {
+            "map": 0.4596791997755923,
+            "model": 0.6385910184450047,
+            "counter": 0.48554215694819025,
+            "synergy": 0.54572871519626,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.491979994389805,
+            "model": 25.54364073780018,
+            "counter": 9.710843138963803,
+            "synergy": 2.7286435759812995,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.12931273171164928
+        },
+        {
+          "name": "Fang",
+          "rank": 22,
+          "id": 16000054,
+          "class": "Assassin",
+          "score_points": 54.15599394807904,
+          "signals": {
+            "map": 0.5220277342451259,
+            "model": 0.5537646425549583,
+            "counter": 0.5627374231797809,
+            "synergy": 0.5399932852313878,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.050693356128145,
+            "model": 22.150585702198327,
+            "counter": 11.254748463595616,
+            "synergy": 2.6999664261569385,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 178.244686,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.5220277342451259,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.5220277342451259,
+              "pooled_effective_games": 0.921716
+            },
+            "versus": {
+              "Najia": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5966752814137726,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5966752814137726,
+                "pooled_effective_games": 4.793918
+              },
+              "Piper": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5782292665766369,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5782292665766369,
+                "pooled_effective_games": 10.717238
+              },
+              "Edgar": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5133077215489333,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5133077215489333,
+                "pooled_effective_games": 20.414469
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5436694225203565,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5436694225203565,
+                "pooled_effective_games": 8.360359
+              },
+              "Squeak": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5363171479424189,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5363171479424189,
+                "pooled_effective_games": 1.566465
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.31169193983078,
+            "learned_opponent_pairs": -0.11275639384984969,
+            "within_team_class_pairs": 0.016957704909146196
+          }
+        },
+        {
+          "name": "Bolt",
+          "rank": 23,
+          "id": 16000106,
+          "class": "Tank",
+          "score_points": 54.13206303949363,
+          "signals": {
+            "map": 0.5454484916549116,
+            "model": 0.5839890762357787,
+            "counter": 0.49725760941963776,
+            "synergy": 0.43822710205938575,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.636212291372786,
+            "model": 23.35956304943114,
+            "counter": 9.945152188392754,
+            "synergy": 2.1911355102969283,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Tara",
+          "rank": 24,
+          "id": 16000017,
+          "class": "Damage Dealer",
+          "score_points": 54.08277159304762,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6017617371934372,
+            "counter": 0.499807730458209,
+            "synergy": 0.503229499229191,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 24.070469487737483,
+            "counter": 9.996154609164178,
+            "synergy": 2.5161474961459547,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Kenji",
+          "rank": 25,
+          "id": 16000085,
+          "class": "Assassin",
+          "score_points": 53.89096121565581,
+          "signals": {
+            "map": 0.5359548709473607,
+            "model": 0.5616319670590786,
+            "counter": 0.5181532586270455,
+            "synergy": 0.5327491174135468,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.398871773684014,
+            "model": 22.465278682363138,
+            "counter": 10.363065172540908,
+            "synergy": 2.6637455870677336,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Trunk",
+          "rank": 26,
+          "id": 16000096,
+          "class": "Tank",
+          "score_points": 53.66868798133779,
+          "signals": {
+            "map": 0.5213758226994122,
+            "model": 0.5768285796452557,
+            "counter": 0.5139011572323424,
+            "synergy": 0.4566252166790813,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.034395567485301,
+            "model": 23.073143185810224,
+            "counter": 10.278023144646847,
+            "synergy": 2.283126083395406,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Nita",
+          "rank": 27,
+          "id": 16000008,
+          "class": "Damage Dealer",
+          "score_points": 53.49718547276709,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5896888637327247,
+            "counter": 0.48652473276501484,
+            "synergy": 0.5358272536315631,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.587554549308983,
+            "counter": 9.730494655300296,
+            "synergy": 2.6791362681578152,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Ash",
+          "rank": 28,
+          "id": 16000051,
+          "class": "Tank",
+          "score_points": 53.484819580010836,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5773232744667534,
+            "counter": 0.5265678996866295,
+            "synergy": 0.4721061215216211,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.09293097867013,
+            "counter": 10.53135799373259,
+            "synergy": 2.3605306076081054,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Pearl",
+          "rank": 29,
+          "id": 16000072,
+          "class": "Damage Dealer",
+          "score_points": 53.4083153225046,
+          "signals": {
+            "map": 0.48790544587789275,
+            "model": 0.5569396743673071,
+            "counter": 0.5803972436501512,
+            "synergy": 0.46502946557239344,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.197636146947316,
+            "model": 22.27758697469228,
+            "counter": 11.607944873003023,
+            "synergy": 2.3251473278619668,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.30866476376642893
+        },
+        {
+          "name": "Tick",
+          "rank": 30,
+          "id": 16000022,
+          "class": "Artillery",
+          "score_points": 53.359771120327096,
+          "signals": {
+            "map": 0.4574968056397099,
+            "model": 0.5912831985436539,
+            "counter": 0.4814670597767844,
+            "synergy": 0.544099873233467,
+            "role": 0.5921182475885169
+          },
+          "weighted_points": {
+            "map": 11.437420140992744,
+            "model": 23.65132794174615,
+            "counter": 9.629341195535686,
+            "synergy": 2.7204993661673345,
+            "role": 5.9211824758851686
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.07881752411483
+        },
+        {
+          "name": "Willow",
+          "rank": 31,
+          "id": 16000067,
+          "class": "Controller",
+          "score_points": 53.20379124879261,
+          "signals": {
+            "map": 0.48021449597552845,
+            "model": 0.5777372720887092,
+            "counter": 0.5350685576742316,
+            "synergy": 0.47751336247427995,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.005362399388208,
+            "model": 23.109490883548364,
+            "counter": 10.70137115348463,
+            "synergy": 2.387566812371399,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Gene",
+          "rank": 32,
+          "id": 16000021,
+          "class": "Controller",
+          "score_points": 53.090337865683544,
+          "signals": {
+            "map": 0.5298564905229274,
+            "model": 0.5669380116088626,
+            "counter": 0.4837177716287659,
+            "synergy": 0.4984099411361076,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.24641226307318,
+            "model": 22.6775204643545,
+            "counter": 9.674355432575316,
+            "synergy": 2.4920497056805377,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.3915373123162614
+        },
+        {
+          "name": "Colette",
+          "rank": 33,
+          "id": 16000039,
+          "class": "Damage Dealer",
+          "score_points": 53.020149698693174,
+          "signals": {
+            "map": 0.5534593142766895,
+            "model": 0.5567865926585344,
+            "counter": 0.4779132418363756,
+            "synergy": 0.4707876597414091,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.836482856917232,
+            "model": 22.271463706341372,
+            "counter": 9.558264836727512,
+            "synergy": 2.353938298707045,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.08829078637153363
+        },
+        {
+          "name": "Bibi",
+          "rank": 34,
+          "id": 16000026,
+          "class": "Tank",
+          "score_points": 52.71779437214027,
+          "signals": {
+            "map": 0.5000821411197172,
+            "model": 0.5718931444319555,
+            "counter": 0.4907451818306419,
+            "synergy": 0.5050222860512564,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.502053527992926,
+            "model": 22.875725777278216,
+            "counter": 9.814903636612836,
+            "synergy": 2.5251114302562816,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Pierce",
+          "rank": 35,
+          "id": 16000099,
+          "class": "Marksman",
+          "score_points": 52.48024277041039,
+          "signals": {
+            "map": 0.486207018377795,
+            "model": 0.5123179000858816,
+            "counter": 0.43919204693897,
+            "synergy": 0.40970207375016876,
+            "role": 0.9
+          },
+          "weighted_points": {
+            "map": 12.155175459444871,
+            "model": 20.492716003435262,
+            "counter": 8.783840938779399,
+            "synergy": 2.0485103687508435,
+            "role": 8.999999999999998
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Doug",
+          "rank": 36,
+          "id": 16000071,
+          "class": "Support",
+          "score_points": 52.38676271551761,
+          "signals": {
+            "map": 0.594199285870099,
+            "model": 0.48244241602691623,
+            "counter": 0.5381543598299192,
+            "synergy": 0.49419934621802103,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.85498214675247,
+            "model": 19.297696641076644,
+            "counter": 10.763087196598383,
+            "synergy": 2.470996731090105,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.37417882483362314
+        },
+        {
+          "name": "Lola",
+          "rank": 37,
+          "id": 16000053,
+          "class": "Damage Dealer",
+          "score_points": 52.00076502378374,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5523827073400674,
+            "counter": 0.5,
+            "synergy": 0.48109134603620957,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 22.095308293602695,
+            "counter": 9.999999999999998,
+            "synergy": 2.405456730181047,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Mina",
+          "rank": 38,
+          "id": 16000097,
+          "class": "Damage Dealer",
+          "score_points": 51.697071961954656,
+          "signals": {
+            "map": 0.44044910970098294,
+            "model": 0.5771942678030118,
+            "counter": 0.5023655334406549,
+            "synergy": 0.5101525676993034,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.01122774252457,
+            "model": 23.087770712120466,
+            "counter": 10.047310668813097,
+            "synergy": 2.5507628384965164,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.16646436062085904
+        },
+        {
+          "name": "Lily",
+          "rank": 39,
+          "id": 16000081,
+          "class": "Assassin",
+          "score_points": 51.627821920122926,
+          "signals": {
+            "map": 0.5462716125815709,
+            "model": 0.5255603157199,
+            "counter": 0.4907118068428926,
+            "synergy": 0.42687656798595963,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.656790314539268,
+            "model": 21.022412628795998,
+            "counter": 9.81423613685785,
+            "synergy": 2.1343828399297977,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.08872534546422153
+        },
+        {
+          "name": "Colt",
+          "rank": 40,
+          "id": 16000001,
+          "class": "Damage Dealer",
+          "score_points": 51.43511806411617,
+          "signals": {
+            "map": 0.5230712006828392,
+            "model": 0.5253092603805144,
+            "counter": 0.49849794964448485,
+            "synergy": 0.47520172778698233,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.076780017070975,
+            "model": 21.012370415220573,
+            "counter": 9.969958992889696,
+            "synergy": 2.3760086389349113,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.12796054126093942
+        },
+        {
+          "name": "Starr Nova",
+          "rank": 41,
+          "id": 16000105,
+          "class": "Assassin",
+          "score_points": 51.326193790317454,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5170204278330762,
+            "counter": 0.4954019162434092,
+            "synergy": 0.6474676704252453,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 20.680817113323045,
+            "counter": 9.908038324868182,
+            "synergy": 3.2373383521262262,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Barley",
+          "rank": 42,
+          "id": 16000006,
+          "class": "Artillery",
+          "score_points": 51.22505770605786,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5192149225586243,
+            "counter": 0.4707729562391407,
+            "synergy": 0.5082003357860154,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 20.76859690234497,
+            "counter": 9.415459124782814,
+            "synergy": 2.5410016789300767,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Darryl",
+          "rank": 43,
+          "id": 16000018,
+          "class": "Tank",
+          "score_points": 51.19736906456872,
+          "signals": {
+            "map": 0.480401839579034,
+            "model": 0.5516883758596841,
+            "counter": 0.4929640453775142,
+            "synergy": 0.4521014266310439,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.010045989475847,
+            "model": 22.06753503438736,
+            "counter": 9.859280907550282,
+            "synergy": 2.2605071331552193,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.16551713174552662
+        },
+        {
+          "name": "Moe",
+          "rank": 44,
+          "id": 16000084,
+          "class": "Damage Dealer",
+          "score_points": 51.10615594238844,
+          "signals": {
+            "map": 0.5237200965876593,
+            "model": 0.5110061242958168,
+            "counter": 0.5135980190681074,
+            "synergy": 0.46018963490042575,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.093002414691478,
+            "model": 20.44024497183267,
+            "counter": 10.271960381362147,
+            "synergy": 2.3009481745021283,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Jessie",
+          "rank": 45,
+          "id": 16000007,
+          "class": "Controller",
+          "score_points": 50.95433459431564,
+          "signals": {
+            "map": 0.5231072424510858,
+            "model": 0.5094757647176558,
+            "counter": 0.4921391208870271,
+            "synergy": 0.5309681053183462,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.07768106127714,
+            "model": 20.379030588706225,
+            "counter": 9.84278241774054,
+            "synergy": 2.6548405265917303,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Surge",
+          "rank": 46,
+          "id": 16000038,
+          "class": "Damage Dealer",
+          "score_points": 50.929837851621414,
+          "signals": {
+            "map": 0.4095319739627826,
+            "model": 0.5719107071217989,
+            "counter": 0.5115023375784072,
+            "synergy": 0.5170126932223501,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.238299349069562,
+            "model": 22.876428284871952,
+            "counter": 10.230046751568143,
+            "synergy": 2.58506346611175,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.09085884019771275
+        },
+        {
+          "name": "Buster",
+          "rank": 47,
+          "id": 16000062,
+          "class": "Tank",
+          "score_points": 50.84032913061054,
+          "signals": {
+            "map": 0.456476980112433,
+            "model": 0.547250404582368,
+            "counter": 0.5004886721180849,
+            "synergy": 0.5057230004286579,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.411924502810821,
+            "model": 21.890016183294716,
+            "counter": 10.009773442361697,
+            "synergy": 2.528615002143289,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Cordelius",
+          "rank": 48,
+          "id": 16000070,
+          "class": "Assassin",
+          "score_points": 50.51321013224802,
+          "signals": {
+            "map": 0.5539873047932503,
+            "model": 0.5008244816657303,
+            "counter": 0.46795593543143565,
+            "synergy": 0.4542859074317668,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.849682619831254,
+            "model": 20.03297926662921,
+            "counter": 9.359118708628712,
+            "synergy": 2.2714295371588333,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 180.042078,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.5539873047932503,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.5539873047932503,
+              "pooled_effective_games": 6.900389
+            },
+            "versus": {
+              "Najia": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.5,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": 0.0
+              },
+              "Piper": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.46491333899132864,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.46491333899132864,
+                "pooled_effective_games": 1.509385
+              },
+              "Edgar": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.4389544673029784,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.4389544673029784,
+                "pooled_effective_games": 25.202374
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 4.128705,
+                "raw_rate": 0.48288991342321624,
+                "smoothed_rate": 0.4182145885487842,
+                "data_fraction": 0.17111175257851594,
+                "shrinkage_prior_rate": 0.40486332168949957,
+                "pooled_effective_games": 21.862787
+              },
+              "Squeak": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.49035722631474943,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.4903572263147495,
+                "pooled_effective_games": 1.563557
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.17074112594127672,
+            "learned_opponent_pairs": -0.1844009011983874,
+            "within_team_class_pairs": 0.016957704909146196
+          }
+        },
+        {
+          "name": "Meg",
+          "rank": 49,
+          "id": 16000052,
+          "class": "Tank",
+          "score_points": 50.252495394616204,
+          "signals": {
+            "map": 0.47797226575487406,
+            "model": 0.5478384257682593,
+            "counter": 0.4397631546831556,
+            "synergy": 0.5188777252701733,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.949306643871848,
+            "model": 21.913537030730367,
+            "counter": 8.79526309366311,
+            "synergy": 2.5943886263508658,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Mortis",
+          "rank": 50,
+          "id": 16000011,
+          "class": "Assassin",
+          "score_points": 50.14700028067094,
+          "signals": {
+            "map": 0.40909505062816665,
+            "model": 0.5925381843687423,
+            "counter": 0.4499947113554021,
+            "synergy": 0.44364048262180633,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.227376265704164,
+            "model": 23.701527374749688,
+            "counter": 8.99989422710804,
+            "synergy": 2.218202413109031,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.16590972974641152
+        },
+        {
+          "name": "Grom",
+          "rank": 51,
+          "id": 16000048,
+          "class": "Artillery",
+          "score_points": 50.004119064522236,
+          "signals": {
+            "map": 0.42498430845638063,
+            "model": 0.5386751085014199,
+            "counter": 0.47993108567319837,
+            "synergy": 0.4649317666201175,
+            "role": 0.5909226466491367
+          },
+          "weighted_points": {
+            "map": 10.624607711409514,
+            "model": 21.54700434005679,
+            "counter": 9.598621713463965,
+            "synergy": 2.324658833100587,
+            "role": 5.909226466491367
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0907735335086322
+        },
+        {
+          "name": "Rico",
+          "rank": 52,
+          "id": 16000004,
+          "class": "Damage Dealer",
+          "score_points": 49.96390105768998,
+          "signals": {
+            "map": 0.5829728164075771,
+            "model": 0.4943099366677375,
+            "counter": 0.4195365811479308,
+            "synergy": 0.445290311566487,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.574320410189424,
+            "model": 19.772397466709496,
+            "counter": 8.390731622958615,
+            "synergy": 2.226451557832435,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.09063256053772714
+        },
+        {
+          "name": "Sandy",
+          "rank": 53,
+          "id": 16000028,
+          "class": "Controller",
+          "score_points": 49.57765567439759,
+          "signals": {
+            "map": 0.5224581941995385,
+            "model": 0.4731927764656414,
+            "counter": 0.5006682270530647,
+            "synergy": 0.5150250439444355,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.06145485498846,
+            "model": 18.927711058625654,
+            "counter": 10.013364541061291,
+            "synergy": 2.575125219722177,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Gus",
+          "rank": 54,
+          "id": 16000061,
+          "class": "Support",
+          "score_points": 49.49288342714421,
+          "signals": {
+            "map": 0.5477573005505726,
+            "model": 0.4503346039848358,
+            "counter": 0.5081448327917621,
+            "synergy": 0.5245340196302426,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.693932513764311,
+            "model": 18.01338415939343,
+            "counter": 10.16289665583524,
+            "synergy": 2.6226700981512123,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.35361178143364896
+        },
+        {
+          "name": "Ollie",
+          "rank": 55,
+          "id": 16000090,
+          "class": "Tank",
+          "score_points": 49.24928361851509,
+          "signals": {
+            "map": 0.38166574180960045,
+            "model": 0.5761784117298162,
+            "counter": 0.4706798374193188,
+            "synergy": 0.4493813711392096,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 9.541643545240008,
+            "model": 23.047136469192644,
+            "counter": 9.413596748386373,
+            "synergy": 2.246906855696048,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.19782961572148067
+        },
+        {
+          "name": "Buzz",
+          "rank": 56,
+          "id": 16000049,
+          "class": "Assassin",
+          "score_points": 49.0746263539479,
+          "signals": {
+            "map": 0.4998841502545597,
+            "model": 0.4865463720650451,
+            "counter": 0.47440498769638306,
+            "synergy": 0.5255135922108882,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.49710375636399,
+            "model": 19.4618548826018,
+            "counter": 9.48809975392766,
+            "synergy": 2.6275679610544405,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Griff",
+          "rank": 57,
+          "id": 16000050,
+          "class": "Controller",
+          "score_points": 48.991293320083194,
+          "signals": {
+            "map": 0.4398788272275775,
+            "model": 0.5286632944826536,
+            "counter": 0.48134916216887325,
+            "synergy": 0.4441615233420291,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.996970680689435,
+            "model": 21.14653177930614,
+            "counter": 9.626983243377463,
+            "synergy": 2.220807616710145,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Maisie",
+          "rank": 58,
+          "id": 16000068,
+          "class": "Marksman",
+          "score_points": 48.98294731536068,
+          "signals": {
+            "map": 0.5454025353718878,
+            "model": 0.3719581504450265,
+            "counter": 0.46577084440528077,
+            "synergy": 0.4308282050313619,
+            "role": 0.9
+          },
+          "weighted_points": {
+            "map": 13.63506338429719,
+            "model": 14.878326017801058,
+            "counter": 9.315416888105613,
+            "synergy": 2.154141025156809,
+            "role": 8.999999999999998
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Clancy",
+          "rank": 59,
+          "id": 16000083,
+          "class": "Damage Dealer",
+          "score_points": 48.9571710461927,
+          "signals": {
+            "map": 0.5,
+            "model": 0.48432761028131793,
+            "counter": 0.48492140560161284,
+            "synergy": 0.47712770458154485,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 19.373104411252715,
+            "counter": 9.698428112032255,
+            "synergy": 2.385638522907724,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Dynamike",
+          "rank": 60,
+          "id": 16000009,
+          "class": "Artillery",
+          "score_points": 48.935672408165594,
+          "signals": {
+            "map": 0.4775313779129648,
+            "model": 0.47981281311507956,
+            "counter": 0.4840376586780256,
+            "synergy": 0.45068699877788554,
+            "role": 0.587068726828835
+          },
+          "weighted_points": {
+            "map": 11.938284447824117,
+            "model": 19.192512524603178,
+            "counter": 9.680753173560511,
+            "synergy": 2.253434993889427,
+            "role": 5.870687268288349
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.12931273171164928
+        },
+        {
+          "name": "Crow",
+          "rank": 61,
+          "id": 16000012,
+          "class": "Assassin",
+          "score_points": 48.928100236972135,
+          "signals": {
+            "map": 0.45862309331461903,
+            "model": 0.510084767377863,
+            "counter": 0.4953512398759437,
+            "synergy": 0.43042148229465216,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.465577332865472,
+            "model": 20.403390695114517,
+            "counter": 9.907024797518872,
+            "synergy": 2.1521074114732603,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Bull",
+          "rank": 62,
+          "id": 16000002,
+          "class": "Tank",
+          "score_points": 48.92229036700034,
+          "signals": {
+            "map": 0.480078420390397,
+            "model": 0.5136199951769612,
+            "counter": 0.44831386013104146,
+            "synergy": 0.4818505695082267,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.001960509759922,
+            "model": 20.544799807078444,
+            "counter": 8.966277202620828,
+            "synergy": 2.4092528475411332,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.1299346463460583
+        },
+        {
+          "name": "Ziggy",
+          "rank": 63,
+          "id": 16000098,
+          "class": "Controller",
+          "score_points": 48.86063057244125,
+          "signals": {
+            "map": 0.4363382303718374,
+            "model": 0.5212540688846302,
+            "counter": 0.48031401856839395,
+            "synergy": 0.49914633727844615,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.908455759295931,
+            "model": 20.850162755385206,
+            "counter": 9.606280371367877,
+            "synergy": 2.4957316863922303,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Gale",
+          "rank": 64,
+          "id": 16000035,
+          "class": "Controller",
+          "score_points": 48.554288404449174,
+          "signals": {
+            "map": 0.4134309761887244,
+            "model": 0.5073002485404056,
+            "counter": 0.5365125178288647,
+            "synergy": 0.4392507403075091,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.335774404718107,
+            "model": 20.292009941616218,
+            "counter": 10.730250356577292,
+            "synergy": 2.196253701537545,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.09068118254729846
+        },
+        {
+          "name": "Shade",
+          "rank": 65,
+          "id": 16000086,
+          "class": "Assassin",
+          "score_points": 48.448826263168485,
+          "signals": {
+            "map": 0.4507399405602362,
+            "model": 0.4659331309479378,
+            "counter": 0.5437358242517841,
+            "synergy": 0.5336572052418759,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.268498514005902,
+            "model": 18.63732523791751,
+            "counter": 10.87471648503568,
+            "synergy": 2.668286026209379,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Carl",
+          "rank": 66,
+          "id": 16000025,
+          "class": "Damage Dealer",
+          "score_points": 48.448375436329485,
+          "signals": {
+            "map": 0.344345852108449,
+            "model": 0.5752772467110364,
+            "counter": 0.4765083738213793,
+            "synergy": 0.4596943577498436,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 8.608646302711222,
+            "model": 23.011089868441452,
+            "counter": 9.530167476427584,
+            "synergy": 2.2984717887492176,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Lumi",
+          "rank": 67,
+          "id": 16000091,
+          "class": "Damage Dealer",
+          "score_points": 48.31404336254073,
+          "signals": {
+            "map": 0.5,
+            "model": 0.47464782527144095,
+            "counter": 0.4696582786097243,
+            "synergy": 0.4869929558977215,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 18.985913010857633,
+            "counter": 9.393165572194485,
+            "synergy": 2.4349647794886073,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Eve",
+          "rank": 68,
+          "id": 16000056,
+          "class": "Damage Dealer",
+          "score_points": 47.947594000856576,
+          "signals": {
+            "map": 0.45885160364270644,
+            "model": 0.48255100538859413,
+            "counter": 0.46411631659627595,
+            "synergy": 0.5783874724639255,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.471290091067658,
+            "model": 19.302040215543762,
+            "counter": 9.282326331925518,
+            "synergy": 2.891937362319627,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Poco",
+          "rank": 69,
+          "id": 16000013,
+          "class": "Support",
+          "score_points": 47.93442589100026,
+          "signals": {
+            "map": 0.5,
+            "model": 0.4811235507016456,
+            "counter": 0.44430602987875734,
+            "synergy": 0.46067265307185734,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 19.24494202806582,
+            "counter": 8.886120597575145,
+            "synergy": 2.303363265359286,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Larry & Lawrie",
+          "rank": 70,
+          "id": 16000077,
+          "class": "Artillery",
+          "score_points": 47.84449206495777,
+          "signals": {
+            "map": 0.4644954332131346,
+            "model": 0.45901042515390916,
+            "counter": 0.46073834393830815,
+            "synergy": 0.5313844699413732,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 11.61238583032836,
+            "model": 18.360417006156364,
+            "counter": 9.214766878766161,
+            "synergy": 2.6569223497068655,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Finx",
+          "rank": 71,
+          "id": 16000092,
+          "class": "Controller",
+          "score_points": 47.782853621458194,
+          "signals": {
+            "map": 0.5,
+            "model": 0.45627140899254764,
+            "counter": 0.47898104083999615,
+            "synergy": 0.490475288991273,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 18.250856359701903,
+            "counter": 9.579620816799922,
+            "synergy": 2.4523764449563648,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Vince",
+          "rank": 72,
+          "id": 16000110,
+          "class": "Damage Dealer",
+          "score_points": 47.676587722771266,
+          "signals": {
+            "map": 0.517853626415182,
+            "model": 0.45880208720663873,
+            "counter": 0.4633787202275226,
+            "synergy": 0.42211783391514435,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.946340660379546,
+            "model": 18.352083488265546,
+            "counter": 9.26757440455045,
+            "synergy": 2.1105891695757215,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.5068062464172556
+        },
+        {
+          "name": "Nori",
+          "rank": 73,
+          "id": 16000107,
+          "class": "Assassin",
+          "score_points": 47.650843059238156,
+          "signals": {
+            "map": 0.46831755175418266,
+            "model": 0.47249723819219497,
+            "counter": 0.4914525032774588,
+            "synergy": 0.4427929344293231,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.707938793854563,
+            "model": 18.899889527687794,
+            "counter": 9.829050065549175,
+            "synergy": 2.213964672146615,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Ruffs",
+          "rank": 74,
+          "id": 16000044,
+          "class": "Support",
+          "score_points": 47.598899860365506,
+          "signals": {
+            "map": 0.5229387274294479,
+            "model": 0.42119045320506043,
+            "counter": 0.512117680653061,
+            "synergy": 0.48709198667313447,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.073468185736195,
+            "model": 16.847618128202413,
+            "counter": 10.242353613061217,
+            "synergy": 2.435459933365672,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.13030251296479786
+        },
+        {
+          "name": "Bea",
+          "rank": 75,
+          "id": 16000029,
+          "class": "Marksman",
+          "score_points": 47.55829291830276,
+          "signals": {
+            "map": 0.43508016569593033,
+            "model": 0.40845090224907643,
+            "counter": 0.4353278461541544,
+            "synergy": 0.5273391525716717,
+            "role": 0.9
+          },
+          "weighted_points": {
+            "map": 10.877004142398254,
+            "model": 16.338036089963055,
+            "counter": 8.706556923083086,
+            "synergy": 2.6366957628583583,
+            "role": 8.999999999999998
+          },
+          "raw_role_fit": 0.9,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Berry",
+          "rank": 76,
+          "id": 16000082,
+          "class": "Support",
+          "score_points": 47.14108494252216,
+          "signals": {
+            "map": 0.37711364287852966,
+            "model": 0.4948590880073923,
+            "counter": 0.5267946396620381,
+            "synergy": 0.4765975114044916,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 9.42784107196324,
+            "model": 19.79436352029569,
+            "counter": 10.53589279324076,
+            "synergy": 2.3829875570224575,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 357.213631,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.37711364287852966,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.37711364287852966,
+              "pooled_effective_games": 11.818703
+            },
+            "versus": {
+              "Najia": {
+                "effective_games": 2.973778,
+                "raw_rate": 0.666680565933301,
+                "smoothed_rate": 0.5781900890989872,
+                "data_fraction": 0.12944227109707424,
+                "shrinkage_prior_rate": 0.5650325374380175,
+                "pooled_effective_games": 9.866365
+              },
+              "Piper": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.45463557571571345,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.45463557571571345,
+                "pooled_effective_games": 1.995639
+              },
+              "Edgar": {
+                "effective_games": 9.886835,
+                "raw_rate": 0.5021594878441888,
+                "smoothed_rate": 0.5475582541714138,
+                "data_fraction": 0.3308090334757762,
+                "shrinkage_prior_rate": 0.5700007597654552,
+                "pooled_effective_games": 42.269217
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 10.795301,
+                "raw_rate": 0.27726693308505246,
+                "smoothed_rate": 0.35007382192019937,
+                "data_fraction": 0.3505502673930675,
+                "shrinkage_prior_rate": 0.38937243591264686,
+                "pooled_effective_games": 41.52774
+              },
+              "Squeak": {
+                "effective_games": 0.0,
+                "raw_rate": null,
+                "smoothed_rate": 0.6031212008887838,
+                "data_fraction": 0.0,
+                "shrinkage_prior_rate": 0.6031212008887838,
+                "pooled_effective_games": 7.655317
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.340854525566101,
+            "learned_opponent_pairs": -0.08911191672086737,
+            "within_team_class_pairs": -0.2723069740459324
+          }
+        },
+        {
+          "name": "Cosmo",
+          "rank": 77,
+          "id": 16000109,
+          "class": "Controller",
+          "score_points": 46.661313032356865,
+          "signals": {
+            "map": 0.5358350489659273,
+            "model": 0.36281982877985924,
+            "counter": 0.5519450645215968,
+            "synergy": 0.5427484733164756,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.395876224148179,
+            "model": 14.512793151194368,
+            "counter": 11.038901290431934,
+            "synergy": 2.713742366582377,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Max",
+          "rank": 78,
+          "id": 16000032,
+          "class": "Support",
+          "score_points": 46.577122433603115,
+          "signals": {
+            "map": 0.3559353618789781,
+            "model": 0.497313839382178,
+            "counter": 0.5279468982102049,
+            "synergy": 0.44544936942748814,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 8.898384046974451,
+            "model": 19.892553575287117,
+            "counter": 10.558937964204096,
+            "synergy": 2.2272468471374403,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.1664434124272951
+        },
+        {
+          "name": "Sirius",
+          "rank": 79,
+          "id": 16000102,
+          "class": "Controller",
+          "score_points": 46.486765538067196,
+          "signals": {
+            "map": 0.4287726527207857,
+            "model": 0.45554270188686813,
+            "counter": 0.5232272884887363,
+            "synergy": 0.41623907495962037,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.719316318019638,
+            "model": 18.221708075474723,
+            "counter": 10.464545769774725,
+            "synergy": 2.0811953747981016,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Meeple",
+          "rank": 80,
+          "id": 16000089,
+          "class": "Controller",
+          "score_points": 46.41965187046006,
+          "signals": {
+            "map": 0.4366702144019613,
+            "model": 0.4485850935326575,
+            "counter": 0.49532093752980993,
+            "synergy": 0.5306148037017046,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.916755360049029,
+            "model": 17.943403741306298,
+            "counter": 9.906418750596197,
+            "synergy": 2.6530740185085224,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Otis",
+          "rank": 81,
+          "id": 16000059,
+          "class": "Controller",
+          "score_points": 46.37806470038285,
+          "signals": {
+            "map": 0.5515448532289751,
+            "model": 0.393026802970604,
+            "counter": 0.47371249640225244,
+            "synergy": 0.4788242645578532,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.788621330724373,
+            "model": 15.721072118824157,
+            "counter": 9.474249928045047,
+            "synergy": 2.3941213227892657,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Byron",
+          "rank": 82,
+          "id": 16000042,
+          "class": "Support",
+          "score_points": 46.28379971588663,
+          "signals": {
+            "map": 0.4371215614338628,
+            "model": 0.4483843825912991,
+            "counter": 0.5075780989039866,
+            "synergy": 0.4537646796616721,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.928039035846568,
+            "model": 17.93537530365196,
+            "counter": 10.15156197807973,
+            "synergy": 2.2688233983083603,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.09063256053772714
+        },
+        {
+          "name": "Glowy",
+          "rank": 83,
+          "id": 16000101,
+          "class": "Support",
+          "score_points": 45.99982321644029,
+          "signals": {
+            "map": 0.5454198527242148,
+            "model": 0.39672575993752107,
+            "counter": 0.4651871515044463,
+            "synergy": 0.43831069414903057,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.635496318105366,
+            "model": 15.86903039750084,
+            "counter": 9.303743030088924,
+            "synergy": 2.1915534707451525,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Stu",
+          "rank": 84,
+          "id": 16000045,
+          "class": "Assassin",
+          "score_points": 45.7568273613531,
+          "signals": {
+            "map": 0.41711396925945127,
+            "model": 0.49482750835562034,
+            "counter": 0.39920677336976407,
+            "synergy": 0.5103484656493449,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.42784923148628,
+            "model": 19.79310033422481,
+            "counter": 7.98413546739528,
+            "synergy": 2.551742328246724,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Draco",
+          "rank": 85,
+          "id": 16000080,
+          "class": "Tank",
+          "score_points": 45.719046679505645,
+          "signals": {
+            "map": 0.5,
+            "model": 0.41083556984369357,
+            "counter": 0.4605471816852892,
+            "synergy": 0.5149360504104246,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 16.43342279374774,
+            "counter": 9.210943633705782,
+            "synergy": 2.574680252052122,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Jae-Yong",
+          "rank": 86,
+          "id": 16000093,
+          "class": "Support",
+          "score_points": 45.68212735849265,
+          "signals": {
+            "map": 0.5,
+            "model": 0.3799587555530188,
+            "counter": 0.518616689405225,
+            "synergy": 0.5222886696534803,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 15.198350222120748,
+            "counter": 10.372333788104498,
+            "synergy": 2.611443348267401,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Jacky",
+          "rank": 87,
+          "id": 16000034,
+          "class": "Tank",
+          "score_points": 45.38614567334246,
+          "signals": {
+            "map": 0.4550019248856432,
+            "model": 0.41367272559667806,
+            "counter": 0.49255755871274576,
+            "synergy": 0.5226074706158679,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.375048122141077,
+            "model": 16.54690902386712,
+            "counter": 9.851151174254914,
+            "synergy": 2.613037353079339,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Juju",
+          "rank": 88,
+          "id": 16000087,
+          "class": "Artillery",
+          "score_points": 45.35580282865628,
+          "signals": {
+            "map": 0.401932467527773,
+            "model": 0.4611129382243757,
+            "counter": 0.42319437134107657,
+            "synergy": 0.505679783275409,
+            "role": 0.587068726828835
+          },
+          "weighted_points": {
+            "map": 10.048311688194323,
+            "model": 18.444517528975027,
+            "counter": 8.46388742682153,
+            "synergy": 2.528398916377044,
+            "role": 5.870687268288349
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.12931273171164928
+        },
+        {
+          "name": "Penny",
+          "rank": 89,
+          "id": 16000019,
+          "class": "Controller",
+          "score_points": 44.99691382643362,
+          "signals": {
+            "map": 0.3890938578302714,
+            "model": 0.4751406778039761,
+            "counter": 0.4449845188241551,
+            "synergy": 0.47284997840693854,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 9.727346445756782,
+            "model": 19.00562711215904,
+            "counter": 8.8996903764831,
+            "synergy": 2.3642498920346924,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Alli",
+          "rank": 90,
+          "id": 16000095,
+          "class": "Assassin",
+          "score_points": 44.9342143784833,
+          "signals": {
+            "map": 0.40543210232145266,
+            "model": 0.47926887516758915,
+            "counter": 0.4395669879807676,
+            "synergy": 0.3672634108256136,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.135802558036314,
+            "model": 19.170755006703562,
+            "counter": 8.79133975961535,
+            "synergy": 1.8363170541280676,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.15426409050998047
+        },
+        {
+          "name": "Frank",
+          "rank": 91,
+          "id": 16000020,
+          "class": "Tank",
+          "score_points": 43.97275724117131,
+          "signals": {
+            "map": 0.4126082108979882,
+            "model": 0.4427494212698876,
+            "counter": 0.4468235740841951,
+            "synergy": 0.4022207272484388,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.315205272449703,
+            "model": 17.7099768507955,
+            "counter": 8.9364714816839,
+            "synergy": 2.011103636242194,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.12672247987062568
+        },
+        {
+          "name": "Charlie",
+          "rank": 92,
+          "id": 16000074,
+          "class": "Controller",
+          "score_points": 41.63665308836171,
+          "signals": {
+            "map": 0.39990165886370044,
+            "model": 0.35073852034142383,
+            "counter": 0.49538175910248666,
+            "synergy": 0.5403871242125018,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 9.997541471592507,
+            "model": 14.02954081365695,
+            "counter": 9.90763518204973,
+            "synergy": 2.7019356210625083,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.09084925225987601
+        },
+        {
+          "name": "Rosa",
+          "rank": 93,
+          "id": 16000024,
+          "class": "Tank",
+          "score_points": 40.996328476694565,
+          "signals": {
+            "map": 0.4695759367705644,
+            "model": 0.3291113409965714,
+            "counter": 0.42949769243517766,
+            "synergy": 0.5005045137728085,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.739398419264107,
+            "model": 13.164453639862854,
+            "counter": 8.589953848703551,
+            "synergy": 2.502522568864042,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Kit",
+          "rank": 94,
+          "id": 16000076,
+          "class": "Support",
+          "score_points": 36.92642709514329,
+          "signals": {
+            "map": 0.417784117326815,
+            "model": 0.2705075098653555,
+            "counter": 0.4301195732816197,
+            "synergy": 0.41182646034525966,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.444602933170371,
+            "model": 10.820300394614218,
+            "counter": 8.602391465632392,
+            "synergy": 2.059132301726298,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        }
+      ]
+    },
+    {
+      "map": "Undermine",
+      "chosen": "Janet",
+      "pick_number": 5,
+      "replay_request": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000040,
+          16000078
+        ],
+        "their_team": [
+          16000047,
+          16000035
+        ],
+        "bans": [
+          16000031,
+          16000110,
+          16000005,
+          16000095,
+          16000041
+        ],
+        "we_pick_first": true,
+        "solo_queue": true,
+        "rank_bracket": "Pro",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "selected_population": "all ranks",
+      "stats_games": 9947,
+      "map_total_effective_games": 398.095086,
+      "candidate_filter": {
+        "catalog_count": 112,
+        "released": 109,
+        "available_after_picks_and_bans": 100,
+        "data_backed": 96,
+        "removed_by_effective_games_floor": {
+          "Pam": 19.501663,
+          "Sam": 12.123152,
+          "Wendy": 17.34771,
+          "Thunder Frogs": 0.0
+        }
+      },
+      "map_has_checkpoint_vocab_row": true,
+      "active_normalized_weights": {
+        "map": 0.24999999999999994,
+        "model": 0.3999999999999999,
+        "counter": 0.19999999999999996,
+        "synergy": 0.04999999999999999,
+        "role": 0.09999999999999998
+      },
+      "top_12": [
+        "Chuck",
+        "Shelly",
+        "El Primo",
+        "Bolt",
+        "Bibi",
+        "Tara",
+        "R-T",
+        "Colette",
+        "Ash",
+        "Hank",
+        "Gus",
+        "Willow"
+      ],
+      "focus": [
+        "Chuck",
+        "Gus",
+        "Willow",
+        "Max",
+        "Janet"
+      ],
+      "alternatives_vs_chosen": {
+        "Chuck": {
+          "alternative_minus_chosen_score_points": 4.172557245115236,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": 0.43613550705267734,
+            "model": 1.626326180348844,
+            "counter": 0.21966484231743877,
+            "synergy": 0.3904307153962847,
+            "role": 1.5
+          }
+        },
+        "Gus": {
+          "alternative_minus_chosen_score_points": 2.0210424242047367,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": 3.411156715453714,
+            "model": -0.6898062787393897,
+            "counter": -1.384133911421463,
+            "synergy": 0.09664054401924638,
+            "role": 0.5871853548926262
+          }
+        },
+        "Willow": {
+          "alternative_minus_chosen_score_points": 1.7600979239461338,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": 0.43613550705267734,
+            "model": -0.37303294423189115,
+            "counter": -0.08249470672283543,
+            "synergy": 0.2794900678481964,
+            "role": 1.5
+          }
+        },
+        "Max": {
+          "alternative_minus_chosen_score_points": 0.7096075324663147,
+          "alternative_minus_chosen_by_signal_points": {
+            "map": 1.0837180590706836,
+            "model": -1.1810259973823243,
+            "counter": -0.27108007454713423,
+            "synergy": 0.07125671243087961,
+            "role": 1.0067388328942153
+          }
+        }
+      },
+      "fixed_candidate_ablations": {
+        "without_map": {
+          "Chuck": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 65.11581153833271
+          },
+          "Willow": {
+            "rank": 8,
+            "tie_range": [
+              8,
+              8
+            ],
+            "score_points": 61.89919911010724
+          },
+          "Janet": {
+            "rank": 18,
+            "tie_range": [
+              18,
+              18
+            ],
+            "score_points": 60.13391588758262
+          },
+          "Max": {
+            "rank": 19,
+            "tie_range": [
+              19,
+              19
+            ],
+            "score_points": 59.635101852110125
+          },
+          "Gus": {
+            "rank": 32,
+            "tie_range": [
+              32,
+              32
+            ],
+            "score_points": 58.2804301659173
+          }
+        },
+        "without_model": {
+          "Gus": {
+            "rank": 3,
+            "tie_range": [
+              3,
+              3
+            ],
+            "score_points": 55.94401079446419
+          },
+          "Chuck": {
+            "rank": 4,
+            "tie_range": [
+              4,
+              4
+            ],
+            "score_points": 55.669648064168
+          },
+          "Willow": {
+            "rank": 8,
+            "tie_range": [
+              8,
+              8
+            ],
+            "score_points": 54.98114773652072
+          },
+          "Max": {
+            "rank": 10,
+            "tie_range": [
+              10,
+              10
+            ],
+            "score_points": 54.576985505971734
+          },
+          "Janet": {
+            "rank": 48,
+            "tie_range": [
+              48,
+              48
+            ],
+            "score_points": 51.42592962289066
+          }
+        },
+        "without_counter": {
+          "Chuck": {
+            "rank": 2,
+            "tie_range": [
+              2,
+              2
+            ],
+            "score_points": 62.16228338742491
+          },
+          "Gus": {
+            "rank": 6,
+            "tie_range": [
+              6,
+              6
+            ],
+            "score_points": 61.47763830346039
+          },
+          "Willow": {
+            "rank": 18,
+            "tie_range": [
+              18,
+              18
+            ],
+            "score_points": 59.524408672263874
+          },
+          "Max": {
+            "rank": 27,
+            "tie_range": [
+              27,
+              27
+            ],
+            "score_points": 58.447027392694466
+          },
+          "Janet": {
+            "rank": 37,
+            "tie_range": [
+              37,
+              37
+            ],
+            "score_points": 57.22116788392765
+          }
+        },
+        "without_synergy": {
+          "Chuck": {
+            "rank": 1,
+            "tie_range": [
+              1,
+              1
+            ],
+            "score_points": 61.62326500953508
+          },
+          "Gus": {
+            "rank": 11,
+            "tie_range": [
+              11,
+              11
+            ],
+            "score_points": 59.667765378447214
+          },
+          "Willow": {
+            "rank": 12,
+            "tie_range": [
+              12,
+              12
+            ],
+            "score_points": 59.20061377414454
+          },
+          "Max": {
+            "rank": 17,
+            "tie_range": [
+              17,
+              17
+            ],
+            "score_points": 58.31402742039454
+          },
+          "Janet": {
+            "rank": 22,
+            "tie_range": [
+              22,
+              22
+            ],
+            "score_points": 57.64207918877828
+          }
+        },
+        "without_role": {
+          "Chuck": {
+            "rank": 3,
+            "tie_range": [
+              3,
+              3
+            ],
+            "score_points": 60.92984294861058
+          },
+          "Gus": {
+            "rank": 12,
+            "tie_range": [
+              12,
+              12
+            ],
+            "score_points": 59.553509419940426
+          },
+          "Willow": {
+            "rank": 16,
+            "tie_range": [
+              16,
+              16
+            ],
+            "score_points": 58.24933259175602
+          },
+          "Janet": {
+            "rank": 21,
+            "tie_range": [
+              21,
+              21
+            ],
+            "score_points": 57.96033489848253
+          },
+          "Max": {
+            "rank": 25,
+            "tie_range": [
+              25,
+              25
+            ],
+            "score_points": 57.630189009118205
+          }
+        },
+        "map_only": {
+          "Gus": {
+            "rank": 2,
+            "tie_range": [
+              2,
+              2
+            ],
+            "score_points": 61.90008483360415
+          },
+          "Max": {
+            "rank": 22,
+            "tie_range": [
+              22,
+              22
+            ],
+            "score_points": 52.590330208072025
+          },
+          "Willow": {
+            "rank": 51,
+            "tie_range": [
+              40,
+              62
+            ],
+            "score_points": 50.0
+          },
+          "Chuck": {
+            "rank": 54,
+            "tie_range": [
+              40,
+              62
+            ],
+            "score_points": 50.0
+          },
+          "Janet": {
+            "rank": 72,
+            "tie_range": [
+              72,
+              72
+            ],
+            "score_points": 48.25545797178929
+          }
+        },
+        "model_only": {
+          "Chuck": {
+            "rank": 6,
+            "tie_range": [
+              6,
+              6
+            ],
+            "score_points": 69.83767453812183
+          },
+          "Janet": {
+            "rank": 17,
+            "tie_range": [
+              17,
+              17
+            ],
+            "score_points": 65.77185908724972
+          },
+          "Willow": {
+            "rank": 24,
+            "tie_range": [
+              24,
+              24
+            ],
+            "score_points": 64.83927672667
+          },
+          "Gus": {
+            "rank": 31,
+            "tie_range": [
+              31,
+              31
+            ],
+            "score_points": 64.04734339040125
+          },
+          "Max": {
+            "rank": 40,
+            "tie_range": [
+              40,
+              40
+            ],
+            "score_points": 62.819294093793914
+          }
+        },
+        "counter_only": {
+          "Chuck": {
+            "rank": 2,
+            "tie_range": [
+              2,
+              2
+            ],
+            "score_points": 58.035159719047996
+          },
+          "Janet": {
+            "rank": 5,
+            "tie_range": [
+              5,
+              5
+            ],
+            "score_points": 56.936835507460806
+          },
+          "Willow": {
+            "rank": 8,
+            "tie_range": [
+              8,
+              8
+            ],
+            "score_points": 56.524361973846624
+          },
+          "Max": {
+            "rank": 12,
+            "tie_range": [
+              12,
+              12
+            ],
+            "score_points": 55.58143513472513
+          },
+          "Gus": {
+            "rank": 53,
+            "tie_range": [
+              53,
+              53
+            ],
+            "score_points": 50.01616595035349
+          }
+        },
+        "synergy_only": {
+          "Chuck": {
+            "rank": 10,
+            "tie_range": [
+              10,
+              10
+            ],
+            "score_points": 55.89513789382392
+          },
+          "Willow": {
+            "rank": 21,
+            "tie_range": [
+              21,
+              21
+            ],
+            "score_points": 53.67632494286215
+          },
+          "Gus": {
+            "rank": 52,
+            "tie_range": [
+              52,
+              52
+            ],
+            "score_points": 50.019334466283155
+          },
+          "Max": {
+            "rank": 57,
+            "tie_range": [
+              57,
+              57
+            ],
+            "score_points": 49.511657834515816
+          },
+          "Janet": {
+            "rank": 74,
+            "tie_range": [
+              74,
+              74
+            ],
+            "score_points": 48.08652358589823
+          }
+        },
+        "role_only": {
+          "Willow": {
+            "rank": 9,
+            "tie_range": [
+              9,
+              12
+            ],
+            "score_points": 65.0
+          },
+          "Chuck": {
+            "rank": 10,
+            "tie_range": [
+              9,
+              12
+            ],
+            "score_points": 65.0
+          },
+          "Max": {
+            "rank": 19,
+            "tie_range": [
+              19,
+              19
+            ],
+            "score_points": 60.06738832894216
+          },
+          "Gus": {
+            "rank": 46,
+            "tie_range": [
+              46,
+              46
+            ],
+            "score_points": 55.87185354892627
+          },
+          "Janet": {
+            "rank": 73,
+            "tie_range": [
+              63,
+              80
+            ],
+            "score_points": 50.0
+          }
+        }
+      },
+      "edgar_only_empirical_counter_other_terms_fixed": null,
+      "candidates": [
+        {
+          "name": "Chuck",
+          "rank": 1,
+          "id": 16000073,
+          "class": "Controller",
+          "score_points": 61.33685865374952,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6983767453812183,
+            "counter": 0.5803515971904799,
+            "synergy": 0.5589513789382392,
+            "role": 0.65
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 27.935069815248728,
+            "counter": 11.607031943809597,
+            "synergy": 2.7947568946911954,
+            "role": 6.499999999999999
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 444.952495,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.5,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": null
+            },
+            "versus": {
+              "Squeak": {
+                "effective_games": 7.976314,
+                "raw_rate": 0.7508177336047702,
+                "smoothed_rate": 0.5715105285135132,
+                "data_fraction": 0.2851095394482633,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Gale": {
+                "effective_games": 13.881362,
+                "raw_rate": 0.7176997473302692,
+                "smoothed_rate": 0.5891926658674466,
+                "data_fraction": 0.40970495814188346,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 61.206031,
+                "raw_rate": 0.5480244258935856,
+                "smoothed_rate": 0.5361966280558645,
+                "data_fraction": 0.7537128738627801,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Melodie": {
+                "effective_games": 27.531342,
+                "raw_rate": 0.6410611222656709,
+                "smoothed_rate": 0.581706129820614,
+                "data_fraction": 0.5792250090477142,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.5686410665512084,
+            "learned_opponent_pairs": 0.2074558138847349,
+            "within_team_class_pairs": 0.06348308920860318
+          }
+        },
+        {
+          "name": "Shelly",
+          "rank": 2,
+          "id": 16000000,
+          "class": "Damage Dealer",
+          "score_points": 60.80739369662529,
+          "signals": {
+            "map": 0.5216968169547045,
+            "model": 0.7035434854779284,
+            "counter": 0.5560251219789005,
+            "synergy": 0.5265801494085768,
+            "role": 0.5869830667019644
+          },
+          "weighted_points": {
+            "map": 13.04242042386761,
+            "model": 28.141739419117133,
+            "counter": 11.120502439578008,
+            "synergy": 2.6329007470428833,
+            "role": 5.869830667019643
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.13016933298035605
+        },
+        {
+          "name": "El Primo",
+          "rank": 3,
+          "id": 16000010,
+          "class": "Tank",
+          "score_points": 60.47952699560777,
+          "signals": {
+            "map": 0.4682423787266055,
+            "model": 0.7261969096324628,
+            "counter": 0.5696693116419758,
+            "synergy": 0.5540057680851771,
+            "role": 0.5562176068878711
+          },
+          "weighted_points": {
+            "map": 11.706059468165135,
+            "model": 29.047876385298505,
+            "counter": 11.393386232839513,
+            "synergy": 2.770028840425885,
+            "role": 5.562176068878711
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.4378239311212886
+        },
+        {
+          "name": "Bolt",
+          "rank": 4,
+          "id": 16000106,
+          "class": "Tank",
+          "score_points": 60.03478035749005,
+          "signals": {
+            "map": 0.5643619686778869,
+            "model": 0.6974757945767449,
+            "counter": 0.49528981520864795,
+            "synergy": 0.44992539813117804,
+            "role": 0.5871276062644226
+          },
+          "weighted_points": {
+            "map": 14.109049216947168,
+            "model": 27.89903178306979,
+            "counter": 9.905796304172958,
+            "synergy": 2.24962699065589,
+            "role": 5.871276062644225
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.12872393735577387
+        },
+        {
+          "name": "Bibi",
+          "rank": 5,
+          "id": 16000026,
+          "class": "Tank",
+          "score_points": 59.893933904567696,
+          "signals": {
+            "map": 0.5185832996753879,
+            "model": 0.698127514789587,
+            "counter": 0.5330623852796832,
+            "synergy": 0.5190097541278146,
+            "role": 0.5747954344866789
+          },
+          "weighted_points": {
+            "map": 12.964582491884693,
+            "model": 27.925100591583476,
+            "counter": 10.661247705593661,
+            "synergy": 2.5950487706390724,
+            "role": 5.7479543448667885
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.2520456551332107
+        },
+        {
+          "name": "Tara",
+          "rank": 6,
+          "id": 16000017,
+          "class": "Damage Dealer",
+          "score_points": 59.79489966785976,
+          "signals": {
+            "map": 0.6253677157286283,
+            "model": 0.6428327858545406,
+            "counter": 0.5158303620361485,
+            "synergy": 0.5375514202784264,
+            "role": 0.5443030998347317
+          },
+          "weighted_points": {
+            "map": 15.634192893215703,
+            "model": 25.71331143418162,
+            "counter": 10.316607240722968,
+            "synergy": 2.6877571013921315,
+            "role": 5.443030998347316
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.5569690016526828
+        },
+        {
+          "name": "R-T",
+          "rank": 7,
+          "id": 16000066,
+          "class": "Damage Dealer",
+          "score_points": 59.60813612946259,
+          "signals": {
+            "map": 0.5,
+            "model": 0.7012186574249196,
+            "counter": 0.5227616420892273,
+            "synergy": 0.5208313981362535,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 28.04874629699678,
+            "counter": 10.455232841784543,
+            "synergy": 2.604156990681267,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Colette",
+          "rank": 8,
+          "id": 16000039,
+          "class": "Damage Dealer",
+          "score_points": 59.59483834194058,
+          "signals": {
+            "map": 0.49406017544670433,
+            "model": 0.6949721997453341,
+            "counter": 0.5663250012828692,
+            "synergy": 0.5525989458822028,
+            "role": 0.5354951210891209
+          },
+          "weighted_points": {
+            "map": 12.351504386167605,
+            "model": 27.79888798981336,
+            "counter": 11.326500025657383,
+            "synergy": 2.7629947294110138,
+            "role": 5.354951210891208
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.6450487891087906
+        },
+        {
+          "name": "Ash",
+          "rank": 9,
+          "id": 16000051,
+          "class": "Tank",
+          "score_points": 59.5594599309982,
+          "signals": {
+            "map": 0.5573410692907634,
+            "model": 0.6664349750609101,
+            "counter": 0.5635378304502103,
+            "synergy": 0.44595878138180256,
+            "role": 0.5467983680379501
+          },
+          "weighted_points": {
+            "map": 13.933526732269081,
+            "model": 26.6573990024364,
+            "counter": 11.270756609004204,
+            "synergy": 2.2297939069090122,
+            "role": 5.4679836803795006
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.532016319620499
+        },
+        {
+          "name": "Hank",
+          "rank": 10,
+          "id": 16000069,
+          "class": "Tank",
+          "score_points": 59.53305278677632,
+          "signals": {
+            "map": 0.5591093608102029,
+            "model": 0.6550555815419525,
+            "counter": 0.5371266998737804,
+            "synergy": 0.5617402189975116,
+            "role": 0.5801860412379971
+          },
+          "weighted_points": {
+            "map": 13.977734020255069,
+            "model": 26.202223261678096,
+            "counter": 10.742533997475606,
+            "synergy": 2.8087010949875575,
+            "role": 5.80186041237997
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.19813958762002898
+        },
+        {
+          "name": "Gus",
+          "rank": 11,
+          "id": 16000061,
+          "class": "Support",
+          "score_points": 59.185343832839024,
+          "signals": {
+            "map": 0.6190008483360415,
+            "model": 0.6404734339040125,
+            "counter": 0.5001616595035349,
+            "synergy": 0.5001933446628315,
+            "role": 0.5587185354892626
+          },
+          "weighted_points": {
+            "map": 15.475021208401033,
+            "model": 25.618937356160494,
+            "counter": 10.003233190070695,
+            "synergy": 2.500966723314157,
+            "role": 5.587185354892625
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.7064073225536868,
+          "support": {
+            "global_eligibility_effective_games": 1153.456512,
+            "map": {
+              "effective_games": 48.12159,
+              "raw_rate": 0.6684592508269157,
+              "smoothed_rate": 0.6190008483360415,
+              "data_fraction": 0.7064073225536868,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": null
+            },
+            "versus": {
+              "Squeak": {
+                "effective_games": 55.927435,
+                "raw_rate": 0.4397555868600088,
+                "smoothed_rate": 0.45562453150168974,
+                "data_fraction": 0.7365906012760737,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Gale": {
+                "effective_games": 34.704985,
+                "raw_rate": 0.5704580768440038,
+                "smoothed_rate": 0.54469878750538,
+                "data_fraction": 0.634402605173916,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 79.677409,
+                "raw_rate": 0.4926883478352064,
+                "smoothed_rate": 0.4941554108815168,
+                "data_fraction": 0.7993527299651217,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Melodie": {
+                "effective_games": 46.151353,
+                "raw_rate": 0.5089316449725754,
+                "smoothed_rate": 0.5062312784441462,
+                "data_fraction": 0.6976630243677707,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.2842443883419037,
+            "learned_opponent_pairs": 0.36882388591766396,
+            "within_team_class_pairs": -0.07564873248338691
+          }
+        },
+        {
+          "name": "Willow",
+          "rank": 12,
+          "id": 16000067,
+          "class": "Controller",
+          "score_points": 58.92439933258042,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6483927672666999,
+            "counter": 0.5652436197384663,
+            "synergy": 0.5367632494286215,
+            "role": 0.65
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.935710690667992,
+            "counter": 11.304872394769323,
+            "synergy": 2.683816247143107,
+            "role": 6.499999999999999
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.0,
+          "support": {
+            "global_eligibility_effective_games": 238.560148,
+            "map": {
+              "effective_games": 0.0,
+              "raw_rate": null,
+              "smoothed_rate": 0.5,
+              "data_fraction": 0.0,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": null
+            },
+            "versus": {
+              "Squeak": {
+                "effective_games": 3.998441,
+                "raw_rate": 1.0,
+                "smoothed_rate": 0.5833062656028365,
+                "data_fraction": 0.1666125312056729,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Gale": {
+                "effective_games": 21.611498,
+                "raw_rate": 0.5908438184155489,
+                "smoothed_rate": 0.547180973874096,
+                "data_fraction": 0.5193636143548593,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 25.818751,
+                "raw_rate": 0.5008641974973925,
+                "smoothed_rate": 0.5004869731171852,
+                "data_fraction": 0.5634974859965083,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Melodie": {
+                "effective_games": 12.775781,
+                "raw_rate": 0.6873801296374757,
+                "smoothed_rate": 0.5730395257400579,
+                "data_fraction": 0.38979333551197454,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.2498559355735782,
+            "learned_opponent_pairs": 0.2986428737640382,
+            "within_team_class_pairs": 0.06348308920860318
+          }
+        },
+        {
+          "name": "Starr Nova",
+          "rank": 13,
+          "id": 16000105,
+          "class": "Assassin",
+          "score_points": 58.55424602435466,
+          "signals": {
+            "map": 0.5282197330574987,
+            "model": 0.6995369386356939,
+            "counter": 0.5091119094622442,
+            "synergy": 0.5607369989165573,
+            "role": 0.4381351968661765
+          },
+          "weighted_points": {
+            "map": 13.205493326437464,
+            "model": 27.98147754542775,
+            "counter": 10.182238189244881,
+            "synergy": 2.803684994582786,
+            "role": 4.381351968661765
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.5875679791078435
+        },
+        {
+          "name": "Darryl",
+          "rank": 14,
+          "id": 16000018,
+          "class": "Tank",
+          "score_points": 58.53751826750765,
+          "signals": {
+            "map": 0.4546251379332668,
+            "model": 0.7012545071946432,
+            "counter": 0.5398607607191596,
+            "synergy": 0.48304880822810403,
+            "role": 0.5909250275866533
+          },
+          "weighted_points": {
+            "map": 11.365628448331668,
+            "model": 28.050180287785725,
+            "counter": 10.79721521438319,
+            "synergy": 2.41524404114052,
+            "role": 5.909250275866532
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0907497241334663
+        },
+        {
+          "name": "8-Bit",
+          "rank": 15,
+          "id": 16000027,
+          "class": "Damage Dealer",
+          "score_points": 58.469847344857804,
+          "signals": {
+            "map": 0.5214578446629923,
+            "model": 0.6584689818137358,
+            "counter": 0.5279686941870985,
+            "synergy": 0.5328007627068376,
+            "role": 0.5871264258457406
+          },
+          "weighted_points": {
+            "map": 13.036446116574803,
+            "model": 26.338759272549428,
+            "counter": 10.559373883741968,
+            "synergy": 2.6640038135341877,
+            "role": 5.871264258457405
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.12873574154259426
+        },
+        {
+          "name": "Ollie",
+          "rank": 16,
+          "id": 16000090,
+          "class": "Tank",
+          "score_points": 58.21989184130329,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6738205355547313,
+            "counter": 0.5114096703766693,
+            "synergy": 0.5077754023161283,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 26.95282142218925,
+            "counter": 10.228193407533384,
+            "synergy": 2.5388770115806407,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Max",
+          "rank": 17,
+          "id": 16000032,
+          "class": "Support",
+          "score_points": 57.8739089411006,
+          "signals": {
+            "map": 0.5259033020807202,
+            "model": 0.6281929409379391,
+            "counter": 0.5558143513472513,
+            "synergy": 0.4951165783451581,
+            "role": 0.6006738832894215
+          },
+          "weighted_points": {
+            "map": 13.147582552018003,
+            "model": 25.12771763751756,
+            "counter": 11.116287026945024,
+            "synergy": 2.4755828917257903,
+            "role": 6.006738832894214
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.4966305835528926,
+          "support": {
+            "global_eligibility_effective_games": 893.497446,
+            "map": {
+              "effective_games": 19.732251,
+              "raw_rate": 0.5521580888059857,
+              "smoothed_rate": 0.5259033020807202,
+              "data_fraction": 0.4966305835528926,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": null
+            },
+            "versus": {
+              "Squeak": {
+                "effective_games": 33.133218,
+                "raw_rate": 0.564944884013379,
+                "smoothed_rate": 0.5404988269296996,
+                "data_fraction": 0.6235876396569845,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Gale": {
+                "effective_games": 35.49796,
+                "raw_rate": 0.6112053481383155,
+                "smoothed_rate": 0.5711298757648029,
+                "data_fraction": 0.639626393474643,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 53.112681,
+                "raw_rate": 0.48487145659244724,
+                "smoothed_rate": 0.4890098750447955,
+                "data_fraction": 0.7264496428464987,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Melodie": {
+                "effective_games": 47.406799,
+                "raw_rate": 0.5017393602128674,
+                "smoothed_rate": 0.5012232816455207,
+                "data_fraction": 0.7032940252807435,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.40860968828201294,
+            "learned_opponent_pairs": 0.1915113627910617,
+            "within_team_class_pairs": -0.07564873248338691
+          }
+        },
+        {
+          "name": "Mina",
+          "rank": 18,
+          "id": 16000097,
+          "class": "Damage Dealer",
+          "score_points": 57.83410426386955,
+          "signals": {
+            "map": 0.5850895025093296,
+            "model": 0.6288536121514327,
+            "counter": 0.4879173355043208,
+            "synergy": 0.5611754705498109,
+            "role": 0.5488498152243526
+          },
+          "weighted_points": {
+            "map": 14.627237562733235,
+            "model": 25.1541444860573,
+            "counter": 9.758346710086414,
+            "synergy": 2.8058773527490537,
+            "role": 5.488498152243525
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.5115018477564733
+        },
+        {
+          "name": "Colt",
+          "rank": 19,
+          "id": 16000001,
+          "class": "Damage Dealer",
+          "score_points": 57.67437206230477,
+          "signals": {
+            "map": 0.5351843205118616,
+            "model": 0.6346980325571672,
+            "counter": 0.5415263636583004,
+            "synergy": 0.5158647776743144,
+            "role": 0.5496991585683959
+          },
+          "weighted_points": {
+            "map": 13.379608012796536,
+            "model": 25.38792130228668,
+            "counter": 10.830527273166007,
+            "synergy": 2.5793238883715714,
+            "role": 5.496991585683958
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.5030084143160414
+        },
+        {
+          "name": "Chester",
+          "rank": 20,
+          "id": 16000063,
+          "class": "Damage Dealer",
+          "score_points": 57.63484634114289,
+          "signals": {
+            "map": 0.4873017131453202,
+            "model": 0.6712191942422695,
+            "counter": 0.5428623613322078,
+            "synergy": 0.5278447250430365,
+            "role": 0.5107064890959762
+          },
+          "weighted_points": {
+            "map": 12.182542828633002,
+            "model": 26.848767769690774,
+            "counter": 10.857247226644153,
+            "synergy": 2.6392236252151817,
+            "role": 5.1070648909597605
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.8929351090402382
+        },
+        {
+          "name": "Carl",
+          "rank": 21,
+          "id": 16000025,
+          "class": "Damage Dealer",
+          "score_points": 57.56126116731841,
+          "signals": {
+            "map": 0.5570424706202335,
+            "model": 0.6521271392781267,
+            "counter": 0.48969974583747894,
+            "synergy": 0.4569483297115403,
+            "role": 0.5471377265380215
+          },
+          "weighted_points": {
+            "map": 13.926061765505834,
+            "model": 26.085085571125063,
+            "counter": 9.793994916749577,
+            "synergy": 2.2847416485577012,
+            "role": 5.471377265380214
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.5286227346197847
+        },
+        {
+          "name": "Lumi",
+          "rank": 22,
+          "id": 16000091,
+          "class": "Damage Dealer",
+          "score_points": 57.311213959782336,
+          "signals": {
+            "map": 0.5289921033994862,
+            "model": 0.6494872769806503,
+            "counter": 0.4903930377021088,
+            "synergy": 0.5585724667249469,
+            "role": 0.5506197207902255
+          },
+          "weighted_points": {
+            "map": 13.224802584987152,
+            "model": 25.97949107922601,
+            "counter": 9.807860754042174,
+            "synergy": 2.792862333624734,
+            "role": 5.506197207902254
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.49380279209774525
+        },
+        {
+          "name": "Rico",
+          "rank": 23,
+          "id": 16000004,
+          "class": "Damage Dealer",
+          "score_points": 57.17039165339123,
+          "signals": {
+            "map": 0.5024491447454482,
+            "model": 0.6574688914612725,
+            "counter": 0.5225548898679561,
+            "synergy": 0.5491915504446704,
+            "role": 0.5113351826721647
+          },
+          "weighted_points": {
+            "map": 12.561228618636202,
+            "model": 26.298755658450897,
+            "counter": 10.45109779735912,
+            "synergy": 2.7459577522233514,
+            "role": 5.1133518267216465
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.8866481732783531
+        },
+        {
+          "name": "Janet",
+          "rank": 24,
+          "id": 16000057,
+          "class": "Marksman",
+          "score_points": 57.16430140863429,
+          "signals": {
+            "map": 0.4825545797178929,
+            "model": 0.6577185908724972,
+            "counter": 0.569368355074608,
+            "synergy": 0.4808652358589822,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.063864492947319,
+            "model": 26.308743634899884,
+            "counter": 11.387367101492158,
+            "synergy": 2.4043261792949107,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.7492111153495826,
+          "support": {
+            "global_eligibility_effective_games": 226.536957,
+            "map": {
+              "effective_games": 59.748351,
+              "raw_rate": 0.4767149473296761,
+              "smoothed_rate": 0.4825545797178929,
+              "data_fraction": 0.7492111153495826,
+              "shrinkage_prior_rate": 0.5,
+              "pooled_effective_games": null
+            },
+            "versus": {
+              "Squeak": {
+                "effective_games": 17.796017,
+                "raw_rate": 0.609532290287203,
+                "smoothed_rate": 0.5515725903075978,
+                "data_fraction": 0.4708437135055792,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Gale": {
+                "effective_games": 13.873875,
+                "raw_rate": 0.7128162824012758,
+                "smoothed_rate": 0.5871641198416184,
+                "data_fraction": 0.4095744877136141,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "alongside": {
+              "Amber": {
+                "effective_games": 24.653849,
+                "raw_rate": 0.39700194480788775,
+                "smoothed_rate": 0.44313371508019384,
+                "data_fraction": 0.5521102783323337,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              },
+              "Melodie": {
+                "effective_games": 6.966584,
+                "raw_rate": 0.5719852082455332,
+                "smoothed_rate": 0.5185967566377706,
+                "data_fraction": 0.2583413605520076,
+                "shrinkage_prior_rate": 0.5,
+                "pooled_effective_games": null
+              }
+            },
+            "brawler_has_checkpoint_vocab_row": true
+          },
+          "neural_logit_terms": {
+            "map_mode_team_strength": 0.2282333374023435,
+            "learned_opponent_pairs": 0.36588826775550803,
+            "within_team_class_pairs": 0.05902235861867669
+          }
+        },
+        {
+          "name": "Sandy",
+          "rank": 25,
+          "id": 16000028,
+          "class": "Controller",
+          "score_points": 57.14325095009759,
+          "signals": {
+            "map": 0.5451851089784234,
+            "model": 0.6231154400296226,
+            "counter": 0.48824624083168905,
+            "synergy": 0.4919272269507178,
+            "role": 0.636444467306473
+          },
+          "weighted_points": {
+            "map": 13.629627724460581,
+            "model": 24.9246176011849,
+            "counter": 9.76492481663378,
+            "synergy": 2.4596361347535884,
+            "role": 6.364444673064728
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.09037021795684688
+        },
+        {
+          "name": "Meeple",
+          "rank": 26,
+          "id": 16000089,
+          "class": "Controller",
+          "score_points": 57.131207171776175,
+          "signals": {
+            "map": 0.49994738355397017,
+            "model": 0.6218717479871311,
+            "counter": 0.5548038834897072,
+            "synergy": 0.4822566413603556,
+            "role": 0.6250291786845755
+          },
+          "weighted_points": {
+            "map": 12.498684588849251,
+            "model": 24.87486991948524,
+            "counter": 11.096077669794143,
+            "synergy": 2.4112832068017775,
+            "role": 6.250291786845754
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.1664721421028299
+        },
+        {
+          "name": "Jessie",
+          "rank": 27,
+          "id": 16000007,
+          "class": "Controller",
+          "score_points": 57.04780151076866,
+          "signals": {
+            "map": 0.5237770272609554,
+            "model": 0.6117298342890765,
+            "counter": 0.5225175016118135,
+            "synergy": 0.521032701445661,
+            "role": 0.6428668918217134
+          },
+          "weighted_points": {
+            "map": 13.094425681523882,
+            "model": 24.469193371563055,
+            "counter": 10.450350032236269,
+            "synergy": 2.605163507228305,
+            "role": 6.428668918217133
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.04755405452191094
+        },
+        {
+          "name": "Damian",
+          "rank": 28,
+          "id": 16000104,
+          "class": "Tank",
+          "score_points": 56.967557485423036,
+          "signals": {
+            "map": 0.5824621928910264,
+            "model": 0.5984094349218252,
+            "counter": 0.5019460558035527,
+            "synergy": 0.5191257071970747,
+            "role": 0.5835075614217947
+          },
+          "weighted_points": {
+            "map": 14.561554822275657,
+            "model": 23.936377396873002,
+            "counter": 10.038921116071052,
+            "synergy": 2.595628535985373,
+            "role": 5.8350756142179465
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.1649243857820527
+        },
+        {
+          "name": "Emz",
+          "rank": 29,
+          "id": 16000030,
+          "class": "Controller",
+          "score_points": 56.934597062946146,
+          "signals": {
+            "map": 0.5124984426201135,
+            "model": 0.6415311195754213,
+            "counter": 0.5345238708325482,
+            "synergy": 0.49436536495893885,
+            "role": 0.5298586972980805
+          },
+          "weighted_points": {
+            "map": 12.812461065502832,
+            "model": 25.661244783016848,
+            "counter": 10.69047741665096,
+            "synergy": 2.471826824794694,
+            "role": 5.298586972980805
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.8009420180127966
+        },
+        {
+          "name": "Eve",
+          "rank": 30,
+          "id": 16000056,
+          "class": "Damage Dealer",
+          "score_points": 56.79587495195899,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6393329763185817,
+            "counter": 0.4933605352614441,
+            "synergy": 0.5710690387973674,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.573319052743262,
+            "counter": 9.86721070522888,
+            "synergy": 2.855345193986836,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Nita",
+          "rank": 31,
+          "id": 16000008,
+          "class": "Damage Dealer",
+          "score_points": 56.67699629692442,
+          "signals": {
+            "map": 0.45550985172152203,
+            "model": 0.6737688675313488,
+            "counter": 0.48765724616176165,
+            "synergy": 0.534866135190826,
+            "role": 0.5911019703443043
+          },
+          "weighted_points": {
+            "map": 11.387746293038047,
+            "model": 26.950754701253945,
+            "counter": 9.753144923235231,
+            "synergy": 2.67433067595413,
+            "role": 5.911019703443042
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0889802965569559
+        },
+        {
+          "name": "Surge",
+          "rank": 32,
+          "id": 16000038,
+          "class": "Damage Dealer",
+          "score_points": 56.67017590870469,
+          "signals": {
+            "map": 0.526120662075821,
+            "model": 0.6349896828500514,
+            "counter": 0.5243491368579859,
+            "synergy": 0.5047570761684776,
+            "role": 0.5106803924804996
+          },
+          "weighted_points": {
+            "map": 13.15301655189552,
+            "model": 25.39958731400205,
+            "counter": 10.486982737159716,
+            "synergy": 2.5237853808423876,
+            "role": 5.106803924804995
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.8931960751950042
+        },
+        {
+          "name": "Trunk",
+          "rank": 33,
+          "id": 16000096,
+          "class": "Tank",
+          "score_points": 56.465986450273675,
+          "signals": {
+            "map": 0.4806203077940513,
+            "model": 0.6478493745163224,
+            "counter": 0.5119045238092856,
+            "synergy": 0.46743453659913636,
+            "role": 0.5961240615588103
+          },
+          "weighted_points": {
+            "map": 12.015507694851278,
+            "model": 25.913974980652892,
+            "counter": 10.238090476185711,
+            "synergy": 2.3371726829956816,
+            "role": 5.9612406155881015
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.03875938441189737
+        },
+        {
+          "name": "Barley",
+          "rank": 34,
+          "id": 16000006,
+          "class": "Artillery",
+          "score_points": 56.33504095039989,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5979399357011086,
+            "counter": 0.6256300975889288,
+            "synergy": 0.48096831411539387,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.91759742804434,
+            "counter": 12.512601951778574,
+            "synergy": 2.404841570576969,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Lola",
+          "rank": 35,
+          "id": 16000053,
+          "class": "Damage Dealer",
+          "score_points": 56.33440591085254,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6343708369083667,
+            "counter": 0.5,
+            "synergy": 0.4919144869035731,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.374833476334665,
+            "counter": 9.999999999999998,
+            "synergy": 2.459572434517865,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Belle",
+          "rank": 36,
+          "id": 16000046,
+          "class": "Marksman",
+          "score_points": 56.19895592384518,
+          "signals": {
+            "map": 0.47899318518500394,
+            "model": 0.6595915539225867,
+            "counter": 0.5263668197266884,
+            "synergy": 0.46262554855656846,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.974829629625095,
+            "model": 26.383662156903466,
+            "counter": 10.527336394533766,
+            "synergy": 2.313127742782842,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.12604246201354485
+        },
+        {
+          "name": "Poco",
+          "rank": 37,
+          "id": 16000013,
+          "class": "Support",
+          "score_points": 56.18188042293989,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6082541711053117,
+            "counter": 0.5,
+            "synergy": 0.4703427157454841,
+            "role": 0.7
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 24.330166844212464,
+            "counter": 9.999999999999998,
+            "synergy": 2.35171357872742,
+            "role": 6.999999999999998
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Jacky",
+          "rank": 38,
+          "id": 16000034,
+          "class": "Tank",
+          "score_points": 56.119805773694644,
+          "signals": {
+            "map": 0.5,
+            "model": 0.625169285834377,
+            "counter": 0.5,
+            "synergy": 0.5226068680639125,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.006771433375075,
+            "counter": 9.999999999999998,
+            "synergy": 2.613034340319562,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Leon",
+          "rank": 39,
+          "id": 16000023,
+          "class": "Assassin",
+          "score_points": 56.06065029688975,
+          "signals": {
+            "map": 0.5153638200537861,
+            "model": 0.6451166331368914,
+            "counter": 0.5588566642873567,
+            "synergy": 0.48185460249705947,
+            "role": 0.37854831718370063
+          },
+          "weighted_points": {
+            "map": 12.88409550134465,
+            "model": 25.80466532547565,
+            "counter": 11.177133285747132,
+            "synergy": 2.409273012485297,
+            "role": 3.7854831718370057
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.19032211455800435
+        },
+        {
+          "name": "Kaze",
+          "rank": 40,
+          "id": 16000094,
+          "class": "Assassin",
+          "score_points": 55.98121705130532,
+          "signals": {
+            "map": 0.5714762806650333,
+            "model": 0.6478521481267775,
+            "counter": 0.45841681295095404,
+            "synergy": 0.5382797284413621,
+            "role": 0.39204892083825016
+          },
+          "weighted_points": {
+            "map": 14.286907016625829,
+            "model": 25.914085925071095,
+            "counter": 9.16833625901908,
+            "synergy": 2.69139864220681,
+            "role": 3.920489208382501
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.280326138921668
+        },
+        {
+          "name": "Piper",
+          "rank": 41,
+          "id": 16000015,
+          "class": "Marksman",
+          "score_points": 55.69268732739372,
+          "signals": {
+            "map": 0.52171225775927,
+            "model": 0.6132028487694038,
+            "counter": 0.5261982969456709,
+            "synergy": 0.5195601987444787,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.042806443981746,
+            "model": 24.52811395077615,
+            "counter": 10.523965938913415,
+            "synergy": 2.5978009937223927,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.13027293774667634
+        },
+        {
+          "name": "Angelo",
+          "rank": 42,
+          "id": 16000079,
+          "class": "Marksman",
+          "score_points": 55.685717386068625,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6322622502895324,
+            "counter": 0.5104635836756689,
+            "synergy": 0.53719114019479,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 25.29049001158129,
+            "counter": 10.209271673513376,
+            "synergy": 2.6859557009739494,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Bo",
+          "rank": 43,
+          "id": 16000014,
+          "class": "Controller",
+          "score_points": 55.61199312368373,
+          "signals": {
+            "map": 0.5591469181583694,
+            "model": 0.5837335406006021,
+            "counter": 0.5058972683205243,
+            "synergy": 0.5735654663578708,
+            "role": 0.5298205847500571
+          },
+          "weighted_points": {
+            "map": 13.97867295395923,
+            "model": 23.34934162402408,
+            "counter": 10.117945366410483,
+            "synergy": 2.8678273317893535,
+            "role": 5.29820584750057
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.8011961016662857
+        },
+        {
+          "name": "Bonnie",
+          "rank": 44,
+          "id": 16000058,
+          "class": "Marksman",
+          "score_points": 55.53009128519706,
+          "signals": {
+            "map": 0.4812218808728794,
+            "model": 0.6494622394698679,
+            "counter": 0.5015965705118138,
+            "synergy": 0.49782465486881694,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.030547021821983,
+            "model": 25.97848957879471,
+            "counter": 10.031931410236275,
+            "synergy": 2.489123274344084,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.25731730906305716
+        },
+        {
+          "name": "Ziggy",
+          "rank": 45,
+          "id": 16000098,
+          "class": "Controller",
+          "score_points": 55.38133936406335,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5891668117836457,
+            "counter": 0.5102824630315292,
+            "synergy": 0.5218035264173889,
+            "role": 0.65
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.566672471345825,
+            "counter": 10.205649260630583,
+            "synergy": 2.6090176320869443,
+            "role": 6.499999999999999
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Stu",
+          "rank": 46,
+          "id": 16000045,
+          "class": "Assassin",
+          "score_points": 55.01456703975656,
+          "signals": {
+            "map": 0.3900788730016374,
+            "model": 0.671044051984774,
+            "counter": 0.5666970468529406,
+            "synergy": 0.4833477368166075,
+            "role": 0.46701535141828104
+          },
+          "weighted_points": {
+            "map": 9.751971825040933,
+            "model": 26.841762079390957,
+            "counter": 11.333940937058811,
+            "synergy": 2.416738684083037,
+            "role": 4.670153514182809
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.7801023427885404
+        },
+        {
+          "name": "Tick",
+          "rank": 47,
+          "id": 16000022,
+          "class": "Artillery",
+          "score_points": 55.007675623280505,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6029299134369001,
+            "counter": 0.5462150227895354,
+            "synergy": 0.4932357260027572,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 24.117196537475998,
+            "counter": 10.924300455790705,
+            "synergy": 2.466178630013786,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Gray",
+          "rank": 48,
+          "id": 16000064,
+          "class": "Support",
+          "score_points": 54.96724021478584,
+          "signals": {
+            "map": 0.5228441238635578,
+            "model": 0.5438122309485465,
+            "counter": 0.5387603822254654,
+            "synergy": 0.49196334623999205,
+            "role": 0.6908623504545768
+          },
+          "weighted_points": {
+            "map": 13.071103096588942,
+            "model": 21.752489237941855,
+            "counter": 10.775207644509306,
+            "synergy": 2.4598167311999597,
+            "role": 6.9086235045457665
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.045688247727115695
+        },
+        {
+          "name": "Shade",
+          "rank": 49,
+          "id": 16000086,
+          "class": "Assassin",
+          "score_points": 54.909474522105825,
+          "signals": {
+            "map": 0.5380215980915865,
+            "model": 0.6358119434242084,
+            "counter": 0.4726616486839756,
+            "synergy": 0.5684771757737506,
+            "role": 0.37308379802995595
+          },
+          "weighted_points": {
+            "map": 13.450539952289658,
+            "model": 25.432477736968334,
+            "counter": 9.45323297367951,
+            "synergy": 2.842385878868752,
+            "role": 3.730837980299559
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.15389198686637295
+        },
+        {
+          "name": "Moe",
+          "rank": 50,
+          "id": 16000084,
+          "class": "Damage Dealer",
+          "score_points": 54.89257499278859,
+          "signals": {
+            "map": 0.4836251971740083,
+            "model": 0.6478176100802232,
+            "counter": 0.4710278541855659,
+            "synergy": 0.42855185797413053,
+            "role": 0.5325924286647477
+          },
+          "weighted_points": {
+            "map": 12.090629929350204,
+            "model": 25.912704403208924,
+            "counter": 9.420557083711318,
+            "synergy": 2.1427592898706522,
+            "role": 5.325924286647475
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.6740757133525233
+        },
+        {
+          "name": "Kenji",
+          "rank": 51,
+          "id": 16000085,
+          "class": "Assassin",
+          "score_points": 54.76096460503162,
+          "signals": {
+            "map": 0.46883900906274095,
+            "model": 0.6491339050229089,
+            "counter": 0.528058812293362,
+            "synergy": 0.49039378231005676,
+            "role": 0.4061488020129205
+          },
+          "weighted_points": {
+            "map": 11.72097522656852,
+            "model": 25.96535620091635,
+            "counter": 10.56117624586724,
+            "synergy": 2.451968911550283,
+            "role": 4.061488020129204
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.3743253467528033
+        },
+        {
+          "name": "Sirius",
+          "rank": 52,
+          "id": 16000102,
+          "class": "Controller",
+          "score_points": 54.729920871628444,
+          "signals": {
+            "map": 0.4683229688228022,
+            "model": 0.6296446579492905,
+            "counter": 0.47066401014702197,
+            "synergy": 0.49640116479441565,
+            "role": 0.5940774306174246
+          },
+          "weighted_points": {
+            "map": 11.708074220570053,
+            "model": 25.185786317971615,
+            "counter": 9.413280202940438,
+            "synergy": 2.4820058239720777,
+            "role": 5.940774306174244
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.37281712921716975
+        },
+        {
+          "name": "Buster",
+          "rank": 53,
+          "id": 16000062,
+          "class": "Tank",
+          "score_points": 54.64982263371192,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5876476908188196,
+            "counter": 0.5,
+            "synergy": 0.5287830001918253,
+            "role": 0.6
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.50590763275278,
+            "counter": 9.999999999999998,
+            "synergy": 2.6439150009591263,
+            "role": 5.999999999999999
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Penny",
+          "rank": 54,
+          "id": 16000019,
+          "class": "Controller",
+          "score_points": 54.574098289383286,
+          "signals": {
+            "map": 0.5192643378232692,
+            "model": 0.5896553966454984,
+            "counter": 0.48484521319038687,
+            "synergy": 0.42148189224731486,
+            "role": 0.6201960252937311
+          },
+          "weighted_points": {
+            "map": 12.981608445581726,
+            "model": 23.58621586581993,
+            "counter": 9.696904263807737,
+            "synergy": 2.107409461236574,
+            "role": 6.20196025293731
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.19869316470845974
+        },
+        {
+          "name": "Edgar",
+          "rank": 55,
+          "id": 16000043,
+          "class": "Assassin",
+          "score_points": 54.4564613156299,
+          "signals": {
+            "map": 0.4994974071275363,
+            "model": 0.6235710592584519,
+            "counter": 0.49062997842155137,
+            "synergy": 0.5166601783343845,
+            "role": 0.4630283307000467
+          },
+          "weighted_points": {
+            "map": 12.487435178188404,
+            "model": 24.942842370338074,
+            "counter": 9.812599568431025,
+            "synergy": 2.583300891671922,
+            "role": 4.630283307000466
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.7535222046669781
+        },
+        {
+          "name": "Meg",
+          "rank": 56,
+          "id": 16000052,
+          "class": "Tank",
+          "score_points": 54.4348190849682,
+          "signals": {
+            "map": 0.45456965004819117,
+            "model": 0.6196063780129895,
+            "counter": 0.48913973933982935,
+            "synergy": 0.5188777252701733,
+            "role": 0.5909139300096382
+          },
+          "weighted_points": {
+            "map": 11.364241251204776,
+            "model": 24.784255120519575,
+            "counter": 9.782794786796586,
+            "synergy": 2.5943886263508658,
+            "role": 5.909139300096381
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.09086069990361759
+        },
+        {
+          "name": "Buzz",
+          "rank": 57,
+          "id": 16000049,
+          "class": "Assassin",
+          "score_points": 54.3660122113434,
+          "signals": {
+            "map": 0.5490662261154882,
+            "model": 0.5969130621972455,
+            "counter": 0.49437712726427496,
+            "synergy": 0.5263649590588136,
+            "role": 0.424346672998682
+          },
+          "weighted_points": {
+            "map": 13.7266556528872,
+            "model": 23.876522487889815,
+            "counter": 9.887542545285498,
+            "synergy": 2.631824795294068,
+            "role": 4.243466729986819
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.4956444866578802
+        },
+        {
+          "name": "Nori",
+          "rank": 58,
+          "id": 16000107,
+          "class": "Assassin",
+          "score_points": 54.312577934428774,
+          "signals": {
+            "map": 0.5370901010485104,
+            "model": 0.5891302864259367,
+            "counter": 0.509119794581254,
+            "synergy": 0.5442810503251264,
+            "role": 0.4416312807927826
+          },
+          "weighted_points": {
+            "map": 13.427252526212756,
+            "model": 23.565211457037464,
+            "counter": 10.182395891625077,
+            "synergy": 2.7214052516256317,
+            "role": 4.416312807927825
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.6108752052852174
+        },
+        {
+          "name": "Grom",
+          "rank": 59,
+          "id": 16000048,
+          "class": "Artillery",
+          "score_points": 53.89518680751555,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5840754845168835,
+            "counter": 0.5223267829204948,
+            "synergy": 0.5171263536860633,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.363019380675336,
+            "counter": 10.446535658409895,
+            "synergy": 2.585631768430316,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Nani",
+          "rank": 60,
+          "id": 16000036,
+          "class": "Marksman",
+          "score_points": 53.812831252656835,
+          "signals": {
+            "map": 0.5,
+            "model": 0.6181088793102227,
+            "counter": 0.453911807455657,
+            "synergy": 0.5020479862269578,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 24.724355172408906,
+            "counter": 9.078236149113138,
+            "synergy": 2.5102399311347883,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Mortis",
+          "rank": 61,
+          "id": 16000011,
+          "class": "Assassin",
+          "score_points": 53.782793028895036,
+          "signals": {
+            "map": 0.5748978319608339,
+            "model": 0.5448124684239952,
+            "counter": 0.5252651315246328,
+            "synergy": 0.4731283393846474,
+            "role": 0.4746904165498489
+          },
+          "weighted_points": {
+            "map": 14.372445799020843,
+            "model": 21.792498736959804,
+            "counter": 10.505302630492654,
+            "synergy": 2.3656416969232366,
+            "role": 4.7469041654984885
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.8312694436656592
+        },
+        {
+          "name": "Bea",
+          "rank": 62,
+          "id": 16000029,
+          "class": "Marksman",
+          "score_points": 53.68653485194783,
+          "signals": {
+            "map": 0.5661470021316068,
+            "model": 0.5550436297512104,
+            "counter": 0.47654204090058583,
+            "synergy": 0.5600547581195063,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 14.153675053290167,
+            "model": 22.20174519004841,
+            "counter": 9.530840818011715,
+            "synergy": 2.8002737905975312,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.33044137572335763
+        },
+        {
+          "name": "Jae-Yong",
+          "rank": 63,
+          "id": 16000093,
+          "class": "Support",
+          "score_points": 53.648029774241714,
+          "signals": {
+            "map": 0.4548513420729986,
+            "model": 0.5584949001608808,
+            "counter": 0.5226205594216377,
+            "synergy": 0.5330267318513539,
+            "role": 0.6819405368291994
+          },
+          "weighted_points": {
+            "map": 11.37128355182496,
+            "model": 22.339796006435225,
+            "counter": 10.452411188432752,
+            "synergy": 2.6651336592567687,
+            "role": 6.819405368291993
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.09029731585400273
+        },
+        {
+          "name": "Doug",
+          "rank": 64,
+          "id": 16000071,
+          "class": "Support",
+          "score_points": 53.63241242126047,
+          "signals": {
+            "map": 0.4999252636187352,
+            "model": 0.49830488206199214,
+            "counter": 0.5772478942861634,
+            "synergy": 0.59694102895492,
+            "role": 0.667242251781454
+          },
+          "weighted_points": {
+            "map": 12.498131590468375,
+            "model": 19.932195282479682,
+            "counter": 11.544957885723266,
+            "synergy": 2.9847051447745994,
+            "role": 6.672422517814539
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.16378874109272995
+        },
+        {
+          "name": "Mandy",
+          "rank": 65,
+          "id": 16000065,
+          "class": "Marksman",
+          "score_points": 53.55073436650313,
+          "signals": {
+            "map": 0.5232855919744176,
+            "model": 0.553849210923624,
+            "counter": 0.5494068765077367,
+            "synergy": 0.46529772000859804,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 13.082139799360435,
+            "model": 22.153968436944957,
+            "counter": 10.98813753015473,
+            "synergy": 2.32648860004299,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0465711839488352
+        },
+        {
+          "name": "Juju",
+          "rank": 66,
+          "id": 16000087,
+          "class": "Artillery",
+          "score_points": 53.146398863402936,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5966257796768935,
+            "counter": 0.46380265459283876,
+            "synergy": 0.5010629168940848,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.865031187075733,
+            "counter": 9.276053091856774,
+            "synergy": 2.5053145844704234,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Gene",
+          "rank": 67,
+          "id": 16000021,
+          "class": "Controller",
+          "score_points": 53.128079580374646,
+          "signals": {
+            "map": 0.5005416575291898,
+            "model": 0.5542265252206495,
+            "counter": 0.5020930738939807,
+            "synergy": 0.43042892067244254,
+            "role": 0.625147105207709
+          },
+          "weighted_points": {
+            "map": 12.51354143822974,
+            "model": 22.169061008825977,
+            "counter": 10.041861477879612,
+            "synergy": 2.1521446033622125,
+            "role": 6.251471052077089
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.16568596528194035
+        },
+        {
+          "name": "Bull",
+          "rank": 68,
+          "id": 16000002,
+          "class": "Tank",
+          "score_points": 53.0795633755308,
+          "signals": {
+            "map": 0.5380667973170986,
+            "model": 0.5376414010023465,
+            "counter": 0.5076376673795053,
+            "synergy": 0.4384068592304623,
+            "role": 0.5777449758767058
+          },
+          "weighted_points": {
+            "map": 13.451669932927462,
+            "model": 21.505656040093854,
+            "counter": 10.152753347590105,
+            "synergy": 2.192034296152311,
+            "role": 5.777449758767057
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.222550241232942
+        },
+        {
+          "name": "Frank",
+          "rank": 69,
+          "id": 16000020,
+          "class": "Tank",
+          "score_points": 53.00925448003391,
+          "signals": {
+            "map": 0.49616561864451725,
+            "model": 0.5687630548622892,
+            "counter": 0.4767078408992566,
+            "synergy": 0.48043155443426955,
+            "role": 0.5918277229272934
+          },
+          "weighted_points": {
+            "map": 12.404140466112928,
+            "model": 22.750522194491563,
+            "counter": 9.53415681798513,
+            "synergy": 2.402157772171347,
+            "role": 5.918277229272933
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.08172277072706666
+        },
+        {
+          "name": "Griff",
+          "rank": 70,
+          "id": 16000050,
+          "class": "Controller",
+          "score_points": 52.87457571983698,
+          "signals": {
+            "map": 0.44106371500468794,
+            "model": 0.6185461981627633,
+            "counter": 0.46533901402316113,
+            "synergy": 0.48337816361168917,
+            "role": 0.5382463819687585
+          },
+          "weighted_points": {
+            "map": 11.026592875117196,
+            "model": 24.74184792651053,
+            "counter": 9.30678028046322,
+            "synergy": 2.4168908180584454,
+            "role": 5.382463819687584
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.7450241202082765
+        },
+        {
+          "name": "Pearl",
+          "rank": 71,
+          "id": 16000072,
+          "class": "Damage Dealer",
+          "score_points": 52.5921165404312,
+          "signals": {
+            "map": 0.49517501359754595,
+            "model": 0.5952571982789717,
+            "counter": 0.4385520765239779,
+            "synergy": 0.45751888012335684,
+            "role": 0.5343817338237338
+          },
+          "weighted_points": {
+            "map": 12.379375339938646,
+            "model": 23.810287931158864,
+            "counter": 8.771041530479556,
+            "synergy": 2.2875944006167837,
+            "role": 5.343817338237336
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.6561826617626625
+        },
+        {
+          "name": "Sprout",
+          "rank": 72,
+          "id": 16000037,
+          "class": "Artillery",
+          "score_points": 52.44696391446235,
+          "signals": {
+            "map": 0.5,
+            "model": 0.536235592781223,
+            "counter": 0.533969004417515,
+            "synergy": 0.563632022972626,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 21.449423711248915,
+            "counter": 10.6793800883503,
+            "synergy": 2.81816011486313,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Cordelius",
+          "rank": 73,
+          "id": 16000070,
+          "class": "Assassin",
+          "score_points": 52.337101763807304,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5773170967816688,
+            "counter": 0.5376512330249268,
+            "synergy": 0.4982786464084028,
+            "role": 0.35
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 23.092683871266747,
+            "counter": 10.753024660498534,
+            "synergy": 2.4913932320420136,
+            "role": 3.499999999999999
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Dynamike",
+          "rank": 74,
+          "id": 16000009,
+          "class": "Artillery",
+          "score_points": 52.25892249532911,
+          "signals": {
+            "map": 0.5036219226986459,
+            "model": 0.5418429118664048,
+            "counter": 0.5191089065582948,
+            "synergy": 0.5224959644081733,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.590548067466145,
+            "model": 21.673716474656185,
+            "counter": 10.382178131165894,
+            "synergy": 2.6124798220408656,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.16035290535317423
+        },
+        {
+          "name": "Gigi",
+          "rank": 75,
+          "id": 16000100,
+          "class": "Assassin",
+          "score_points": 52.20988664555929,
+          "signals": {
+            "map": 0.5007075474068698,
+            "model": 0.6010247674187678,
+            "counter": 0.47387052669367585,
+            "synergy": 0.42322087668244684,
+            "role": 0.4057692346351083
+          },
+          "weighted_points": {
+            "map": 12.517688685171743,
+            "model": 24.040990696750708,
+            "counter": 9.477410533873515,
+            "synergy": 2.116104383412234,
+            "role": 4.057692346351082
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.3717948975673888
+        },
+        {
+          "name": "Najia",
+          "rank": 76,
+          "id": 16000103,
+          "class": "Damage Dealer",
+          "score_points": 52.149328229009114,
+          "signals": {
+            "map": 0.4555434674565669,
+            "model": 0.5663976313026737,
+            "counter": 0.4826884150991357,
+            "synergy": 0.5079962107184292,
+            "role": 0.5911086934913133
+          },
+          "weighted_points": {
+            "map": 11.388586686414168,
+            "model": 22.655905252106944,
+            "counter": 9.653768301982712,
+            "synergy": 2.5399810535921454,
+            "role": 5.911086934913133
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.08891306508686622
+        },
+        {
+          "name": "Fang",
+          "rank": 77,
+          "id": 16000054,
+          "class": "Assassin",
+          "score_points": 51.7551739629178,
+          "signals": {
+            "map": 0.4577887062338248,
+            "model": 0.6118850177678037,
+            "counter": 0.4726580495645183,
+            "synergy": 0.527023066023102,
+            "role": 0.3746779274954162
+          },
+          "weighted_points": {
+            "map": 11.444717655845617,
+            "model": 24.475400710712144,
+            "counter": 9.453160991290364,
+            "synergy": 2.6351153301155095,
+            "role": 3.7467792749541613
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.16451951663610825
+        },
+        {
+          "name": "Byron",
+          "rank": 78,
+          "id": 16000042,
+          "class": "Support",
+          "score_points": 51.43819218743371,
+          "signals": {
+            "map": 0.50061267092696,
+            "model": 0.516850850651601,
+            "counter": 0.44771180484314554,
+            "synergy": 0.5247672939032642,
+            "role": 0.6670768821816431
+          },
+          "weighted_points": {
+            "map": 12.515316773173998,
+            "model": 20.674034026064035,
+            "counter": 8.954236096862909,
+            "synergy": 2.6238364695163203,
+            "role": 6.67076882181643
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.16461558909178425
+        },
+        {
+          "name": "Ruffs",
+          "rank": 79,
+          "id": 16000044,
+          "class": "Support",
+          "score_points": 51.373042828983984,
+          "signals": {
+            "map": 0.48429617064549463,
+            "model": 0.5557170387627176,
+            "counter": 0.4413733860488429,
+            "synergy": 0.44436246295412885,
+            "role": 0.5987676976590401
+          },
+          "weighted_points": {
+            "map": 12.107404266137362,
+            "model": 22.2286815505087,
+            "counter": 8.827467720976857,
+            "synergy": 2.2218123147706437,
+            "role": 5.9876769765904
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.5061615117047994
+        },
+        {
+          "name": "Berry",
+          "rank": 80,
+          "id": 16000082,
+          "class": "Support",
+          "score_points": 51.33594552014053,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5120935076155564,
+            "counter": 0.4527846138983409,
+            "synergy": 0.4593025875102893,
+            "role": 0.7
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 20.483740304622252,
+            "counter": 9.055692277966816,
+            "synergy": 2.296512937551446,
+            "role": 6.999999999999998
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Mico",
+          "rank": 81,
+          "id": 16000075,
+          "class": "Assassin",
+          "score_points": 51.30587070634576,
+          "signals": {
+            "map": 0.5015441647895265,
+            "model": 0.5730592815525966,
+            "counter": 0.4755000227050156,
+            "synergy": 0.4553549281538734,
+            "role": 0.4058120229634055
+          },
+          "weighted_points": {
+            "map": 12.538604119738158,
+            "model": 22.92237126210386,
+            "counter": 9.510000454100311,
+            "synergy": 2.2767746407693665,
+            "role": 4.058120229634055
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.3720801530893703
+        },
+        {
+          "name": "Finx",
+          "rank": 82,
+          "id": 16000092,
+          "class": "Controller",
+          "score_points": 51.24660506435357,
+          "signals": {
+            "map": 0.47827170794245133,
+            "model": 0.5119987074688808,
+            "counter": 0.5082556156501918,
+            "synergy": 0.4680579631769072,
+            "role": 0.6304461938148677
+          },
+          "weighted_points": {
+            "map": 11.95679269856128,
+            "model": 20.479948298755225,
+            "counter": 10.165112313003835,
+            "synergy": 2.3402898158845353,
+            "role": 6.304461938148675
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.13035870790088247
+        },
+        {
+          "name": "Larry & Lawrie",
+          "rank": 83,
+          "id": 16000077,
+          "class": "Artillery",
+          "score_points": 51.037474799180984,
+          "signals": {
+            "map": 0.5,
+            "model": 0.5194735268550913,
+            "counter": 0.5050837054577488,
+            "synergy": 0.53137192316447,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 20.778941074203647,
+            "counter": 10.101674109154974,
+            "synergy": 2.6568596158223494,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Clancy",
+          "rank": 84,
+          "id": 16000083,
+          "class": "Damage Dealer",
+          "score_points": 50.837157799530374,
+          "signals": {
+            "map": 0.42228917053066156,
+            "model": 0.5465681715946495,
+            "counter": 0.5108116915979403,
+            "synergy": 0.49924151805314615,
+            "role": 0.5704760250253317
+          },
+          "weighted_points": {
+            "map": 10.557229263266535,
+            "model": 21.862726863785976,
+            "counter": 10.216233831958803,
+            "synergy": 2.49620759026573,
+            "role": 5.704760250253316
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.2952397497466827
+        },
+        {
+          "name": "Charlie",
+          "rank": 85,
+          "id": 16000074,
+          "class": "Controller",
+          "score_points": 50.79291795250839,
+          "signals": {
+            "map": 0.4610574700844547,
+            "model": 0.5111330299679009,
+            "counter": 0.5227132635993382,
+            "synergy": 0.5003692138530642,
+            "role": 0.5865048660428898
+          },
+          "weighted_points": {
+            "map": 11.526436752111364,
+            "model": 20.44532119871603,
+            "counter": 10.454265271986763,
+            "synergy": 2.5018460692653206,
+            "role": 5.865048660428896
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.4233008930474021
+        },
+        {
+          "name": "Crow",
+          "rank": 86,
+          "id": 16000012,
+          "class": "Assassin",
+          "score_points": 50.31714488777405,
+          "signals": {
+            "map": 0.45467567779298973,
+            "model": 0.5778246810758866,
+            "counter": 0.4896142446259928,
+            "synergy": 0.48180156815458985,
+            "role": 0.36359729666210305
+          },
+          "weighted_points": {
+            "map": 11.36689194482474,
+            "model": 23.11298724303546,
+            "counter": 9.792284892519854,
+            "synergy": 2.409007840772949,
+            "role": 3.63597296662103
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.09064864441402058
+        },
+        {
+          "name": "Brock",
+          "rank": 87,
+          "id": 16000003,
+          "class": "Marksman",
+          "score_points": 49.8458546269615,
+          "signals": {
+            "map": 0.4469739458310011,
+            "model": 0.5363450465641179,
+            "counter": 0.48761411208145694,
+            "synergy": 0.4930843753985224,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 11.174348645775025,
+            "model": 21.45380186256471,
+            "counter": 9.752282241629137,
+            "synergy": 2.4654218769926115,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.305707239237872
+        },
+        {
+          "name": "Glowy",
+          "rank": 88,
+          "id": 16000101,
+          "class": "Support",
+          "score_points": 49.73172889098558,
+          "signals": {
+            "map": 0.46186496001105587,
+            "model": 0.5058845488799198,
+            "counter": 0.4478813736912956,
+            "synergy": 0.4899427564438903,
+            "role": 0.654238167946702
+          },
+          "weighted_points": {
+            "map": 11.546624000276394,
+            "model": 20.23538195519679,
+            "counter": 8.95762747382591,
+            "synergy": 2.449713782219451,
+            "role": 6.542381679467018
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.22880916026648965
+        },
+        {
+          "name": "Cosmo",
+          "rank": 89,
+          "id": 16000109,
+          "class": "Controller",
+          "score_points": 49.502875461551355,
+          "signals": {
+            "map": 0.5,
+            "model": 0.4728037950653073,
+            "counter": 0.4440082965077218,
+            "synergy": 0.5421115457569248,
+            "role": 0.65
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 18.91215180261229,
+            "counter": 8.880165930154433,
+            "synergy": 2.7105577287846234,
+            "role": 6.499999999999999
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Rosa",
+          "rank": 90,
+          "id": 16000024,
+          "class": "Tank",
+          "score_points": 49.496185261627225,
+          "signals": {
+            "map": 0.44815667434163065,
+            "model": 0.5080515543122787,
+            "counter": 0.47733564757991426,
+            "synergy": 0.5457098107661285,
+            "role": 0.5694944225166376
+          },
+          "weighted_points": {
+            "map": 11.203916858540763,
+            "model": 20.322062172491144,
+            "counter": 9.546712951598284,
+            "synergy": 2.728549053830642,
+            "role": 5.694944225166375
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.3050557748336234
+        },
+        {
+          "name": "Lily",
+          "rank": 91,
+          "id": 16000081,
+          "class": "Assassin",
+          "score_points": 49.251491989907095,
+          "signals": {
+            "map": 0.5213338625843646,
+            "model": 0.5284072966923048,
+            "counter": 0.45973075877856195,
+            "synergy": 0.43905022922926196,
+            "role": 0.3691987235888242
+          },
+          "weighted_points": {
+            "map": 13.033346564609113,
+            "model": 21.136291867692186,
+            "counter": 9.194615175571238,
+            "synergy": 2.1952511461463096,
+            "role": 3.6919872358882415
+          },
+          "raw_role_fit": 0.35,
+          "map_data_confidence": 0.1279914905921618
+        },
+        {
+          "name": "Otis",
+          "rank": 92,
+          "id": 16000059,
+          "class": "Controller",
+          "score_points": 48.599257961868304,
+          "signals": {
+            "map": 0.4502507459976495,
+            "model": 0.4976483179442789,
+            "counter": 0.4598159130948493,
+            "synergy": 0.5242903712767087,
+            "role": 0.5619286475875376
+          },
+          "weighted_points": {
+            "map": 11.256268649941235,
+            "model": 19.90593271777115,
+            "counter": 9.196318261896984,
+            "synergy": 2.621451856383543,
+            "role": 5.619286475875374
+          },
+          "raw_role_fit": 0.65,
+          "map_data_confidence": 0.5871423494164164
+        },
+        {
+          "name": "Draco",
+          "rank": 93,
+          "id": 16000080,
+          "class": "Tank",
+          "score_points": 48.15224550599386,
+          "signals": {
+            "map": 0.41455595878408635,
+            "model": 0.504432213810927,
+            "counter": 0.47294761900722426,
+            "synergy": 0.49222398531225076,
+            "role": 0.5690985677248882
+          },
+          "weighted_points": {
+            "map": 10.363898969602156,
+            "model": 20.177288552437073,
+            "counter": 9.458952380144483,
+            "synergy": 2.4611199265612536,
+            "role": 5.690985677248881
+          },
+          "raw_role_fit": 0.6,
+          "map_data_confidence": 0.309014322751118
+        },
+        {
+          "name": "Kit",
+          "rank": 94,
+          "id": 16000076,
+          "class": "Support",
+          "score_points": 47.41275312865957,
+          "signals": {
+            "map": 0.5,
+            "model": 0.40580780515029874,
+            "counter": 0.45870459271570047,
+            "synergy": 0.5012698136667214,
+            "role": 0.7
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 16.232312206011947,
+            "counter": 9.174091854314007,
+            "synergy": 2.5063490683336065,
+            "role": 6.999999999999998
+          },
+          "raw_role_fit": 0.7,
+          "map_data_confidence": 0.0
+        },
+        {
+          "name": "Pierce",
+          "rank": 95,
+          "id": 16000099,
+          "class": "Marksman",
+          "score_points": 47.197768602056165,
+          "signals": {
+            "map": 0.40047434728177655,
+            "model": 0.5151960637129495,
+            "counter": 0.4721151806665419,
+            "synergy": 0.4271527516325856,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 10.01185868204441,
+            "model": 20.607842548517976,
+            "counter": 9.442303613330836,
+            "synergy": 2.1357637581629274,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.3323659984284563
+        },
+        {
+          "name": "Maisie",
+          "rank": 96,
+          "id": 16000068,
+          "class": "Marksman",
+          "score_points": 46.057219248658946,
+          "signals": {
+            "map": 0.5,
+            "model": 0.44093215906672195,
+            "counter": 0.4361134749708396,
+            "synergy": 0.43953267731465484,
+            "role": 0.5
+          },
+          "weighted_points": {
+            "map": 12.499999999999996,
+            "model": 17.637286362668874,
+            "counter": 8.72226949941679,
+            "synergy": 2.1976633865732738,
+            "role": 4.999999999999999
+          },
+          "raw_role_fit": 0.5,
+          "map_data_confidence": 0.0
+        }
+      ]
+    }
+  ]
+}

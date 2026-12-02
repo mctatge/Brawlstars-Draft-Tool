@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from bsdraft.models import serve as S
+from bsdraft.data.balance_eras import current_balance_era
 
 N_BRAWLER, N_MAP, N_MODE, D, DCTX, R = 4, 3, 2, 4, 3, 2
 
@@ -186,6 +187,23 @@ def test_missing_export_still_degrades_to_half():
     m = S.WinProbModel(Path("/nonexistent/winprob.npz"))
     assert not m.available
     assert m.prob([1, 2, 3], [4, 5, 6], 0, "gemGrab") == 0.5
+
+
+def test_api_mode_rejects_legacy_model_without_era_provenance():
+    with tempfile.TemporaryDirectory() as td:
+        m = S.WinProbModel(_synthetic(Path(td)), validate_current_era=True)
+        assert not m.available
+
+
+def test_api_mode_accepts_model_for_current_era():
+    with tempfile.TemporaryDirectory() as td:
+        path = _synthetic(Path(td))
+        raw = dict(np.load(path, allow_pickle=False))
+        era = current_balance_era()
+        raw["_analysis"] = np.array(json.dumps({"era_id": era.id, "start_ts": era.start_ts}))
+        np.savez(path, **raw)
+        m = S.WinProbModel(path, validate_current_era=True)
+        assert m.available
 
 
 if __name__ == "__main__":

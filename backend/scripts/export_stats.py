@@ -3,7 +3,8 @@ API loads instead of replaying the full history at startup.
 
     PYTHONPATH=backend python backend/scripts/export_stats.py
 
-Run on the home crawler box, which has the match data. Publish it with
+Run on the home crawler box, which has the match data. The build uses two streaming passes and
+retains only aggregate tables in memory. Publish it with
 ``python -m bsdraft.collect.publish --only-stats`` (the crawler does both each cycle). The API
 pulls it via ``STATS_URL`` and loads it in tens of MB. Output: data/processed/stats.json.gz.
 """

@@ -33,9 +33,10 @@ see [deployment-topology.md](deployment-topology.md)).
 
 ```bash
 PYTHONPATH=backend python backend/scripts/collect.py --target 30000   # snowball crawl → data/raw/
-PYTHONPATH=backend python backend/scripts/train.py                    # torch train → winprob.pt + docs/ charts
+PYTHONPATH=backend python backend/scripts/train.py                    # current balance era → winprob.pt + docs/ charts
 PYTHONPATH=backend python backend/scripts/export_model.py             # winprob.pt → winprob.npz (commit this)
-PYTHONPATH=backend python backend/scripts/export_stats.py             # precomputed stats artifact (published next to matches.jsonl.gz)
+PYTHONPATH=backend python backend/scripts/export_stats.py             # current-era stats artifact
+PYTHONPATH=backend python backend/scripts/export_stats.py --all-eras   # explicit research/backtest only
 PYTHONPATH=backend python backend/scripts/export_rank_index.py        # precomputed tag→tier rank index (rank_index.npz; the cloud LOADS it — ~66 MB peak vs ~200 MB+ building in RAM)
 PYTHONPATH=backend python -m bsdraft.collect.profiles --limit 500 --recent-days 35  # collect a bounded ownership batch
 PYTHONPATH=backend python backend/scripts/export_itemstats.py                     # build itemstats.json.gz locally
@@ -45,13 +46,15 @@ Training and stats export use the active balance era in
 [`data/reference/balance_eras.json`](../data/reference/balance_eras.json) by default. Use
 `--all-eras` only for an explicit historical research/backtest run; it must not produce the live
 stats or model artifact. The raw match archive is retained for drift detection and research, not
-because pre-change map cells should influence current recommendations.
+because pre-change map cells should influence current recommendations. A custom training cutoff
+is available with `train.py --min-ts EPOCH`; do not publish a custom-era artifact as the live one
+without reviewing its provenance.
 
 Live crawler loop (home machine): keep collection and artifact publishing local, but dispatch
 heavy model retrains to GitHub Actions on drift instead of training on the Mac:
 
 ```bash
-PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 800 --publish --dispatch-retrain-on-shift
+PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 5000 --publish --dispatch-retrain-on-shift
 ```
 
 Use `--retrain-on-shift` only when you deliberately want the crawler process itself to run
@@ -90,6 +93,16 @@ PYTHONPATH=backend python backend/scripts/bootstrap_map_geometry.py /path/to/map
 The command prints JSON and never writes or downloads anything. Every terrain cell is `?`
 (fail-closed) until collision semantics, objectives, and spawns are verified. See
 [`spatial-world-model.md`](spatial-world-model.md).
+
+To refresh the Ranked map authoring queue with source-image hashes and image-to-grid dimensions
+for the same rotation the API serves from crawl stats:
+
+```bash
+PYTHONPATH=backend python backend/scripts/probe_ranked_map_sources.py --write
+```
+
+This downloads PNG bytes temporarily, records only metadata in
+`docs/world-model-source-probes.json`, and leaves semantic terrain `unverified`.
 
 ## Tests
 

@@ -1,0 +1,749 @@
+{
+  "scope": "Five daily uploads from @DrageBS Nov 13–17, 2026. Nov 11–12 handled separately. Each upload contains four ranked lobbies. No prior-review overlaps.",
+  "method": "time is a timestamp on or around the in-seat decision; play_time is a gameplay example. our/their are locked before Drage, and first means Drage’s side has overall first pick. Bans contain all six slots in on-screen team order, preserving duplicates. Masters here is the Masters III overlay for Drage, not an assertion about opponents. Outcomes are set results. All uploads reviewed using source video, referenced ban pin art, English automatic captions and on-screen result/creator commentary.",
+  "patch_source": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+  "patch_timing": "Publication dates are verified against the exact date shown on each YouTube watch page. The scheduled maintenance is dated November 11. No exact capture times are shown. The Nov 16 and 17 narrations specifically identify these as prerecorded uploads.",
+  "videos": [
+    {
+      "id": "pcditftxwfo",
+      "title": "BARLEY = HARD COUNTER TO NEW BUFFIE BRAWLERS?! | Road to Pro",
+      "date": "2026-11-13",
+      "channel": "Drage (@DrageBS)",
+      "patch_timing_evidence": "Recording date unavailable on the footage reviewed.",
+      "games": [
+        {
+          "map": "Dueling Beetles",
+          "mode": "Hot Zone",
+          "time": 18,
+          "play_time": 160,
+          "lock": "Vince",
+          "our": [],
+          "their": [],
+          "bans": [
+            "Edgar",
+            "Amber",
+            "Gray",
+            "Mr. P",
+            "Amber",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11024,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Accepts a seat swap to first pick. With Amber, Lou and Mr. P banned, takes Vince for range. Rejects first-picking Gale because its preferred tank and midrange targets have yet to appear. Says this is his first time playing Vince.",
+          "gameplay": "Trades from outside the point and works toward his moth collection. Later enemy Melodie can pressure the zone; he had asked for an answer after her reveal.",
+          "played": "Vince",
+          "outcome": "loss",
+          "outcome_time": 394,
+          "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=18s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pcditftxwfo&t=160s"
+        },
+        {
+          "map": "Dry Season",
+          "mode": "Bounty",
+          "time": 455,
+          "play_time": 550,
+          "lock": "Squeak",
+          "our": [
+            "Gus"
+          ],
+          "their": [
+            "Najia"
+          ],
+          "bans": [
+            "Mandy",
+            "Vince",
+            "Mr. P",
+            "Brock",
+            "Melodie",
+            "Kaze"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10869,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Pairs Squeak with Gus for health and a knockback if the enemy answers with Edgar. Wants the sixth pick available for an assassin or another Edgar answer.",
+          "gameplay": "Uses his damage gadget to force Edgar’s shield, then calls for his team to push during its downtime.",
+          "played": "Squeak",
+          "outcome": "win",
+          "outcome_time": 796,
+          "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=455s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pcditftxwfo&t=550s"
+        },
+        {
+          "map": "Open Business",
+          "mode": "Hot Zone",
+          "time": 908,
+          "play_time": 975,
+          "lock": "Barley",
+          "our": [
+            "Melodie",
+            "Vince"
+          ],
+          "their": [
+            "Mr. P",
+            "Berry",
+            "Emz"
+          ],
+          "bans": [
+            "Lou",
+            "Gale",
+            "Amber",
+            "Gray",
+            "Squeak",
+            "Carl"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10946,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Melodie and Vince leave several last picks open. After Berry and Emz, he chooses Barley for the Mr. P matchup. Chooses healing to survive opposing Berry’s damage.",
+          "gameplay": "Lobs over cover toward the point and attacks Mr. P’s high-placed porter turret, then holds their approach.",
+          "played": "Barley",
+          "outcome": "win",
+          "outcome_time": 1186,
+          "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=908s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pcditftxwfo&t=975s"
+        },
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 1295,
+          "play_time": 1371,
+          "lock": "Melodie",
+          "our": [
+            "Brock",
+            "Nani"
+          ],
+          "their": [
+            "Piper",
+            "Angelo"
+          ],
+          "bans": [
+            "Vince",
+            "Squeak",
+            "Najia",
+            "Hank",
+            "Poco",
+            "Mr. P"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11040,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Against double snipers he considers denying Max by picking her, then takes Melodie to cover a potential Max reply. Enemy last-picks Mina. Chooses damage gear over his usual vision gear.",
+          "gameplay": "Waits mid for Mina to approach and generate notes, then pressures the snipers. A map opening alters his route. Later criticizes fighting a string of isolated duels.",
+          "played": "Melodie",
+          "outcome": "loss",
+          "outcome_time": 1702,
+          "url": "https://www.youtube.com/watch?v=pcditftxwfo&t=1295s",
+          "gameplay_url": "https://www.youtube.com/watch?v=pcditftxwfo&t=1371s"
+        }
+      ]
+    },
+    {
+      "id": "cIbixaeOyxo",
+      "title": "IS BROCK THE NEXT BRAWLER TO GET NERFED? | Road to Pro",
+      "date": "2026-11-14",
+      "channel": "Drage (@DrageBS)",
+      "patch_timing_evidence": "The Center Stage set directly shows the post-maintenance Amber attack value. At 2:28.3–2:29.0, power-11 Amber fires at the full-health enemy on the right: HP 6,900 → 6,540 → 6,180, with HUD totals 360 then 720. Later the cumulative number reaches 2,880. This agrees with 360 per projectile after the November 11 change (ten flames per second, power 11 doubles the listed base 1,800 per second); the former value yields 420. Direct scope: this set. No capture dates are printed.",
+      "games": [
+        {
+          "map": "Center Stage",
+          "mode": "Brawl Ball",
+          "time": 104,
+          "play_time": 202,
+          "lock": "Spike",
+          "our": [
+            "Amber",
+            "Squeak"
+          ],
+          "their": [
+            "Rico",
+            "Chester"
+          ],
+          "bans": [
+            "Mr. P",
+            "Vince",
+            "Emz",
+            "Mr. P",
+            "Gale",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 10944,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "After allied Squeak, wants anti-tank coverage. Debates Surge for aggression versus Spike for control, selecting Spike. Predicts an enemy assassin answer; Edgar comes sixth.",
+          "gameplay": "Swaps onto Amber. Tries to burn open the map and have Spike take space before Edgar earns his first super. Scores in an early round, then loses the set.",
+          "played": "Amber",
+          "outcome": "loss",
+          "outcome_time": 474,
+          "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=104s",
+          "gameplay_url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=202s",
+          "patch_evidence": {
+            "time": 148,
+            "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=148s",
+            "observation": "At full health power-11 Amber fires continuously into an enemy. Two successive single hits deal 360 each, as confirmed by the 6,900 / 6,540 / 6,180 enemy HP readouts and 360 / 720 damage labels.",
+            "interpretation": "Matches post-November 11 Amber attack, not the preceding 420-per-hit version.",
+            "official_notes": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/"
+          }
+        },
+        {
+          "map": "New Horizons",
+          "mode": "Knockout",
+          "time": 565,
+          "play_time": 744,
+          "lock": "Brock",
+          "our": [],
+          "their": [],
+          "bans": [
+            "Najia",
+            "Angelo",
+            "Melodie",
+            "Shelly",
+            "Mr. P",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 10858,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "First-picks Brock. Seeing the subsequent Mandy and Piper, he wants Gray for his team and deliberately plans to keep cover intact. Warns that a wallbreak would favor the enemy snipers.",
+          "gameplay": "Plays Brock from cover and looks for three-rocket kills without opening the map for Mandy or Piper.",
+          "played": "Brock",
+          "outcome": "win",
+          "outcome_time": 991,
+          "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=565s",
+          "gameplay_url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=744s"
+        },
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 1049,
+          "play_time": 1165,
+          "lock": "Squeak",
+          "our": [
+            "Angelo"
+          ],
+          "their": [
+            "Lou"
+          ],
+          "bans": [
+            "Najia",
+            "Brock",
+            "Vince",
+            "Vince",
+            "Mr. P",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10965,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Chooses Squeak against Lou because Brock is banned and the map’s small openings reward slowing chokepoints. Calls the Angelo–Squeak pairing fragile, then asks for an easy-to-hit sixth pick; Amber is selected.",
+          "gameplay": "Swaps to Amber and asks the teammate on Squeak to block the choke from a safe distance. In play he avoids charging Lou, then talks through using two burns.",
+          "played": "Amber",
+          "outcome": "win",
+          "outcome_time": 1471,
+          "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1049s",
+          "gameplay_url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1165s"
+        },
+        {
+          "map": "Bridge Too Far",
+          "mode": "Heist",
+          "time": 1559,
+          "play_time": 1610,
+          "lock": "Pierce",
+          "our": [
+            "Bolt",
+            "Angelo"
+          ],
+          "their": [
+            "Lou",
+            "Colette"
+          ],
+          "bans": [
+            "Gale",
+            "Nori",
+            "Melodie",
+            "Colt",
+            "Vince",
+            "8-Bit"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11079,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Wanted an Angelo start. After Bolt opens and Lou and Colette answer, he takes Pierce for his own matchup. Notes the enemy spending two picks on Bolt leaves options for the other seats.",
+          "gameplay": "Goes right for ranged pressure. Later tries to defend the safe and calls out the successive shields as the enemy pushes.",
+          "played": "Pierce",
+          "outcome": "loss",
+          "outcome_time": 1802,
+          "url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1559s",
+          "gameplay_url": "https://www.youtube.com/watch?v=cIbixaeOyxo&t=1610s"
+        }
+      ]
+    },
+    {
+      "id": "GY1G5WpQyo0",
+      "title": "TAKING OVER WITH MORTIS AT PRO RANK! | Road to Pro",
+      "date": "2026-11-15",
+      "channel": "Drage (@DrageBS)",
+      "patch_timing_evidence": "Recording date unavailable on the footage reviewed.",
+      "games": [
+        {
+          "map": "Undermine",
+          "mode": "Gem Grab",
+          "time": 105,
+          "play_time": 176,
+          "lock": "Mr. P",
+          "our": [
+            "Spike",
+            "Max"
+          ],
+          "their": [
+            "Lou",
+            "Moe",
+            "Chester"
+          ],
+          "bans": [
+            "Rico",
+            "Vince",
+            "Amber",
+            "Melodie",
+            "Buzz",
+            "Alli"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 10976,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Asks for Max or Gus mid over an early Chester without a favorable target. Wants one more control option after Spike–Max; considers Tara and takes Mr. P.",
+          "gameplay": "Expects to struggle initially against Chester on his lane. Builds his porter turret, then uses the turret and Spike’s range to contain the enemy in spawn.",
+          "played": "Mr. P",
+          "outcome": "win",
+          "outcome_time": 394,
+          "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=105s",
+          "gameplay_url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=176s"
+        },
+        {
+          "map": "Hard Rock Mine",
+          "mode": "Gem Grab",
+          "time": 499,
+          "play_time": 560,
+          "lock": "Mortis",
+          "our": [
+            "Vince",
+            "Chester"
+          ],
+          "their": [
+            "Amber",
+            "Stu"
+          ],
+          "bans": [
+            "Sirius",
+            "Rico",
+            "Edgar",
+            "Rico",
+            "Spike",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11090,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "After Vince first, considers Lily or Mortis to close on Amber; dislikes Melodie into Amber’s spinning gadget. Acknowledges the enemy still has a counterpick. Buzz comes sixth.",
+          "gameplay": "Works around Buzz’s stun and builds another Hypercharge. Later he accepts an enemy Buzz holding gems because it constrains how freely Buzz can dive.",
+          "played": "Mortis",
+          "outcome": "win",
+          "outcome_time": 877,
+          "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=499s",
+          "gameplay_url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=560s"
+        },
+        {
+          "map": "Goldarm Gulch",
+          "mode": "Knockout",
+          "time": 974,
+          "play_time": 1059,
+          "lock": "Lou",
+          "our": [
+            "Brock",
+            "Edgar"
+          ],
+          "their": [
+            "Mr. P",
+            "Gray"
+          ],
+          "bans": [
+            "Rico",
+            "Najia",
+            "Squeak",
+            "Najia",
+            "Vince",
+            "Lumi"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11179,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "After his teammate changes from Melodie to Edgar, chooses Lou to deter further aggression and play a strong late round. Enemy Pearl sixth gives Lou a target.",
+          "gameplay": "Anticipates Pearl and Gray hard-pushing left with Mr. P in mid. Saves his gadget for the left approach and asks his team to let enemies overextend.",
+          "played": "Lou",
+          "outcome": "win",
+          "outcome_time": 1256,
+          "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=974s",
+          "gameplay_url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=1059s"
+        },
+        {
+          "map": "Hideout",
+          "mode": "Bounty",
+          "time": 1343,
+          "play_time": 1440,
+          "lock": "Mina",
+          "our": [
+            "Piper"
+          ],
+          "their": [
+            "Brock"
+          ],
+          "bans": [
+            "Mr. P",
+            "Melodie",
+            "Vince",
+            "Sprout",
+            "Najia",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11231,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Rejects Squeak into Brock on Hideout and asks the teammate to take Piper. Picks Mina for carry pressure with sixth pick still available. After Max and Gene appear, suggests Gigi take advantage of the available supers.",
+          "gameplay": "Moves to a side and seeks picks while accounting for Max speed and Gene pull. Misjudges a dash into Brock’s ground fire and calls for his teammates to back out with the lead.",
+          "played": "Mina",
+          "outcome": "win",
+          "outcome_time": 1668,
+          "url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=1343s",
+          "gameplay_url": "https://www.youtube.com/watch?v=GY1G5WpQyo0&t=1440s"
+        }
+      ]
+    },
+    {
+      "id": "KxbQWH1IUFg",
+      "title": "PLAYING TICK IN PRO RANK! (11,400 ELO) | Road to Pro",
+      "date": "2026-11-16",
+      "channel": "Drage (@DrageBS)",
+      "patch_timing_evidence": "At 0:00 calls this the first prerecorded upload before Japan. At 5:30 describes recording many videos in four days.",
+      "games": [
+        {
+          "map": "Flowing Springs",
+          "mode": "Knockout",
+          "time": 72,
+          "play_time": 180,
+          "lock": "Tick",
+          "our": [
+            "Brock",
+            "Angelo"
+          ],
+          "their": [
+            "Gus",
+            "Mr. P",
+            "Piper"
+          ],
+          "bans": [
+            "Vince",
+            "Melodie",
+            "Squeak",
+            "Najia",
+            "Alli",
+            "Mandy"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11323,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Piper can threaten the two allied sharpshooters. Chooses a thrower over a third sharpshooter; selects Tick over Sprout for suppression.",
+          "gameplay": "Uses Tick’s head to interrupt enemy healing and warns that forcing a Piper jump can also give her a wallbreak.",
+          "played": "Tick",
+          "outcome": "win",
+          "outcome_time": 317,
+          "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=72s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=180s"
+        },
+        {
+          "map": "Bridge Too Far",
+          "mode": "Heist",
+          "time": 413,
+          "play_time": 480,
+          "lock": "Colette",
+          "our": [
+            "Colt",
+            "Pierce"
+          ],
+          "their": [
+            "Nori",
+            "8-Bit"
+          ],
+          "bans": [
+            "Angelo",
+            "Brock",
+            "Melodie",
+            "Angelo",
+            "Piper",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11388,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Takes Colette after Nori and 8-Bit. Chooses pushback for mobility/survival over the shield. Wants allied Colt on wallbreak after Sprout is revealed as sixth pick.",
+          "gameplay": "Calls for the Sprout lane and finds the walls limit his approach. Colt’s wallbreak loadout matters to the planned matchup.",
+          "played": "Colette",
+          "outcome": "loss",
+          "outcome_time": 667,
+          "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=413s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=480s"
+        },
+        {
+          "map": "Belle's Rock",
+          "mode": "Knockout",
+          "time": 747,
+          "play_time": 806,
+          "lock": "Brock",
+          "our": [
+            "Lou",
+            "Mandy"
+          ],
+          "their": [
+            "Najia",
+            "Rico"
+          ],
+          "bans": [
+            "Vince",
+            "Edgar",
+            "Squeak",
+            "Vince",
+            "Gray",
+            "Damian"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 11241,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Disagrees with Lou first and repeatedly asks his team for Brock. Rejects the request for an assassin into the developing board; he secures Brock himself.",
+          "gameplay": "Fights around Nani’s long sightline with teammate Mandy taking shots from range. Complains about Lou’s contribution even though his team wins.",
+          "played": "Brock",
+          "outcome": "win",
+          "outcome_time": 1067,
+          "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=747s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=806s"
+        },
+        {
+          "map": "Flowing Springs",
+          "mode": "Knockout",
+          "time": 1189,
+          "play_time": 1276,
+          "lock": "Najia",
+          "our": [
+            "Squeak",
+            "Byron"
+          ],
+          "their": [
+            "Mr. P",
+            "Angelo"
+          ],
+          "bans": [
+            "Mandy",
+            "Vince",
+            "Brock",
+            "Brock",
+            "Vince",
+            "R-T"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11354,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Bans Brock to make Squeak first more playable. Takes Najia once opponents pass on her, but prefers Gray for the allied seat to guard against a late thrower; teammate takes Byron. The enemy takes Edgar sixth.",
+          "gameplay": "Wants to push rather than let Edgar build pressure. He swaps to Squeak during final preparation. The 20:36 loading card shows his name on Squeak.",
+          "played": "Squeak",
+          "outcome": "loss",
+          "outcome_time": 1518,
+          "url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=1189s",
+          "gameplay_url": "https://www.youtube.com/watch?v=KxbQWH1IUFg&t=1276s"
+        }
+      ]
+    },
+    {
+      "id": "Fp0LVU0GAKE",
+      "title": "THE MOST INTENSE PRO RANK GAMES EVER!",
+      "date": "2026-11-17",
+      "channel": "Drage (@DrageBS)",
+      "patch_timing_evidence": "At 0:00 calls this prerecorded video number two.",
+      "games": [
+        {
+          "map": "Hideout",
+          "mode": "Bounty",
+          "time": 124,
+          "play_time": 180,
+          "lock": "Gray",
+          "our": [
+            "Najia",
+            "Vince"
+          ],
+          "their": [
+            "Mandy",
+            "Mina",
+            "Brock"
+          ],
+          "bans": [
+            "Piper",
+            "Mr. P",
+            "Melodie",
+            "Mr. P",
+            "Mortis",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11238,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "His own Mortis option is banned. Likes Gray against the completed enemy lineup, though he worries Mina will be hard to hit and counts on Vince for more reliable hits.",
+          "gameplay": "Opens with a pull attempt, then uses the space Vince makes to push. Warns that Vince loses value if he takes an unnecessary one-versus-three.",
+          "played": "Gray",
+          "outcome": "win",
+          "outcome_time": 562,
+          "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=124s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=180s"
+        },
+        {
+          "map": "Pinball Dreams",
+          "mode": "Brawl Ball",
+          "time": 682,
+          "play_time": 741,
+          "lock": "Mortis",
+          "our": [
+            "Squeak",
+            "Gale"
+          ],
+          "their": [
+            "Vince",
+            "Surge",
+            "Willow"
+          ],
+          "bans": [
+            "Mr. P",
+            "Lou",
+            "Amber",
+            "Rico",
+            "Melodie",
+            "Larry & Lawrie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11323,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Likes Squeak when paired with Gale to cover him. Takes Mortis to reach Vince/Willow and make space even though Surge punishes Mortis and Willow can control him.",
+          "gameplay": "Forces Willow back to give teammates pressure, but loses track of Surge coming across. Later acknowledges he had been thinking about a different map.",
+          "played": "Mortis",
+          "outcome": "win",
+          "outcome_time": 1020,
+          "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=682s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=741s"
+        },
+        {
+          "map": "Dry Season",
+          "mode": "Bounty",
+          "time": 1115,
+          "play_time": 1190,
+          "lock": "Buzz",
+          "our": [
+            "Squeak",
+            "Edgar"
+          ],
+          "their": [
+            "Najia",
+            "Mina",
+            "Melodie"
+          ],
+          "bans": [
+            "Mandy",
+            "Mr. P",
+            "Amber",
+            "Mr. P",
+            "Brock",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11394,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Pairs Squeak with Edgar early to deny one of the usual responses. After Melodie appears, takes Buzz over higher-risk options. Calls the two completed compositions roughly even.",
+          "gameplay": "Changes from a push to passive play when an ally wins the blue star. Builds super in proximity while conceding that the trade also feeds the enemy.",
+          "played": "Buzz",
+          "outcome": "loss",
+          "outcome_time": 1471,
+          "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1115s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1190s"
+        },
+        {
+          "map": "New Horizons",
+          "mode": "Knockout",
+          "time": 1586,
+          "play_time": 1705,
+          "lock": "Pierce",
+          "our": [
+            "Melodie",
+            "Glowy"
+          ],
+          "their": [
+            "Pearl",
+            "Gale",
+            "Amber"
+          ],
+          "bans": [
+            "Mr. P",
+            "Lou",
+            "Squeak",
+            "Vince",
+            "Najia",
+            "Brock"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Pro",
+          "elo": 11258,
+          "evidence": "Original draft recording: numbered seats, ban pins and locked portraits. English auto-captions checked against the lock and game frames.",
+          "commentary": "Debates Sprout for spawn control and wall peeking against Pierce for pressure into the tank counters. Chooses Pierce but explicitly doubts whether Sprout would have been better.",
+          "gameplay": "After picking Pierce he calls out the difficulty dislodging opponents from cover and asks the healer to support the advancing teammate.",
+          "played": "Pierce",
+          "outcome": "win",
+          "outcome_time": 2115,
+          "url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1586s",
+          "gameplay_url": "https://www.youtube.com/watch?v=Fp0LVU0GAKE&t=1705s"
+        }
+      ]
+    }
+  ]
+}

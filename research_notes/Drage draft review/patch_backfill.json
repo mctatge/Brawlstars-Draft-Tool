@@ -1,0 +1,164 @@
+{
+  "scope": "Four additional boards from two previously sampled uploads. The other two boards in each upload are in draft-replays.json.",
+  "videos": [
+    {
+      "id": "ZF1_jtbiJyU",
+      "date": "2026-11-19",
+      "title": "DRAGE + BOBBY VS PRO RANKS! (11,300 ELO) | Road to #1",
+      "games": [
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 382,
+          "play_time": 661,
+          "lock": "Max",
+          "our": [
+            "Amber",
+            "Gene"
+          ],
+          "their": [
+            "Angelo",
+            "Mandy"
+          ],
+          "bans": [
+            "Melodie",
+            "Najia",
+            "Squeak",
+            "Vince",
+            "Mr. P",
+            "Brock"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11407,
+          "later_enemy": "Pearl",
+          "played": "Max",
+          "outcome": "loss",
+          "outcome_time": 718,
+          "commentary": "Wants the Amber, Gene and Max trio. Considers an Edgar reply punishable with team pressure. The enemy actually picks Pearl.",
+          "gameplay": "Max speeds up the team to close the gap. After losing the set Drage singles out both his own late escape and a missed Amber burn.",
+          "evidence": "Numbered draft seats, six ban pins, pre-lock portraits, gameplay frames, source commentary and set outcome.",
+          "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=382s",
+          "gameplay_url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=661s"
+        },
+        {
+          "map": "Sneaky Fields",
+          "mode": "Brawl Ball",
+          "time": 823,
+          "play_time": 901,
+          "lock": "Cordelius",
+          "our": [
+            "Rico",
+            "Kenji"
+          ],
+          "their": [
+            "Lou",
+            "Bull",
+            "Sirius"
+          ],
+          "bans": [
+            "Vince",
+            "Gus",
+            "Amber",
+            "Melodie",
+            "Squeak",
+            "Mr. P"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 11246,
+          "later_enemy": null,
+          "played": "Cordelius",
+          "outcome": "loss",
+          "outcome_time": 1099,
+          "commentary": "Says the team needs an answer to Bull, while Sirius still has favorable targets and Kenji already struggles into Lou. Chooses Cordelius in the last seat.",
+          "gameplay": "Cordelius uses Shadow Realm on the goal line under pressure. His team concedes and loses the set. He points out that an answer to Bull still leaves the Kenji–Lou matchup.",
+          "evidence": "Numbered draft seats, six ban pins, pre-lock portraits, gameplay frames, source commentary and set outcome.",
+          "url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=823s",
+          "gameplay_url": "https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=901s"
+        }
+      ]
+    },
+    {
+      "id": "xeUk5MXdr7s",
+      "date": "2026-11-23",
+      "title": "LOU + AMBER = ULTIMATE CONTROL COMP FOR RANKED! | Road to #1 Global",
+      "games": [
+        {
+          "map": "Undermine",
+          "mode": "Gem Grab",
+          "time": 685,
+          "play_time": 797,
+          "lock": "Amber",
+          "our": [
+            "Lou",
+            "Emz"
+          ],
+          "their": [
+            "Vince",
+            "Chester"
+          ],
+          "bans": [
+            "Mortis",
+            "Edgar",
+            "Squeak",
+            "Rico",
+            "Mr. P",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11326,
+          "later_enemy": "Spike",
+          "played": "Amber",
+          "outcome": "win",
+          "outcome_time": 954,
+          "commentary": "Considers an aggressive pick and chooses Amber for sustained control once Squeak is banned. Predicts Alli as a dangerous last pick. The opponent chooses Spike.",
+          "gameplay": "Lou and Emz help keep the opponents in spawn. Amber covers an exit and burns opponents caught in the pinch.",
+          "evidence": "Numbered draft seats, six ban pins, pre-lock portraits, gameplay frames, source commentary and set outcome.",
+          "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=685s",
+          "gameplay_url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=797s"
+        },
+        {
+          "map": "Goldarm Gulch",
+          "mode": "Knockout",
+          "time": 1398,
+          "play_time": 1620,
+          "lock": "Mina",
+          "our": [
+            "Vince",
+            "Gray"
+          ],
+          "their": [
+            "Brock",
+            "Mandy"
+          ],
+          "bans": [
+            "Najia",
+            "Gigi",
+            "Squeak",
+            "Squeak",
+            "Mr. P",
+            "Ziggy"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Pro",
+          "elo": 11474,
+          "later_enemy": "Pearl",
+          "played": "Mina",
+          "outcome": "loss",
+          "outcome_time": 1818,
+          "commentary": "Takes Mina to occupy space and survive while the two ranged allies trade. Wants early forward pressure before Brock can open the map. Predicts that Rico might be annoying. Pearl is the final pick.",
+          "gameplay": "Mina works the outside lane while Gray takes repeated risks. At 27:00 Brock eliminates Gray, leaving fewer teammates to hold the angles Mina creates. The set costs 151 Elo.",
+          "evidence": "Numbered draft seats, six ban pins, pre-lock portraits, gameplay frames, source commentary and set outcome.",
+          "url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=1398s",
+          "gameplay_url": "https://www.youtube.com/watch?v=xeUk5MXdr7s&t=1620s"
+        }
+      ]
+    }
+  ]
+}

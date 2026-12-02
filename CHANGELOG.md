@@ -67,6 +67,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
   live map before (Safe(r) Zone in August). The list now comes from which maps collected Ranked
   games show being played, including when collection is slow. The model learns any such map at
   its next retrain; until then it scores the map as an average map.
+- **More fresh Ranked games collected per day.** The collector used to stop at 800 new games an
+  hour, about 11k/day. It now collects up to 5000 an hour and checks the most recently active
+  players first, so the extra games stay recent. The map rotation, free-brawler detection, and
+  win rates react to a patch sooner. An alert now fires when collection stalls for more than 6
+  hours; the old check only fired after two days.
 
 ## 2026-09-17
 
@@ -77,6 +82,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
   the sitemap.
 - **The Privacy page now mentions Cloudflare Web Analytics**, the cookieless page-view counter
   Cloudflare already runs on the site.
+
+## 2026-09-15
+
+- **The home collector processes growing match history with bounded working memory.** Stats
+  stream matches, while crawler and rank-export indexes use temporary disk storage. Historical
+  matches, recency weighting, and published artifact formats are preserved.
 
 ## 2026-09-13
 
