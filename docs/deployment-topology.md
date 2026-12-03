@@ -18,7 +18,11 @@ The crawler agent runs with `--dispatch-retrain-on-shift`, so a detected meta sh
 `.github/workflows/retrain-model.yml` instead of training on the laptop. That workflow downloads
 the published `matches.jsonl.gz`, trains with the same production command the old local retrain
 used (`train.py --class-synergy --candidates 3 --max-full-delta 0.0035`), exports
-`winprob.npz`, and uploads only that model asset when the train/export gates pass. The crawler
+`winprob.npz`, and uploads only that model asset when the train/export gates pass. The
+0.0035 allowance covers seed-to-seed noise only: when the live model records a larger training
+set than the retrain (`training_rows` in its `_analysis`), or records none, the allowance drops
+to 0, so a crawler-only retrain cannot replace the archive-trained model unless it scores
+better. The crawler
 persists a drift-report fingerprint and debounces repeat dispatches, so one week-long shifted
 window does not launch a retrain every hour. The one manual path left is a **new brawler**: run
 `backend/scripts/refresh_reference.py` + retrain + a commit (the reference JSONs are bundled

@@ -114,6 +114,8 @@ jobs:
             echo
             echo "The release asset was left untouched. Most failures are the full-comp regression gate in \`train.py\`, a capability-downgrade refusal in \`export_model.py\`, or a release upload/auth issue."
             echo
+            echo "If the gate message says \"Kept the incumbent\", the live model was trained on more data than this retrain (for example the 11.5M-game archive model). The gate then allows no loss at all, so this refusal is expected and the site is unaffected."
+            echo
             echo "Production command:"
             echo
             echo '```bash'
