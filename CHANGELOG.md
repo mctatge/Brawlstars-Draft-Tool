@@ -4,6 +4,13 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-03
+
+- **Suggestions are back on the model trained on 11.5 million Ranked games.** An automatic
+  retrain on the collector's much smaller sample replaced it early on Dec 3 and slightly weakened
+  win-probability estimates. The archive model is restored, and automatic retrains now replace it
+  only if they score better.
+
 ## 2026-12-02
 
 - **Gear suggestions now match what pros run.** Checked against 52 loadouts from pro ranked

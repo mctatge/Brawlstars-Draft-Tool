@@ -17,6 +17,11 @@ keeps the one with the lowest full-comp val logloss (best-of-N). The no-regressi
 applied to the winner only. This exists because the paired full-comp delta swings more
 between seeds (~0.0035, measured) than the 0.002 gate, so a single unattended retrain passes
 or fails by luck; best-of-N reliably surfaces a candidate at or below the incumbent.
+
+That noise allowance only holds between models trained on comparable data. If the incumbent
+records a larger training set than this run, or records none, the gate drops to "not worse"
+(allowance 0). On 2026-12-03 a crawler-only retrain (~130k games) scored +0.0030 against the
+11.5M-game archive model, passed the 0.0035 allowance and replaced it on the live site.
 """
 from __future__ import annotations
 
@@ -92,6 +97,47 @@ def brawler_diff_features(team_a: np.ndarray, team_b: np.ndarray, n_brawlers: in
     np.add.at(x, (rows, team_a), 1.0)
     np.add.at(x, (rows, team_b), -1.0)
     return x
+
+
+def provenance_training_rows(analysis: object) -> int | None:
+    """Training-set size an artifact recorded in its ``analysis`` provenance, or None."""
+    if not isinstance(analysis, dict):
+        return None
+    rows = analysis.get("training_rows")
+    if isinstance(rows, bool) or not isinstance(rows, (int, float)) or rows <= 0:
+        return None
+    return int(rows)
+
+
+def effective_full_delta(max_full_delta: float, train_rows: int,
+                         incumbent_rows: int | None) -> tuple[float, str]:
+    """The gate's allowance for this run, and why it was tightened ("" when it wasn't).
+
+    ``--max-full-delta`` is a seed-noise allowance: two models trained on the same data differ by
+    up to ~0.0035 by luck alone. It does not apply when the incumbent learned from more data. Then
+    a loss within the allowance is a real step down, and accepting it every retrain would ratchet
+    the live model down. An incumbent that records no training-set size is treated as larger.
+    """
+    if max_full_delta <= 0:
+        return max_full_delta, ""
+    if incumbent_rows is None:
+        return 0.0, "the incumbent records no training-set size"
+    if incumbent_rows > train_rows:
+        return 0.0, (f"the incumbent was trained on {incumbent_rows:,} rows, "
+                     f"more than this run's {train_rows:,}")
+    return max_full_delta, ""
+
+
+def _npz_analysis(path: Path) -> dict:
+    """The ``_analysis`` provenance stored in a served .npz ({} if absent or malformed)."""
+    try:
+        with np.load(path, allow_pickle=False) as z:
+            if "_analysis" not in z.files:
+                return {}
+            out = json.loads(z["_analysis"].item())
+    except (OSError, ValueError):
+        return {}
+    return out if isinstance(out, dict) else {}
 
 
 def _train_candidate(seed: int, cfg: ModelConfig, args, shared: dict) -> dict:
@@ -232,7 +278,9 @@ def main() -> None:
                     help="hard gate: abort (exit 1, no artifacts written) if full-comp val "
                          "logloss exceeds the previous checkpoint's by more than this on the "
                          "same rows — keeps the unattended --retrain-on-shift path from "
-                         "publishing a regressed model. Set <0 to disable.")
+                         "publishing a regressed model. Applies only when the incumbent records "
+                         "a training set no larger than this run's; otherwise the allowance is 0. "
+                         "Set <0 to disable.")
     ap.add_argument("--baseline", type=Path, default=None,
                     help="model the regression gate compares against, scored on this run's val "
                          "rows: a served .npz (what the API runs) or a .pt checkpoint. Default: "
@@ -327,13 +375,16 @@ def main() -> None:
         npz_default = PROCESSED_DIR / "winprob.npz"
         baseline_path = npz_default if npz_default.exists() else PROCESSED_DIR / "winprob.pt"
     pb = None
+    incumbent_analysis: dict = {}
     if not baseline_path.exists():
         print(f"no baseline at {baseline_path} — the regression gate cannot run")
     elif baseline_path.suffix == ".npz":
         pb = _served_probs(baseline_path, ds.team_a[val_i], ds.team_b[val_i],
                            ds.map_idx[val_i], ds.mode_idx[val_i])
+        incumbent_analysis = _npz_analysis(baseline_path)
     else:
         ck = torch.load(baseline_path, map_location="cpu", weights_only=True)
+        incumbent_analysis = ck.get("analysis") or {}
         # Filter to current ModelConfig fields so a checkpoint written with a since-removed
         # config key (e.g. a retired experimental term) still loads as the paired baseline.
         pcfg = ModelConfig(**{k: v for k, v in ck["config"].items()
@@ -355,6 +406,7 @@ def main() -> None:
             "acc": float(((pb > 0.5) == yv.astype(bool)).mean()),
             "auc": float(roc_auc_score(yv, pb)),
             "ece": float(expected_calibration_error(pb, yv)),
+            "training_rows": provenance_training_rows(incumbent_analysis),
         }
         print(f"paired baseline: {baseline_path} (full-comp val logloss {baseline['logloss']:.4f})")
     elif args.require_baseline:
@@ -391,6 +443,12 @@ def main() -> None:
         print(f"\n=== best-of-{n_cand}: chose seed {best['seed']} "
               f"(full-comp val logloss {best['m_ll']:.4f}, lowest of [{lls}]) ===")
 
+    # Gate allowance for this run: the seed-noise allowance only between comparable training sets.
+    train_rows = int(len(tr_i))
+    gate_delta, gate_why = (effective_full_delta(args.max_full_delta, train_rows,
+                                                 baseline["training_rows"])
+                            if baseline else (args.max_full_delta, ""))
+
     # Bind the winning candidate into the names the rest of the routine (report, gate, charts) uses.
     model = best["model"]
     pv = best["pv"]
@@ -416,11 +474,14 @@ def main() -> None:
         # if even the best of N candidates regressed past the threshold, publish nothing, so the
         # unattended crawler path can't ratchet a regression in (this run's winprob.pt would
         # otherwise become the next run's baseline).
-        if 0 <= args.max_full_delta < delta:
+        if gate_why:
+            print(f"regression gate allowance {args.max_full_delta} -> {gate_delta}: {gate_why}")
+        if 0 <= gate_delta < delta:
             raise SystemExit(
                 f"full-comp regression gate: best-of-{n_cand} paired logloss delta {delta:+.4f} "
-                f"exceeds --max-full-delta {args.max_full_delta} — no artifacts written. "
-                f"Raise --p-full (more full-comp weight) or --candidates (more seeds) and retrain.")
+                f"exceeds the allowance {gate_delta} — no artifacts written. "
+                + (f"Kept the incumbent: {gate_why}." if gate_why else
+                   "Raise --p-full (more full-comp weight) or --candidates (more seeds) and retrain."))
 
     # --- partial-draft states: how much is knowing more of the draft worth? ---
     # Each row masks the whole val split to one fixed (known_ours, known_theirs) state.
@@ -464,6 +525,10 @@ def main() -> None:
 
     # --- save artifacts ---
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    # Provenance export_model.py copies into the served .npz's ``_analysis``. ``training_rows`` is
+    # what the next run's gate reads to decide whether its noise allowance applies.
+    analysis = {"era_id": analysis_era_id, "start_ts": analysis_start_ts,
+                "end_ts": tmax, "training_rows": train_rows}
     # The exact vocabulary this model was trained against, by embedding row. export_model.py
     # compares these ids to the live reference at export time — identity, not just counts, so
     # a same-size catalog swap between train and export fails loudly instead of silently
@@ -483,7 +548,7 @@ def main() -> None:
         "state_dict": model.state_dict(),
         "config": cfg.to_dict(),
         "vocab": trained_vocab,
-        "analysis": {"era_id": analysis_era_id, "start_ts": analysis_start_ts},
+        "analysis": analysis,
     },
                PROCESSED_DIR / "winprob.pt")
     DOCS.mkdir(parents=True, exist_ok=True)
@@ -501,7 +566,9 @@ def main() -> None:
         # when there was no paired baseline, e.g. after a vocabulary change).
         "n_candidates": n_cand,
         "chosen_seed": chosen_seed,
-        "analysis": {"era_id": analysis_era_id, "start_ts": analysis_start_ts},
+        "analysis": analysis,
+        "gate": {"max_full_delta": args.max_full_delta, "applied": gate_delta,
+                 "tightened_because": gate_why or None},
         "candidates": [{"seed": c["seed"], "logloss": c["m_ll"],
                         "delta": (c["m_ll"] - baseline["logloss"]) if baseline else None}
                        for c in candidates],
