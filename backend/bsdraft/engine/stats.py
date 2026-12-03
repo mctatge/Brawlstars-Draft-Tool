@@ -2,9 +2,10 @@
 
 Per-map and global brawler win/use rates, pair synergies, and matchup counters, each with
 Bayesian (shrink-to-0.5) smoothing so thin samples aren't over-trusted, and exponential
-recency weighting so the numbers track the live meta across balance changes. This is the
+recency weighting so the numbers track the live meta within the active balance era. This is the
 robust, interpretable signal the engine fuses with the learned model, and the source of
-the "why this pick" explanations and confidence indicators.
+the "why this pick" explanations and confidence indicators. The raw archive can span older
+eras, but callers should pass an explicit ``analysis_start_ts`` for live analysis.
 
 Recency: each match is weighted by ``0.5 ** (age / half_life)``, with age measured from the
 newest match in the dataset (deterministic, independent of when the build runs). With the
@@ -16,6 +17,11 @@ own. This mirrors the recency weighting used to train the win-prob model. Pass
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Sequence
+from contextlib import contextmanager
+from itertools import islice
+import pickle
+from tempfile import TemporaryFile
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Tuple
 
@@ -29,6 +35,32 @@ DEFAULT_HALFLIFE_DAYS = 21.0   # matches fade to half weight every ~3 weeks
 MIN_BRACKET_MATCHES = 300      # only build a per-bracket table above this many matches
 RECENT_WINDOW_DAYS = 3.0       # "is this map in the live rotation right now" horizon
 _DAY = 86400.0
+
+
+@contextmanager
+def _match_passes(matches):
+    """Replay a source without retaining decoded rows.
+
+    The normal on-disk build reopens the append-only JSONL source. Explicit sequences
+    (including the capped recent-match list) need no copy. Other iterables
+    spill to an automatically removed temporary file rather than growing a Python list.
+    """
+    if matches is None:
+        yield iter_matches
+    elif isinstance(matches, Sequence):
+        yield lambda: iter(matches)
+    else:
+        with TemporaryFile(mode="w+b") as spool:
+            for row in matches:
+                pickle.dump(row, spool, protocol=pickle.HIGHEST_PROTOCOL)
+            end = spool.tell()
+
+            def replay():
+                spool.seek(0)
+                while spool.tell() < end:
+                    yield pickle.load(spool)
+
+            yield replay
 
 
 @dataclass
@@ -77,6 +109,8 @@ class DraftStats:
         # be handed the DATASET's newest ts instead: a thin bracket's own newest match can be
         # days old, and self-anchoring would report its pre-flip rotation as currently live.
         self.recent_anchor_ts = recent_anchor_ts
+        # The raw archive remains available for drift and research, but pre-era rows must not
+        # silently influence live map/counter/synergy rates.
         self.analysis_start_ts = int(analysis_start_ts or 0)
         self.analysis_era_id = str(analysis_era_id or "")
         self.ts_max = 0              # newest match ts seen by this table's build (0 = none)
@@ -101,70 +135,81 @@ class DraftStats:
         self.syn_wins: dict = defaultdict(float)
         self.cnt_games: dict = defaultdict(float)  # (attacker, defender)
         self.cnt_wins: dict = defaultdict(float)
-        self._build(matches if matches is not None else map(_stats_fields, iter_matches()))
+        self._build(matches)
 
-    def _recency_weights(self, tss: List[int]) -> List[float]:
-        """``0.5 ** (age / half_life)`` per match, age measured from the newest match. Falls
-        back to uniform weights when decay is disabled or timestamps are unavailable."""
-        if self.halflife_days <= 0:
-            return [1.0] * len(tss)
-        tmax = max(tss, default=0)
-        if tmax <= 0:
-            return [1.0] * len(tss)
-        half = self.halflife_days * _DAY
-        return [0.5 ** ((tmax - ts) / half) for ts in tss]
+    def _build(self, matches: Optional[Iterable[dict]]) -> None:
+        # Establish the final anchor before adding any weights: rescaling an online
+        # accumulator changes floating-point sums and recent/free-window boundaries.
+        with _match_passes(matches) as replay:
+            count = 0
+            newest = None
+            for r in replay():
+                count += 1
+                if r.get("a_won") is None:
+                    continue
+                if self.analysis_start_ts and int(r.get("ts") or 0) < self.analysis_start_ts:
+                    continue
+                if self.bracket is not None and match_bracket(r) != self.bracket:
+                    continue
+                ts = int(r.get("ts") or 0)
+                newest = ts if newest is None else max(newest, ts)
+            self.ts_max = newest if newest is not None else 0
+            # Bound pass two to the first-pass prefix if the crawler appends meanwhile.
+            for r in islice(replay(), count):
+                if r.get("a_won") is None:
+                    continue
+                if self.analysis_start_ts and int(r.get("ts") or 0) < self.analysis_start_ts:
+                    continue
+                if self.bracket is not None and match_bracket(r) != self.bracket:
+                    continue
+                self._add(r)
+        self._finish()
 
-    def _build(self, matches: Iterable[dict]) -> None:
-        rows = [
-            r for r in matches
-            if r.get("a_won") is not None
-            and (not self.analysis_start_ts
-                 or int(r.get("ts") or 0) >= self.analysis_start_ts)
-        ]
-        if self.bracket is not None:
-            rows = [r for r in rows if match_bracket(r) == self.bracket]
-        tss = [int(r.get("ts") or 0) for r in rows]
-        self.ts_max = max(tss, default=0)
+    def _add(self, r: dict) -> None:
+        ts = int(r.get("ts") or 0)
+        w = (0.5 ** ((self.ts_max - ts) / (self.halflife_days * _DAY))
+             if self.halflife_days > 0 and self.ts_max > 0 else 1.0)
         anchor = self.recent_anchor_ts or self.ts_max
         recent_min = anchor - RECENT_WINDOW_DAYS * _DAY
         free_min = anchor - freebrawlers.FREE_WINDOW_DAYS * _DAY
-        for r, w, ts in zip(rows, self._recency_weights(tss), tss):
-            won = r["a_won"]
-            a = [p["brawler_id"] for p in r["team_a"]]
-            b = [p["brawler_id"] for p in r["team_b"]]
-            mid = r.get("map_id")
-            self.n += 1
-            self.map_games[mid] += w
-            if anchor > 0 and ts >= recent_min:  # a timestamp-less row can't claim liveness
-                self.map_games_recent[mid] += 1.0
-            # Free status is global (a free brawler is free in every bracket), so only the global
-            # table accumulates the signal — a thin bracket table would just smear it.
-            if self.bracket is None and 0 < anchor < freebrawlers.POWER_INFERENCE_END_TS and ts >= free_min:
-                for p in r["team_a"] + r["team_b"]:
-                    pw = p.get("power")
-                    if pw is not None:
-                        self.pw_recent[p["brawler_id"]][int(pw)] += 1.0
-            for team, win in ((a, won), (b, not won)):
-                for x in team:
-                    self.b_games[x] += w
-                    self.bm_games[(mid, x)] += w
+        won = r["a_won"]
+        a = [p["brawler_id"] for p in r["team_a"]]
+        b = [p["brawler_id"] for p in r["team_b"]]
+        mid = r.get("map_id")
+        self.n += 1
+        self.map_games[mid] += w
+        if anchor > 0 and ts >= recent_min:  # a timestamp-less row can't claim liveness
+            self.map_games_recent[mid] += 1.0
+        # Free status is global (a free brawler is free in every bracket), so only the global
+        # table accumulates the signal — a thin bracket table would just smear it.
+        if self.bracket is None and 0 < anchor < freebrawlers.POWER_INFERENCE_END_TS and ts >= free_min:
+            for p in r["team_a"] + r["team_b"]:
+                pw = p.get("power")
+                if pw is not None:
+                    self.pw_recent[p["brawler_id"]][int(pw)] += 1.0
+        for team, win in ((a, won), (b, not won)):
+            for x in team:
+                self.b_games[x] += w
+                self.bm_games[(mid, x)] += w
+                if win:
+                    self.b_wins[x] += w
+                    self.bm_wins[(mid, x)] += w
+            for i in range(len(team)):
+                for j in range(i + 1, len(team)):
+                    key = frozenset((team[i], team[j]))
+                    self.syn_games[key] += w
                     if win:
-                        self.b_wins[x] += w
-                        self.bm_wins[(mid, x)] += w
-                for i in range(len(team)):
-                    for j in range(i + 1, len(team)):
-                        key = frozenset((team[i], team[j]))
-                        self.syn_games[key] += w
-                        if win:
-                            self.syn_wins[key] += w
-            for x in a:
-                for y in b:
-                    self.cnt_games[(x, y)] += w
-                    self.cnt_games[(y, x)] += w
-                    if won:
-                        self.cnt_wins[(x, y)] += w
-                    else:
-                        self.cnt_wins[(y, x)] += w
+                        self.syn_wins[key] += w
+        for x in a:
+            for y in b:
+                self.cnt_games[(x, y)] += w
+                self.cnt_games[(y, x)] += w
+                if won:
+                    self.cnt_wins[(x, y)] += w
+                else:
+                    self.cnt_wins[(y, x)] += w
+
+    def _finish(self) -> None:
         # Derive the free set from the recent power histogram (global table only; empty otherwise).
         self.free_brawler_ids = freebrawlers.detect_free(self.pw_recent)
 
@@ -210,39 +255,59 @@ def build_bracketed(
     analysis_start_ts: int = 0,
     analysis_era_id: str = "",
 ) -> Tuple["DraftStats", Dict[str, "DraftStats"]]:
-    """Build the global stats plus a per-rank-bracket table for each bracket with enough
-    matches. Each bracket table shrinks toward the global one, so thin cells stay sensible
-    instead of going noisy. ``max_matches`` caps the build to the most recent N matches
-    (bounded-memory load) so peak RAM stays flat on a small instance as the dataset grows;
-    0 = use all. When ``analysis_start_ts`` is set, the cap and all aggregate tables are
-    restricted to that inclusive timestamp. Returns ``(global_stats, {bracket: stats})``."""
-    if matches is not None:
-        rows = [r for r in matches
-                if not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts]
-    elif max_matches and max_matches > 0:
-        rows = recent_matches(max_matches, min_ts=analysis_start_ts, project=_stats_fields)
-    else:
-        rows = [_stats_fields(r) for r in iter_matches()
-                if not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts]
-    global_stats = DraftStats(
-        rows,
-        halflife_days=halflife_days,
-        analysis_start_ts=analysis_start_ts,
-        analysis_era_id=analysis_era_id,
-    )
-    counts = Counter(b for b in (match_bracket(r) for r in rows if r.get("a_won") is not None) if b)
-    brackets = {
-        bk: DraftStats(
-            rows,
-            halflife_days=halflife_days,
-            bracket=bk,
-            fallback=global_stats,
-            recent_anchor_ts=global_stats.ts_max,
-            analysis_start_ts=analysis_start_ts,
-            analysis_era_id=analysis_era_id,
-        )
-        for bk, c in counts.items() if c >= min_matches
-    }
+    """Build global and per-bracket tables in two streaming passes.
+
+    Memory scales with distinct stat cells, not historical match count. The first pass
+    finds each table's decay anchor and bracket eligibility; the second adds each row
+    to the global table and its eligible bracket, preserving input/summation order.
+    Recent/free windows use the dataset anchor, while decay retains each bracket's
+    own anchor. ``max_matches`` retains the existing most-recent-N cap (0 = all). When
+    ``analysis_start_ts`` is set, both the cap and the aggregate tables are restricted to that
+    inclusive timestamp. This keeps a pre-change archive available without letting stale map
+    cells leak into live recommendations.
+    """
+    if matches is None and max_matches > 0:
+        matches = recent_matches(max_matches, min_ts=analysis_start_ts, project=_stats_fields)
+    with _match_passes(matches) as replay:
+        counts = Counter()
+        newest = {}
+        total = 0
+        for r in replay():
+            total += 1
+            if r.get("a_won") is None:
+                continue
+            if analysis_start_ts and int(r.get("ts") or 0) < analysis_start_ts:
+                continue
+            ts = int(r.get("ts") or 0)
+            bk = match_bracket(r)
+            for key in (None, bk) if bk else (None,):
+                counts[key] += 1
+                newest[key] = max(newest.get(key, ts), ts)
+        global_stats = DraftStats([], halflife_days=halflife_days,
+                                  analysis_start_ts=analysis_start_ts,
+                                  analysis_era_id=analysis_era_id)
+        global_stats.ts_max = newest.get(None, 0)
+        brackets = {
+            bk: DraftStats([], halflife_days=halflife_days, bracket=bk,
+                           fallback=global_stats, recent_anchor_ts=global_stats.ts_max,
+                           analysis_start_ts=analysis_start_ts,
+                           analysis_era_id=analysis_era_id)
+            for bk, n in counts.items() if bk and n >= min_matches
+        }
+        for bk, stats in brackets.items():
+            stats.ts_max = newest[bk]
+        for r in islice(replay(), total):
+            if r.get("a_won") is None:
+                continue
+            if analysis_start_ts and int(r.get("ts") or 0) < analysis_start_ts:
+                continue
+            global_stats._add(r)
+            bracket_stats = brackets.get(match_bracket(r))
+            if bracket_stats is not None:
+                bracket_stats._add(r)
+        global_stats._finish()
+        for stats in brackets.values():
+            stats._finish()
     return global_stats, brackets
 
 

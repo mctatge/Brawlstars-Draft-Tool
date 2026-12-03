@@ -1,0 +1,425 @@
+{
+  "videos": [
+    {
+      "id": "OYlVUaoW5uc",
+      "title": "EU PRO PLAYING RANKED IN JAPAN! | Road to Pro",
+      "date": "2026-11-26",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Center Stage",
+          "mode": "Brawl Ball",
+          "time": 82,
+          "play_time": 214,
+          "lock": "Surge",
+          "our": [
+            "Max",
+            "Vince"
+          ],
+          "their": [
+            "Chester",
+            "Lumi"
+          ],
+          "bans": [
+            "Rico",
+            "Amber",
+            "Moe",
+            "Trunk",
+            "Rico",
+            "Gale"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": null,
+          "outcome": "win",
+          "outcome_time": 490,
+          "commentary": "Rejects El Primo despite Max speed because an opposing Shelly sixth would punish it. Squeak would leave the team short of protection against aggression. Considers Otis and Lou, chooses Surge. Mortis is the subsequent enemy sixth.",
+          "gameplay": "Surge gets taken out while red leads 1–0 in the early game. In the closing round Max scores the second goal.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Surge"
+        },
+        {
+          "map": "Flaring Phoenix",
+          "mode": "Knockout",
+          "time": 584,
+          "play_time": 661,
+          "lock": "Rico",
+          "our": [
+            "Mandy",
+            "Mina"
+          ],
+          "their": [
+            "Brock",
+            "R-T"
+          ],
+          "bans": [
+            "Doug",
+            "Edgar",
+            "Squeak",
+            "Najia",
+            "Mr. P",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": null,
+          "outcome": "win",
+          "outcome_time": 891,
+          "commentary": "Sees Rico as playable even if Brock opens cover. Plans speed and a gadget that helps block shots; worries about a diving last pick. The last enemy is Pearl.",
+          "gameplay": "Takes the right lane, using cover against R-T instead of continuing to trade in the open. Mandy survives the smoke in an early round.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Rico"
+        },
+        {
+          "map": "Out in the Open",
+          "mode": "Knockout",
+          "time": 958,
+          "play_time": 1070,
+          "lock": "Squeak",
+          "our": [
+            "Angelo"
+          ],
+          "their": [
+            "Vince"
+          ],
+          "bans": [
+            "Mr. P",
+            "Brock",
+            "Najia",
+            "Najia",
+            "Edgar",
+            "Rosa"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9280,
+          "outcome": "win",
+          "outcome_time": 1372,
+          "commentary": "Considers Gene. Accepts Squeak’s vulnerability to aggression because his team still has the sixth pick and can reserve Lou if needed. Describes slowing the opponents’ right-side choke at the barrel.",
+          "gameplay": "Drage holds the lane from cover as Squeak. After R-T and Colt appear, the sixth teammate takes Piper. The win screen awards 63 Elo.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Squeak"
+        }
+      ]
+    },
+    {
+      "id": "du96OToTvJE",
+      "title": "THIS IS WHAT A PRO THROWER LOOKS LIKE! | Road to Pro",
+      "date": "2026-11-27",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Triple Dribble",
+          "mode": "Brawl Ball",
+          "time": 65,
+          "play_time": 173,
+          "lock": "Willow",
+          "our": [
+            "Lumi"
+          ],
+          "their": [
+            "Chester"
+          ],
+          "bans": [
+            "Mr. P",
+            "Amber",
+            "Lou",
+            "Vince",
+            "Rico",
+            "Surge"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9343,
+          "outcome": "win",
+          "outcome_time": 379,
+          "commentary": "Swaps pick turns. Wants Willow’s reliable defense; also considers Berry and Larry & Lawrie. Later warns that a Nori hook can reach the edge of the wall. Asks the last teammate for Gale’s Twister; teammate takes Hank.",
+          "gameplay": "Willow drops back from the opening wall to make Nori’s hook harder to convert. Hank has five takedowns on the match victory screen.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Willow"
+        },
+        {
+          "map": "Gem Fort",
+          "mode": "Gem Grab",
+          "time": 505,
+          "play_time": 574,
+          "lock": "El Primo",
+          "our": [
+            "Gus",
+            "Edgar"
+          ],
+          "their": [
+            "Mr. P",
+            "Chester",
+            "Hank"
+          ],
+          "bans": [
+            "Surge",
+            "Amber",
+            "Rico",
+            "Vince",
+            "Gale",
+            "Nori"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9436,
+          "outcome": "loss",
+          "outcome_time": 798,
+          "commentary": "Dislikes exposing Edgar early to a hard counter. With Hank revealed, chooses El Primo over alternatives including Bull and Trunk. Plans to run two aggressors with Edgar and interrupt Hank’s bubble.",
+          "gameplay": "Gus carries while El Primo and Edgar push. Drage calls out the carrier collecting contested gems instead of taking the edge gems and backing off; the team loses 94 Elo.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "El Primo"
+        },
+        {
+          "map": "Hideout",
+          "mode": "Bounty",
+          "time": 947,
+          "play_time": 1010,
+          "lock": "Sprout",
+          "our": [
+            "Brock",
+            "Max"
+          ],
+          "their": [
+            "Mandy",
+            "Amber",
+            "Gus"
+          ],
+          "bans": [
+            "Glowy",
+            "Najia",
+            "Vince",
+            "Bolt",
+            "Mr. P",
+            "Melodie"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9342,
+          "outcome": "win",
+          "outcome_time": 1202,
+          "commentary": "The two teammates take Max and Brock. Against Mandy, Amber and Gus, he considers Squeak or Sprout and chooses Sprout for attacking from cover. Switches to faster Super charging.",
+          "gameplay": "Sprout attacks from behind the central walls. The victory screen shows 8–0 for Sprout and no enemy takedowns. Drage says hitting a Mandy Super could have forced him out.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Sprout"
+        }
+      ]
+    },
+    {
+      "id": "HgNDy8lJhbM",
+      "title": "DOMINATING IN JAPANESE RANKED LOBBIES! | Road to Pro",
+      "date": "2026-11-28",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Kaboom Canyon",
+          "mode": "Heist",
+          "time": 76,
+          "play_time": 171,
+          "lock": "Pierce",
+          "our": [
+            "Amber"
+          ],
+          "their": [
+            "Colette",
+            "Colt"
+          ],
+          "bans": [
+            "Vince",
+            "Melodie",
+            "Nori",
+            "Lou",
+            "8-Bit",
+            "Angelo"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 9092,
+          "outcome": "win",
+          "outcome_time": 500,
+          "commentary": "Prefers Amber first for control and defense. Chooses Pierce into Colette/Colt for ranged trades. Wants aggression from the fifth pick, considers how an Amber grass burn would hurt Alli, then adapts to Carl. Kaze comes sixth.",
+          "gameplay": "Plays the right-hand lane from his own safe and holds opponents back while the team converts pressure into safe damage. Pierce finishes 19–3 in the set.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Pierce"
+        },
+        {
+          "map": "Hideout",
+          "mode": "Bounty",
+          "time": 624,
+          "play_time": 718,
+          "lock": "Belle",
+          "our": [
+            "Mina",
+            "Max"
+          ],
+          "their": [
+            "Mr. P",
+            "Gus",
+            "Gray"
+          ],
+          "bans": [
+            "Mandy",
+            "Brock",
+            "Vince",
+            "Piper",
+            "Vince",
+            "Najia"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9159,
+          "outcome": "win",
+          "outcome_time": 1048,
+          "commentary": "With allied aggression already covered, chooses Belle for range and traps. Earlier he had reserved Lou, Griff or Gale for a possible Melodie. She never appears. Plans to trap the left route.",
+          "gameplay": "After a connection issue he changes shooting angles, marks opponents and calls the trap location while his teammates push. The team wins and he reaches Masters II.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Belle"
+        },
+        {
+          "map": "Triple Dribble",
+          "mode": "Brawl Ball",
+          "time": 1189,
+          "play_time": 1256,
+          "lock": "Gale",
+          "our": [
+            "Willow",
+            "Lumi"
+          ],
+          "their": [
+            "Rico",
+            "Mortis",
+            "Melodie"
+          ],
+          "bans": [
+            "Amber",
+            "Lou",
+            "Vince",
+            "Nori",
+            "Edgar",
+            "Sirius"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9254,
+          "outcome": "win",
+          "outcome_time": 1634,
+          "commentary": "Foresees Mortis after Willow/Lumi lock. Considers Bull or El Primo, then switches to Gale when Melodie also appears. Gives himself the specific job of protecting Willow from the two divers.",
+          "gameplay": "Gale stays near Willow and Lumi in front of goal. With a one-goal lead, the team clears the ball and holds off the last push until time expires.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Gale"
+        }
+      ]
+    },
+    {
+      "id": "obVJbstm4RE",
+      "title": "IS RICO BROKEN IN THIS RANKED META? | Road to Pro",
+      "date": "2026-11-30",
+      "channel": "Drage (@DrageBS)",
+      "games": [
+        {
+          "map": "Pinball Dreams",
+          "mode": "Brawl Ball",
+          "time": 68,
+          "play_time": 169,
+          "lock": "Rico",
+          "our": [
+            "Amber"
+          ],
+          "their": [
+            "Chester",
+            "Emz"
+          ],
+          "bans": [
+            "Vince",
+            "Willow",
+            "Surge",
+            "Melodie",
+            "Mr. P",
+            "Lou"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 9508,
+          "outcome": "win",
+          "outcome_time": 450,
+          "commentary": "Considers Stu and anticipates an Edgar counterpick, but takes Rico against two midrange enemies. Asks the fifth pick for Griff to stop aggression and open cover against Chester/Emz. The unseen sixth is Sirius.",
+          "gameplay": "Rico fires from behind the opening cover. He scores the winning goal and the final round ends 2–1.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Rico"
+        },
+        {
+          "map": "Flaring Phoenix",
+          "mode": "Knockout",
+          "time": 572,
+          "play_time": 653,
+          "lock": "Lou",
+          "our": [
+            "Gray",
+            "Gene"
+          ],
+          "their": [
+            "Melodie",
+            "Mandy",
+            "Amber"
+          ],
+          "bans": [
+            "Brock",
+            "Vince",
+            "Najia",
+            "Vince",
+            "Sprout",
+            "Edgar"
+          ],
+          "bans_complete": true,
+          "first": false,
+          "bracket": "Masters",
+          "elo": 9569,
+          "outcome": "win",
+          "outcome_time": 1168,
+          "commentary": "Sees Gray as vulnerable to Melodie but effective against Mandy and Amber. Chooses Lou to defend teammates when Melodie charges Super; closing gas helps concentrate Lou’s gadget and freezing pressure.",
+          "gameplay": "Lou plays behind the central wall, uses ice to interrupt an approach, and calls a freeze as the final round closes. The team earns 95 Elo.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Lou"
+        },
+        {
+          "map": "Dry Season",
+          "mode": "Bounty",
+          "time": 1207,
+          "play_time": 1358,
+          "lock": "Brock",
+          "our": [],
+          "their": [],
+          "bans": [
+            "Mortis",
+            "Edgar",
+            "Ziggy",
+            "Najia",
+            "Nori",
+            "Vince"
+          ],
+          "bans_complete": true,
+          "first": true,
+          "bracket": "Masters",
+          "elo": 9664,
+          "outcome": "loss",
+          "outcome_time": 1557,
+          "commentary": "Considers Melodie first but picks Brock as the safer ranged opener. After Max appears, asks for aggression to discourage a thrower. Declines a character swap and plays Brock.",
+          "gameplay": "Drage works the right side. The team trails in the displayed Bounty round. He attributes the set loss to getting caught in poor positions despite liking the draft.",
+          "evidence": "Source video draft seats and confirmed portraits, English auto-captions for rationale, gameplay and result frames. Draft timestamp marks the decision window. Blue/red ban pins are ordered by their position on-screen. Ban pin identities cross-checked against the Brawlify default pin artwork. Where present, Elo is the starting value inferred from the match result change.",
+          "played": "Brock"
+        }
+      ]
+    }
+  ]
+}

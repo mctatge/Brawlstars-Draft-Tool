@@ -6,6 +6,14 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-02
 
+- **Gear suggestions now match what pros run.** Checked against 52 loadouts from pro ranked
+  games: Shield is now always suggested, with Damage as the second gear and Vision in Gem Grab.
+  Health, which pros almost never run, is no longer a default pick. The suggested gears now
+  match 94 of 104 pro gear slots, up from 58.
+- **Better gadget and star power reads.** Effects like "runs faster", "takes less damage",
+  hypnotize and charm are now recognized, and an ability's ammo cost no longer counts as a
+  reload effect. When both gadgets do the same kind of thing, a secondary effect now decides,
+  instead of whichever was listed first.
 - Pick suggestions no longer come with a one-line reason ("top winrate on this map", "high
   mastery" and similar). Each one shows the brawler, its score and its stat bars; the game plan
   below the board is where matchups are explained. Ban suggestions keep their line.
@@ -59,6 +67,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
   live map before (Safe(r) Zone in August). The list now comes from which maps collected Ranked
   games show being played, including when collection is slow. The model learns any such map at
   its next retrain; until then it scores the map as an average map.
+- **More fresh Ranked games collected per day.** The collector used to stop at 800 new games an
+  hour, about 11k/day. It now collects up to 5000 an hour and checks the most recently active
+  players first, so the extra games stay recent. The map rotation, free-brawler detection, and
+  win rates react to a patch sooner. An alert now fires when collection stalls for more than 6
+  hours; the old check only fired after two days.
 
 ## 2026-09-17
 
@@ -69,6 +82,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
   the sitemap.
 - **The Privacy page now mentions Cloudflare Web Analytics**, the cookieless page-view counter
   Cloudflare already runs on the site.
+
+## 2026-09-15
+
+- **The home collector processes growing match history with bounded working memory.** Stats
+  stream matches, while crawler and rank-export indexes use temporary disk storage. Historical
+  matches, recency weighting, and published artifact formats are preserved.
 
 ## 2026-09-13
 

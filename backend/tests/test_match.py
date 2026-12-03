@@ -43,8 +43,13 @@ def test_player_evidence_survives_crawler_jsonl(tmp_path, monkeypatch, queue_typ
     monkeypatch.setattr(crawler, "MATCHES_PATH", path)
     monkeypatch.setattr(crawler, "VISITED_PATH", tmp_path / "visited.txt")
     collector = crawler.Crawler(FixtureClient())
-    collector._enqueue("TEST0")
-    assert asyncio.run(collector.run(target_matches=1)) == 1
+    try:
+        collector._enqueue("TEST0")
+        assert asyncio.run(collector.run(target_matches=1)) == 1
+    finally:
+        close = getattr(collector, "close", None)  # the disk-indexed crawler owns a connection
+        if close is not None:
+            close()
 
     row, = dataset.recent_matches(1, path)
     a, b = row["team_a"], row["team_b"]

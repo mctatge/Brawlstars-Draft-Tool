@@ -34,12 +34,16 @@ from bsdraft.world import (
     load_world_model,
     objective_coverage,
     objective_travel_time,
+    objective_travel_time_field,
     projectile_clear,
     shortest_path_distance,
+    shortest_path_distance_field,
     shortest_path_distance_to_any,
     shots_to_defeat,
     team_duel_edge,
+    team_time_to_kill_field,
     theoretical_time_to_kill,
+    time_to_kill_field,
     world_to_cell,
 )
 from scripts.bootstrap_map_geometry import PNG_SIGNATURE, build_map_entry
@@ -365,6 +369,82 @@ def test_multi_goal_path_search_is_bounded_and_skips_blocked_goals(world):
         )
 
 
+def test_distance_field_matches_point_pathing_and_destroyed_wall_state(world):
+    geometry = world.map_for(BARRIER_MAP, "Heist")
+    intact = shortest_path_distance_field(
+        geometry,
+        (Vec2(1, 3),),
+        body_radius_world=0.2,
+    )
+    opened = shortest_path_distance_field(
+        geometry,
+        (Vec2(1, 3),),
+        body_radius_world=0.2,
+        destroyed_walls=[Vec2(3, 3)],
+    )
+    assert intact[3][1] == 0.0
+    assert math.isinf(intact[3][3])
+    assert intact[3][5] == pytest.approx(
+        shortest_path_distance(geometry, Vec2(1, 3), Vec2(5, 3), body_radius_world=0.2)
+    )
+    assert opened[3][5] == pytest.approx(4.0)
+    assert opened[3][5] < intact[3][5]
+
+
+def test_distance_field_is_bounded_and_skips_blocked_starts(world):
+    geometry = world.map_for(BARRIER_MAP, "Heist")
+    field = shortest_path_distance_field(
+        geometry,
+        (Vec2(3, 3), Vec2(1, 3)),
+        body_radius_world=0.2,
+    )
+    assert field[3][1] == 0.0
+    assert math.isinf(field[3][3])
+
+    blocked_only = shortest_path_distance_field(
+        geometry,
+        (Vec2(3, 3),),
+        body_radius_world=0.2,
+    )
+    assert all(math.isinf(distance) for row in blocked_only for distance in row)
+
+    with pytest.raises(ValueError, match="starts must not be empty"):
+        shortest_path_distance_field(geometry, (), body_radius_world=0.2)
+    with pytest.raises(ValueError, match="maximum is 512"):
+        shortest_path_distance_field(
+            geometry,
+            (Vec2(1, 3),) * (schema.MAX_CELLS_PER_REGION + 1),
+            body_radius_world=0.2,
+        )
+
+
+def test_distance_field_water_opt_in_does_not_open_unknown_terrain(world):
+    base = world.map_for(GATE_MAP, "Heist")
+    water_lane = replace(
+        base,
+        terrain=(".....", "..~..", "##~##", "..~..", "....."),
+    )
+    blocked = shortest_path_distance_field(water_lane, (Vec2(2, 0),))
+    swimming = shortest_path_distance_field(
+        water_lane,
+        (Vec2(2, 0),),
+        can_cross_water=True,
+    )
+    assert math.isinf(blocked[4][2])
+    assert swimming[4][2] == pytest.approx(4.0)
+
+    unknown_lane = replace(
+        water_lane,
+        terrain=(".....", "..~..", "##?##", "..~..", "....."),
+    )
+    unknown = shortest_path_distance_field(
+        unknown_lane,
+        (Vec2(2, 0),),
+        can_cross_water=True,
+    )
+    assert math.isinf(unknown[4][2])
+
+
 def test_invalid_positioned_brawler_occupancy_is_rejected(world):
     # The wall is inside the map, so a bounds-only check would accept it and emit a plausible
     # numeric duel read from a physically impossible state.
@@ -391,6 +471,66 @@ def test_theoretical_ttk_is_explicit_about_range_and_hit_fraction(world):
     )
     with pytest.raises(ValueError, match="finite TTK"):
         theoretical_time_to_kill(slow_attack, thrower, 4.0, hit_fraction=1e-306)
+
+
+def test_time_to_kill_field_respects_occlusion_and_destroyed_walls(world):
+    shooter = world.brawler_for(SHOOTER)
+    thrower = world.brawler_for(THROWER)
+    attacker = PositionedBrawler(SHOOTER, Vec2(1.5, 3.5))
+
+    intact = time_to_kill_field(world, BARRIER_MAP, "Heist", attacker, THROWER)
+    opened = time_to_kill_field(
+        world,
+        BARRIER_MAP,
+        "Heist",
+        attacker,
+        THROWER,
+        destroyed_walls=[Vec2(3, 3)],
+    )
+    assert intact is not None and opened is not None
+    assert intact[3][1] == pytest.approx(theoretical_time_to_kill(shooter, thrower, 0.0))
+    assert math.isinf(intact[3][3])
+    assert math.isinf(intact[3][5])
+    assert opened[3][5] == pytest.approx(
+        theoretical_time_to_kill(shooter, thrower, 4.0)
+    )
+
+
+def test_lobbed_time_to_kill_field_preserves_min_range_and_wall_semantics(world):
+    thrower = world.brawler_for(THROWER)
+    shooter = world.brawler_for(SHOOTER)
+    attacker = PositionedBrawler(THROWER, Vec2(1.5, 3.5))
+    field = time_to_kill_field(world, BARRIER_MAP, "Heist", attacker, SHOOTER)
+
+    assert field is not None
+    assert math.isinf(field[3][1])
+    assert field[3][5] == pytest.approx(theoretical_time_to_kill(thrower, shooter, 4.0))
+
+
+def test_time_to_kill_field_degrades_on_missing_world_coverage(world):
+    geometry = world.map_for(BARRIER_MAP, "Heist")
+    rows = [row[:3] + "?" + row[4:] for row in geometry.terrain]
+    incomplete = replace(geometry, terrain=tuple(rows))
+    incomplete_world = replace(
+        world,
+        maps=tuple(incomplete if item.map_id == BARRIER_MAP else item for item in world.maps),
+    )
+    attacker = PositionedBrawler(SHOOTER, Vec2(1.5, 3.5))
+
+    assert time_to_kill_field(
+        incomplete_world, BARRIER_MAP, "Heist", attacker, THROWER
+    ) is None
+    assert time_to_kill_field(world, BARRIER_MAP, "Knockout", attacker, THROWER) is None
+    assert time_to_kill_field(
+        world, BARRIER_MAP, "Heist", PositionedBrawler(123456789, Vec2(1.5, 3.5)), THROWER
+    ) is None
+    assert time_to_kill_field(world, BARRIER_MAP, "Heist", attacker, 123456789) is None
+
+
+def test_time_to_kill_field_rejects_impossible_attacker_position(world):
+    attacker = PositionedBrawler(SHOOTER, Vec2(3.5, 3.5))
+    with pytest.raises(ValueError, match="attacker position is not occupiable"):
+        time_to_kill_field(world, BARRIER_MAP, "Heist", attacker, THROWER)
 
 
 def test_positioned_duel_reads_geometry_and_swaps_exactly(world):
@@ -425,11 +565,75 @@ def test_team_duel_edge_is_permutation_invariant_and_structurally_antisymmetric(
     assert team_duel_edge(world, BARRIER_MAP, "Heist", a, a) == 0.0
 
 
+def test_team_time_to_kill_field_is_permutation_invariant_and_takes_fastest(world):
+    tank = world.brawler_for(TANK)
+    thrower = world.brawler_for(THROWER)
+    team = [
+        PositionedBrawler(SHOOTER, Vec2(1.5, 3.5)),
+        PositionedBrawler(TANK, Vec2(5.5, 2.5)),
+    ]
+    forward = team_time_to_kill_field(world, BARRIER_MAP, "Heist", team, THROWER)
+    reverse = team_time_to_kill_field(
+        world, BARRIER_MAP, "Heist", list(reversed(team)), THROWER
+    )
+
+    assert forward is not None and reverse is not None
+    assert forward == reverse
+    assert forward[3][5] == pytest.approx(theoretical_time_to_kill(tank, thrower, 1.0))
+    assert math.isinf(forward[3][3])
+
+
+def test_team_time_to_kill_field_empty_team_has_no_pressure(world):
+    field = team_time_to_kill_field(world, BARRIER_MAP, "Heist", (), THROWER)
+    assert field is not None
+    assert all(math.isinf(distance) for row in field for distance in row)
+
+
+def test_team_time_to_kill_field_rejects_duplicate_attackers(world):
+    team = [
+        PositionedBrawler(SHOOTER, Vec2(1.5, 3.5)),
+        PositionedBrawler(SHOOTER, Vec2(2.5, 3.5)),
+    ]
+    with pytest.raises(ValueError, match="duplicate brawler id"):
+        team_time_to_kill_field(world, BARRIER_MAP, "Heist", team, THROWER)
+
+
+def test_team_time_to_kill_field_reuses_destroyed_wall_generators(world):
+    shooter = world.brawler_for(SHOOTER)
+    thrower = world.brawler_for(THROWER)
+    team = [
+        PositionedBrawler(TANK, Vec2(5.5, 2.5)),
+        PositionedBrawler(SHOOTER, Vec2(1.5, 3.5)),
+    ]
+    destroyed_once = (cell for cell in (Vec2(3, 3),))
+    field = team_time_to_kill_field(
+        world,
+        BARRIER_MAP,
+        "Heist",
+        team,
+        THROWER,
+        destroyed_walls=destroyed_once,
+    )
+
+    assert field is not None
+    assert field[3][3] == pytest.approx(theoretical_time_to_kill(shooter, thrower, 2.0))
+    assert field[3][5] == pytest.approx(
+        min(
+            theoretical_time_to_kill(world.brawler_for(TANK), thrower, 1.0),
+            theoretical_time_to_kill(shooter, thrower, 4.0),
+        )
+    )
+    assert field[3][1] == pytest.approx(theoretical_time_to_kill(shooter, thrower, 0.0))
+
+
 def test_missing_coverage_is_unavailable_not_neutral(world):
     known = PositionedBrawler(SHOOTER, Vec2(1.5, 3.5))
     unknown = PositionedBrawler(123456789, Vec2(5.5, 3.5))
     assert evaluate_duel(world, BARRIER_MAP, "Heist", known, unknown) is None
     assert team_duel_edge(world, BARRIER_MAP, "Heist", [known], [unknown]) is None
+    assert team_time_to_kill_field(
+        world, BARRIER_MAP, "Heist", [known], unknown.brawler_id
+    ) is None
     assert team_duel_edge(world, BARRIER_MAP, "Knockout", [known], [known]) is None
 
 
@@ -447,6 +651,9 @@ def test_unknown_terrain_never_becomes_numeric_evaluator_evidence(world):
     assert evaluate_duel(incomplete_world, BARRIER_MAP, "Heist", shooter, tank) is None
     assert team_duel_edge(
         incomplete_world, BARRIER_MAP, "Heist", [shooter], [tank]
+    ) is None
+    assert team_time_to_kill_field(
+        incomplete_world, BARRIER_MAP, "Heist", [shooter], TANK
     ) is None
     assert objective_coverage(
         incomplete_world, BARRIER_MAP, "Heist", SHOOTER, shooter.position
@@ -498,6 +705,51 @@ def test_objective_travel_skips_a_blocked_first_goal_and_uses_a_later_one(world)
         altered, BARRIER_MAP, "Heist", TANK, Vec2(1.5, 3.5)
     )
     assert travel == pytest.approx(1.0 / tank.move_speed_world_per_second)
+
+
+def test_objective_travel_time_field_matches_single_origin_reads(world):
+    tank = world.brawler_for(TANK)
+    intact_field = objective_travel_time_field(world, BARRIER_MAP, "Heist", TANK)
+    opened_field = objective_travel_time_field(
+        world,
+        BARRIER_MAP,
+        "Heist",
+        TANK,
+        destroyed_walls=[Vec2(3, 3)],
+    )
+    assert intact_field is not None and opened_field is not None
+    assert intact_field[3][5] == 0.0
+    assert math.isinf(intact_field[3][3])
+    assert intact_field[3][1] == pytest.approx(
+        objective_travel_time(world, BARRIER_MAP, "Heist", TANK, Vec2(1.5, 3.5))
+    )
+    assert opened_field[3][1] == pytest.approx(4.0 / tank.move_speed_world_per_second)
+    assert opened_field[3][1] < intact_field[3][1]
+
+
+def test_objective_travel_time_field_degrades_on_missing_world_coverage(world):
+    geometry = world.map_for(BARRIER_MAP, "Heist")
+    rows = [row[:3] + "?" + row[4:] for row in geometry.terrain]
+    incomplete = replace(geometry, terrain=tuple(rows))
+    incomplete_world = replace(
+        world,
+        maps=tuple(incomplete if item.map_id == BARRIER_MAP else item for item in world.maps),
+    )
+    no_objective_world = replace(
+        world,
+        maps=tuple(
+            replace(geometry, objective_cells=()) if item.map_id == BARRIER_MAP else item
+            for item in world.maps
+        ),
+    )
+    assert objective_travel_time_field(
+        incomplete_world, BARRIER_MAP, "Heist", TANK
+    ) is None
+    assert objective_travel_time_field(
+        no_objective_world, BARRIER_MAP, "Heist", TANK
+    ) is None
+    assert objective_travel_time_field(world, BARRIER_MAP, "Knockout", TANK) is None
+    assert objective_travel_time_field(world, BARRIER_MAP, "Heist", 123456789) is None
 
 
 def test_world_model_remains_outside_the_tuned_recommendation_blend():

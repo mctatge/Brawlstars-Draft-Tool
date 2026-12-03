@@ -1,0 +1,88 @@
+{
+  "source": "Official Supercell /v1/players/{tag}/battlelog",
+  "inspection_date": "2026-11-30",
+  "accounts": 3,
+  "all_items": 75,
+  "eligible_3v3_ranked": 27,
+  "unique_entries": 27,
+  "dates": [
+    "20261129",
+    "20261130"
+  ],
+  "queue_types": {
+    "soloRanked": 27
+  },
+  "counts": {
+    "slots": 162,
+    "named_bans": 162,
+    "slots_with_stats": 162,
+    "records_with_any_bans": 27,
+    "records_with_six_bans": 27,
+    "records_of_six_ge_mythic": 25
+  },
+  "unique_bans_per_entry_histogram": {
+    "6": 13,
+    "5": 14
+  },
+  "mode_stat_type_counts_per_player_slot": {
+    "knockout": {
+      "<absent>": 24
+    },
+    "brawlBall": {
+      "goals": 42
+    },
+    "hotZone": {
+      "hotZoneTime": 12
+    },
+    "bounty": {
+      "bountyStars": 36
+    },
+    "heist": {
+      "safeDamage": 12
+    },
+    "gemGrab": {
+      "gemsHeld": 36
+    }
+  },
+  "fields": [
+    "battle",
+    "battle.duration",
+    "battle.mode",
+    "battle.result",
+    "battle.starPlayer",
+    "battle.starPlayer.brawler",
+    "battle.starPlayer.brawler.id",
+    "battle.starPlayer.brawler.name",
+    "battle.starPlayer.brawler.power",
+    "battle.starPlayer.brawler.trophies",
+    "battle.starPlayer.name",
+    "battle.starPlayer.tag",
+    "battle.teams",
+    "battle.teams[][].bannedBrawler",
+    "battle.teams[][].bannedBrawler.id",
+    "battle.teams[][].bannedBrawler.name",
+    "battle.teams[][].brawler",
+    "battle.teams[][].brawler.id",
+    "battle.teams[][].brawler.name",
+    "battle.teams[][].brawler.power",
+    "battle.teams[][].brawler.trophies",
+    "battle.teams[][].name",
+    "battle.teams[][].stats",
+    "battle.teams[][].stats.damageDealt",
+    "battle.teams[][].stats.damageTaken",
+    "battle.teams[][].stats.deaths",
+    "battle.teams[][].stats.healing",
+    "battle.teams[][].stats.kills",
+    "battle.teams[][].stats.modeStat",
+    "battle.teams[][].stats.modeStat.type",
+    "battle.teams[][].stats.modeStat.value",
+    "battle.teams[][].tag",
+    "battle.type",
+    "battleTime",
+    "event",
+    "event.id",
+    "event.map",
+    "event.mode",
+    "event.modeId"
+  ]
+}

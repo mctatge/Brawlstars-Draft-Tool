@@ -10,9 +10,12 @@ from bsdraft.world.evaluator import (
     evaluate_duel,
     objective_coverage,
     objective_travel_time,
+    objective_travel_time_field,
     shots_to_defeat,
     team_duel_edge,
+    team_time_to_kill_field,
     theoretical_time_to_kill,
+    time_to_kill_field,
 )
 from bsdraft.world.geometry import (
     attack_in_range,
@@ -25,6 +28,7 @@ from bsdraft.world.geometry import (
     position_occupiable,
     projectile_clear,
     shortest_path_distance,
+    shortest_path_distance_field,
     shortest_path_distance_to_any,
     world_to_cell,
 )
@@ -75,12 +79,16 @@ __all__ = [
     "load_world_model",
     "objective_coverage",
     "objective_travel_time",
+    "objective_travel_time_field",
     "position_occupiable",
     "projectile_clear",
     "shortest_path_distance",
+    "shortest_path_distance_field",
     "shortest_path_distance_to_any",
     "shots_to_defeat",
     "team_duel_edge",
+    "team_time_to_kill_field",
     "theoretical_time_to_kill",
+    "time_to_kill_field",
     "world_to_cell",
 ]

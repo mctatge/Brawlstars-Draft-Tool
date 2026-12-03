@@ -10,6 +10,15 @@ The frontier itself is not persisted — it's rebuilt on load from the players s
 matches, so a resumed run continues the BFS across the whole known backlog instead of
 restarting from the leaderboard seeds.
 
+Order: leaderboard seeds first, then players by how recently they were last seen in a battle
+(newest first). A player from a battle minutes old is likely mid-session, so their log holds
+unseen fresh games; one last seen weeks ago is probably inactive and returns only stale
+history. Players with no known battle (visited-only tags, retries) queue FIFO at the tail.
+
+Match keys, scan timestamps, and the frontier are indexed in a disposable on-disk SQLite
+database with a bounded page cache. History growth costs disk space, not millions of Python
+objects. The original text files remain the authoritative, backward-compatible state.
+
 Re-scanning: the API only exposes a player's last ~25 battles, so a single fetch is one
 snapshot. We record *when* each player was last fetched and re-enqueue them once that is
 older than ``revisit_after`` seconds, so an active player's later ranked games get picked up
@@ -19,8 +28,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 import time
-from collections import deque
 from dataclasses import asdict
 from typing import Iterable
 
@@ -29,25 +38,50 @@ from tqdm import tqdm
 
 from bsdraft.collect.client import AuthError, BrawlStarsClient, BrawlStarsError, normalize_tag
 from bsdraft.collect.match import parse_match
+from bsdraft.collect.state import DiskState
 from bsdraft.constants import RAW_DIR
 
 MATCHES_PATH = RAW_DIR / "matches.jsonl"
 VISITED_PATH = RAW_DIR / "visited_tags.txt"
 
 DEFAULT_REVISIT_AFTER = 12 * 3600  # re-scan a known player after this many seconds; 0 disables
+IMPORT_TAG_CACHE_SIZE = 16_384     # bounded accelerator for adjacent battle-log repeats
+FRESH_SECONDS = 24 * 3600          # a new match played within this window counts as fresh
+
+# Frontier priorities: lowest pops first (see the module docstring for the order).
+SEED_PRIORITY = -sys.maxsize
+UNSEEN_PRIORITY = sys.maxsize
+
+
+def _recency(ts) -> int:
+    """Frontier priority for a player last seen in a battle at epoch ``ts`` (newer = sooner)."""
+    try:
+        return -int(ts) if ts else UNSEEN_PRIORITY
+    except (TypeError, ValueError):
+        return UNSEEN_PRIORITY
 
 
 class Crawler:
     def __init__(self, client: BrawlStarsClient, revisit_after: float = DEFAULT_REVISIT_AFTER):
         self.client = client
         self.revisit_after = revisit_after
-        self.visited: dict = {}        # tag -> epoch seconds of last battlelog fetch
-        self.queued: set = set()       # tags currently in the frontier (in-run dedup)
-        self.seen_matches: set = set()
-        self.frontier: deque = deque()
         self._now = time.time()
         RAW_DIR.mkdir(parents=True, exist_ok=True)
-        self._load_state()
+        self._state = DiskState()
+        self.visited = self._state.visited
+        self.seen_matches = self._state.seen_matches
+        self.frontier = self._state.frontier
+        self.queued = self.frontier  # indexed membership shares the queue; no duplicate set
+        self.last_run_fresh = 0      # new matches from the last run() played within FRESH_SECONDS
+        try:
+            self._load_state()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        """Release the bounded page cache and automatically remove its temporary disk file."""
+        self._state.close()
 
     def _eligible(self, tag: str) -> bool:
         """A tag may be (re)enqueued if never scanned, or last scanned longer ago than the
@@ -59,28 +93,22 @@ class Crawler:
             return False
         return (self._now - last) >= self.revisit_after
 
-    def _enqueue(self, tag: str) -> None:
+    def _enqueue(self, tag: str, priority: int = UNSEEN_PRIORITY) -> None:
         t = normalize_tag(tag)
-        if t and t not in self.queued and self._eligible(t):
-            self.queued.add(t)
-            self.frontier.append(t)
+        if t:
+            self.frontier.enqueue(t, self._now, self.revisit_after, priority)
 
     def _load_state(self) -> None:
-        discovered: set = set()
-        if MATCHES_PATH.exists():
-            with open(MATCHES_PATH, "r", encoding="utf-8") as fh:
-                for line in fh:
-                    try:
-                        rec = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    key = rec.get("match_key")
-                    if key:
-                        self.seen_matches.add(key)
-                    discovered.update(rec.get("player_tags", ()))
+        print("Loading crawler state into a temporary disk index...", flush=True)
+        # Scan visits first so discovered tags can go straight into the eligible frontier;
+        # the old implementation kept a second multi-million-tag discovered set in memory.
         if VISITED_PATH.exists():
             with open(VISITED_PATH, "r", encoding="utf-8") as fh:
-                for line in fh:
+                for n, line in enumerate(fh, 1):
+                    if n % 100_000 == 0:
+                        self._state.check_disk()
+                    if n % 500_000 == 0:
+                        print(f"  indexed {n:,} visit rows", flush=True)
                     line = line.strip()
                     if not line:
                         continue
@@ -97,20 +125,50 @@ class Crawler:
                             ts = float(parts[1])
                         except ValueError:
                             ts = 0.0
-                    self.visited[tag] = max(self.visited.get(tag, 0.0), ts)
-        # Rebuild the frontier from every player seen in a stored match, plus any scanned
-        # player now due for a re-scan. The frontier lives only in memory, so each cycle used
-        # to start empty and re-seed only from the leaderboard — capping the BFS at the seeds'
-        # immediate neighborhood (~3.2k scanned out of ~42k discovered).
-        for tag in discovered:
+                    self.visited.keep_latest(tag, ts)
+        if MATCHES_PATH.exists():
+            cached: dict[str, int] = {}  # tag -> best priority already recovered
+            with open(MATCHES_PATH, "r", encoding="utf-8") as fh:
+                for n, line in enumerate(fh, 1):
+                    if n % 100_000 == 0:
+                        self._state.check_disk()
+                    if n % 250_000 == 0:
+                        print(f"  indexed {n:,} match rows; "
+                              f"{self._state.disk_bytes / (1024 * 1024):.0f} MiB temporary disk",
+                              flush=True)
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    key = rec.get("match_key")
+                    if key:
+                        self.seen_matches.add(key)
+                    priority = _recency(rec.get("ts"))
+                    for tag in rec.get("player_tags", ()):
+                        t = normalize_tag(tag)
+                        # A battle log lists newest first, so adjacent repeats of a player are
+                        # rarely newer; skip the disk upsert unless this sighting is.
+                        if t and priority < cached.get(t, UNSEEN_PRIORITY + 1):
+                            self.frontier.recover(t, priority)
+                            cached[t] = priority
+                            if len(cached) >= IMPORT_TAG_CACHE_SIZE:
+                                cached.clear()
+            cached.clear()
+        self.frontier.drop_cooling(self._now, self.revisit_after)
+        # Include scanned players absent from match history too; with no known battle they
+        # queue at the FIFO tail behind every recovered player.
+        for n, tag in enumerate(self.visited, 1):
+            if n % 100_000 == 0:
+                self._state.check_disk()
             self._enqueue(tag)
-        for tag in self.visited:
-            self._enqueue(tag)
+        self._state.finish_import()
+        print(f"Crawler state ready: {self._state.disk_bytes / (1024 * 1024):.0f} MiB "
+              f"temporary disk, {DiskState.CACHE_KIB / 1024:.0f} MiB page cache.", flush=True)
 
     async def seed(self, countries: Iterable[str], seed_tags: Iterable[str] = ()) -> int:
         self._now = time.time()
         for tag in seed_tags:
-            self._enqueue(tag)
+            self._enqueue(tag, SEED_PRIORITY)
         for country in countries:
             try:
                 players = await self.client.get_top_players(country)
@@ -119,7 +177,7 @@ class Crawler:
             except BrawlStarsError:
                 continue
             for p in players:
-                self._enqueue(p.get("tag", ""))
+                self._enqueue(p.get("tag", ""), SEED_PRIORITY)
         return len(self.frontier)
 
     def _mark_scanned(self, tag: str, vis) -> None:
@@ -150,15 +208,15 @@ class Crawler:
         return False
 
     async def run(self, target_matches: int) -> int:
-        new = 0
+        new = fresh = 0
         self._now = time.time()
         out = open(MATCHES_PATH, "a", encoding="utf-8")
         vis = open(VISITED_PATH, "a", encoding="utf-8")
         pbar = tqdm(total=target_matches, desc="matches", unit="match")
+        completed = False
         try:
             while self.frontier and new < target_matches:
                 tag = self.frontier.popleft()
-                self.queued.discard(tag)
                 try:
                     battles = await self.client.get_battlelog(tag)
                 except httpx.TransportError:
@@ -167,7 +225,8 @@ class Crawler:
                     # frontier, and wait for connectivity to return. If it doesn't recover,
                     # end the cycle cleanly: the outer --loop sleeps and retries, so a blip
                     # never crashes the daemon or falsely marks a tag scanned for the whole
-                    # revisit window.
+                    # revisit window. It goes to the tail, so a tag that times out every time
+                    # can't wedge the head of the queue.
                     self._enqueue(tag)
                     if not await self._await_reconnect():
                         break
@@ -189,26 +248,34 @@ class Crawler:
                     match = parse_match(entry, queried_tag=tag)
                     if match is None:
                         continue
+                    priority = _recency(match.ts)
                     for ptag in match.player_tags:
-                        self._enqueue(ptag)
+                        self._enqueue(ptag, priority)
                     if match.match_key in self.seen_matches:
                         continue
                     self.seen_matches.add(match.match_key)
                     out.write(json.dumps(asdict(match), ensure_ascii=False) + "\n")
                     out.flush()
                     new += 1
+                    fresh += self._now - match.ts < FRESH_SECONDS
                     pbar.update(1)
                     if new >= target_matches:
                         break
+            completed = True
         finally:
+            self.last_run_fresh = fresh
             pbar.close()
             out.close()
             vis.close()
-            self._compact_visited()
+            # An index error (especially SQLITE_FULL with its journal disabled) may roll
+            # back/invalidate the scratch database. Never rewrite authoritative visits from
+            # that index after a failed run. Every completed visit is already flushed above.
+            if completed:
+                self._compact_visited()
         return new
 
     def _compact_visited(self) -> None:
-        """Rewrite visited_tags.txt from the in-memory map: dedupe the append-only log (a
+        """Stream visited_tags.txt from the disk index: dedupe the append-only log (a
         re-scanned player is appended again each visit) and migrate legacy rows to the
         timestamped format. Written via temp file + atomic replace so a crash can't truncate
         it; the per-visit append above is the crash-safety net between compactions."""

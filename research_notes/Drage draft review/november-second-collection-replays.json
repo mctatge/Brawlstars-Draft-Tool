@@ -1,0 +1,179 @@
+{
+  "checked_utc": "2026-11-30T17:21:23+00:00",
+  "health_url": "https://bsdraft-api.onrender.com/api/health",
+  "health_observed": {
+    "status": "ok",
+    "model": true,
+    "matches": 4187359,
+    "stats_source": "artifact",
+    "stats_n": 9947,
+    "stats_era": "2026-11-11",
+    "stats_start_ts": 1794355200,
+    "current_era": "2026-11-11",
+    "current_era_start_ts": 1794355200,
+    "roster": false,
+    "refresh_seconds": 600,
+    "last_check": 1796059187.0975769,
+    "last_change": 1796059187.0975785
+  },
+  "recommend_url": "https://bsdraft-api.onrender.com/api/recommend",
+  "stats_artifact": {
+    "browser_download_url": "https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/stats.json.gz",
+    "updated_at": "2026-11-30T17:14:15Z",
+    "digest": "sha256:f274f56dd6d51f60d339ddd3e249b8de86e85ed23b993d614f2bf98f8eb914e1"
+  },
+  "bracket_match_counts": {
+    "Mythic": 826,
+    "Masters": 1608,
+    "Legendary": 7133,
+    "Diamond": 300
+  },
+  "released_weights": {
+    "browser_download_url": "https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/winprob.npz",
+    "updated_at": "2026-11-30T16:33:44Z",
+    "digest": "sha256:a0bc5aaf2d3353ee10edcf96cf27bc18e1f0c07ecb09a6999296382120c7d755"
+  },
+  "newest_retrain_runs": [
+    {
+      "id": 46462719005,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/46462719005",
+      "updated_at": "2026-11-30T16:33:48Z"
+    },
+    {
+      "id": 39264910521,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/mctatge/Brawlstars-Draft-Tool/actions/runs/39264910521",
+      "updated_at": "2026-10-19T14:09:11Z"
+    }
+  ],
+  "score_scale": "100 times blended pick score. Stored ranks are 1-based positions in the full sorted response.",
+  "completed_board_verification": [
+    {
+      "archived_request_label": "Undermine finished game plan, actual sixth pick now known",
+      "live_probability": 0.6057,
+      "released_weight_probability": 0.6057
+    },
+    {
+      "archived_request_label": "Flaring Phoenix finished game plan",
+      "live_probability": 0.5008,
+      "released_weight_probability": 0.5008
+    },
+    {
+      "archived_request_label": "Parallel Plays finished game plan",
+      "live_probability": 0.3692,
+      "released_weight_probability": 0.3692
+    }
+  ],
+  "pre_pick_cases": [
+    {
+      "map": "Flaring Phoenix",
+      "slot": 6,
+      "drage_lock": "Cordelius",
+      "rank_population": "Masters",
+      "fallback_matched_omitted_bracket": false,
+      "request": {
+        "map_id": 15000440,
+        "mode": "Knockout",
+        "our_team": [
+          16000040,
+          16000047
+        ],
+        "their_team": [
+          16000103,
+          16000015,
+          16000043
+        ],
+        "bans": [
+          16000010,
+          16000100,
+          16000041,
+          16000064,
+          16000031,
+          16000003
+        ],
+        "we_pick_first": false,
+        "solo_queue": true,
+        "rank_bracket": "Masters",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "eligible": 94,
+      "compared_choices": [
+        {
+          "name": "Fang",
+          "october_rank": 19,
+          "first_november_rank": 26,
+          "rank": 22,
+          "score": 54.15599
+        },
+        {
+          "name": "Cordelius",
+          "october_rank": 22,
+          "first_november_rank": 44,
+          "rank": 48,
+          "score": 50.51321
+        }
+      ]
+    },
+    {
+      "map": "Undermine",
+      "slot": 5,
+      "drage_lock": "Janet",
+      "rank_population": "all ranks",
+      "fallback_matched_omitted_bracket": true,
+      "request": {
+        "map_id": 15000011,
+        "mode": "Gem Grab",
+        "our_team": [
+          16000040,
+          16000078
+        ],
+        "their_team": [
+          16000047,
+          16000035
+        ],
+        "bans": [
+          16000031,
+          16000110,
+          16000005,
+          16000095,
+          16000041
+        ],
+        "we_pick_first": true,
+        "solo_queue": true,
+        "rank_bracket": "Pro",
+        "phase": "pick",
+        "personalize": false,
+        "top": 128
+      },
+      "eligible": 96,
+      "compared_choices": [
+        {
+          "name": "Gus",
+          "october_rank": 14,
+          "first_november_rank": 1,
+          "rank": 11,
+          "score": 59.18534
+        },
+        {
+          "name": "Max",
+          "october_rank": 64,
+          "first_november_rank": 31,
+          "rank": 17,
+          "score": 57.87391
+        },
+        {
+          "name": "Janet",
+          "october_rank": 22,
+          "first_november_rank": 22,
+          "rank": 24,
+          "score": 57.1643
+        }
+      ]
+    }
+  ]
+}

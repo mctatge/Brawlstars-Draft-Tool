@@ -224,7 +224,7 @@ Render's free 512 MB tier and cold-starts fast; PyTorch is used only for *traini
 5. **Run the home crawler** so data keeps flowing and drift-triggered retrains run in GitHub
    Actions instead of on your machine:
    ```bash
-   PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 800 --publish --dispatch-retrain-on-shift
+   PYTHONPATH=backend python backend/scripts/collect.py --loop 3600 --target 5000 --publish --dispatch-retrain-on-shift
    ```
    Or install it as a login agent (macOS): edit the paths in
    [`deploy/com.bsdraft.crawler.plist`](deploy/com.bsdraft.crawler.plist), copy to
