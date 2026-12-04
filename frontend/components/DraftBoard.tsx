@@ -291,16 +291,21 @@ function CountUp({ value, className }: { value: number; className?: string }) {
 // source portraits aren't square and object-cover crops them.
 function Avatar({ b, size = 56, dim, ring, active, fluid }: { b?: Brawler; size?: number; dim?: boolean; ring?: string; active?: boolean; fluid?: boolean }) {
   const border = ring || (b ? RARITY_COLOR[b.rarity] || "#26303f" : "#26303f");
-  // An explicit ring (the active-slot accent) beats the rarity treatment. The ultra border
-  // lives entirely in .ultra-ring: an inline `border` shorthand would reset its border-image.
+  // An explicit ring (the active-slot accent) beats the rarity treatment. The ultra border is a
+  // wrapper span: its spinning prismatic layer is a ::before, which an <img> can't have.
   const ultra = !ring && b?.rarity === "Ultra Legendary";
-  const cls = `object-cover ${fluid ? "block" : ""} ${active ? "slot-active" : ""} ${ultra ? "ultra-ring" : ""}`;
+  const cls = `object-cover ${fluid ? "block" : ""} ${active ? "slot-active" : ""}`;
   const box = fluid ? { width: "100%", aspectRatio: "1 / 1" } : { width: `${size}px`, height: `${size}px` };
   if (!b) return <div style={{ ...box, borderColor: border }} className="bg-[var(--panel2)] border-2" />;
+  if (ultra) return (
+    <span className={`ultra-ring ${fluid ? "block" : "inline-block"}`} style={{ ...box, opacity: dim ? "0.3" : "1" }}>
+      <img src={b.image_url} alt={b.name} title={b.name} width={size} height={size} />
+    </span>
+  );
   return (
     <img src={b.image_url} alt={b.name} title={b.name} width={size} height={size}
       className={cls}
-      style={cssVars({ ...box, opacity: dim ? "0.3" : "1", border: ultra ? undefined : `2px solid ${border}`, "--ring": border })} />
+      style={cssVars({ ...box, opacity: dim ? "0.3" : "1", border: `2px solid ${border}`, "--ring": border })} />
   );
 }
 

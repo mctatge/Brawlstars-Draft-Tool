@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-04
+
+- **The draft board no longer keeps your browser busy while it sits open.** The pulsing
+  active-slot glow and the spinning Ultra Legendary ring used to redraw the whole page 60
+  times a second, holding an idle tab at about a third of a CPU core (Chrome flagged it for
+  using extra resources). They now run on the graphics card and look nearly the same, cutting the
+  tab's idle CPU by about two thirds.
+
 ## 2026-12-03
 
 - **Suggestions are back on the model trained on 11.5 million Ranked games.** An automatic

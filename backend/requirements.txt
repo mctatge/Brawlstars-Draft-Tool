@@ -1,5 +1,8 @@
 # --- Core API ---
 fastapi>=0.110
+# FastAPI 0.165.1 passes positional args to get_logger; OTel 1.46 makes them keyword-only.
+# Remove once FastAPI supports the new signature.
+opentelemetry-api==1.45.3
 uvicorn[standard]>=0.29
 pydantic>=2.6
 pydantic-settings>=2.2

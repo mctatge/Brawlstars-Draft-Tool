@@ -96,24 +96,16 @@ body::after {
 @keyframes riseIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes snapIn { 0% { opacity: 0; transform: scale(0.82); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes growX  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes scan {
-  0%, 100% { box-shadow: inset 0 0 0 1.5px var(--ring), 0 0 0 0 color-mix(in srgb, var(--ring) 60%, transparent); }
-  50%      { box-shadow: inset 0 0 0 1.5px var(--ring), 0 0 14px 1px color-mix(in srgb, var(--ring) 45%, transparent); }
-}
+/* Perpetual animations must animate only opacity or transform: those run on the compositor.
+   Anything else (box-shadow, an @property angle) repaints the page every frame — the old scan
+   and ultra-ring animations held an idle tab at ~35% CPU + ~18% GPU, and Chrome flagged it. */
+@keyframes scan { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
-/* Ultra Legendary rarity ring: a registered <angle> so the conic border can actually rotate;
-   unregistered fallback renders it as a static gradient. */
-@property --ua { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes ultra-spin { to { --ua: 360deg; } }
-@keyframes ultra-glow {
-  0%, 100% { box-shadow: 0 0 7px 0 rgba(255, 210, 30, 0.35); }
-  33%      { box-shadow: 0 0 7px 0 rgba(53, 224, 255, 0.35); }
-  66%      { box-shadow: 0 0 7px 0 rgba(224, 107, 255, 0.35); }
-}
+@keyframes ultra-spin { to { transform: rotate(360deg); } }
 
 .anim-fade    { animation: fadeIn 0.35s ease both; }
 .anim-rise    { animation: riseIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -253,16 +245,44 @@ select.ctl {
 }
 .slot:hover { border-color: var(--line-strong); }
 
-/* the active slot — pulsing hazard scan ring, squared */
-.slot-active { animation: scan 1.6s ease-in-out infinite; }
-
-/* Ultra Legendary portrait border — the in-game prismatic shimmer (Sirius, Kaze).
-   border-image must come after the border shorthand: the shorthand resets it. */
-.ultra-ring {
-  border: 2px solid #e1fb2a;
-  border-image: conic-gradient(from var(--ua, 0deg), #ffd21e, #8dfb4c, #35e0ff, #e06bff, #ffd21e) 1;
-  animation: ultra-spin 2.4s linear infinite, ultra-glow 4.8s ease-in-out infinite;
+/* the active slot — pulsing hazard scan ring, squared. The ring is static; the glow lives on an
+   ::after layer and only its opacity pulses (compositor-only). Needs a positioned host: .slot is
+   relative, the status-readout bar is absolute. */
+.slot-active { box-shadow: inset 0 0 0 1.5px var(--ring); }
+.slot-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--ring) 45%, transparent);
+  opacity: 0;
+  will-change: opacity;
+  animation: scan 1.6s ease-in-out infinite;
 }
+/* an <img> has no ::after, so a filled active slot holds a steady glow instead of pulsing */
+img.slot-active { box-shadow: 0 0 10px 1px color-mix(in srgb, var(--ring) 45%, transparent); }
+
+/* Ultra Legendary portrait border — the in-game prismatic shimmer (Sirius, Kaze). A wrapper
+   (Avatar renders <span.ultra-ring><img/></span>) clips an oversized conic-gradient layer that
+   rotates by transform, so the spin runs on the compositor. Rotating a centered conic gradient
+   == sweeping its start angle; inset -25% (150% square) covers the box at every angle (≥ √2/2). */
+.ultra-ring {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 2px; /* ring width — matches the 2px rarity border every other portrait gets */
+  box-shadow: 0 0 7px 0 rgba(255, 210, 30, 0.35);
+}
+.ultra-ring::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  background: conic-gradient(#ffd21e, #8dfb4c, #35e0ff, #e06bff, #ffd21e);
+  will-change: transform;
+  animation: ultra-spin 2.4s linear infinite;
+}
+.ultra-ring > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* picker thumbnail — deliberately chrome-free: the portrait's own rarity border is the frame, so a
    box around it would just be a second, muted frame competing with it. Hover lifts and casts a glow
