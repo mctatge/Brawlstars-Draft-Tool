@@ -19,6 +19,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
   win-probability estimates. The archive model is restored, and automatic retrains now replace it
   only if they score better.
 
+## 2026-12-05
+
+- **Draft slots no longer flicker on hover.** Hovering a drafted brawler to see its loadout used
+  to blank and re-fade every portrait on the board (bans and both teams) over and over for as
+  long as the cursor stayed on it. The board now stays still and only the loadout popover opens.
+
 ## 2026-12-02
 
 - **Gear suggestions now match what pros run.** Checked against 52 loadouts from pro ranked
