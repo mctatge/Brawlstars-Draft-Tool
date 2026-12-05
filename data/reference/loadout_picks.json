@@ -1,0 +1,22 @@
+{
+  "_comment": "Curated per-brawler gadget/star power picks, maintained by hand. engine/loadout.py scores items by effect x mode only, so it can't tell a kit-defining escape/engage tool from incidental speed (docs/item-winrate.md, 'Escape/engage gadgets'). An entry here replaces the heuristic pick for that brawler + kind, in the listed modes (omit 'modes' for all). Measured win-rate cells supersede it: if any item of that kind carries a significant itemstats cell, the entry is ignored. 'item' is the catalog name (matched case/punctuation-insensitively); an entry that no longer resolves is skipped, and a test fails so a rename gets noticed. Add an entry only with evidence beyond the effect read: pro loadouts (research_notes/Drage draft review/loadouts.md) or consistent community usage. Record it in 'evidence' and the date in 'added'.",
+  "picks": [
+    {
+      "brawler": "Edgar",
+      "kind": "gadget",
+      "item": "Lets Fly",
+      "why": "his engage tool: grabs the nearest enemy and lands behind them",
+      "evidence": "2026 build guides (esports.net, CharlieIntel, noff.gg) mostly run Let's Fly; the heuristic picked the Hardcore shield in Gem Grab, Knockout, Hot Zone and Bounty. No pro-loadout rows.",
+      "added": "2026-12-05"
+    },
+    {
+      "brawler": "Carl",
+      "kind": "gadget",
+      "item": "Flying Hook",
+      "modes": ["Gem Grab", "Brawl Ball", "Knockout", "Hot Zone", "Bounty"],
+      "why": "pulls him in or out of fights, over water and fences",
+      "evidence": "Community build stats: Flying Hook ~65% usage; guides keep Heat Ejector for Heist safe damage, so Heist stays on the heuristic. Needed once Flying Hook is read as mobility rather than CC.",
+      "added": "2026-12-05"
+    }
+  ]
+}
