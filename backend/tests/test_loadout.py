@@ -138,6 +138,93 @@ def test_classify_phrase_patterns_from_pro_review():
     assert L._classify("Amber reloads x% of her fire-breathing when an enemy takes fire damage.") == "reload"
 
 
+def test_self_pull_and_push_read_as_mobility_not_control():
+    # The brawler moving ITSELF (2026-12-05): Edgar's Let's Fly carried a spurious control secondary
+    # from "pull him towards walls"; Carl's and Janet's movement gadgets read as CC outright.
+    assert L._effects("Edgar's scarf grabs the closest Brawler and he jumps behind them. "
+                      "His scarf can also pull him towards walls.") == ["mobility"]
+    assert L._classify("Carl's next attack makes his pickaxe pull him to the farthest point of the attack.") == "mobility"
+    assert L._classify("Janet's next High Note pushes her back, even over walls. The more focused her "
+                       "attack is, the further she'll be pushed back.") == "mobility"
+    # Pushing ENEMIES is not self-movement (catalog text: Piper, Ruby, Gale).
+    for enemy_push in ("Piper pops a defensive shot at the closest enemy, dealing x damage, while also pushing them back.",
+                       "Fire four bouncing Spades that damage enemies and push them back.",
+                       "Stun enemies when the Super pushes them into an obstacle."):
+        assert not L._SELF_MOVE_RE.search(enemy_push)
+    assert L._classify("Fire four bouncing Spades that damage enemies and push them back.") == "control"
+
+
+@pytest.fixture
+def fresh_curated():
+    L._curated_picks.cache_clear()
+    yield
+    L._curated_picks.cache_clear()
+
+
+def _pick(adv: dict, kind: str) -> dict:
+    recs = [it for it in adv[kind] if it["recommended"]]
+    assert len(recs) == 1
+    return recs[0]
+
+
+def test_curated_picks_resolve_to_catalog_items():
+    # A catalog rename silently disables an entry at serve time; this is where it gets noticed.
+    entries = [e for es in L._curated_picks().values() for e in es]
+    assert entries
+    for e in entries:
+        b = R.brawler_by_name(e["brawler"])
+        assert b is not None, e["brawler"]
+        kit = b.gadgets if e["kind"] == "gadget" else b.star_powers
+        assert L._norm_name(e["item"]) in {L._norm_name(a.name) for a in kit}, (b.name, e["item"])
+        assert e.get("modes") is None or set(e["modes"]) <= set(L._MODE_EFFECT), e["modes"]
+        assert e.get("why") and e.get("evidence") and e.get("added")
+
+
+def test_curated_pick_replaces_heuristic_and_tops_fit():
+    edgar = R.brawler_by_name("Edgar")
+    for enemies in (None, _ids_by_class("Marksman", 2) + _ids_by_class("Artillery", 1)):
+        adv = L.loadout_advice(edgar.id, "Knockout", enemies=enemies)
+        pick = _pick(adv, "gadgets")
+        assert pick["name"] == "Lets Fly" and pick["source"] == "curated"
+        assert pick["why"].startswith("Curated pick")
+        assert not pick["comp_flipped"] and pick["comp_delta"] == 0.0 and pick["comp_why"] == []
+        # Own-seat view marks the best-fit OWNED item, so the pick must lead on fit too.
+        assert all(pick["fit"] > it["fit"] for it in adv["gadgets"] if it is not pick)
+        assert "Curated" in adv["note"]
+    assert _pick(adv, "star_powers")["source"] == "heuristic"   # no SP entry for Edgar
+
+
+def test_curated_pick_respects_modes():
+    carl = R.brawler_by_name("Carl")
+    assert _pick(L.loadout_advice(carl.id, "Knockout"), "gadgets")["name"] == "Flying Hook"
+    heist = _pick(L.loadout_advice(carl.id, "Heist"), "gadgets")
+    assert heist["source"] == "heuristic" and heist["name"] == "Heat Ejector"
+
+
+def test_measured_cell_supersedes_curated_pick(monkeypatch):
+    edgar = R.brawler_by_name("Edgar")
+    hardcore = next(a for a in edgar.gadgets if a.name == "Hardcore")
+    table = {"version": 1, "meta": {"gear_ids_by_name": {}}, "brawler_baseline": {},
+             "cells": {f"{edgar.id}:{hardcore.id}": {"item_type": "gadget", "delta": 0.04,
+                                                    "item_winrate": 0.54, "significant": 1, "n_eff": 240,
+                                                    "n_players": 61, "n_eff_rest": 300}}}
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda *a, **k: table)
+    adv = L.loadout_advice(edgar.id, "Knockout")
+    pick = _pick(adv, "gadgets")
+    assert pick["name"] == "Hardcore" and pick["source"] == "winrate"
+    assert not any(it["source"] == "curated" for it in adv["gadgets"])
+
+
+@pytest.mark.parametrize("body", ["{not json", '{"picks": "nope"}',
+                                  '{"picks": [null, {"brawler": "Edgar", "kind": "gear", "item": "Shield"}, '
+                                  '{"brawler": "Edgar", "kind": "gadget", "item": "No Such Gadget"}]}'])
+def test_curated_picks_fail_safe(tmp_path, monkeypatch, fresh_curated, body):
+    (tmp_path / "loadout_picks.json").write_text(body)
+    monkeypatch.setattr(L, "REFERENCE_DIR", tmp_path)
+    adv = L.loadout_advice(R.brawler_by_name("Edgar").id, "Knockout")
+    assert _pick(adv, "gadgets")["source"] == "heuristic"
+
+
 def test_secondary_effect_breaks_same_bucket_ties():
     # Two items with the same headline effect used to tie and fall to catalog order. A secondary
     # effect the mode values now decides it — but only as a nudge, never past a primary-effect gap.

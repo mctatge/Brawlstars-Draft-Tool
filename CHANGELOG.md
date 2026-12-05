@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-05
+
+- **Edgar's suggested gadget is now Let's Fly**, his engage tool, in every mode. It had been the
+  Hardcore shield in most modes. Carl keeps Flying Hook everywhere except Heist.
+- Gadgets that move the brawler itself are now labeled Mobility instead of Control / CC: Edgar's
+  Let's Fly, Carl's Flying Hook and Janet's Backstage Pass. Janet's suggested gadget is now Drop
+  The Bass, except in Brawl Ball, where it stays Backstage Pass.
+
 ## 2026-12-04
 
 - **The draft board no longer keeps your browser busy while it sits open.** The pulsing

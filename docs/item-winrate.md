@@ -170,3 +170,49 @@ Phase 2 (2026-08-18) added two reads on top:
   (0.035) × the best secondary effect's mode value, ≤0.03. Same-bucket pairs used to fall to
   catalog order. Gadget agreement 25 → 29 of 51; star powers 25 → 24 (Kit's Overly Attached
   only matched before because "longer" misread it as range).
+
+### Escape/engage gadgets: curated picks (2026-12-04/05)
+
+Prompted by Edgar's Knockout pick (Hardcore, a sustain shield, over Let's Fly, his gap-closer).
+`_MODE_EFFECT` scores an effect by mode only, so it can't tell an escape or engage tool that
+defines a kit from incidental speed. The `itemstats` table had 0 measured cells on this date, so
+no measured data could settle it. Every option was checked against the 52 pro loadouts.
+
+**Class-wide mobility boost: refuted, not shipped.**
+
+| Boost | Gadget | SP | Edgar KO gadget |
+|---|---|---|---|
+| none (baseline) | 29/51 | 24/51 | Hardcore |
+| Assassin +0.20 | 30/51 | 24/51 | Hardcore |
+| Assassin +0.25 (smallest that flips Edgar) | 28/51 | 24/51 | Let's Fly |
+| Assassin + Tank +0.25 | 27/51 | 26/51 | Let's Fly |
+
+Where an assassin's sustain item competed with its mobility item, pros took sustain 5 of 5 times
+(Melodie Interlude ×3, Shade Hardened Hoodie ×2). A class rule fixes Edgar by breaking those.
+
+**Self-movement reads as mobility (`_SELF_MOVE_RE`).** Edgar "pull him towards walls" (a spurious
+control secondary), Carl Flying Hook "pull him to" and Janet Backstage Pass "pushes her back" were
+read as enemy CC. The pattern (him/her(self)/itself + a direction word, plus "she'll be pushed")
+hits exactly these three and skips the enemy pushes on Piper, Ruby and Gale. The CC-kit set is
+unchanged, since Carl and Janet were already overridden there. Relabelling moves two picks:
+
+- Janet → Drop The Bass in Gem Grab, Knockout and Hot Zone; Backstage Pass stays in Brawl Ball.
+  This matches community usage (Drop The Bass ~67%, Backstage Pass the Brawl Ball pick), so no
+  override. One pro row ran Backstage Pass in Gem Grab; it still matches through the poke read.
+- Carl → Heat Ejector in Gem Grab, Knockout and Hot Zone, against ~65% community usage of Flying
+  Hook. Hence a curated entry.
+
+**Curated picks (`data/reference/loadout_picks.json`).** Each entry names a brawler, kind, catalog
+item, optional `modes`, a `why` and its `evidence`. `_apply_curated` runs in place of `_mark_best`.
+It is skipped, falling back to `_mark_best`, when no entry covers the mode, when the item no longer
+resolves (a test catches renames), or when any item of that kind has a significant measured cell.
+The pick gets `source:"curated"`. Its `fit` is lifted 0.01 above its siblings, because the board's
+own-seat view marks the best-fit *owned* item and ignores `recommended`. Its comp fields are
+cleared. The response `note` says a curated pick was used. Seeded with:
+
+- Edgar → Let's Fly, all modes (2026 build guides).
+- Carl → Flying Hook, all modes but Heist (guides keep Heat Ejector for safe damage).
+
+Pro agreement after all of this: 29 / 24 / 94, unchanged; the pro set has no Edgar or Carl rows.
+Add entries only with evidence beyond the effect read, and drop them once measured cells cover
+the brawler.

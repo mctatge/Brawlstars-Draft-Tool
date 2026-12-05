@@ -4,7 +4,8 @@ Rule-based, in the same spirit as :mod:`bsdraft.engine.gameplan`. It classifies 
 brawler's gadgets and star powers by *effect* (parsed from the catalog description) and scores
 that effect against the game mode, rather than asserting a tier-list read the match data can't
 support (battle logs record the brawler, never the equipped item). Gears come from a small
-curated guide (``data/reference/gears.json``) since no catalog exposes them. When the caller
+curated guide (``data/reference/gears.json``) since no catalog exposes them. A few kits the effect
+read gets wrong carry a hand-curated pick (``data/reference/loadout_picks.json``). When the caller
 passes the opposing picks, a bounded enemy-comp overlay (class-count reads -> per-effect deltas,
 clamped) nudges the same fit scale — see the "enemy-comp overlay" block below.
 
@@ -78,6 +79,18 @@ _RANGE_RE = re.compile(
     re.IGNORECASE,
 )
 _EFFECT_PATTERNS = {"mobility": _MOBILITY_RE, "sustain": _DAMAGE_REDUCTION_RE, "range": _RANGE_RE}
+# The brawler pulling/pushing ITSELF is movement, not enemy CC: Edgar's scarf can "pull him towards
+# walls", Carl's pickaxe "pull[s] him to the farthest point", Janet's High Note "pushes her back"
+# ("she'll be pushed back"). Object pronouns are limited to him/her(self)/itself + a direction word:
+# "pushing them back" / "push them back" (Piper, Ruby) and "pushes them into an obstacle" (Gale) are
+# real enemy knockback and stay control. Relabelling Carl's Flying Hook moved his pick, which is why
+# he has a curated entry in loadout_picks.json (docs/item-winrate.md, "Escape/engage gadgets").
+_SELF_MOVE_RE = re.compile(
+    r"\b(?:pull|pulls|pulled|pulling|push|pushes|pushed|pushing)\s+(?:him|her|himself|herself|itself)"
+    r"\s+(?:back|forward|to|towards?|over|across|away)\b"
+    r"|\b(?:he|she)(?:'ll|\s+will|\s+is|'s)?\s+(?:be\s+)?(?:pushed|pulled)\b",
+    re.IGNORECASE,
+)
 # Ammo *cost* phrasing ("Consumes ammo", "Spend ammo to ...", "cost no ammo") is how an ability is
 # paid for, not a reload effect; strip it so it can't put e.g. Mandy's slow shot in the reload bucket.
 _AMMO_COST_RE = re.compile(
@@ -226,6 +239,8 @@ def _effects(description: str) -> List[str]:
     # users cleaner, this prevents fields such as ``speedReducePercent`` from looking like a
     # movement effect and lets Super-charge phrases span a removed numeric token.
     d = _AMMO_COST_RE.sub(" ", _clean(description).lower())
+    self_move = bool(_SELF_MOVE_RE.search(d))
+    d = _SELF_MOVE_RE.sub(" ", d)   # so the pull/push verbs can't fire the control bucket
     found: List[str] = []
     super_charge = bool(_SUPER_CHARGE_RE.search(d))
     # A few gadgets trade damage for a faster Super. Only let an explicit Super-charge phrase
@@ -237,7 +252,8 @@ def _effects(description: str) -> List[str]:
         found.append("projectile_defense")
     for effect, keywords in _EFFECT_KEYWORDS:
         pat = _EFFECT_PATTERNS.get(effect)
-        if any(_keyword_match(d, k) for k in keywords) or (pat is not None and pat.search(d)):
+        if (any(_keyword_match(d, k) for k in keywords) or (pat is not None and pat.search(d))
+                or (effect == "mobility" and self_move)):
             found.append(effect)
     if super_charge and "super_charge" not in found:
         found.append("super_charge")   # damage-first Super chargers still carry it as a secondary
@@ -296,6 +312,63 @@ def _gear_guide() -> dict:
     except (json.JSONDecodeError, OSError):
         return {"note": "", "gears": []}
     return {"note": doc.get("note", ""), "gears": doc.get("gears", []) or []}
+
+
+def _norm_name(s) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+
+
+@lru_cache(maxsize=1)
+def _curated_picks() -> dict:
+    """Hand-curated picks from ``loadout_picks.json``, keyed ``(brawler, kind) -> [entry, ...]``
+    (names normalized). Same fail-safe contract as the gear guide: a missing or broken file, or a
+    junk entry, means no override rather than an error."""
+    path = REFERENCE_DIR / "loadout_picks.json"
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    picks = doc.get("picks") if isinstance(doc, dict) else None
+    out: dict = {}
+    for e in picks if isinstance(picks, list) else []:
+        if (isinstance(e, dict) and e.get("kind") in ("gadget", "star_power")
+                and e.get("brawler") and e.get("item")):
+            out.setdefault((_norm_name(e["brawler"]), e["kind"]), []).append(e)
+    return out
+
+
+def _curated_entry(brawler: str, kind: str, mode: str) -> Optional[dict]:
+    for e in _curated_picks().get((_norm_name(brawler), kind), []):
+        modes = e.get("modes")
+        if modes is None or (isinstance(modes, list) and mode in modes):
+            return e
+    return None
+
+
+def _apply_curated(items: List[dict], brawler: str, kind: str, mode: str) -> bool:
+    """Make a curated item the pick of its kind, in place of :func:`_mark_best`. Returns False, so
+    the caller falls back to ``_mark_best``, when no entry applies to this mode, when the entry's
+    item isn't in the kit (catalog rename), or when ANY item of the kind carries a measured cell:
+    measured data supersedes curation the same way it supersedes the effect read.
+
+    The pick's ``fit`` is lifted just above its siblings. The board's own-seat view marks the
+    best-fit item the user OWNS and ignores ``recommended``, so without the lift it would contradict
+    the server. Comp fields are cleared on the pick, since its rank no longer depends on the comp."""
+    e = _curated_entry(brawler, kind, mode)
+    if e is None or any(it["source"] == "winrate" for it in items):
+        return False
+    target = _norm_name(e["item"])
+    pick = next((it for it in items if _norm_name(it["name"]) == target), None)
+    if pick is None:
+        return False
+    top_other = max((it["fit"] for it in items if it is not pick), default=0.0)
+    if top_other >= pick["fit"]:
+        pick["fit"] = round(min(1.0, top_other + 0.01), 3)
+    pick.update(recommended=True, source="curated", comp_delta=0.0, comp_why=[], comp_flipped=False)
+    why = str(e.get("why") or "").strip().rstrip(".")
+    pick["why"] = f"Curated pick — {why}." if why else "Curated pick."
+    return True
 
 
 def _comp_overlay(enemies: Optional[List[int]], self_id: Optional[int] = None) -> Optional[dict]:
@@ -514,12 +587,15 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     comp = _comp_overlay(enemies, self_id=b.id)
     gadgets = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.gadgets]
     star_powers = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.star_powers]
-    _mark_best(gadgets, mode)
-    _mark_best(star_powers, mode)
+    for items, kind in ((gadgets, "gadget"), (star_powers, "star_power")):
+        if not _apply_curated(items, b.name, kind, mode):
+            _mark_best(items, mode)
     gears = _gear_items(b.cls, mode, b.id, itemstats, comp)
     measured = any(it["source"] == "winrate" for it in gadgets + star_powers + gears)
     note = ("Measured win rates where the sample is sufficient; effect-based fit otherwise."
             if measured else f"Effect-based fit for {mode} — not a live tier read yet.")
+    if any(it["source"] == "curated" for it in gadgets + star_powers):
+        note += " Curated pick where the effect read misses this kit."
     comp_reads = comp["reads"] if comp else []
     if comp_reads:
         note += " Adjusted for the enemy comp."
