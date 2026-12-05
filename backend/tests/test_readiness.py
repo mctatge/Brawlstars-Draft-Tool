@@ -292,8 +292,8 @@ def _with_personal(cand, stats, personal):
 
 
 def test_history_edge_is_capped():
-    """A handful of lucky games must not float a brawler up the board. On a real account a 4-game
-    record at 97% raw shrinks to +8.1 points of raw edge — the cap holds it to +2.0."""
+    """A handful of lucky games must not float a brawler up the board. A first-ever 4-0 on a 55%
+    brawler shrinks to +3.3 points of raw edge — the cap holds it to +2.0."""
     stats = _StubStats({SHELLY: 0.55})
     p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: 0.40}))
     assert p.history_edge == pytest.approx(RD.HISTORY_CAP)
