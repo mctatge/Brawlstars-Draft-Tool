@@ -21,6 +21,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-05
 
+- **A couple of lucky games no longer move your picks much.** When your player tag is loaded, your
+  own record with a brawler used to get its full bonus or penalty from as little as one 2-0 set.
+  That could put a brawler at the top of your list over a pick the meta rated almost 4 points
+  higher. Your record now counts in proportion to how many games it has, using a weight fitted on
+  real ranked data. It also counts all your games with that brawler, not just the ones on this map.
 - **Draft slots no longer flicker on hover.** Hovering a drafted brawler to see its loadout used
   to blank and re-fade every portrait on the board (bans and both teams) over and over for as
   long as the cursor stayed on it. The board now stays still and only the loadout popover opens.
