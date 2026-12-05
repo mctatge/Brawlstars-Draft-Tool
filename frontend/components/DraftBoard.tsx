@@ -1348,7 +1348,11 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const isCurrent = (zone: Zone, index: number) =>
     step.kind !== "done" && step.slot.zone === zone && step.slot.index === index;
 
-  const SlotBox = ({ zone, index, accent, size = 56 }: { zone: Zone; index: number; accent: string; size?: number }) => {
+  // A render helper, NOT a component: called as renderSlot(...), never <SlotBox/>. A component
+  // declared in this body is a new type every render, so React would remount every slot on each
+  // hover/loadout update — portraits blank and replay anim-snap, and the remounted button under
+  // the cursor re-fires onMouseEnter, looping the flicker for as long as you hover.
+  const renderSlot = ({ zone, index, accent, size = 56 }: { zone: Zone; index: number; accent: string; size?: number }) => {
     const arr = zone === "ban" ? bans : zone === "our" ? our : their;
     const bid = arr[index];
     const b = bid != null ? byId.get(bid) : undefined;
@@ -1360,7 +1364,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     const isMySeat = personalizeReady && !blindPick && zone === "our" && index === mySeat;
     const hovered = hoverSlot?.zone === zone && hoverSlot?.index === index;
     return (
-      <button
+      <button key={`${zone}-${index}`}
         onClick={() => { if (bid != null) setZone(zone, index, null); setActiveOverride({ zone, index }); focusSearch(); }}
         onMouseEnter={(e) => {
           if (!canHint) return;
@@ -1529,7 +1533,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               <>
                 <div className="label mb-2" style={{ color: "var(--red)" }}>⊘ Bans</div>
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {bans.map((_, i) => <SlotBox key={i} zone="ban" index={i} accent="var(--red)" size={48} />)}
+                  {bans.map((_, i) => renderSlot({ zone: "ban", index: i, accent: "var(--red)", size: 48 }))}
                 </div>
               </>
             )}
@@ -1540,7 +1544,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
                 <div className="flex gap-2">
                   {our.map((_, i) => (
                     <div key={i} className="flex flex-col items-center gap-1.5">
-                      <SlotBox zone="our" index={i} accent="var(--blue)" />
+                      {renderSlot({ zone: "our", index: i, accent: "var(--blue)" })}
                       {!blindPick && (
                         <SeatCheck checked={mySeat === i} disabled={!personalizeReady}
                           onToggle={() => personalizeReady && chooseSeat(i)} seat={i + 1} />
@@ -1570,7 +1574,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
                   <div className="label mb-2" style={{ color: "var(--red)" }}>◢ Enemy team</div>
                   {/* Reversed so the enemy's FIRST pick sits in the far-right slot, mirroring the
                       in-game layout — their[0] is still their first pick, only the display flips. */}
-                  <div className="flex gap-2">{[...their.keys()].reverse().map((i) => <SlotBox key={i} zone="their" index={i} accent="var(--red)" />)}</div>
+                  <div className="flex gap-2">{[...their.keys()].reverse().map((i) => renderSlot({ zone: "their", index: i, accent: "var(--red)" }))}</div>
                 </div>
               )}
             </div>
