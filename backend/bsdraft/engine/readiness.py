@@ -16,8 +16,8 @@ That third source exists because being honest about an unknown beats pretending 
 Hypercharge is the case: battle logs carry no hypercharge field, so no estimator exists on the
 data in hand. It ships visible and unpriced rather than silently ignored. Functional Buffies are
 observable on the live roster and their availability is curated, so missing ones are priced with
-a deliberately conservative estimated prior; there is not yet enough ownership history to measure
-their outcome effect.
+a deliberately conservative estimated prior. No match in the data can be joined to Buffy ownership,
+so their outcome effect is unmeasured (coverage audit in docs/readiness.md).
 
 Pure stdlib and safe on the serve path — the numpy-backed estimator that *produces* the constants
 is :mod:`bsdraft.data.readiness_build`, which this module must never import. The constants below
@@ -71,7 +71,8 @@ MISSING_HYPERCHARGE = 0.0       # unpriced — no estimator exists (see module d
 # Equal per-slot prior: the API tells us ownership and the curated table tells us existence, but
 # match logs cannot identify which Buffy was fielded. At 1 point each, every individual prior is
 # below a missing gadget/star power and even the full three-slot set (0.030) stays below the
-# smallest measured power deficit (Power 10, 0.040).
+# smallest measured power deficit (Power 10, 0.040). Unmeasurable on data in hand: the 2026-12-05
+# audit found zero ownership-linked games (docs/readiness.md, "Buffy effect size").
 MISSING_BUFFIE = 0.010
 
 # Ranked opens the two gear slots at Power 8 and Power 10 (mirrors engine.purchases._GEAR_SLOT_POWERS).
