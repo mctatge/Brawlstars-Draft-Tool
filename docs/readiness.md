@@ -176,7 +176,7 @@ same board.
 | --- | --- | --- |
 | `readiness` | 0.12 | **measured** (power) + **estimated** (loadout and Buffies) + **unpriced** (hypercharge) |
 | `item_edge` | 0.05 | measured — inert, the table does not exist |
-| `history_edge` | 0.02 | unvalidated product knob |
+| `history_edge` | 0.02 | shrinkage **fitted** ([below](#personal-history)); the cap is a product knob |
 
 Two sizing rules hold the labels honest, both pinned by tests:
 
@@ -208,6 +208,43 @@ useless: the term is a per-player constant, so it shifts every candidate identic
 reorder anything. All it does is move the level — on a 40%-overall account it silently added ~5.5
 points to every row. `PersonalStats.overall_rate()` exists for display; scoring deliberately does
 not call it.
+
+## Personal history
+
+`history_edge` is the player's own win rate on the candidate minus the population rate on the
+drafted map, capped at `HISTORY_CAP`. The cap is a product decision; the shrinkage under it is
+fitted. With $w, g$ the player's recency-weighted wins and games on the brawler (pooled across
+maps) and $p$ the population rate on this map:
+
+$$\hat p = \frac{w + \kappa\,p}{g + \kappa}, \qquad
+\Delta_{\text{hist}} = \operatorname{clip}_{\pm 0.02}\big(\hat p - p\big)
+= \operatorname{clip}_{\pm 0.02}\!\Big(\tfrac{g}{g+\kappa}\big(\tfrac{w}{g} - p\big)\Big),
+\qquad \kappa = 50$$
+
+$\kappa$ (`personal.PERSONAL_PRIOR`) comes from `backend/scripts/calibrate_personal_prior.py`: split
+every (player, brawler) record by alternate calendar days, shrink one half with $\kappa$, score it
+against the other half's outcomes. Days, not games, because one Ranked set's games share a matchup —
+consecutive-game outcomes agree ~60% of the time, not 50% — and a game-level split leaks that into
+both halves. On the 2026-11-11 era (244k matches, 21.9k records with games in both halves), loss
+relative to ignoring personal history:
+
+| Design | Loss vs. no personal signal |
+| --- | --- |
+| Old: $\kappa = 20$ (the population tables' `PRIOR`) + per-map split shrunk toward the all-maps record | **+33.1** (worse than nothing) |
+| $\kappa = 20$, pooled across maps | +6.1 (worse than nothing) |
+| $\kappa = 40 / 50 / 60$, pooled | −30.5 / **−30.9** / −29.5 |
+| $\kappa = 40$ + per-map split, $\kappa_{\text{map}} = 20 \to \infty$ | −14.5 → −30.5 (the split never helps) |
+
+Bootstrap over players puts $\kappa^*$ at 40 / 50 / 60 (5 / 50 / 95%). The implied spread of true
+per-player brawler rates is $\tau \approx 6$–$10$ points, wider than intuition suggests, so personal
+history is a real signal; it was the prior and the double-counted map level that made it noise.
+
+What moved: a 2-0 set on El Primo (Pinball Dreams, 2026-12-05) used to earn the full +2.0 and float
+it over a meta pick 3.8 points better; under the fit, a first-ever 2-0 on a 55% brawler reaches
++1.7, and that account's 5-3 El Primo record +0.9. `confidence` ($g/(g+\kappa)$) also fades the
+readiness deficit, so it now fades by the same share of the estimate the record actually carries.
+
+Re-run the script after a big change in data volume; it streams the current era of `matches.jsonl`.
 
 ## What this does not measure
 

@@ -2,19 +2,16 @@
 
 Where ``DraftStats`` is the population meta, this is the same idea narrowed to a single
 player and scored from *their* perspective: how often does *this* tag win with a given
-brawler, and with that brawler *on a given map*. Each match already records all six
-``player_tags`` plus every player's ``tag``/``brawler_id`` and an absolute ``a_won``
-(see :mod:`bsdraft.collect.match`), so nothing new has to be collected — we just filter
-the dataset to matches the player appears in and flip the label to their side.
+brawler. Each match already records all six ``player_tags`` plus every player's
+``tag``/``brawler_id`` and an absolute ``a_won`` (see :mod:`bsdraft.collect.match`), so
+nothing new has to be collected — we just filter the dataset to matches the player appears
+in and flip the label to their side.
 
-Two things keep a tiny sample honest:
-
-* **Bayesian shrinkage** (reusing :func:`bsdraft.engine.stats._rate`) toward a fallback
-  prior — the global/bracket rate for the brawler — so a 2-game history barely moves off
-  the meta and only earns its own voice as games accumulate.
-* **A two-level back-off** for the map cell: personal (brawler, map) shrinks toward
-  personal (brawler, overall), which in turn shrinks toward the global (brawler, map)
-  rate. Per-map personal samples are the thinnest of all, so this matters most there.
+A tiny sample stays honest through **Bayesian shrinkage** toward the population rate for
+the brawler on the map being drafted, with a prior strength (:data:`PERSONAL_PRIOR`) fitted
+out of sample rather than borrowed from the population tables. The player's record is pooled
+across maps: a per-map personal split was measured to add nothing, and shrinking it toward an
+all-maps record that already contains the same games counted them twice.
 
 Matches are recency-weighted with the same half-life as the empirical stats, so the
 number tracks the player's *current* form. Duplicate copies of one game (the crawler
@@ -30,9 +27,22 @@ from bsdraft.collect.match import parse_match
 from bsdraft.data.dataset import iter_matches
 from bsdraft.engine.stats import DEFAULT_HALFLIFE_DAYS, DraftStats, Rate, _rate, _DAY
 
+# Pseudo-games at the population rate that a player's own record on a brawler is shrunk toward.
+# Fitted, not assumed: `backend/scripts/calibrate_personal_prior.py` splits every (player, brawler)
+# record by alternate calendar days — so one Ranked set's games, which share a matchup and agree
+# ~60% of the time, never land in both halves — and picks the prior that best predicts one half from
+# the other. On the 2026-11-11 era (244k matches, 21.9k records with games in both halves) the loss
+# bottoms out at 50 (bootstrap K* 40/50/60 at 5/50/95%); the population tables' PRIOR=20 predicted
+# *worse than ignoring personal history*, and a per-map split shrunk toward the all-maps record (the
+# old design) was worse still. Measured spread of true per-player brawler rates: tau ~ 6-10 points.
+# A first-ever 2-0 on a 55% brawler now moves its rate +1.7 points; the map split, counting those
+# two games at both levels, moved it +7.8.
+# See docs/readiness.md#personal-history. Re-run the script after a big change in data volume.
+PERSONAL_PRIOR = 50.0
+
 
 class PersonalStats:
-    """Per-brawler and per-(map, brawler) win rates for a single player tag."""
+    """Per-brawler win rates for a single player tag, pooled across maps."""
 
     def __init__(
         self,
@@ -48,8 +58,6 @@ class PersonalStats:
         self.n = 0                   # de-duplicated matches this player appears in
         self.b_games: dict = defaultdict(float)
         self.b_wins: dict = defaultdict(float)
-        self.bm_games: dict = defaultdict(float)   # (map_id, brawler)
-        self.bm_wins: dict = defaultdict(float)
         self._build(matches, halflife_days)
 
     def _build(self, matches: Iterable[dict], halflife_days: float) -> None:
@@ -79,13 +87,10 @@ class PersonalStats:
             bid = next((p["brawler_id"] for p in team if p["tag"] == self.tag), None)
             if bid is None:
                 continue
-            mid = r.get("map_id")
             self.n += 1
             self.b_games[bid] += w
-            self.bm_games[(mid, bid)] += w
             if won:
                 self.b_wins[bid] += w
-                self.bm_wins[(mid, bid)] += w
 
     @staticmethod
     def _recency_weights(rows: List[dict], halflife_days: float) -> List[float]:
@@ -105,19 +110,14 @@ class PersonalStats:
         return self.b_games.get(brawler_id, 0.0)
 
     def brawler_rate(self, brawler_id: int, map_id: Optional[int] = None) -> Rate:
-        """Smoothed personal win rate, shrunk toward the fallback. The returned
-        ``Rate.games`` is the player's *own* effective sample (0 when unplayed), not the
-        prior's — so confidence reflects how much we actually know about this player."""
-        if map_id is not None and self.bm_games.get((map_id, brawler_id), 0.0) > 0:
-            w, g = self.bm_wins[(map_id, brawler_id)], self.bm_games[(map_id, brawler_id)]
-            prior = self.brawler_rate(brawler_id, None).winrate     # personal, all maps
-        elif self.b_games.get(brawler_id, 0.0) > 0:
-            w, g = self.b_wins[brawler_id], self.b_games[brawler_id]
-            prior = self.fallback.brawler_rate(brawler_id, map_id).winrate if self.fallback else 0.5
-        else:
-            w = g = 0.0
-            prior = self.fallback.brawler_rate(brawler_id, map_id).winrate if self.fallback else 0.5
-        return _rate(w, g, prior_rate=prior)
+        """Smoothed personal win rate on a brawler, shrunk with :data:`PERSONAL_PRIOR` toward
+        :meth:`baseline_rate` — the population rate on ``map_id`` (or overall). ``map_id`` picks
+        that anchor only; the player's record itself is pooled across maps. The returned
+        ``Rate.games`` is the player's *own* effective sample (0 when unplayed), not the prior's —
+        so confidence reflects how much we actually know about this player."""
+        w = self.b_wins.get(brawler_id, 0.0)
+        g = self.b_games.get(brawler_id, 0.0)
+        return _rate(w, g, prior=PERSONAL_PRIOR, prior_rate=self.baseline_rate(brawler_id, map_id))
 
     def baseline_rate(self, brawler_id: int, map_id: Optional[int] = None) -> float:
         """The *population* rate this player's record is measured against — what
