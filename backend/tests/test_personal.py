@@ -1,14 +1,17 @@
 """Unit tests for the personal-win-rate layer (bsdraft.engine.personal).
 
 Pure in-memory synthetic matches — no disk, no network — so the tricky bits are pinned:
-self-perspective W/L (the player isn't always on team A), match_key de-duplication, the
-per-map -> overall -> global back-off, and omitting brawlers the player never touched.
+self-perspective W/L (the player isn't always on team A), match_key de-duplication, one record
+pooled across maps and anchored to the drafted map's population rate, the fitted shrinkage
+strength, and omitting brawlers the player never touched.
 
     PYTHONPATH=backend python -m pytest backend/tests/test_personal.py    # or run directly
 """
 from __future__ import annotations
 
-from bsdraft.engine.personal import PersonalStats
+from bsdraft.engine.personal import PERSONAL_PRIOR, PersonalStats
+from bsdraft.engine.readiness import HISTORY_CAP
+from bsdraft.engine.stats import _rate
 
 TOL = 1e-9
 
@@ -42,32 +45,57 @@ def test_dedup_by_match_key():
 
 
 def test_self_perspective_flip():
-    # On map 100 AAA went 1-1: the team-B game (a_won=True) must count as a loss.
-    ps = _ps()
-    r = ps.brawler_rate(1, 100)
-    assert r.games == 2.0
-    assert abs(r.raw_winrate - 0.5) < TOL
-
-
-def test_per_map_split():
-    ps = _ps()
-    assert abs(ps.brawler_rate(1, 200).raw_winrate - 1.0) < TOL  # 1-0 on map 200
-    assert ps.brawler_rate(1, 200).games == 1.0
-
-
-def test_overall_record_and_shrinkage():
-    ps = _ps()
-    r = ps.brawler_rate(1)
+    # AAA went 2-1 with brawler 1: the team-B game (a_won=True) must count as a loss.
+    r = _ps().brawler_rate(1)
     assert r.games == 3.0
-    assert abs(r.raw_winrate - (2.0 / 3.0)) < TOL
-    # smoothed toward the 0.5 prior (fallback=None) -> below raw, above 0.5
-    assert 0.5 < r.winrate < r.raw_winrate
+    assert abs(r.raw_winrate - 2.0 / 3.0) < TOL
 
 
-def test_unplayed_map_backs_off_to_overall():
-    # AAA never played brawler 1 on map 300 -> use the overall personal sample (3 games).
+def test_record_is_pooled_across_maps():
+    """A per-map split was measured to add nothing, and shrinking it toward an all-maps record that
+    already holds the same games counted them twice. Every map reads the one pooled record."""
     ps = _ps()
-    assert ps.brawler_rate(1, 300).games == 3.0
+    for map_id in (None, 100, 200, 300):
+        r = ps.brawler_rate(1, map_id)
+        assert r.games == 3.0
+        assert abs(r.raw_winrate - 2.0 / 3.0) < TOL
+
+
+def test_shrinks_with_the_fitted_personal_prior():
+    """Not the population tables' PRIOR=20, which predicted worse than ignoring the record."""
+    r = _ps().brawler_rate(1)
+    assert abs(r.winrate - (2.0 + PERSONAL_PRIOR * 0.5) / (3.0 + PERSONAL_PRIOR)) < TOL
+    assert 0.5 < r.winrate < r.raw_winrate
+    assert abs(r.confidence - 3.0 / (3.0 + PERSONAL_PRIOR)) < TOL
+
+
+class _MapStats:
+    """Population stand-in whose rate depends on the map, to see which anchor a record shrinks to."""
+
+    def __init__(self, rates):
+        self.rates = rates
+
+    def brawler_rate(self, bid, map_id=None):
+        return _rate(0.0, 0.0, prior_rate=self.rates.get(map_id, 0.5))
+
+
+def test_map_picks_the_anchor_not_the_sample():
+    pop = _MapStats({100: 0.60, 200: 0.40})
+    ps = PersonalStats("AAA", MATCHES, fallback=pop, halflife_days=0.0)
+    on_100, on_200 = ps.brawler_rate(1, 100), ps.brawler_rate(1, 200)
+    assert on_100.games == on_200.games == 3.0               # same record...
+    assert abs(on_100.winrate - (2.0 + PERSONAL_PRIOR * 0.60) / (3.0 + PERSONAL_PRIOR)) < TOL
+    assert abs(on_200.winrate - (2.0 + PERSONAL_PRIOR * 0.40) / (3.0 + PERSONAL_PRIOR)) < TOL
+    assert ps.baseline_rate(1, 100) == 0.60                  # ...measured against each map's meta
+
+
+def test_one_won_set_cannot_max_the_history_cap():
+    """The board that motivated the fit: a 2-0 set on El Primo floated it over a meta pick 4 points
+    better. A first-ever 2-0 on a 55% brawler must stay a nudge, under HISTORY_CAP."""
+    rows = [mk(f"w{i}", [("AAA", 1)], [("D", 4)], True, 100) for i in range(2)]
+    ps = PersonalStats("AAA", rows, fallback=_MapStats({100: 0.55}), halflife_days=0.0)
+    edge = ps.brawler_rate(1, 100).winrate - ps.baseline_rate(1, 100)
+    assert 0.0 < edge < HISTORY_CAP
 
 
 def test_never_played_brawler_has_no_signal():

@@ -88,9 +88,10 @@ ITEM_EDGE_CAP = 0.05    # most measured item quality can move a score, either di
 #
 # It is also the signal that was cut on 2026-08-17 for out-driving the objective blend, so the size
 # is a product decision, not just a statistical one — personalization is meant to be a nudge that
-# breaks near-ties, never something that floats a sub-50% brawler into the top ten. Calibration
-# check on a real account: a 4-game record at 97% raw shrinks to +8.1 points of raw edge, which
-# this cap holds to +2.0. If that still proves too hot in use, lower it before widening it.
+# breaks near-ties, never something that floats a sub-50% brawler into the top ten. The shrinkage
+# underneath is fitted (personal.PERSONAL_PRIOR, 50 pseudo-games): a first-ever 2-0 set on a 55%
+# brawler reaches +1.7 points and stays under the cap; a 4-0 reaches +3.3, which the cap holds to
+# +2.0. If that still proves too hot in use, lower it before widening it.
 HISTORY_CAP = 0.02
 
 
