@@ -255,6 +255,30 @@ small enough that all three missing Buffies together remain below the measured P
 The recommendation response exposes each line as `estimated`, and a future ownership-linked
 estimator can replace the prior without changing the wire shape.
 
+*Coverage audit, 2026-12-05: no game in the data has a known Buffy state, so the effect cannot be
+measured.* `profiles.jsonl` holds one 500-player batch from 2026-09-13. That batch predates the
+`bf` field, and nothing collects profiles on a schedule. The current balance era (from 2026-11-11)
+has 244,734 ranked matches and 864,655 appearances on Buffy brawlers by 392,806 players. None of
+them can be joined to Buffy ownership. Measuring the effect would take four things:
+
+- **Scheduled profiles with a fetch time on each row.** Today every row of a run carries the run's
+  start time. Ownership must be observed live, so each day without profiles cannot be recovered.
+- **One-sided classification.** Buffies are never lost. A slot owned at fetch time $t$ was owned in
+  every later game, and a slot missing at $t$ was missing in every earlier game. Only those games
+  enter the estimate; the rest stay unknown.
+- **The power design unchanged:** strata = player × bracket, residualized outcomes, a per-arm cap,
+  Mantel-Haenszel weights and the placebo gate. Treated appearances have $k \ge 1$ known-missing
+  slots; controls are the same player's Buffy-brawler games with every slot known to be owned.
+- **Enough strata.** SE scales like the power run's, which was 0.45 points on 12.5k paired strata.
+  A 1-point effect therefore needs about 23k paired strata to clear $|z| \ge 3$. This era has only
+  31,163 players with five or more Buffy-brawler games and 10,968 with ten or more, before requiring
+  both arms. Even profiling every one of them would probably fall short within a single era.
+
+The shipping rule creates an asymmetry. With `methodology_margin` at 1.5 points, a measured
+per-slot effect below 1.5 points ships as **0.0**. The declared 0.010 prior gets no such haircut,
+so it bills more than a measurement of the same size would be allowed to. A measurement can replace
+the prior only after the margin is derived again from replications of the Buffy estimator.
+
 **Hypercharge.** Battle logs carry no hypercharge field — an appearance is
 `{tag, brawler_id, brawler_name, power, trophies}` — so no estimator exists on data in hand. It
 ships displayed-and-unpriced. `collect/profiles.py` now records `hc`, tri-state `bf`, and `ht` per
