@@ -109,14 +109,68 @@ def test_hypercharge_is_surfaced_but_unpriced():
 def test_three_missing_buffies_are_individually_explained_and_priced():
     """Availability + explicit ownership closes the old ambiguity. The flat prior is deliberately
     conservative and each functional slot remains visible rather than becoming an opaque bundle."""
+    per_slot, provenance = RD.buffie_deficit()
     f = Fielded(buffies={slot: False for slot in RD.BUFFIE_SLOTS})
     deficit, reasons = readiness(f, buffies_available=True)
-    assert deficit == pytest.approx(3 * RD.MISSING_BUFFIE)
+    assert deficit == pytest.approx(3 * per_slot)
     assert [r.label for r in reasons] == [
         RD.GAP_NO_GADGET_BUFFIE, RD.GAP_NO_STAR_BUFFIE, RD.GAP_NO_HYPER_BUFFIE,
     ]
-    assert [r.points for r in reasons] == pytest.approx([-0.01, -0.01, -0.01])
-    assert {r.source for r in reasons} == {RD.ESTIMATED}
+    assert [r.points for r in reasons] == pytest.approx([-per_slot] * 3)
+    assert {r.source for r in reasons} == {provenance}
+
+
+def test_the_checked_in_buffy_constant_is_a_gated_measurement():
+    """The shipped readiness.json carries a Buffy block that passed every gate, so scores use the
+    measured value, not the 0.010 fallback. See docs/readiness.md, "Buffy effect size"."""
+    block = RD.load_readiness().get("buffie")
+    assert block and block["ok"] is True and not block.get("forced")
+    assert block["per_slot"]["z"] >= block["params"]["min_abs_z"]
+    per_slot, provenance = RD.buffie_deficit()
+    assert provenance == RD.MEASURED and per_slot == block["ship"]
+    # a floor: never above the point estimate it was derived from
+    assert 0.0 < per_slot <= block["per_slot"]["beta"]
+
+
+@pytest.fixture
+def buffie_block(monkeypatch):
+    """Point readiness at an in-memory artifact carrying a ``buffie`` block."""
+    def use(block):
+        doc = {"buffie": block} if block is not None else {}
+        monkeypatch.setattr(RD, "load_readiness", lambda: doc)
+        RD.buffie_deficit.cache_clear()
+    yield use
+    RD.buffie_deficit.cache_clear()
+
+
+def test_a_gated_buffy_measurement_replaces_the_prior_and_is_labelled_measured(buffie_block):
+    buffie_block({"ok": True, "ship": 0.02})
+    f = Fielded(buffies={slot: False for slot in RD.BUFFIE_SLOTS})
+    deficit, reasons = readiness(f, buffies_available=True)
+    assert deficit == pytest.approx(0.06)
+    assert {r.source for r in reasons} == {RD.MEASURED}
+
+
+def test_a_measured_zero_ships_as_zero_not_as_the_prior(buffie_block):
+    """'No effect beyond the margin' is an answer; the chips stay visible at 0.0, measured."""
+    buffie_block({"ok": True, "ship": 0.0})
+    f = Fielded(buffies={slot: False for slot in RD.BUFFIE_SLOTS})
+    deficit, reasons = readiness(f, buffies_available=True)
+    assert deficit == 0.0
+    assert len(reasons) == 3 and all(r.points == 0.0 and r.source == RD.MEASURED for r in reasons)
+
+
+@pytest.mark.parametrize("block", [
+    None,
+    {"ok": False, "ship": None},
+    {"ok": True, "ship": 0.02, "forced": True},   # a forced write never reaches a score
+    {"ok": True, "ship": "x"},
+    {"ok": True, "ship": -0.01},
+    {"ok": True, "ship": 0.5},                    # absurd per-slot value
+])
+def test_anything_but_a_clean_buffy_measurement_keeps_the_declared_prior(buffie_block, block):
+    buffie_block(block)
+    assert RD.buffie_deficit() == (RD.MISSING_BUFFIE, RD.ESTIMATED)
 
 
 def test_unknown_or_unavailable_buffies_are_neutral():
@@ -131,14 +185,14 @@ def test_partial_buffie_object_penalizes_only_explicit_false_values():
     # A partial upstream rollout must not invent the two absent slots as missing.
     f = Fielded(buffies={"gadget": False})
     deficit, reasons = readiness(f, buffies_available=True)
-    assert deficit == pytest.approx(RD.MISSING_BUFFIE)
+    assert deficit == pytest.approx(RD.buffie_deficit()[0])
     assert [r.label for r in reasons] == [RD.GAP_NO_GADGET_BUFFIE]
 
 
 def test_hyper_buffie_is_not_double_charged_below_its_power_gate():
     f = Fielded(power=10, buffies={slot: False for slot in RD.BUFFIE_SLOTS})
     deficit, reasons = readiness(f, buffies_available=True)
-    assert deficit == pytest.approx(RD.power_deficit_table()[10] + 2 * RD.MISSING_BUFFIE)
+    assert deficit == pytest.approx(RD.power_deficit_table()[10] + 2 * RD.buffie_deficit()[0])
     labels = [r.label for r in reasons]
     assert RD.GAP_NO_GADGET_BUFFIE in labels and RD.GAP_NO_STAR_BUFFIE in labels
     assert RD.GAP_NO_HYPER_BUFFIE not in labels
@@ -232,8 +286,8 @@ def test_gus_all_false_buffies_move_the_personalized_score_by_three_points():
     stats = _StubStats({GUS: 0.62}, {GUS: 0.58})
     f = Fielded(buffies={slot: False for slot in RD.BUFFIE_SLOTS})
     p = _score(GUS, stats, {GUS: _Entry(f)})
-    assert p.readiness == pytest.approx(3 * RD.MISSING_BUFFIE)
-    assert p.score == pytest.approx(p.base_score - 3 * RD.MISSING_BUFFIE)
+    assert p.readiness == pytest.approx(3 * RD.buffie_deficit()[0])
+    assert p.score == pytest.approx(p.base_score - 3 * RD.buffie_deficit()[0])
     assert [r.label for r in p.readiness_reasons] == [
         RD.GAP_NO_GADGET_BUFFIE, RD.GAP_NO_STAR_BUFFIE, RD.GAP_NO_HYPER_BUFFIE,
     ]

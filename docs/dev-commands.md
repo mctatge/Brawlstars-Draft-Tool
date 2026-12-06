@@ -40,6 +40,9 @@ PYTHONPATH=backend python backend/scripts/export_stats.py --all-eras   # explici
 PYTHONPATH=backend python backend/scripts/export_rank_index.py        # precomputed tag→tier rank index (rank_index.npz; the cloud LOADS it — ~66 MB peak vs ~200 MB+ building in RAM)
 PYTHONPATH=backend python -m bsdraft.collect.profiles --limit 500 --recent-days 35  # collect a bounded ownership batch
 PYTHONPATH=backend python backend/scripts/export_itemstats.py                     # build itemstats.json.gz locally
+PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --seed 15000            # add players to the daily Buffy panel (launchd com.bsdraft.buffypanel visits them)
+PYTHONPATH=backend python backend/scripts/export_buffy.py --method panel --dry-run   # Buffy effect from the panel (see readiness.md)
+PYTHONPATH=backend python backend/scripts/export_buffy.py --method release --profile-since 2026-12-06  # Buffy effect around releases, from a profile batch
 ```
 
 Training and stats export use the active balance era in

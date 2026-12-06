@@ -174,15 +174,17 @@ same board.
 
 | Adjustment | Cap | Provenance |
 | --- | --- | --- |
-| `readiness` | 0.12 | **measured** (power) + **estimated** (loadout and Buffies) + **unpriced** (hypercharge) |
+| `readiness` | 0.12 | **measured** (power, Buffies) + **estimated** (loadout) + **unpriced** (hypercharge) |
 | `item_edge` | 0.05 | measured — inert, the table does not exist |
 | `history_edge` | 0.02 | shrinkage **fitted** ([below](#personal-history)); the cap is a product knob |
 
 Two sizing rules hold the labels honest, both pinned by tests:
 
-- **No declared prior outranks a measurement.** A missing Buffy is 0.010; even the complete
-  three-Buffy package (0.030) and the largest ordinary-loadout prior (a missing star power,
-  0.021) sit below the smallest non-zero measured deficit (Power 10, 0.040).
+- **No declared prior outranks a measurement.** The largest ordinary-loadout prior (a missing star
+  power, 0.021) sits below the smallest non-zero measured power deficit (Power 10, 0.040). The
+  Buffy constant is measured ([below](#buffy-effect-size)). If its block is missing or fails its
+  gates, the 0.010-per-slot fallback prior takes its place, and the three-slot package (0.030) must
+  then also stay below Power 10.
 - **The unvalidated knob stays well under the measured one.** `HISTORY_CAP` is 0.02 against a
   Power 9 deficit of 0.075. A personal win rate is confounded with when you played, who you queued
   with, and meta drift since; a power level is not.
@@ -198,9 +200,9 @@ power level has actually unlocked.
 `buffies` object for a player who owns none and for a brawler whose Buffies do not exist. The scorer
 therefore interprets those booleans only for ids in the cumulative `buffies.json` policy. Missing,
 partial, or old-schema ownership remains unknown and neutral; an explicit `false` on an available
-slot is a 0.010 estimated deficit. A Hyper Buffy is still shown below Power 11, but is not priced
-until the copy can field Hypercharge, so the measured power penalty is not charged twice. The
-newer cosmetic Buffy never enters the policy or scoring.
+slot costs the measured per-slot deficit (0.009, [below](#buffy-effect-size)). A Hyper Buffy is
+still shown below Power 11, but is not priced until the copy can field Hypercharge, so the measured
+power penalty is not charged twice. The newer cosmetic Buffy never enters the policy or scoring.
 
 **The player's overall win rate is a header fact, not a per-pick adjustment.** A difference-in-
 differences that nets a player's global rate out of each brawler's edge looks principled and is
@@ -246,38 +248,98 @@ readiness deficit, so it now fades by the same share of the estimate the record 
 
 Re-run the script after a big change in data volume; it streams the current era of `matches.jsonl`.
 
+## Buffy effect size
+
+Battle logs never say which Buffies were on the board, and ownership is only observable live. Two
+estimators get around that. The first ships today. The second removes its one known bias and
+replaces it once it passes its gates.
+
+### Release difference-in-differences (shipping)
+
+**Owner:** `backend/bsdraft/data/buffy_release.py` → `backend/scripts/export_buffy.py --method
+release` → the `buffie` block of `data/reference/readiness.json`.
+
+Each Buffy batch went live on one day, and the data shows it: the August batch's pick share jumps
+from 3% to 8% on 2026-09-01. Profile today everyone who played a batch brawler both before and
+after (`collect/profiles.py`, 23,864 players on 2026-12-06). For each (player, brawler):
+
+$$\Delta = \bar r_{\text{post}} - \bar r_{\text{pre}}, \qquad r = \text{won} - p(\text{brawler},
+\text{bracket}, \text{period})$$
+
+The slope of $\Delta$ on the number of slots owned today is the effect of one slot. Who buys
+Buffies, and how good they already were with that brawler, cancels inside $\Delta$. The rework that
+shipped with the Buffies changed the brawler for owners and non-owners alike, so it cancels between
+them. Newest 30 games per side, weight $n_{\text{pre}} n_{\text{post}} / (n_{\text{pre}} +
+n_{\text{post}})$, SE clustered by player. Post-release games after the player's profile are
+dropped.
+
+| | Per owned slot | SE | z | Units |
+| --- | --- | --- | --- | --- |
+| **Pooled (ships)** | **+1.81 pp** | 0.44 | +4.1 | 15,231 |
+| 2026-09-01 batch only | +1.87 | 0.47 | +4.0 | 13,389 |
+| 2026-11-11 batch only | +1.47 | 1.15 | +1.3 | 1,842 |
+| Cap 10 games per side | +1.81 | 0.44 | +4.1 | 15,231 |
+| Baseline without bracket | +2.06 | 0.44 | +4.7 | 15,231 |
+| *Placebo:* pre-trend, Sep batch | −0.58 | 0.79 | −0.7 | 3,334 |
+| *Placebo:* pre-trend, Nov batch | −0.73 | 0.66 | −1.1 | 5,235 |
+| *Placebo:* same players' non-Buffy brawlers, Sep | −0.52 | 0.50 | −1.0 | 2,977 |
+| *Placebo:* same players' non-Buffy brawlers, Nov | −1.66 | 1.28 | −1.3 | 308 |
+
+Mean change by slots owned is monotone and close to linear: −4.3, −1.6, −0.4, +1.5 points for 0,
+1, 2, 3 owned. The pre-trend placebo repeats the contrast between two windows that are both before
+the release. The other-brawler placebo asks whether owners were simply improving players. Both are
+clean, and both lean negative, which would bias the main estimate down rather than up. A run outside
+the shipping code (2026-12-06) found the effect larger, not smaller, among players with more
+pre-release games on the brawler: +2.85 ± 0.85 with three or more. That is the opposite of what a
+learning-curve artifact would produce. Splitting the post window at the 2026-09-16 balance patch
+gives +1.77 (first two weeks) and +1.91 (after).
+
+**Why it is a floor.** A slot missing today was missing at every earlier game, so non-owners are
+classified exactly. A slot owned today may have been bought after some of those post-release
+games, and ownership ramps fast: 44% of profiled November-batch copies had all three Buffies within
+four weeks. Those owner games played without the Buffy pull the slope toward zero, so +1.81 is an
+intent-to-treat effect, a lower bound on what a Buffy does for a copy that has it.
+
+**What ships.** The power rule, with the margin derived from this estimator's own replications as
+the 2026-12-05 audit required: $1.81 - \max(2 \times 0.44,\ 0.50) = 0.93$, floored to a 0.1-point
+grid, gives **0.009 per missing slot**, labelled `measured`. The margin floor is 0.5 points; the
+replication spread is 0.26. The grid is 0.1 points rather than the power constants' 0.5 because a
+per-slot value near 1 point would lose up to half of itself to a half-point floor. The power
+constants lose 6–12%. The constant is a floor on a floor, by design: under-claiming is recoverable,
+and the panel below exists to raise it.
+
+The gate refuses the write when any placebo with 30+ units has $|z| \ge 2$, or when the pooled slope
+misses 2,000 units or $z \ge 3$. The serve path (`engine/readiness.buffie_deficit`) uses the block
+only when `ok` is true and the block was not `--force`d. Otherwise it falls back to the declared
+0.010 prior, labelled `estimated`.
+
+The data limits the November batch. The crawler collected almost nothing from 2026-10-26 to
+2026-11-22, so that batch's post window is 2026-11-23 onward, and few players appear on both sides.
+
+### Daily ownership panel (replaces the release estimate)
+
+**Owner:** `backend/bsdraft/collect/buffy_panel.py` (launchd `com.bsdraft.buffypanel`,
+`deploy/com.bsdraft.buffypanel.plist`) → `backend/bsdraft/data/buffy_build.py` →
+`export_buffy.py --method panel`.
+
+A cohort of recent Buffy-brawler players, each missing at least one Buffy on a brawler they play, is
+visited once a day for 28 days: profile plus battle log, two API calls each. Buffies are never lost,
+so two visits bracket every acquisition and every game is classified exactly. A game up to the last
+visit that showed a slot missing counts as missing. A game from the first visit that showed it owned
+counts as owned. Games in between are dropped. The estimate is two-way fixed effects:
+
+$$\text{won} = a_{\text{player, brawler}} + d_{\text{day}} + c_{\text{bracket}} + \beta\,k_{\text{missing}} + \varepsilon$$
+
+It is identified by acquisitions against units that do not acquire, with no dilution. Gates: a
+fake-acquisition placebo on non-acquirers; a lead test on acquirers' last three days before buying,
+which catches buying after a hot streak; at least 500 acquirers with games on both sides; and
+$|z| \ge 3$. Once it passes, its block replaces the release block, and `export_buffy.py` refuses to
+write a release block over a gated panel one.
+
+The first cohort was seeded on 2026-12-06 with the 15,000 most active recent Buffy-brawler players.
+Expect a gated estimate after two to three weeks of daily visits.
+
 ## What this does not measure
-
-**Buffy effect size.** Availability and account ownership are known, but battle logs do not say
-which Buffy-powered ability was present in a match. The 0.010-per-slot value is therefore a
-declared, equal prior—not a Gus-specific or item-specific win-rate estimate. It is deliberately
-small enough that all three missing Buffies together remain below the measured Power 10 effect.
-The recommendation response exposes each line as `estimated`, and a future ownership-linked
-estimator can replace the prior without changing the wire shape.
-
-*Coverage audit, 2026-12-05: no game in the data has a known Buffy state, so the effect cannot be
-measured.* `profiles.jsonl` holds one 500-player batch from 2026-09-13. That batch predates the
-`bf` field, and nothing collects profiles on a schedule. The current balance era (from 2026-11-11)
-has 244,734 ranked matches and 864,655 appearances on Buffy brawlers by 392,806 players. None of
-them can be joined to Buffy ownership. Measuring the effect would take four things:
-
-- **Scheduled profiles with a fetch time on each row.** Today every row of a run carries the run's
-  start time. Ownership must be observed live, so each day without profiles cannot be recovered.
-- **One-sided classification.** Buffies are never lost. A slot owned at fetch time $t$ was owned in
-  every later game, and a slot missing at $t$ was missing in every earlier game. Only those games
-  enter the estimate; the rest stay unknown.
-- **The power design unchanged:** strata = player × bracket, residualized outcomes, a per-arm cap,
-  Mantel-Haenszel weights and the placebo gate. Treated appearances have $k \ge 1$ known-missing
-  slots; controls are the same player's Buffy-brawler games with every slot known to be owned.
-- **Enough strata.** SE scales like the power run's, which was 0.45 points on 12.5k paired strata.
-  A 1-point effect therefore needs about 23k paired strata to clear $|z| \ge 3$. This era has only
-  31,163 players with five or more Buffy-brawler games and 10,968 with ten or more, before requiring
-  both arms. Even profiling every one of them would probably fall short within a single era.
-
-The shipping rule creates an asymmetry. With `methodology_margin` at 1.5 points, a measured
-per-slot effect below 1.5 points ships as **0.0**. The declared 0.010 prior gets no such haircut,
-so it bills more than a measurement of the same size would be allowed to. A measurement can replace
-the prior only after the margin is derived again from replications of the Buffy estimator.
 
 **Hypercharge.** Battle logs carry no hypercharge field — an appearance is
 `{tag, brawler_id, brawler_name, power, trophies}` — so no estimator exists on data in hand. It

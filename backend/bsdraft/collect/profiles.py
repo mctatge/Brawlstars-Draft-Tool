@@ -155,12 +155,17 @@ class ProfileCollector:
                 except BrawlStarsError:
                     continue   # transient (e.g. a 403 IP-rotation outage) — DON'T mark profiled, so
                                # a good tag isn't skipped for the whole revisit window; retry next run
-                row = {"tag": tag, "ts": int(self._now), "b": owned_summary(player)}
+                # Stamp each row with its own fetch time, not the run's start: Buffy ownership is
+                # classified one-sidedly against it (owned at fetch => owned in every later game,
+                # missing at fetch => missing in every earlier game), and a multi-hour run would
+                # otherwise misdate most of its rows. See docs/readiness.md, "Buffy effect size".
+                fetched = time.time()
+                row = {"tag": tag, "ts": int(fetched), "b": owned_summary(player)}
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out.flush()
                 # Mark profiled only after a successful fetch + write.
-                self.profiled[tag] = self._now
-                log.write(f"{tag}\t{self._now}\n")
+                self.profiled[tag] = fetched
+                log.write(f"{tag}\t{fetched}\n")
                 log.flush()
                 new += 1
                 pbar.update(1)

@@ -6,6 +6,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-06
 
+- **Missing Buffies now cost a measured amount.** Each missing gadget, star or hyper Buffy used to
+  take a guessed 1.0 point off your copy's score. It now takes 0.9, measured from 15,000 players'
+  results on a brawler before and after its Buffies came out, owners against non-owners. The
+  measured effect is about 1.8 points per Buffy, and probably more, because some of today's owners
+  bought theirs late. The score deducts the cautious end of that range for now. A daily check of
+  which Buffies players own will tighten it over the next few weeks.
 - **Gadget and star-power picks now follow what players actually chose.** Where most players who
   own only one of a brawler's two gadgets (or star powers) picked the same one, that is the pick,
   tagged with the share; elsewhere the effect-based guess remains. Against 52 pro loadouts this

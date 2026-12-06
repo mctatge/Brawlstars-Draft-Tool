@@ -33,7 +33,8 @@ Hypercharge and Buffy availability are handled by curated policies.
 `buffies: {gadget, starPower, hyperCharge}` object, whose flags say only which gameplay Buffies the
 player owns. `data/reference/buffies.json` now resolves the previously ambiguous all-false case by
 listing the brawlers whose three gameplay Buffies have actually shipped. The draft scorer uses that
-policy and applies a transparent, estimated 0.010 readiness deficit per missing Buffy; old or
+policy and applies a transparent, measured 0.009 readiness deficit per missing Buffy
+([readiness.md](readiness.md#buffy-effect-size)); old or
 partial roster data stays neutral, and brawlers without released Buffies are never flagged.
 
 The purchase advisor still omits them. Ranking a purchase needs a reviewed cost/package model and

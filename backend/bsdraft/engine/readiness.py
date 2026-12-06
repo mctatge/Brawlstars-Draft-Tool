@@ -15,9 +15,10 @@ list of :class:`Reason` chips explaining it. Every reason carries its provenance
 That third source exists because being honest about an unknown beats pretending it is zero.
 Hypercharge is the case: battle logs carry no hypercharge field, so no estimator exists on the
 data in hand. It ships visible and unpriced rather than silently ignored. Functional Buffies are
-observable on the live roster and their availability is curated, so missing ones are priced with
-a deliberately conservative estimated prior. No match in the data can be joined to Buffy ownership,
-so their outcome effect is unmeasured (coverage audit in docs/readiness.md).
+observable on the live roster and their availability is curated; a missing one is priced from the
+measured ``buffie`` block of readiness.json (a release difference-in-differences, later a daily
+ownership panel — docs/readiness.md "Buffy effect size"), and falls back to a declared prior only
+when that block is absent or failed its gates.
 
 Pure stdlib and safe on the serve path — the numpy-backed estimator that *produces* the constants
 is :mod:`bsdraft.data.readiness_build`, which this module must never import. The constants below
@@ -68,11 +69,10 @@ MISSING_STAR_POWER = 3 * UNIT   # 0.021
 MISSING_GADGET = 2 * UNIT       # 0.014
 MISSING_GEAR_SLOT = 1 * UNIT    # 0.007, per empty slot
 MISSING_HYPERCHARGE = 0.0       # unpriced — no estimator exists (see module docstring)
-# Equal per-slot prior: the API tells us ownership and the curated table tells us existence, but
-# match logs cannot identify which Buffy was fielded. At 1 point each, every individual prior is
-# below a missing gadget/star power and even the full three-slot set (0.030) stays below the
-# smallest measured power deficit (Power 10, 0.040). Unmeasurable on data in hand: the 2026-12-05
-# audit found zero ownership-linked games (docs/readiness.md, "Buffy effect size").
+# Fallback only: the per-slot deficit is measured (see buffie_deficit, docs/readiness.md "Buffy
+# effect size"). This declared prior is used when readiness.json has no gated ``buffie`` block —
+# an old checkout, or an estimate that failed its gates. At 1 point the full three-slot set (0.030)
+# stays below the smallest measured power deficit (Power 10, 0.040).
 MISSING_BUFFIE = 0.010
 
 # Ranked opens the two gear slots at Power 8 and Power 10 (mirrors engine.purchases._GEAR_SLOT_POWERS).
@@ -205,6 +205,27 @@ def power_deficit_table() -> Dict[int, float]:
     return table
 
 
+@lru_cache(maxsize=1)
+def buffie_deficit() -> Tuple[float, str]:
+    """``(per-slot deficit, provenance)`` for one missing functional Buffy.
+
+    ``backend/scripts/export_buffy.py`` writes a ``buffie`` block into ``readiness.json`` — from
+    the release difference-in-differences (:mod:`bsdraft.data.buffy_release`) until the daily
+    panel (:mod:`bsdraft.data.buffy_build`) passes its gates (docs/readiness.md "Buffy effect size"). Its ``ship`` value is used — as MEASURED —
+    only when the block passed every gate (``ok``) and the value is sane. A measured 0.0 is a real
+    answer ("no effect beyond the margin") and ships as 0.0. Anything else falls back to the
+    declared ``MISSING_BUFFIE`` prior, labelled ESTIMATED."""
+    block = load_readiness().get("buffie")
+    if isinstance(block, dict) and block.get("ok") is True and not block.get("forced"):
+        try:
+            val = float(block.get("ship"))
+        except (TypeError, ValueError):
+            val = -1.0
+        if 0.0 <= val <= READY_CAP / len(BUFFIE_SLOTS):
+            return val, MEASURED
+    return MISSING_BUFFIE, ESTIMATED
+
+
 def _power_points(power: int) -> float:
     """Deficit for a power level. Unknown (0) draws nothing — see :class:`Fielded`."""
     if power <= 0:
@@ -247,6 +268,7 @@ def readiness(f: Optional[Fielded], confidence: float = 0.0, *,
             "star_power": GAP_NO_STAR_BUFFIE,
             "hypercharge": GAP_NO_HYPER_BUFFIE,
         }
+        per_slot, provenance = buffie_deficit()
         for slot in BUFFIE_SLOTS:
             if slot in f.buffies and not f.buffies[slot]:
                 # A Hyper Buffy cannot affect a fielded copy below Power 11. The measured power
@@ -255,7 +277,7 @@ def readiness(f: Optional[Fielded], confidence: float = 0.0, *,
                 # fail-neutral too; Mastery.gaps still exposes the ownership fact for display.
                 if slot == "hypercharge" and (not f.power_known or f.power < MAX_POWER):
                     continue
-                raw.append((labels[slot], MISSING_BUFFIE, ESTIMATED))
+                raw.append((labels[slot], per_slot, provenance))
 
     total = sum(pts for _, pts, _ in raw)
     if total <= 0:
@@ -295,7 +317,8 @@ def _ordering_invariant_holds() -> bool:
     """No declared prior may outrank a measurement. Asserted in the tests, not at import."""
     # Treat all three Buffies as one declared package too: the aggregate should not sneak past the
     # invariant merely because each slot was represented by a separate reason chip.
-    priors = (MISSING_STAR_POWER, MISSING_GADGET, MISSING_GEAR_SLOT,
-              len(BUFFIE_SLOTS) * MISSING_BUFFIE)
+    per_slot, provenance = buffie_deficit()
+    buffy_prior = (len(BUFFIE_SLOTS) * per_slot,) if provenance == ESTIMATED else ()
+    priors = (MISSING_STAR_POWER, MISSING_GADGET, MISSING_GEAR_SLOT, *buffy_prior)
     measured = [v for v in power_deficit_table().values() if v > 0]
     return bool(measured) and max(priors) < min(measured)

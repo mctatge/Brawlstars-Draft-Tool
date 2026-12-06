@@ -9,7 +9,7 @@ overstates a built brawler by tens of points. Power level and hypercharge stay o
 
 ``fielded`` is the view the scorer actually uses — power level, owned loadout, gear count, and
 functional Buffy ownership — priced in win-rate points by :mod:`bsdraft.engine.readiness`. Power
-is a measured deficit; loadout and Buffies are conservative declared priors; hypercharge remains
+and Buffies are measured deficits; loadout is a conservative declared prior; hypercharge remains
 explicitly *unpriced* because battle logs never record it. See docs/readiness.md.
 
 The `/players/{tag}` roster carries
