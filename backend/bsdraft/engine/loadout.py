@@ -19,6 +19,7 @@ Pure stdlib so it stays importable on the serve path (no torch/sklearn/pandas).
 from __future__ import annotations
 
 import json
+import math
 import re
 from functools import lru_cache
 from typing import List, Optional
@@ -302,6 +303,85 @@ def _gear_guide() -> dict:
     return {"note": doc.get("note", ""), "gears": doc.get("gears", []) or []}
 
 
+# ---- players' choice (single-item owners) ----------------------------------------------------
+# Battle logs never record the equipped item, and ~92% of player-brawler pairs own both gadgets, so
+# measured per-item win rates rarely clear their gate. The ownership profiles do show which ONE item
+# a player bought when they own only one: revealed preference. `loadout_usage.json` (built by
+# scripts/export_loadout_usage.py) holds those counts. An item becomes the pick only when its share
+# is a clear majority: Wilson 95% lower bound above 50%. Checked against 52 pro loadouts
+# (docs/item-winrate.md, "Players' choice"): gadgets 29 -> 33 of 51, star powers 24 -> 36 of 51.
+# Precedence: a measured-better win-rate cell > players' choice > the effect heuristic.
+_USAGE_Z = 1.96
+_USAGE_LIFT = 0.01   # the pick's fit sits just above its sibling's (see _apply_usage)
+
+
+@lru_cache(maxsize=1)
+def _usage_table() -> dict:
+    """``{brawler_id: {kind: {item_id: single_owner_count}}}`` (string keys). Fail-safe like the
+    gear guide: a missing or broken file means no players'-choice picks, never an error."""
+    try:
+        with open(REFERENCE_DIR / "loadout_usage.json", "r", encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    table = doc.get("brawlers") if isinstance(doc, dict) else None
+    return table if isinstance(table, dict) else {}
+
+
+def _wilson_lower(k: float, n: float, z: float = _USAGE_Z) -> float:
+    """Lower end of the Wilson score interval for a proportion k/n."""
+    if n <= 0:
+        return 0.0
+    p = k / n
+    centre = p + z * z / (2 * n)
+    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (centre - spread) / (1 + z * z / n)
+
+
+def _usage_pick(items: List[dict], brawler_id: int) -> Optional[tuple]:
+    """``(item, share, n)`` when single owners clearly prefer one of exactly two items, else None."""
+    if len(items) != 2:
+        return None
+    kinds = _usage_table().get(str(brawler_id))
+    counts = kinds.get(items[0]["kind"]) if isinstance(kinds, dict) else None
+    if not isinstance(counts, dict):
+        return None
+    c = [_num(counts.get(str(it["id"])), 0.0) for it in items]
+    if any(x < 0 for x in c):
+        return None
+    n = c[0] + c[1]
+    i = 0 if c[0] >= c[1] else 1
+    if n <= 0 or _wilson_lower(c[i], n) <= 0.5:
+        return None
+    return items[i], c[i] / n, int(n)
+
+
+def _apply_usage(items: List[dict], brawler_id: int) -> bool:
+    """Mark the players'-choice pick for one kind; False (nothing marked) when there is no clear
+    majority or a measured-better cell exists, which then goes to :func:`_mark_best`.
+
+    The pick's ``fit`` is lifted just above its sibling's: the board's own-seat view stars the
+    best-fit OWNED item and ignores ``recommended``. The enemy-comp nudge is opinion and never
+    overrides the players' choice, so the pick's comp fields are cleared when it is lifted."""
+    if any(it["source"] == "winrate" and it["fit"] - it.get("comp_delta", 0.0) > 0.5 for it in items):
+        return False
+    found = _usage_pick(items, brawler_id)
+    if found is None:
+        return False
+    pick, share, n = found
+    other = max(it["fit"] for it in items if it is not pick)
+    if pick["fit"] <= other:
+        pick["fit"] = round(min(1.0, other + _USAGE_LIFT), 3)
+        pick["comp_delta"], pick["comp_why"] = 0.0, []
+    pick["source"] = "usage"
+    pick["recommended"] = True
+    pick["usage_share"] = round(share, 3)
+    pick["usage_n"] = n
+    kind = pick["kind"].replace("_", " ")
+    pick["why"] = f"Players' pick — {share:.0%} of {n} players who own one {kind} here chose this one."
+    return True
+
+
 def _comp_overlay(enemies: Optional[List[int]], self_id: Optional[int] = None) -> Optional[dict]:
     """Characterize the enemy comp (class counts only) and derive the per-effect fit deltas.
 
@@ -518,12 +598,19 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     comp = _comp_overlay(enemies, self_id=b.id)
     gadgets = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.gadgets]
     star_powers = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.star_powers]
-    _mark_best(gadgets, mode)
-    _mark_best(star_powers, mode)
+    for items in (gadgets, star_powers):
+        if not _apply_usage(items, b.id):
+            _mark_best(items, mode)
     gears = _gear_items(b.cls, mode, b.id, itemstats, comp)
     measured = any(it["source"] == "winrate" for it in gadgets + star_powers + gears)
-    note = ("Measured win rates where the sample is sufficient; effect-based fit otherwise."
-            if measured else f"Effect-based fit for {mode} — not a live tier read yet.")
+    chosen = any(it["source"] == "usage" for it in gadgets + star_powers)
+    if measured:
+        note = "Measured win rates where the sample is sufficient; effect-based fit otherwise."
+    elif chosen:
+        note = ("Picks tagged with a % are what most players who own just one of the two chose; "
+                f"the rest are an effect-based fit for {mode}.")
+    else:
+        note = f"Effect-based fit for {mode} — not a live tier read yet."
     comp_reads = comp["reads"] if comp else []
     if comp_reads:
         note += " Adjusted for the enemy comp."

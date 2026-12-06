@@ -396,9 +396,12 @@ class LoadoutItem(BaseModel):
     recommended: bool = False      # the best-fit item of its kind for this mode
     why: str = ""                  # one-line reasoning tied to the mode/effect
     source: str = "heuristic"      # "heuristic" (effect-based) | "curated" (gear guide) | "winrate" (measured)
+    #                                | "usage" (players' choice among single-item owners)
     comp_delta: float = 0.0        # applied enemy-comp fit adjustment; fit - comp_delta = comp-blind fit
     comp_why: List[str] = []       # signed reason chips, e.g. "+ vs dive"
     comp_flipped: bool = False     # recommended only because of the comp (differs from comp-blind pick)
+    usage_share: Optional[float] = None   # source "usage": share of single owners who chose it
+    usage_n: Optional[int] = None         # source "usage": how many single owners that share is of
 
 
 class LoadoutResponse(BaseModel):
