@@ -289,6 +289,31 @@ averaged over the 72 snake orders. All arms use the same published model.
   fresh holdout, (c) beating `DEFAULT_WEIGHTS` with a lower bound above zero, and re-centring
   them first: `response` is a soft minimum and sits below 0.5 for nearly every candidate.
 
+## Result 5 — mode-specific matchup table (2026-12-03)
+
+The `counter` signal reads a head-to-head win rate pooled over every mode. A pre-registered test
+built pooled and per-mode tables from the 11.5M-game archive and scored the production blend on
+130,253 later crawler games, using the archive model `f746d4e9…`. Full write-up:
+[`research_notes/Mode-specific counter/`](../research_notes/Mode-specific%20counter/RESULTS.md).
+
+- **The pooled counter slightly hurts the blend:** −0.0007 AUC [−0.0009, −0.0005] against no
+  counter. Given the model it earns a negative coefficient, because it double-counts overall
+  strength borrowed from other modes.
+- **The mode-specific table fixes the harm but adds nothing:** +0.0007 [+0.0005, +0.0009] over
+  pooled, which passes the gate, and ≈ no counter. Standalone it is far better (AUC 0.588 → 0.613;
+  Bounty 0.560 → 0.598), but the model already prices matchups.
+- Gains are concentrated in Bounty, Knockout and Brawl Ball. Gem Grab, Hot Zone and Heist are
+  within noise. Match-level only: whether matchups matter more at the last pick needs a board-level
+  test on a fresh holdout.
+- **Decision (2026-12-06): counter weight 0.20 → 0.** It matches the "no counter" arm, which is
+  ≥ both tables here and costs no memory on the 512 MB host. Prompted by a live board: Bridge Too
+  Far, Mythic, enemy Lola first → Bibi #1 on CTR 63 (Bibi vs Lola pooled: 854 games, two-thirds
+  outside Heist). On that map Bibi is 19–23 against Lola and 54.3% overall (6.8k games), while
+  8-Bit is 57.0% against Lola (2,041 games) and 59.1% overall (168k), #1 of 95. The value is still
+  computed and shown on the board; it no longer enters the score. The model's own matchup term is
+  untouched and still lifts Bibi there (empty board 8-Bit .589 > Bibi .566; with Lola Bibi .584 >
+  8-Bit .558); that is a model question for the next retrain, not a blend weight.
+
 ## Reproduce
 
 ```bash

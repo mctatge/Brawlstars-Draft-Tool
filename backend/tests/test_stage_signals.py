@@ -372,6 +372,9 @@ def _legacy_pick(state, candidate, stats, model, roster, personal) -> PickScore:
         parts["counter"] = (counter, weights["counter"])
     if win_prob is not None:
         parts["model"] = (win_prob, weights["model"])
+    # A zero-weight signal (counter since 2026-12-06) is not part of the blend, so it is not in the
+    # breakdown either; the value itself still rides on the PickScore (`counter=` below).
+    parts = {k: vw for k, vw in parts.items() if vw[1] != 0.0}
     wsum = sum(w for _, w in parts.values())
     base = sum(v * w for v, w in parts.values()) / wsum
     deficit, reasons = readiness(fielded, personal_conf, buffies_available=R.has_buffies(candidate))

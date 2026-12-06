@@ -6,6 +6,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-06
 
+- **Pick scores no longer add the counter number on top of the model.** The counter bar is the
+  brawler's head-to-head record against the enemy picks, pooled across every mode. The model already
+  accounts for matchups, so adding it again double-counted them and imported results from the wrong
+  modes. On Bridge Too Far against Lola, that put Bibi first on a 63 counter even though she is
+  19–23 against Lola on that map. A test on later games found rankings slightly better without it.
+  The counter bar stays on the board as information.
 - **Gadget and star-power tips read 13 items correctly.** The effect reader matched whole words
   only, so "shields herself" and "recovers x health" counted as nothing. Bibi's Batting Stance was
   read as a damage boost and suggested in Heist; it is a shield, and Home Run is now the Heist

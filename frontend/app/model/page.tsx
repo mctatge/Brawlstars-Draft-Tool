@@ -72,7 +72,7 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export default function Page() {
   // Shares of a personalized board's score that come from the three hand-set heuristics.
-  const divisorPersonal = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
+  const divisorPersonal = Object.values(WEIGHTS).reduce<number>((a, b) => a + b, 0);
   const heuristicShare = (WEIGHTS.role + WEIGHTS.mastery + WEIGHTS.personal) / divisorPersonal;
   const modelPersonal = WEIGHTS.model / divisorPersonal;
 
@@ -572,7 +572,7 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
                   <tbody>
                     <tr className="hi"><td>model</td><td>0.40</td><td>fitted</td><td>artifact loaded</td></tr>
                     <tr><td>map rate</td><td>0.25</td><td>fitted</td><td>always</td></tr>
-                    <tr><td>counter</td><td>0.20</td><td>fitted</td><td>enemies revealed</td></tr>
+                    <tr><td>counter</td><td>0</td><td>shown only</td><td>enemies revealed</td></tr>
                     <tr><td>synergy</td><td>0.05</td><td>fitted</td><td>allies picked</td></tr>
                     <tr><td>role fit</td><td>0.10</td><td>heuristic</td><td>always</td></tr>
                     <tr><td>mastery</td><td>0.10</td><td>heuristic</td><td>roster supplied</td></tr>
