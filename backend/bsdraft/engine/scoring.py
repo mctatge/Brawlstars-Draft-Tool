@@ -79,7 +79,17 @@ DEFAULT_PREF = 0.5
 # weights answering exactly the question they were tuned on, and makes every personal correction
 # separately visible, capped, and labelled with its provenance instead of being smeared into one
 # renormalized average.
-DEFAULT_WEIGHTS = {"map": 0.25, "model": 0.40, "counter": 0.20, "synergy": 0.05, "role": 0.10}
+#
+# `counter` is 0 since 2026-12-06. It read a head-to-head table pooled over every mode, on top of a
+# model that already prices matchups (its attacker/defender vectors), so it counted each matchup
+# twice and imported it from the wrong modes. Pre-registered test on 130k games after the model's
+# training cutoff (docs/model-evaluation.md, Result 5): the pooled counter made the blend worse than
+# no counter at all, AUC −0.0007 [−0.0009, −0.0005]; a per-mode table only matched "none". The
+# board that prompted it: Bridge Too Far vs Lola ranked Bibi #1 on a CTR of 63 (Bibi vs Lola pooled,
+# 2/3 non-Heist) though she is 19–23 against Lola on that map. Zero weight drops it from the blend
+# entirely (numerator and denominator), so the other four weigh as tested. The value is still
+# computed and returned (`PickScore.counter`), so the board keeps showing it as information.
+DEFAULT_WEIGHTS = {"map": 0.25, "model": 0.40, "counter": 0.0, "synergy": 0.05, "role": 0.10}
 
 # The signals the blend reads, in the order it sums them — the order `score_candidate` has always
 # built its parts in, so the vectorized `blend` reproduces its base score bit for bit.

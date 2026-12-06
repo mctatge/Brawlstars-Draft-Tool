@@ -328,7 +328,7 @@ export function EdgeCalibration() {
    --------------------------------------------------------------------------- */
 
 export const WEIGHTS = {
-  model: 0.40, map: 0.25, counter: 0.20, synergy: 0.05, role: 0.10, mastery: 0.10, personal: 0.08,
+  model: 0.40, map: 0.25, counter: 0, synergy: 0.05, role: 0.10, mastery: 0.10, personal: 0.08,
 } as const;
 
 type Signal = keyof typeof WEIGHTS;
