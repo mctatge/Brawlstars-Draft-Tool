@@ -26,6 +26,17 @@ def test_classify_effect_buckets():
     assert L._classify("some brand new mechanic with no keywords") == "utility"
 
 
+def test_classify_reads_inflected_shield_and_recover_as_sustain():
+    # Whole-word matching missed these: Bibi's Batting Stance read as raw damage, "recovers x
+    # health" items read as utility. In Heist that put Batting Stance over Home Run (pros: Home Run).
+    batting_stance = "When Bibi's Home run bar is fully charged, she shields herself from all damage by x%."
+    assert L._classify(batting_stance) == "sustain"
+    assert L._classify("Leon recovers x health per second while his Super is active.") == "sustain"
+    assert L._classify("Lola and her Ego switch locations, both recovering x health.") == "sustain"
+    bibi = L.loadout_advice(16000026, "Heist")
+    assert next(i["name"] for i in bibi["star_powers"] if i["recommended"]) == "Home Run"
+
+
 def test_classify_catalog_text_is_word_aware_and_handles_projectile_defense():
     assert L._classify("Poco removes adverse effects and grants immunity") == "sustain"
     assert L._classify("Pam removes ammo from opposing Brawlers") == "reload"

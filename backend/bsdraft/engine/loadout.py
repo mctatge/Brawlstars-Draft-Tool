@@ -44,7 +44,11 @@ _EFFECT_KEYWORDS = [
                   "charges forward", "moves to", "moves faster", "movement speed", "hop",
                   "speed boost")),
     ("reload",   ("reload", "reloads", "ammo", "ammunition", "attack speed")),
-    ("sustain",  ("heal", "heals", "healing", "restore", "restores", "shield", "regenerat",
+    # Inflections are listed out because matching is whole-word: a bare "shield" missed Bibi's
+    # Batting Stance ("she shields herself from all damage") and read it as raw damage, and
+    # "recovers x health" (Nita, Leon, Rosa, Emz, Sam, Meg, Lola's Stunt Double, ...) matched nothing.
+    ("sustain",  ("heal", "heals", "healing", "restore", "restores", "shield", "shields",
+                  "shielded", "shielding", "recover", "recovers", "recovering", "regenerat",
                   "regain", "invulnerab", "immune", "immunity")),
     ("control",  ("slow", "slows", "slowed", "slowing", "stun", "stuns", "stunned", "stunning",
                   "freeze", "freezes", "frozen", "knock", "knocks", "knocking", "knockback", "push",

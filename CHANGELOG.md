@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-06
+
+- **Gadget and star-power tips read 13 items correctly.** The effect reader matched whole words
+  only, so "shields herself" and "recovers x health" counted as nothing. Bibi's Batting Stance was
+  read as a damage boost and suggested in Heist; it is a shield, and Home Run is now the Heist
+  pick, as pros run it. Lola's Stunt Double, Leon's Invisiheal, Nita's Bear With Me and nine
+  others now read as healing or shielding.
+
 ## 2026-12-04
 
 - **The draft board no longer keeps your browser busy while it sits open.** The pulsing

@@ -170,3 +170,8 @@ Phase 2 (2026-08-18) added two reads on top:
   (0.035) × the best secondary effect's mode value, ≤0.03. Same-bucket pairs used to fall to
   catalog order. Gadget agreement 25 → 29 of 51; star powers 25 → 24 (Kit's Overly Attached
   only matched before because "longer" misread it as range).
+- **Inflections (2026-12-06).** Whole-word matching missed "shields"/"recovers": 13 items (Bibi's
+  Batting Stance, Lola's Stunt Double, Leon, Nita, Rosa, Emz, Sam, Meg, …) fell to damage or
+  utility. Sustain now lists the inflections. Star powers 24 → 25 of 51 (Bibi Heist: Home Run);
+  gadgets unchanged at 29 of 51. Two options per slot, so gadget/SP picks remain near a coin flip
+  against pros; gears (94 of 104) are the reliable part.
