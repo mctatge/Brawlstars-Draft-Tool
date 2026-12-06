@@ -72,7 +72,7 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export default function Page() {
   // Shares of a personalized board's score that come from the three hand-set heuristics.
-  const divisorPersonal = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
+  const divisorPersonal = Object.values(WEIGHTS).reduce<number>((a, b) => a + b, 0);
   const heuristicShare = (WEIGHTS.role + WEIGHTS.mastery + WEIGHTS.personal) / divisorPersonal;
   const modelPersonal = WEIGHTS.model / divisorPersonal;
 
