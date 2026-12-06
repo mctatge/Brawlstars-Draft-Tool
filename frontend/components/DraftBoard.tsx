@@ -467,6 +467,10 @@ function AccSection({ title, items, isMySeat, ownedIds }: {
       {noneOwned && <div className="mono text-[10px] text-[var(--dim)]">you don&apos;t own a {title.toLowerCase()} here yet</div>}
       {sorted.map((it) => (
         <ItemRow key={it.id ?? it.name} it={it} marked={mark === it} locked={isMySeat && !owns(it)}
+          tag={it.source === "usage" && it.usage_share != null ? `${Math.round(it.usage_share * 100)}%` : undefined}
+          tagTitle={it.source === "usage" && it.usage_share != null
+            ? `Of ${it.usage_n} players who own just one ${title.toLowerCase()} for this brawler, ${Math.round(it.usage_share * 100)}% chose this one.`
+            : undefined}
           // ·COMP badge only off-seat: the my-seat star is the client-side owned-max, so the
           // server's comp_flipped (about the unfiltered pool) would lie there. Chips still render.
           compFlip={!isMySeat && mark === it && !!it.comp_flipped} />

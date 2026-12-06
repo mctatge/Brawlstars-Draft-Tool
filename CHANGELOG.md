@@ -6,6 +6,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-06
 
+- **Gadget and star-power picks now follow what players actually chose.** Where most players who
+  own only one of a brawler's two gadgets (or star powers) picked the same one, that is the pick,
+  tagged with the share; elsewhere the effect-based guess remains. Against 52 pro loadouts this
+  matches 33 of 51 gadgets (was 29) and 37 of 51 star powers (was 25). Bibi in Heist now shows
+  Vitamin Booster and Home Run, the pro loadout.
 - **Pick scores no longer add the counter number on top of the model.** The counter bar is the
   brawler's head-to-head record against the enemy picks, pooled across every mode. The model already
   accounts for matchups, so adding it again double-counted them and imported results from the wrong

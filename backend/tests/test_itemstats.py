@@ -363,6 +363,7 @@ def test_loadout_blends_significant_cell_and_flips_source(monkeypatch):
 
 def test_loadout_is_pure_heuristic_when_no_table(monkeypatch):
     monkeypatch.setattr(L.IS, "get_itemstats", lambda *a, **k: None)
+    monkeypatch.setattr(L, "_usage_table", lambda: {})   # no players'-choice table either
     adv = L.loadout_advice(16000000, "Knockout")
     assert all(g["source"] == "heuristic" for g in adv["gadgets"])
     assert all(s["source"] == "heuristic" for s in adv["star_powers"])

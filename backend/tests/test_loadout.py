@@ -8,6 +8,12 @@ from bsdraft.engine import loadout as L
 from bsdraft.engine import mastery
 
 
+@pytest.fixture
+def heuristic_only(monkeypatch):
+    """No players'-choice table: the tests that pin the effect heuristic itself run on it alone."""
+    monkeypatch.setattr(L, "_usage_table", lambda: {})
+
+
 def _ids_by_class(cls_name: str, n: int) -> list:
     """First n brawler ids of a class from the live reference — refresh-proof, no hardcoded ids."""
     ids = [b.id for b in R.load_brawlers() if b.cls == cls_name]
@@ -26,14 +32,14 @@ def test_classify_effect_buckets():
     assert L._classify("some brand new mechanic with no keywords") == "utility"
 
 
-def test_classify_reads_inflected_shield_and_recover_as_sustain():
+def test_classify_reads_inflected_shield_and_recover_as_sustain(heuristic_only):
     # Whole-word matching missed these: Bibi's Batting Stance read as raw damage, "recovers x
     # health" items read as utility. In Heist that put Batting Stance over Home Run (pros: Home Run).
     batting_stance = "When Bibi's Home run bar is fully charged, she shields herself from all damage by x%."
     assert L._classify(batting_stance) == "sustain"
     assert L._classify("Leon recovers x health per second while his Super is active.") == "sustain"
     assert L._classify("Lola and her Ego switch locations, both recovering x health.") == "sustain"
-    bibi = L.loadout_advice(16000026, "Heist")
+    bibi = L.loadout_advice(16000026, "Heist")   # the classifier's own pick (heuristic_only)
     assert next(i["name"] for i in bibi["star_powers"] if i["recommended"]) == "Home Run"
 
 
@@ -57,7 +63,7 @@ def test_mode_fit_is_mode_sensitive():
     assert L._mode_fit("damage", "Heist") > L._mode_fit("damage", "Gem Grab")
 
 
-def test_super_charge_is_classified_and_r_t_gadget_varies_by_mode():
+def test_super_charge_is_classified_and_r_t_gadget_varies_by_mode(heuristic_only):
     rt = R.brawler_by_name("R-T")
     assert rt is not None
     assert L._classify(rt.gadgets[0].description) == "super_charge"
@@ -85,7 +91,7 @@ def test_el_primo_gadgets_match_current_rework():
     assert L._classify(primo.gadgets[1].description) == "projectile_defense"
 
 
-def test_loadout_advice_shape_and_single_recommendation():
+def test_loadout_advice_shape_and_single_recommendation(heuristic_only):
     b = R.brawler_by_name("Shelly")
     adv = L.loadout_advice(b.id, "Knockout")
     assert adv is not None
@@ -100,7 +106,7 @@ def test_loadout_advice_shape_and_single_recommendation():
         assert item["source"] == "heuristic"
 
 
-def test_loadout_recommendation_changes_with_mode():
+def test_loadout_recommendation_changes_with_mode(heuristic_only):
     b = R.brawler_by_name("Shelly")
     ko = {g["name"]: g for g in L.loadout_advice(b.id, "Knockout")["star_powers"]}
     heist = {g["name"]: g for g in L.loadout_advice(b.id, "Heist")["star_powers"]}
@@ -188,7 +194,7 @@ def test_single_enemy_fires_no_read():
     assert all(it["comp_delta"] == 0.0 for it in adv["gadgets"] + adv["star_powers"])
 
 
-def test_comp_reads_fire_and_fold_into_fit():
+def test_comp_reads_fire_and_fold_into_fit(heuristic_only):
     tanks = _ids_by_class("Tank", 2)
     b = R.brawler_by_name("Shelly")
     blind = L.loadout_advice(b.id, "Gem Grab")
@@ -496,3 +502,94 @@ def test_absent_buffie_object_is_unknown_and_neutral():
     m = mastery.parse_roster(player)[gus.id]
     assert m.buffies is None
     assert m.build == 1.0 and m.gaps() == []
+
+
+# --- players' choice (single-item owners, data/reference/loadout_usage.json) ---------------------
+
+def _two(kind: str = "gadget", fits=(0.6, 0.5)) -> list:
+    return [{"id": 1, "kind": kind, "fit": fits[0], "source": "heuristic", "recommended": False,
+             "comp_delta": 0.0, "comp_why": [], "why": "x"},
+            {"id": 2, "kind": kind, "fit": fits[1], "source": "heuristic", "recommended": False,
+             "comp_delta": 0.05, "comp_why": ["+ vs dive"], "why": "y"}]
+
+
+def test_wilson_lower_bound():
+    assert L._wilson_lower(0, 0) == 0.0
+    assert L._wilson_lower(78, 100) == pytest.approx(0.6894, abs=1e-3)
+    assert L._wilson_lower(52, 100) < 0.5 < L._wilson_lower(65, 100)
+
+
+def test_players_choice_picks_bibi_heist_like_the_pro():
+    # Pro row (Drage, Hot Potato): Vitamin Booster + Home Run. The heuristic had Extra Sticky.
+    adv = L.loadout_advice(R.brawler_by_name("Bibi").id, "Heist")
+    for kind, name in (("gadgets", "Vitamin Booster"), ("star_powers", "Home Run")):
+        pick = next(i for i in adv[kind] if i["recommended"])
+        assert pick["name"] == name and pick["source"] == "usage"
+        assert pick["usage_share"] > 0.5 and pick["usage_n"] >= 30
+        assert pick["fit"] > max(i["fit"] for i in adv[kind] if i is not pick)   # own-seat star agrees
+        assert sum(i["recommended"] for i in adv[kind]) == 1
+    assert "%" in adv["note"]
+
+
+def test_players_choice_lifts_the_pick_and_clears_its_comp(monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 20, "2": 80}}})
+    items = _two()
+    assert L._apply_usage(items, 7) is True
+    pick, other = items[1], items[0]
+    assert pick["recommended"] and pick["source"] == "usage" and not other["recommended"]
+    assert pick["fit"] == pytest.approx(0.61) and pick["comp_delta"] == 0.0 and pick["comp_why"] == []
+    assert (pick["usage_share"], pick["usage_n"]) == (0.8, 100)
+
+
+def test_players_choice_needs_a_clear_majority(monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 48, "2": 52}}})
+    items = _two()
+    assert L._apply_usage(items, 7) is False
+    assert not any(i["recommended"] for i in items) and all(i["source"] == "heuristic" for i in items)
+
+
+def test_measured_better_cell_beats_players_choice(monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 10, "2": 90}}})
+    items = _two()
+    items[0].update(source="winrate", fit=0.62, comp_delta=0.0)
+    assert L._apply_usage(items, 7) is False
+
+
+@pytest.mark.parametrize("table", [
+    {"7": {"gadget": {"1": -5, "2": 90}}},
+    {"7": {"gadget": {"1": "junk", "2": "junk"}}},
+    {"7": {"gadget": ["not", "a", "dict"]}},
+    {"7": "nope"},
+    {},
+])
+def test_malformed_usage_table_degrades_to_the_heuristic(monkeypatch, table):
+    monkeypatch.setattr(L, "_usage_table", lambda: table)
+    items = _two()
+    assert L._apply_usage(items, 7) is False
+    assert all(i["source"] == "heuristic" and not i["recommended"] for i in items)
+
+
+def test_usage_reference_file_is_counts_for_known_items():
+    table = L._usage_table()
+    assert len(table) >= 50
+    kit = {}
+    for b in R.load_brawlers():
+        for a in b.gadgets + b.star_powers:
+            kit.setdefault((b.id, a.kind), set()).add(a.id)
+    resolved = 0
+    for bid, kinds in table.items():
+        for kind, counts in kinds.items():
+            assert kind in ("gadget", "star_power")
+            assert all(isinstance(v, int) and v >= 0 for v in counts.values())
+            ids = kit.get((int(bid), kind))
+            resolved += bool(ids) and set(map(int, counts)) <= ids
+    assert resolved >= 0.9 * sum(len(k) for k in table.values())   # catalog drift stays rare
+
+
+def test_loadout_endpoint_serves_usage_fields():
+    from fastapi.testclient import TestClient
+    from bsdraft.api.main import app
+    r = TestClient(app).get("/api/loadout", params={"brawler": 16000026, "mode": "Heist"})
+    assert r.status_code == 200
+    pick = next(g for g in r.json()["gadgets"] if g["recommended"])
+    assert pick["source"] == "usage" and 0.5 < pick["usage_share"] <= 1 and pick["usage_n"] >= 30

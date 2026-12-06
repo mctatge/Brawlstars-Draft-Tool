@@ -47,6 +47,40 @@ serve path. Per `(X, T, item i)`:
    **de-duplicated** test family (for a 2-item type the two mirror contrasts are one hypothesis,
    sharing a q), it isn't implausibly large on thin data, and the brawler isn't season-boosted.
 
+## Players' choice (2026-12-06)
+
+The measured path above has served **0 cells**: 92.5% of player-brawler pairs own both gadgets
+(84.3% both star powers), so single-owner cohorts are too thin at Ranked tiers to clear the gate.
+The same profiles still answer a different question: when a player owns only one of the two,
+*which one did they buy?* Across hundreds of players per brawler that is revealed preference.
+
+- **Build:** `backend/scripts/export_loadout_usage.py` reads `data/raw/profiles.jsonl` (latest
+  profile per tag), counts single owners per item, and writes `data/reference/loadout_usage.json`
+  (counts only, no tags; ships with the code). Re-run and commit to refresh.
+- **Rule (pre-specified, not tuned):** an item is the pick when its share's Wilson 95% lower bound
+  is above 50%, i.e. a clear majority. Otherwise the effect heuristic decides. Precedence:
+  measured-better win-rate cell > players' choice > heuristic. The pick's `fit` is lifted 0.01
+  above its sibling (the own-seat view stars the best-fit owned item) and its comp fields are
+  cleared: the comp overlay is capped opinion and doesn't override data. `source:"usage"`, with
+  `usage_share` and `usage_n`; the popover tags the pick with the share.
+- **Check against the 52 pro loadouts** (`research_notes/Drage draft review/`, with enemy comps):
+
+  | | Heuristic | Preference alone | Rule (LB > 50%) |
+  |---|---|---|---|
+  | Gadgets | 29 / 51 | 24 / 51 | **33 / 51** |
+  | Star powers | 25 / 51 | 34 / 51 | **37 / 51** |
+
+  Gadgets alone do worse than the heuristic: gadget choice is more mode-dependent (Lou's Ice
+  Block in Knockout, Brock's Rocket Fuel), which purchase order can't see. The significance rule
+  keeps those near-even splits on the heuristic. Star powers gain clearly.
+- **Coverage (11,440 profiles, Sep 13–Dec 6):** 83 of 112 brawlers get a players' gadget pick,
+  66 a star-power pick, in every mode.
+- **Limits.** Purchase order, not equip: a player may buy the first item a guide named, or the
+  cheaper path, and later switch. Mode-blind. Single owners skew toward less-invested accounts.
+  One pro, 51 rows: the benchmark is small. Bibi in Heist is the motivating fix: Vitamin Booster
+  (78% of 554) and Home Run (58% of 238), the pro's loadout, where the heuristic had Extra Sticky
+  and Batting Stance.
+
 ## Serve side
 
 `engine/itemstats.py` (pure stdlib) loads `itemstats.json[.gz]` with an mtime-keyed cache;
