@@ -28,7 +28,7 @@ from bsdraft.data.balance_eras import current_balance_era
 from bsdraft.data import reference as R
 from bsdraft.data.ranked_maps import select_current_ranked_maps
 from bsdraft.data import sync
-from bsdraft.data.dataset import count_matches
+from bsdraft.data.dataset import count_matches, since_offset
 from bsdraft.engine import mastery
 from bsdraft.engine.drift import detect_drift, load_report
 from bsdraft.engine.engine import DraftEngine
@@ -326,6 +326,29 @@ def _rebuild_personal(t: str):
 _WARM_MAX_CONCURRENCY = 2
 _warm_slots = threading.BoundedSemaphore(_WARM_MAX_CONCURRENCY)
 _warm_inflight: set = set()  # tags with a spawned warm worker; guarded by _personal_locks_guard
+_offset_warm_guard = threading.Lock()  # at most one since-offset worker at a time
+
+
+def _warm_since_offset() -> None:
+    """Locate where the current era starts in matches.jsonl off the request path, so personal
+    builds scan only the era tail instead of the whole file (see ``dataset.since_offset``).
+    The first locate after a boot or a rewritten file is one pass over the pre-era prefix; after
+    an append-only sync it is an 8 KB comparison, and an unchanged file is a single fstat. A
+    build that arrives mid-locate waits on it and then scans the tail — still sooner than the
+    full-file scan it replaces. Called at boot and every refresh tick."""
+    start = getattr(getattr(_engine, "stats", None), "analysis_start_ts", 0)
+    if not start or not _offset_warm_guard.acquire(blocking=False):
+        return
+
+    def run():
+        try:
+            since_offset(start)
+        except Exception as e:  # noqa: BLE001 — best-effort; a build locates lazily on a miss
+            logger.warning("era-offset warm failed: %s", e)
+        finally:
+            _offset_warm_guard.release()
+
+    threading.Thread(target=run, name="since-offset", daemon=True).start()
 
 # How far a cached entry's data version may lag the current one before _personal_for stops
 # serving it stale and rebuilds inline. Generous on purpose: the intended stale window is a
@@ -432,6 +455,8 @@ async def _refresh_loop() -> None:
                     _engine.stats, _engine.bracket_stats = g, br
                     logger.info("draft stats refreshed (source=%s, archive=%s): %d matches, "
                                 "%d bracket(s)", _stats_source, _archive_status or "off", g.n, len(br))
+                # After any stats swap (a new era moves the start) and any data sync (a new file).
+                _warm_since_offset()
             if settings.model_url and _engine is not None:
                 if await loop.run_in_executor(None, sync.sync_model, settings.model_url):
                     _engine.model = await loop.run_in_executor(
@@ -470,6 +495,7 @@ async def lifespan(app: FastAPI):
         await loop.run_in_executor(None, sync.sync_itemstats, settings.itemstats_url)
     g, br = _build_stats()
     _engine = DraftEngine(g, WinProbModel(validate_current_era=True), bracket_stats=br)
+    _warm_since_offset()   # in the background, so the day's first personal build skips the prefix
     _dataset_count = await loop.run_in_executor(None, count_matches)  # headline count over the full dataset
     if settings.player_tag:
         ptag = normalize_tag(settings.player_tag)

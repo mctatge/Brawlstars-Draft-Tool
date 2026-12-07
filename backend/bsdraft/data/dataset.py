@@ -6,7 +6,11 @@ queue type (solo vs premade). Draws / unlabeled / unknown-brawler rows are dropp
 """
 from __future__ import annotations
 
+import io
 import json
+import os
+import re
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Optional
@@ -31,17 +35,135 @@ class Dataset:
         return int(self.y.shape[0])
 
 
-def iter_matches(path: Optional[Path] = None, contains: Optional[str] = None) -> Iterator[dict]:
+# --- Skipping the file's pre-window prefix ------------------------------------------------------
+# matches.jsonl is appended in crawl order, so it is roughly (not strictly: battle logs overlap by
+# days, backfills by weeks) time-ordered, and a balance-era window lives in its tail — the
+# 2026-11-11 era was the last ~13% of the 4.4 GB file. A per-tag scan that only keeps rows with
+# ts >= the era start (the personal-stats build) read the other ~87% for nothing: ~27 s per tag
+# on the free tier, the first-personalized-pick "analyzing…" stall (measured 2026-12-06).
+#
+# ``since_offset`` finds the byte offset of the FIRST line whose ts reaches ``min_ts``: every
+# line before it is older, so a scan may start there and lose nothing. It costs one pass over the
+# prefix, then is cached per (path, min_ts). A re-synced or appended-to file keeps the offset when
+# its first bytes and the bytes around the offset are unchanged — true for an append-only file,
+# which is what the crawler writes and the sync republishes — and is rescanned otherwise.
+_TS_FIELD = re.compile(rb'"ts":\s*"?(\d+)')   # a string-typed ts still counts (int() takes it)
+_SINCE_CHUNK = 4 << 20
+_SINCE_CHECK = 4096          # bytes compared at the head and on each side of the offset
+_since_lock = threading.Lock()
+_since_cache: dict = {}      # (resolved path, min_ts) -> _SinceEntry
+
+
+@dataclass(frozen=True)
+class _SinceEntry:
+    ident: tuple             # (st_dev, st_ino, st_size, st_mtime_ns) of the file it was taken on
+    offset: int
+    head: bytes              # the file's first bytes
+    anchor_at: int
+    anchor: bytes            # the bytes around ``offset``
+
+
+def _max_ts(buf: bytes) -> int:
+    """Largest ts in ``buf``. Over-matching is safe (it can only move the offset EARLIER); the
+    pattern must just never miss a real top-level ts, or a newer row could be skipped."""
+    return max(map(int, _TS_FIELD.findall(buf)), default=-1)
+
+
+def _ident(st: os.stat_result) -> tuple:
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+
+
+def _scan_since(fh, min_ts: int) -> int:
+    """Byte offset of the first line in binary file ``fh`` with ts >= ``min_ts`` (EOF if none)."""
+    fh.seek(0)
+    base, carry = 0, b""
+    while True:
+        buf = fh.read(_SINCE_CHUNK)
+        data = carry + buf
+        if buf:
+            cut = data.rfind(b"\n") + 1          # whole lines only; the remainder carries over
+            block, carry = data[:cut], data[cut:]
+        else:
+            block, carry = data, b""             # EOF: a last line may lack its newline
+        if block and _max_ts(block) >= min_ts:   # whole-block test in C; refine only on a hit
+            pos = 0
+            for line in block.split(b"\n"):
+                if _max_ts(line) >= min_ts:
+                    return base + pos
+                pos += len(line) + 1
+        base += len(block)
+        if not buf:
+            return base
+
+
+def _snapshot(fh, offset: int) -> tuple:
+    fh.seek(0)
+    head = fh.read(_SINCE_CHECK)
+    anchor_at = max(0, offset - _SINCE_CHECK)
+    fh.seek(anchor_at)
+    return head, anchor_at, fh.read(offset + _SINCE_CHECK - anchor_at)
+
+
+def since_offset(min_ts: int, path: Optional[Path] = None) -> int:
+    """Byte offset (a line start) before which every match in ``path`` has ts < ``min_ts``.
+    0 when ``min_ts`` is unset or the file is missing. Lines AFTER the offset are not all newer,
+    so callers still filter on ts. Thread-safe; concurrent callers share one scan."""
+    if not min_ts or min_ts <= 0:
+        return 0
+    path = Path(path or (RAW_DIR / "matches.jsonl"))
+    try:
+        fh = open(path, "rb")
+    except OSError:
+        return 0
+    with fh:
+        return _since_offset_of(fh, path, min_ts)
+
+
+def _since_offset_of(fh, path: Path, min_ts: int) -> int:
+    """:func:`since_offset` for an already-open binary handle, so the offset is taken on the very
+    file the caller then reads — a sync swapping the path mid-call can't pair one file's offset
+    with another file's bytes."""
+    with _since_lock:
+        key = (str(Path(path).resolve()), int(min_ts))
+        ident = _ident(os.fstat(fh.fileno()))
+        hit: Optional[_SinceEntry] = _since_cache.get(key)
+        if hit is not None:
+            if hit.ident == ident:
+                return hit.offset
+            fh.seek(0)
+            if fh.read(len(hit.head)) == hit.head:
+                fh.seek(hit.anchor_at)
+                if fh.read(len(hit.anchor)) == hit.anchor:   # same prefix: appended or re-synced
+                    _since_cache[key] = _SinceEntry(ident, hit.offset, hit.head, hit.anchor_at, hit.anchor)
+                    return hit.offset
+        offset = _scan_since(fh, int(min_ts))
+        _since_cache[key] = _SinceEntry(ident, offset, *_snapshot(fh, offset))
+        return offset
+
+
+def iter_matches(path: Optional[Path] = None, contains: Optional[str] = None,
+                 min_ts: int = 0) -> Iterator[dict]:
     """Yield each stored match as a dict. ``contains`` is an optional raw-substring prefilter:
     lines that don't contain it are skipped *before* ``json.loads``. A normalized player tag is
     serialized verbatim into the line (see :mod:`bsdraft.collect.match`), so every match a tag
     appears in must contain it as a substring — passing ``contains=tag`` lets a per-player scan
     skip parsing the ~99.9% of lines the tag never appears in (seconds saved on the full dataset).
-    The substring test admits rare false positives, so callers still apply an exact check."""
+    The substring test admits rare false positives, so callers still apply an exact check.
+
+    ``min_ts`` starts the scan at :func:`since_offset`, skipping the prefix where every row is
+    older. It is a skip, not a filter: some older rows after the offset are still yielded, so a
+    caller that passes it must keep its own ``ts >= min_ts`` check."""
     path = path or (RAW_DIR / "matches.jsonl")
     if not Path(path).exists():
         return  # no data yet (e.g. cloud cold start before the first sync) -> empty iterator
-    with open(path, "r", encoding="utf-8") as fh:
+    raw = open(path, "rb")
+    if min_ts and min_ts > 0:
+        try:
+            raw.seek(_since_offset_of(raw, Path(path), min_ts))
+        except BaseException:
+            raw.close()
+            raise
+    with io.TextIOWrapper(raw, encoding="utf-8") as fh:
         for line in fh:
             if contains is not None and contains not in line:
                 continue

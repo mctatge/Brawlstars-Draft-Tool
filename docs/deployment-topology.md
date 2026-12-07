@@ -92,6 +92,13 @@ that era by default. The API records the era on `/api/health` and rejects a mism
 artifact. Use `export_stats.py --all-eras` or `train.py --all-eras` only for an explicit historical
 research/backtest run; those outputs must not be published as live artifacts.
 
+Personal stats read only the era's tail of `matches.jsonl`. The file is append-only in crawl order,
+so `dataset.since_offset` finds the first in-era line once per boot (background, ~one pass over the
+pre-era prefix) and every per-tag scan starts there: about 1–2 s instead of a full-file scan (27 s
+on the free tier, 2026-12-06). A re-sync keeps the offset when the file's head and the bytes around
+the offset are unchanged, which holds because `collect/publish.py` uploads the raw file as-is. If
+the publisher ever compacts or reorders the file, the check fails and the offset is recomputed.
+
 Before activating collector changes, compare the saved checkout for concurrent edits and apply
 only the reviewed files/hunks. Verify the current launchd PID and wait until it is sleeping with
 no match/visit writer or upload active, then `launchctl kickstart -k gui/$UID/com.bsdraft.crawler`.
