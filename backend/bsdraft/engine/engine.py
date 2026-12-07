@@ -18,6 +18,7 @@ from bsdraft.engine.scoring import (
     data_backed,
     enemy_pool_for,
     pick_scores,
+    recenter_stage_signals,
     weight_group,
     weights_for,
 )
@@ -85,11 +86,21 @@ class DraftEngine:
         cands = self._data_backed(self.candidates(state, roster))
         w = weights or weights_for(state)
         stage = [k for k in STAGE_SIGNALS if float(w.get(k, 0.0)) != 0.0]
-        pool = None
-        if stage and weight_group(state) == GROUP_OPEN:
-            # Without a roster our candidates ARE that pool (same filter, same gate): reuse them.
-            pool = cands if roster is None else enemy_pool_for(state, self.stats)
-        comps = compute_components(state, cands, stats, self.model, enemy_pool=pool, signals=stage)
+        if not (stage and weight_group(state) == GROUP_OPEN):
+            comps = compute_components(state, cands, stats, self.model, signals=stage)
+        else:
+            # The enemy pool is our roster-free candidate list (same filter, same gate). Score
+            # that whole list, re-centre the stage signals on it, then keep the roster's rows: the
+            # meta and roster reads of one board then print the same number for one brawler.
+            pool = enemy_pool_for(state, self.stats)
+            seen = set(pool)
+            scored = pool + [c for c in cands if c not in seen]
+            comps = compute_components(state, scored, stats, self.model, enemy_pool=pool,
+                                       signals=stage)
+            recenter_stage_signals(comps)
+            if scored != cands:
+                at = {c: i for i, c in enumerate(scored)}
+                comps = comps.take([at[c] for c in cands])
         # Best-first, cut to `top` (the same stable order sorting every row would give); only the
         # returned rows are assembled.
         return pick_scores(state, comps, w, roster=roster, personal=personal, top=top)

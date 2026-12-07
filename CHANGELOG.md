@@ -6,6 +6,14 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-06
 
+- **Picks made with enemy picks still to come now account for how the enemy can answer them.**
+  That is every pick of yours except the last in a snake draft. Two meters are now on the board:
+  SAFE, how hard the enemy's likely picks find it to counter yours, and ANS, your win chance once
+  they choose their best reply. Each is centred so the typical pick reads 50. Scores in those seats
+  also lean more on the model and less on the raw map win rate, following a fit on 1,514 real
+  drafts. On Kaboom Canyon at Legendary, Melodie now edges Bibi for first pick. Tested on later
+  games, these rankings were as good as the old ones but not better. They ship because a pick
+  made while the enemy can still reply should account for that reply.
 - **Your first personalized pick no longer stalls for ~30 seconds.** Building your own win rates
   used to read the whole 4.4 GB match history to find your games. The server now keeps an index
   of which games each player is in, so it reads only yours and the wait on your pick is under a

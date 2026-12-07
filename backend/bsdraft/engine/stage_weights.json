@@ -1,0 +1,12 @@
+{
+  "_provenance": "2026-12-06: switched on by owner decision. The 'open' group is the 2026-12-02 fitted open-seat weights (data/processed/archive-signals/stage_weights.frozen.json, sha 3f11ec71...) with counter set to 0 as in DEFAULT_WEIGHTS since 2026-12-06 (docs/model-evaluation.md Result 5) and the rest renormalized to sum to 1. On the 2026-12-02 holdout the fitted arm ranked as well as DEFAULT_WEIGHTS (AUC 0.635 vs 0.636), not better: this ships the reply-aware design, not a measured gain. 'last' is not set, so the last pick keeps DEFAULT_WEIGHTS.",
+  "open": {
+    "map": 0.052,
+    "model": 0.435,
+    "counter": 0.0,
+    "synergy": 0.173,
+    "role": 0.113,
+    "exposure": 0.092,
+    "response": 0.135
+  }
+}
