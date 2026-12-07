@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent: the daily Buffy-ownership panel (backend/bsdraft/collect/buffy_panel.py).
+  Visits every active cohort player once a day (profile + battle log, two API calls each) so
+  backend/scripts/export_buffy.py can measure the per-slot Buffy effect. See docs/readiness.md,
+  "Buffy effect size".
+
+  StartInterval (not a calendar time): the Mac sleeps, and a missed day is unrecoverable, so it
+  tries every 6 hours and the collector skips anyone visited in the last 20. Each run exits when
+  done. Cohort members expire after 28 days; with no one due, a run is a no-op.
+
+  1. Replace every /ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool below with your repo's real path.
+  2. Seed once:  PYTHONPATH=backend python -m bsdraft.collect.buffy_panel -.-seed 20000
+     (replace -.- with two dashes; XML comments can't contain them)
+  3. cp deploy/com.bsdraft.buffypanel.plist ~/Library/LaunchAgents/
+     launchctl load ~/Library/LaunchAgents/com.bsdraft.buffypanel.plist     # start
+     launchctl unload ~/Library/LaunchAgents/com.bsdraft.buffypanel.plist   # stop
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bsdraft.buffypanel</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/.venv/bin/python</string>
+    <string>-m</string>
+    <string>bsdraft.collect.buffy_panel</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/backend</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>21600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/buffypanel.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/buffypanel.err.log</string>
+</dict>
+</plist>

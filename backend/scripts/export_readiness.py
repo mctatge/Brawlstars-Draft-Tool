@@ -96,6 +96,15 @@ def export(out: Path = DEFAULT_OUT, matches: Path | None = None,
         return 0
 
     out.parent.mkdir(parents=True, exist_ok=True)
+    # The Buffy block is measured by a different estimator (export_buffy.py) on different data;
+    # a power rebuild must not silently erase it.
+    if out.exists():
+        try:
+            prior = json.loads(out.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            prior = {}
+        if isinstance(prior, dict) and "buffie" in prior:
+            payload["buffie"] = prior["buffie"]
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size/1000:.1f} kB)")
     return 0
