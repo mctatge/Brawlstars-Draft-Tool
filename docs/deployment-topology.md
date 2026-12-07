@@ -92,12 +92,19 @@ that era by default. The API records the era on `/api/health` and rejects a mism
 artifact. Use `export_stats.py --all-eras` or `train.py --all-eras` only for an explicit historical
 research/backtest run; those outputs must not be published as live artifacts.
 
-Personal stats read only the era's tail of `matches.jsonl`. The file is append-only in crawl order,
-so `dataset.since_offset` finds the first in-era line once per boot (background, ~one pass over the
-pre-era prefix) and every per-tag scan starts there: about 1–2 s instead of a full-file scan (27 s
-on the free tier, 2026-12-06). A re-sync keeps the offset when the file's head and the bytes around
-the offset are unchanged, which holds because `collect/publish.py` uploads the raw file as-is. If
-the publisher ever compacts or reorders the file, the check fails and the offset is recomputed.
+Personal stats read only one player's lines, through an in-process tag index (`data/tagindex.py`).
+The API builds it in a background thread at boot and refreshes it every refresh tick: it locates
+the era's first line (`dataset.since_offset`, one pass over the pre-era prefix) and maps every tag
+in the era tail's `player_tags` to its lines' byte offsets. For the 2026-11-11 era that is 1.7M keys
+in one sorted array, 13.7 MB resident, ~12 MB extra peak, 5 s to build locally. A lookup reads only
+that player's lines: 0.7 ms median locally. Before it, each build scanned the ~600 MB tail, which
+took ~10 s on Render (its disk reads ~60 MB/s), and before #58 the whole 4.4 GB file.
+
+Both the offset and the index assume `matches.jsonl` is append-only, which holds because
+`collect/publish.py` uploads the raw file as-is. After a sync the index checks the file's head and
+the bytes just before its indexed end, then indexes only the appended bytes. If the publisher ever
+compacts or reorders the file, that check fails: lookups fall back to the tail scan until the next
+refresh rebuilds the index. `/api/health` → `tag_index` shows whether it is ready and how big it is.
 
 Before activating collector changes, compare the saved checkout for concurrent edits and apply
 only the reviewed files/hunks. Verify the current launchd PID and wait until it is sleeping with

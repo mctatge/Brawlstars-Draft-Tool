@@ -7,9 +7,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 ## 2026-12-06
 
 - **Your first personalized pick no longer stalls for ~30 seconds.** Building your own win rates
-  read the whole match history, and only the last ~13% (games since the 2026-11-11 balance patch)
-  was ever used. It now starts at the patch: about 10 seconds instead of 30 or more. The board
-  starts that build when you load your tag or pick a map, so it is usually done before your pick.
+  used to read the whole 4.4 GB match history to find your games. The server now keeps an index
+  of which games each player is in, so it reads only yours and the wait on your pick is under a
+  second. For about a minute after each server restart, while the index builds, it takes about 10
+  seconds instead.
 - **Missing Buffies now cost a measured amount.** Each missing gadget, star or hyper Buffy used to
   take a guessed 1.0 point off your copy's score. It now takes 0.9, measured from 15,000 players'
   results on a brawler before and after its Buffies came out, owners against non-owners. The
