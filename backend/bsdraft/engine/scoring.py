@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from statistics import mean
@@ -677,33 +677,6 @@ class Components:
 
     def active(self, name: str) -> np.ndarray:
         return ~np.isnan(getattr(self, name))
-
-    def take(self, idx: Sequence[int]) -> "Components":
-        """The same board, restricted to the candidates at positions ``idx`` (in that order)."""
-        ix = np.asarray(idx, dtype=int)
-        arrays = {name: getattr(self, name)[ix] for name in _COMPONENT_ARRAYS}
-        return replace(self, candidates=[self.candidates[i] for i in ix.tolist()], **arrays)
-
-
-_COMPONENT_ARRAYS = ("map", "confidence", "role_fit", "role", "synergy", "counter", "model",
-                     "exposure", "response")
-
-
-def recenter_stage_signals(components: Components) -> None:
-    """Shift ``exposure`` and ``response`` so this board's median candidate reads 0.5 (in place).
-
-    ``response`` is a soft minimum (our chance once the enemy finds its best reply) and
-    ``exposure`` leans the same way, so raw they sit below 0.5 for nearly every candidate: shown
-    as-is they would read as "bad" everywhere and drag every displayed score down. Every candidate
-    on one board shares the same active signals, so one constant shift per board leaves every
-    rank, and so every offline percentile, unchanged; it only fixes what the numbers read as.
-    Callers re-centre over the board's whole roster-free candidate list, so the meta and roster
-    reads of one board print the same value for the same brawler."""
-    for name in STAGE_SIGNALS:
-        arr = getattr(components, name)
-        live = ~np.isnan(arr)
-        if live.any():
-            setattr(components, name, arr - float(np.median(arr[live])) + 0.5)
 
 
 def compute_components(state: DraftState, candidates: Sequence[int], stats, model, *,
