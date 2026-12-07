@@ -45,7 +45,7 @@ MODEL_PATH = MAIN / "data" / "processed" / "winprob.npz"
 
 T0 = 1796169600                  # 2026-12-02 00:00Z: after every 12-02 holdout game (last 12-01 22:31Z)
 T1 = 1796601600                  # 2026-12-07 00:00Z: fixed end of the fresh window
-SAMPLE_N = 12_000                # boards scored (pre-registered; DESIGN.md)
+SAMPLE_N = 12_000                # snake boards scored (pre-registered v2; DESIGN.md)
 SAMPLE_SALT = "reply-aware-retest-2026-12-06"
 BOOT_REPS = 1000
 
@@ -139,8 +139,9 @@ def phase_build(args):
     embargo = {b.lobby_id for b in boards} | {r["lobby_id"] for r in rows}
     fresh_keys = {r["match_key"] for r in rows}
 
-    order = sorted(boards, key=lambda b: hashlib.sha256(f"{SAMPLE_SALT}|{b.board_id}".encode())
-                   .hexdigest())
+    # v2 (DESIGN.md amendment): sample snake boards only; blind boards score b == c by construction
+    order = sorted((b for b in boards if not b.blind),
+                   key=lambda b: hashlib.sha256(f"{SAMPLE_SALT}|{b.board_id}".encode()).hexdigest())
     sample = sorted(order[:SAMPLE_N], key=lambda b: (b.ts_first, b.board_id))
 
     # stats: era rows up to T0, minus every fresh lobby, + the 11.5M archive (production's merge)
@@ -216,13 +217,14 @@ def phase_score(args):
     ev = B.load_module("evaluate_postfix", B.EVALUATE)
     results, wall = score(boards, payload_path, args.workers)
     snake = [b for b in boards if not b.blind]
+    assert len(snake) == len(boards), "v2 scores snake boards only"
     out = {"design_sha256": sha256_file(HERE / "DESIGN.md"),
            "git_head": subprocess.run(["git", "-C", str(WORKTREE), "rev-parse", "HEAD"],
                                       capture_output=True, text=True).stdout.strip(),
            "scoring_py_sha256": sha256_file(WORKTREE / "backend" / "bsdraft" / "engine" / "scoring.py"),
            "model_sha256": B.MODEL_SHA256, "weights_c": W63, "default_weights": S.DEFAULT_WEIGHTS,
            "build": {k: meta[k] for k in ("T0", "T1", "sample_n", "all_boards", "sample")},
-           "snake": metrics(ev, snake, results), "all": metrics(ev, boards, results),
+           "snake": metrics(ev, snake, results),
            "stage_active": dict(sum((Counter(r["stage_active"]) for r in results.values()),
                                     Counter())),
            "wall_seconds": wall}
@@ -237,7 +239,7 @@ def phase_score(args):
         for b in boards:
             f.write(json.dumps({"board_id": b.board_id, "blind": b.blind, "a_won": b.a_won,
                                 "D": results[b.board_id]["D"]}) + "\n")
-    print(json.dumps({"gate": out["gate"], "snake": out["snake"], "all": out["all"]}, indent=1,
+    print(json.dumps({"gate": out["gate"], "snake": out["snake"]}, indent=1,
                      default=float))
 
 

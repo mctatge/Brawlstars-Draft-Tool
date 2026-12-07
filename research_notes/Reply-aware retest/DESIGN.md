@@ -47,3 +47,14 @@ by construction (no snake position, so no reply signals), so they can only dilut
 Anything else — including a positive point estimate whose interval crosses zero — is a no-ship,
 and the weights stay off. All-board AUCs, b − d and b − a are reported, never gating. The holdout
 is scored once (`retest.py score` refuses if results exist).
+
+## Amendment v2 (2026-12-06, after `build`, before any scoring)
+
+The build found 152,386 fresh boards, 62% of them blind (Diamond and below; the crawler now reaches
+far more low-rank games than the 12-02 holdout did). The 12,000-board sample therefore held only
+4,555 snake boards, short of the ≈0.002 precision the sample size was chosen for. Since b and c
+score blind boards identically by construction, the sample is now **12,000 snake boards** (same
+salt and hash order, blind boards skipped). No arm had been scored and no outcome had been read:
+the build reports board counts by bracket only. The gate is unchanged. All-board AUCs are dropped
+from the report (blind boards are not scored); the v1 build is kept unscored as
+`data/processed/reply-aware-retest/build_v1_unscored/`.
