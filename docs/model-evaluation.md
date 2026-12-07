@@ -291,6 +291,10 @@ averaged over the 72 snake orders. All arms use the same published model.
 - 2026-12-06: PR #63 switched them on for open seats as a design choice, on this neutral result.
   It was reverted the same night under the owner's rule that a change ships only if it measurably
   helps. It returns only by passing the gate above on boards played after this test.
+- 2026-12-07 re-test on 12,000 fresh snake boards (Dec 2–6), pre-registered: ΔAUC −0.0004,
+  95% [−0.0024, +0.0017]. Gate failed; they stay off. The same run found `DEFAULT_WEIGHTS` now
+  beats the model alone by +0.004 [+0.001, +0.007]. See
+  [`research_notes/Reply-aware retest/`](../research_notes/Reply-aware%20retest/RESULTS.md).
 
 ## Result 5 — mode-specific matchup table (2026-12-03)
 
