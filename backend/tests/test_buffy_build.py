@@ -182,3 +182,14 @@ def test_informative_ignores_missing_buffies_on_brawlers_they_never_play():
     assert not informative(v, played=[16000031])
     assert informative(v, played=[16000041])
     assert math.isfinite(1.0)
+
+
+def test_a_second_panel_run_skips_while_one_holds_the_lock(tmp_path, monkeypatch):
+    import fcntl
+    from bsdraft.collect import buffy_panel as bp
+    monkeypatch.setattr(bp, "PANEL_DIR", tmp_path)
+    monkeypatch.setattr(bp, "LOCK_PATH", tmp_path / ".lock")
+    monkeypatch.setattr(bp, "_run", lambda *a: (_ for _ in ()).throw(AssertionError("ran")))
+    with open(tmp_path / ".lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert bp.run(0, 7.0, 28.0, 4.0)["locked"] == 1

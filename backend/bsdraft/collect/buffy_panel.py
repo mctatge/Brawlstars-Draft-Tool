@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import fcntl
 import json
 import time
 from collections import Counter
@@ -44,6 +45,7 @@ from bsdraft.engine.tiers import match_tier
 PANEL_DIR = RAW_DIR / "buffy_panel"
 VISITS_PATH = PANEL_DIR / "visits.jsonl"
 COHORT_PATH = PANEL_DIR / "cohort.json"
+LOCK_PATH = PANEL_DIR / ".lock"
 MATCHES_PATH = RAW_DIR / "matches.jsonl"
 
 DEFAULT_PANEL_DAYS = 28.0
@@ -208,6 +210,19 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
 
 
 def run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter:
+    """One seed or visit pass. Exclusive: a manual seed and the launchd pass both rewrite
+    ``cohort.json`` from memory at the end, so overlapping runs would lose one side's state."""
+    PANEL_DIR.mkdir(parents=True, exist_ok=True)
+    with open(LOCK_PATH, "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("another buffy_panel run holds the lock; skipping this one", flush=True)
+            return Counter(locked=1)
+        return _run(seed, seed_days, panel_days, rate)
+
+
+def _run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter:
     buffy_ids = load_buffie_brawlers()
     cohort = load_cohort()
     now = time.time()
