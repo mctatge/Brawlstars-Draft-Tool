@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-06
 
+- **Your first personalized pick no longer stalls for ~30 seconds.** Building your own win rates
+  read the whole match history, and only the last ~13% (games since the 2026-11-11 balance patch)
+  was ever used. It now starts at the patch, so the "ANALYZING" wait on your pick is a second or
+  two instead of half a minute.
 - **Missing Buffies now cost a measured amount.** Each missing gadget, star or hyper Buffy used to
   take a guessed 1.0 point off your copy's score. It now takes 0.9, measured from 15,000 players'
   results on a brawler before and after its Buffies came out, owners against non-owners. The

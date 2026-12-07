@@ -177,8 +177,10 @@ def build_personal_stats(
     # whole dataset — PersonalStats only ever uses matches the tag appears in. The raw-substring
     # prefilter (contains=tag_n) skips json.loads on every line the tag doesn't appear in; the
     # exact membership check then drops the rare line where tag_n is only a substring.
+    # min_ts skips the file's pre-era prefix (~87% of it); the ts check below stays, because
+    # the skip only guarantees the rows BEFORE the start are older.
     rows = [
-        r for r in iter_matches(contains=tag_n)
+        r for r in iter_matches(contains=tag_n, min_ts=analysis_start_ts)
         if (not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts)
         and tag_n in (r.get("player_tags") or ())
     ]
