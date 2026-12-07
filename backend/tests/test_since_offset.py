@@ -162,14 +162,15 @@ def test_personal_build_matches_the_full_scan(tmp_path, monkeypatch):
              + [_row(ERA + 10_000 + i, key=f"x{i}", tag="2PP00YCV") for i in range(5)])
     _write(p, lines)
     import bsdraft.engine.personal as P
+    from bsdraft.data import tagindex as T
+    monkeypatch.setattr(T, "_snap", None)        # no index: the era-skipping scan path
     seen = []
-    real_iter = P.iter_matches
 
-    def spy(path=None, contains=None, min_ts=0):
+    def spy(tag, min_ts=0, path=None):
         seen.append(min_ts)
-        return real_iter(p, contains=contains, min_ts=min_ts)
+        return T.iter_tag_matches(tag, min_ts, p)
 
-    monkeypatch.setattr(P, "iter_matches", spy)
+    monkeypatch.setattr(P, "iter_tag_matches", spy)
     ps = build_personal_stats(TAG, analysis_start_ts=ERA)
     assert seen == [ERA]
     assert ps is not None and ps.n == 40

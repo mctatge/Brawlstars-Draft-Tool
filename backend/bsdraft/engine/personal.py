@@ -24,7 +24,7 @@ from typing import Dict, Iterable, List, Optional
 
 from bsdraft.collect.client import normalize_tag
 from bsdraft.collect.match import parse_match
-from bsdraft.data.dataset import iter_matches
+from bsdraft.data.tagindex import iter_tag_matches
 from bsdraft.engine.stats import DEFAULT_HALFLIFE_DAYS, DraftStats, Rate, _rate, _DAY
 
 # Pseudo-games at the population rate that a player's own record on a brawler is shrunk toward.
@@ -177,10 +177,10 @@ def build_personal_stats(
     # whole dataset — PersonalStats only ever uses matches the tag appears in. The raw-substring
     # prefilter (contains=tag_n) skips json.loads on every line the tag doesn't appear in; the
     # exact membership check then drops the rare line where tag_n is only a substring.
-    # min_ts skips the file's pre-era prefix (~87% of it); the ts check below stays, because
-    # the skip only guarantees the rows BEFORE the start are older.
+    # iter_tag_matches reads just this tag's lines through the in-process tag index (or, until
+    # it is built, scans from the era start); either way a superset, so the checks below stay.
     rows = [
-        r for r in iter_matches(contains=tag_n, min_ts=analysis_start_ts)
+        r for r in iter_tag_matches(tag_n, analysis_start_ts)
         if (not analysis_start_ts or int(r.get("ts") or 0) >= analysis_start_ts)
         and tag_n in (r.get("player_tags") or ())
     ]

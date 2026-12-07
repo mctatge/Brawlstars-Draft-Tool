@@ -28,7 +28,9 @@ the merged games, so the served rates are mostly the archive's until a balance-e
   deaths, damage dealt/taken, healing and `mode_stat: {type, value}`. Absent values stay
   absent and a measured zero is retained. These post-match observations are available
   for analysis. Draft-time scoring uses the existing inputs.
-- `data/` — reference loaders, encoders, dataset builder, runtime release sync in `data/sync.py`.
+- `data/` — reference loaders, encoders, dataset builder, runtime release sync in `data/sync.py`,
+  and the in-process per-tag line index behind personal stats in `data/tagindex.py` (see
+  [deployment-topology.md](deployment-topology.md#balance-era-boundary)).
 - `models/` — train (`winprob.py`) + serve (`serve.py`).
 - `world/` — strict, patch-pinned mechanics/map schema plus dependency-free geometry and
   factorized offline evaluation. It is synthetic-only and intentionally disconnected from pick
