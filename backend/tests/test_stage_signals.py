@@ -221,6 +221,14 @@ def test_shipped_stage_weights_file_is_valid():
         assert math.isclose(sum(group.values()), 1.0, abs_tol=1e-9)
 
 
+def test_open_seats_weigh_the_enemy_reply_and_not_the_counter():
+    """Shipped 2026-12-06: an open seat scores how the enemy can still answer each pick. The
+    counter stays out of every blend (Result 5) and the last pick keeps DEFAULT_WEIGHTS."""
+    assert scoring.WEIGHTS_OPEN["exposure"] > 0 and scoring.WEIGHTS_OPEN["response"] > 0
+    assert scoring.WEIGHTS_OPEN["counter"] == 0.0
+    assert scoring.WEIGHTS_LAST == ZERO_STAGE
+
+
 def _write(tmp_path, obj):
     path = tmp_path / "stage_weights.json"
     path.write_text(obj if isinstance(obj, str) else json.dumps(obj))
@@ -524,6 +532,20 @@ def test_no_stage_signals_off_the_open_group(engine, board_map, ours, theirs, kw
     picks, ex, rs = _stage(engine, _state(board_map, ours, theirs, **kw))
     assert picks and all(v is None for v in ex + rs)
     assert not any({"exposure", "response"} & set(p.breakdown) for p in picks)
+
+
+def test_stage_signals_are_centred_without_changing_the_ranking(engine, board_map):
+    """Re-centring is one shift per board: the median candidate reads 0.5 on SAFE and ANS, and
+    the order is exactly the order the raw (un-centred) signals give."""
+    state = _state(board_map, 0, 0)
+    picks = engine.recommend_picks(state, top=1000, weights=STAGE_W)
+    assert np.median([p.exposure for p in picks]) == pytest.approx(0.5, abs=1e-12)
+    assert np.median([p.response for p in picks]) == pytest.approx(0.5, abs=1e-12)
+    pool = scoring.enemy_pool_for(state, engine.stats)
+    raw = compute_components(state, pool, engine.stats, engine.model, enemy_pool=pool)
+    raw_base = blend(raw, STAGE_W)
+    raw_order = [pool[i] for i in sorted(range(len(pool)), key=lambda i: raw_base[i], reverse=True)]
+    assert [p.brawler_id for p in picks] == raw_order
 
 
 def test_zero_stage_weight_skips_the_computation(engine, board_map, monkeypatch):
