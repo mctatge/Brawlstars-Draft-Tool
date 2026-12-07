@@ -173,3 +173,52 @@ def test_personal_build_matches_the_full_scan(tmp_path, monkeypatch):
     ps = build_personal_stats(TAG, analysis_start_ts=ERA)
     assert seen == [ERA]
     assert ps is not None and ps.n == 40
+
+
+def _per_line_reference(path, contains, start=0):
+    """The pre-chunking implementation: decode every line and test it in Python."""
+    out = []
+    with open(path, "rb") as raw:
+        raw.seek(start)
+        import io as _io
+        for line in _io.TextIOWrapper(raw, encoding="utf-8"):
+            if contains not in line:
+                continue
+            line = line.strip()
+            if line:
+                try:
+                    out.append(json.loads(line))
+                except json.JSONDecodeError:
+                    pass
+    return out
+
+
+@pytest.mark.parametrize("chunk", [7, 97, 4096, 4 << 20])
+@pytest.mark.parametrize("trailing_newline", [True, False])
+def test_chunked_tag_search_matches_the_per_line_scan(tmp_path, monkeypatch, chunk, trailing_newline):
+    monkeypatch.setattr(D, "_SINCE_CHUNK", chunk)
+    p = tmp_path / "m.jsonl"
+    lines = []
+    for i in range(120):
+        tag = TAG if i % 7 == 0 else ("9GL9RLV2L" if i % 3 else "2PP00YCV")
+        line = _row(ERA - 5000 + i * 10, tag=tag, key=f"k{i}")
+        if i % 11 == 0:
+            line = line.replace('"mode": "gemGrab"', '"mode": "gemGrab", "note": "é—ü ✓"')
+        lines.append(line)
+    lines.insert(50, "")                                  # blank line
+    lines.insert(60, '{"broken": ' + TAG)                 # contains the tag, not valid JSON
+    lines.append(_row(ERA + 1, tag=TAG, key="last"))      # tag at the very end
+    _write(p, lines, trailing_newline=trailing_newline)
+    for needle in (TAG, "9GL9RLV2L", "é—ü", "NOPE00", '"ts"'):
+        got = list(D.iter_matches(p, contains=needle))
+        assert got == _per_line_reference(p, needle), needle
+    # And combined with the era skip.
+    got = [r["match_key"] for r in D.iter_matches(p, contains=TAG, min_ts=ERA)
+           if r["ts"] >= ERA]
+    assert got == ["last"]
+
+
+def test_empty_contains_keeps_every_line(tmp_path):
+    p = tmp_path / "m.jsonl"
+    _write(p, [_row(ERA - 1, key="a"), _row(ERA + 1, key="b")])
+    assert [r["match_key"] for r in D.iter_matches(p, contains="")] == ["a", "b"]
