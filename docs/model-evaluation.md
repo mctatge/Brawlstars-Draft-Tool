@@ -285,17 +285,12 @@ averaged over the 72 snake orders. All arms use the same published model.
   winners' and losers' pick percentiles is +5.5 points there, against +4.6 in open seats
   (+4.9 on blind boards). A top-3 pick wins 8.4 points more often there, against 6.2 in open seats.
 - **On merged stats the blend ≈ the model alone** (Δ < 0.001), continuing Result 1's trend.
-- `exposure` and `response` shipped dormant (zero weight, never computed).
-- **Switched on 2026-12-06 by owner decision, not by this gate.** The point was the original design:
-  a pick made while enemy picks are still to come should account for how the enemy can answer it.
-  The test above shows ranking quality is unchanged, not better, so this is a design choice and not
-  a measured gain. `engine/stage_weights.json` sets the open-seat weights to arm (c)'s fit, with
-  `counter` at 0 (Result 5) and the rest renormalized: map .052, model .435, synergy .173,
-  role .113, exposure .092, response .135. The last pick keeps `DEFAULT_WEIGHTS`. Both signals are
-  re-centred per board on the roster-free candidate list, so the median candidate reads 0.5. That
-  shift preserves ranking, and it keeps the meta and roster reads equal for each brawler. On Kaboom
-  Canyon at Legendary, the first pick moves from Bibi to Melodie, and Bolt falls out of the top 6
-  (enemy-reply score 40% before re-centring).
+- `exposure` and `response` ship dormant (zero weight, never computed). Turning them on needs a
+  fresh holdout, (c) beating `DEFAULT_WEIGHTS` with a lower bound above zero, and re-centring
+  them first: `response` is a soft minimum and sits below 0.5 for nearly every candidate.
+- 2026-12-06: PR #63 switched them on for open seats as a design choice, on this neutral result.
+  It was reverted the same night under the owner's rule that a change ships only if it measurably
+  helps. It returns only by passing the gate above on boards played after this test.
 
 ## Result 5 — mode-specific matchup table (2026-12-03)
 
