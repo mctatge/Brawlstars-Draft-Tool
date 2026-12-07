@@ -163,6 +163,19 @@ def iter_matches(path: Optional[Path] = None, contains: Optional[str] = None,
         except BaseException:
             raw.close()
             raise
+    if contains:
+        with raw:   # per-tag scan: find candidate lines in C, decode only those
+            for b in _lines_containing(raw, contains.encode("utf-8")):
+                try:
+                    line = b.decode("utf-8").strip()
+                except UnicodeDecodeError:
+                    continue
+                if line:
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+        return
     with io.TextIOWrapper(raw, encoding="utf-8") as fh:
         for line in fh:
             if contains is not None and contains not in line:
@@ -173,6 +186,32 @@ def iter_matches(path: Optional[Path] = None, contains: Optional[str] = None,
                     yield json.loads(line)
                 except json.JSONDecodeError:
                     continue
+
+
+def _lines_containing(raw, needle: bytes) -> Iterator[bytes]:
+    """Each whole line of binary file ``raw``, from its current position, that contains
+    ``needle`` (non-empty), once per line. Searches each block with ``bytes.find`` instead of
+    decoding and testing every line in Python: the per-tag tail scan is ~600 MB, and this halves
+    its CPU (0.7 s vs 1.1-2.1 s locally, 2026-12-06), which is what the free tier is short of."""
+    carry = b""
+    while True:
+        buf = raw.read(_SINCE_CHUNK)
+        data = carry + buf
+        if buf:
+            cut = data.rfind(b"\n") + 1          # whole lines only; the remainder carries over
+            block, carry = data[:cut], data[cut:]
+        else:
+            block, carry = data, b""             # EOF: a last line may lack its newline
+        i = block.find(needle)
+        while i != -1:
+            start = block.rfind(b"\n", 0, i) + 1
+            end = block.find(b"\n", i)
+            if end == -1:
+                end = len(block)
+            yield block[start:end]
+            i = block.find(needle, end)          # resume past this line: one yield per line
+        if not buf:
+            return
 
 
 def recent_matches(n: int, path: Optional[Path] = None, min_ts: int = 0, *,
