@@ -1,12 +1,13 @@
 # World-model drafts (unverified)
 
-The first real-source inputs for the spatial world model. Both files are drafts: the strict loader
+The first real-source inputs for the spatial world model. Every file is a draft: the strict loader
 refuses them until a person reviews the flagged items and relabels them `human_verified`.
 
 | File | What | Source |
 | --- | --- | --- |
 | `hard_rock_mine.json` | Hard Rock Mine (Gem Grab, map 15000007) as a 23×35 semantic grid with spawns and a 3×3 gem-mine objective region | Brawlify catalog PNG (SHA-256 pinned), decoded by `backend/scripts/decode_mine_map.py` |
 | `mechanics_10_brawlers.json` | Power-11 body and base-attack mechanics for Shelly, Colt, Bull, Brock, Rico, Dynamike, El Primo, Piper, 8-Bit, Tara | Brawl Stars fandom wiki, each page pinned by revision id and wikitext SHA-256 |
+| `mechanics_all_brawlers.json` | Power-11 body, base attack and a few super numbers for all 109 released brawlers, machine-extracted (no article reading, no review) | Same wiki, via `backend/scripts/extract_wiki_mechanics.py`; every page pinned by revision id and wikitext SHA-256. Infobox values agree with the hand-sourced 10 exactly; attack kind and splash are keyword reads of the attack section (`article_heuristic`), and unpublished fields stay `ASSUMPTION` or `missing` |
 
 **How the map was checked.** The decoded object counts match the wiki map infobox exactly
 (138 bush, 10 indestructible, 76 breakable = 28 + 14 blocks + 10 boxes + 24 barrels), and the
