@@ -221,6 +221,14 @@ timestamp, byte count, transform candidate, and verification status are in
 
 The first real-source drafts (Hard Rock Mine plus 10 brawlers' base mechanics, 2026-12-02) live
 in `data/world/drafts/`; its README lists what was checked and every flagged assumption.
+Machine-extracted base mechanics for all 109 released brawlers (2026-12-08,
+`backend/scripts/extract_wiki_mechanics.py`) sit beside them, also unverified.
+
+**Evidence so far (2026-12-08, exploratory):** on 381k games played after the model's training
+window, mechanics stand in for an unseen brawler no better than its class average. They explain
+only ≈0.0002 log loss of the model's errors beyond class, and interacting them with map adds
+nothing over a global term. So scaling map tracing is on hold. Details:
+[research_notes/World-model mechanics/RESULTS.md](../research_notes/World-model%20mechanics/RESULTS.md).
 
 Production data must ship as one patch-versioned, internally consistent bundle. The offline
 publisher must retrieve or open every declared mechanics/map source and reproduce its SHA-256 before
