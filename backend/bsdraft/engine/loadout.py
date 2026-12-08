@@ -28,6 +28,7 @@ from bsdraft.constants import REFERENCE_DIR
 from bsdraft.data import reference as R
 from bsdraft.engine import itemstats as IS
 from bsdraft.engine.composition import FRONTLINE, RANGE
+from bsdraft.engine.tactics import has_dive_profile
 
 # Maps a measured win-rate delta (points) onto the 0..1 `fit` scale the UI already sorts by, so a
 # measured pick slots in beside the heuristic fits: +5% -> 0.65, +15% -> 0.95, -5% -> 0.35.
@@ -53,14 +54,15 @@ _EFFECT_KEYWORDS = [
                   "regain", "invulnerab", "immune", "immunity")),
     ("control",  ("slow", "slows", "slowed", "slowing", "stun", "stuns", "stunned", "stunning",
                   "freeze", "freezes", "frozen", "knock", "knocks", "knocking", "knockback", "push",
-                  "pushes", "pushed", "pull", "pulls", "pulled", "root", "snare", "silence",
+                  "pushes", "pushed", "pushing", "pull", "pulls", "pulled", "root", "snare", "silence",
                   "silenced", "hypnotiz", "fear", "fears", "fearing", "feared", "from attacking",
                   "charm", "charms", "charmed")),
     ("vision",   ("vision", "reveal", "reveals", "bush", "bushes", "detect")),
     ("damage",   ("damage", "damages", "deals", "pierc", "poison", "burn", "explo", "destroy")),
-    # `range` sits last (before the utility fallback) and is phrase-matched only (_RANGE_RE):
+    # Range is phrase-matched only (_RANGE_RE):
     # bare "range"/"longer"/"reach" fired on "in range", "notes last longer" and "within reach".
     ("range",    ()),
+    ("homing",   ("home in on", "homes in on", "homing missile")),
 ]
 # Phrase patterns that extend a bucket beyond its single keywords (checked at the bucket's priority).
 # Added 2026-12-02 after a pro-loadout review found effects the keyword scan misread: "runs faster"
@@ -119,6 +121,7 @@ _EFFECT_META = {
     "control":  ("Control / CC", "slow, push, or lock down enemies"),
     "vision":   ("Vision", "reveal enemies in bushes"),
     "range":    ("Range", "poke from a safer distance"),
+    "homing":   ("Homing shot", "the projectile tracks its target"),
     "damage":   ("Damage", "raw damage output"),
     "super_charge": ("Super charge", "get your Super online sooner"),
     "projectile_defense": ("Projectile defense", "deny incoming shots and cross firing lanes"),
@@ -202,6 +205,8 @@ _COMP_READ_MIN = {"aggro": 2, "tanky": 2, "poke": 2, "cc_heavy": 3}
 # Name-keyed: an unknown name silently falls back to the scan, so catalog renames degrade safely.
 _CC_KIT_OVERRIDES = {
     "Carl": False, "Janet": False,
+    # Auto Aimer is local defensive peel. Keep it out of the team-wide lockdown read.
+    "Piper": False,
     "Berry": True, "Bibi": True, "Bolt": True, "Bonnie": True, "Cordelius": True, "Draco": True,
     "El Primo": True, "Finx": True, "Frank": True, "Gene": True, "Moe": True, "Ollie": True,
     "Otis": True, "Pierce": True, "Sandy": True, "Sirius": True, "Wendy": True,
@@ -268,7 +273,8 @@ def _keyword_match(text: str, keyword: str) -> bool:
 def _mode_fit(effect: str, mode: str) -> float:
     if effect == "super_charge":
         return _SUPER_CHARGE_MODE.get(mode, _NEUTRAL)
-    return _MODE_EFFECT.get(mode, {}).get(effect, _NEUTRAL)
+    # A homing shot helps land poke without extending the projectile's range.
+    return _MODE_EFFECT.get(mode, {}).get("range" if effect == "homing" else effect, _NEUTRAL)
 
 
 def _item_fit(effects: List[str], mode: str) -> float:
@@ -366,15 +372,16 @@ def _apply_usage(items: List[dict], brawler_id: int) -> bool:
     """Mark the players'-choice pick for one kind; False (nothing marked) when there is no clear
     majority or a measured-better cell exists, which then goes to :func:`_mark_best`.
 
-    The pick's ``fit`` is lifted just above its sibling's: the board's own-seat view stars the
-    best-fit OWNED item and ignores ``recommended``. The enemy-comp nudge is opinion and never
-    overrides the players' choice, so the pick's comp fields are cleared when it is lifted."""
+    Keep the preferred item first for older clients that sort by fit. A generic comp nudge
+    does not decide an ownership pick, so clear its comp fields when lifting it."""
     if any(it["source"] == "winrate" and it["fit"] - it.get("comp_delta", 0.0) > 0.5 for it in items):
         return False
     found = _usage_pick(items, brawler_id)
     if found is None:
         return False
     pick, share, n = found
+    if pick["source"] == "winrate":
+        return False  # A purchase preference cannot erase a measured disadvantage.
     other = max(it["fit"] for it in items if it is not pick)
     if pick["fit"] <= other:
         pick["fit"] = round(min(1.0, other + _USAGE_LIFT), 3)
@@ -421,7 +428,77 @@ def _comp_overlay(enemies: Optional[List[int]], self_id: Optional[int] = None) -
             chips.setdefault(eff, []).append(("+ " if d > 0 else "− ") + _COMP_CHIP[read])
     bonus = {e: max(-_COMP_CLAMP, min(_COMP_CLAMP, v)) for e, v in bonus.items()}
     reads = [_COMP_READ_LABEL[k].format(n=counts[k]) for k in fired]
-    return {"bonus": bonus, "chips": chips, "reads": reads, "fired": fired}
+    return {"bonus": bonus, "chips": chips, "reads": reads, "fired": fired,
+            "opponents": [byid[e] for e in ids]}
+
+
+# Matchup advice applies only to these observed gadget pairs. Key by the current pair of
+# names as well as the brawler so a replaced gadget slot falls back to normal scoring.
+# Each entry gives the gadget and the reason displayed on its board row.
+_GADGET_MATCHUPS = {
+    "Piper": {
+        "dive": ("Auto Aimer", "Knock back {diver}"),
+        "poke": ("Homemade Recipe", "Homing shot vs ranged lanes"),
+    },
+    "Amber": {
+        "dive": ("Dancing Flames", "Orbiting flames vs {diver}"),
+        "poke": ("Fire Starters", "Hold ranged lanes with oil"),
+    },
+    "Gus": {
+        "dive": ("Knockback Spirit", "Knock back {diver}"),
+        "poke": ("Kooky Popper", None),  # mixed pro choices in ranged lanes: keep the mode pick
+    },
+}
+# Piper also needs peel against high-speed chases, stealth and other close-range engages.
+# These reads are specific to keeping a sniper safe; extend other gadget pairs only with
+# evidence for the item. Artillery that can occasionally jump still plays a ranged lane.
+_PIPER_DIVE_THREATS = {
+    "Alli", "Bolt", "Bonnie", "Bull", "Crow", "El Primo", "Kaze", "Kenji", "Kit",
+    "Leon", "Mico", "Moe", "Nori", "Ollie", "Shade", "Starr Nova",
+}
+# The coarse team overlay's three ranged classes miss common ranged lane opponents from
+# the Damage Dealer and Support classes. Use these only for the targeted gadget advice.
+_RANGED_LANERS = {
+    "8-Bit", "Byron", "Colt", "Eve", "Glowy", "Gus", "Lola", "Lumi", "Max", "Najia",
+    "Pam", "Pearl", "R-T", "Rico", "Ruffs", "Spike", "Vince",
+}
+
+
+def _mark_matchup_gadget(b: R.Brawler, gadgets: List[dict], comp: Optional[dict]) -> bool:
+    rules = _GADGET_MATCHUPS.get(b.name)
+    if not rules or not comp or any(g["source"] == "winrate" for g in gadgets):
+        return False
+    by_name = {g["name"]: g for g in gadgets}
+    if by_name.keys() != {name for name, _ in rules.values()}:
+        return False
+
+    opponents = comp["opponents"]
+    divers = {e.name for e in opponents if has_dive_profile(e.name)}
+    other_threats = {e.name for e in opponents if e.name in _PIPER_DIVE_THREATS}
+    if b.name == "Piper":
+        divers.update(other_threats)
+        assassins = {e.name for e in opponents if e.cls == "Assassin"}
+        if len(assassins) >= 2:
+            divers.update(assassins)
+    if divers:
+        name, reason = rules["dive"]
+    elif (not other_threats
+          and sum(e.cls in RANGE or e.name in _RANGED_LANERS for e in opponents) >= 2):
+        name, reason = rules["poke"]
+    else:
+        return False
+    if reason is None:
+        return False
+
+    # Compare with the actual enemy-blind pick, including the pooled ownership fallback.
+    # Leave fit and comp_delta on their normal numerical scale; recommended selects the kit.
+    usage = _usage_pick(gadgets, b.id)
+    blind = usage[0] if usage else max(gadgets, key=lambda g: round(g["fit"] - g["comp_delta"], 3))
+    pick = by_name[name]
+    why = reason.format(diver=" / ".join(sorted(divers)))
+    pick.update(recommended=True, source="matchup", comp_flipped=pick is not blind,
+                why=why + ".", comp_why=[f"+ {why}"])
+    return True
 
 
 def _fold_comp(item: dict, adj: float, chips: List[str]) -> None:
@@ -614,13 +691,21 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     comp = _comp_overlay(enemies, self_id=b.id)
     gadgets = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.gadgets]
     star_powers = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.star_powers]
-    for items in (gadgets, star_powers):
-        if not _apply_usage(items, b.id):
-            _mark_best(items, mode)
+    matchup = _mark_matchup_gadget(b, gadgets, comp)
+    if not matchup and not _apply_usage(gadgets, b.id):
+        _mark_best(gadgets, mode)
+    if not _apply_usage(star_powers, b.id):
+        _mark_best(star_powers, mode)
     gears = _gear_items(b.cls, mode, b.id, itemstats, comp)
     measured = any(it["source"] == "winrate" for it in gadgets + star_powers + gears)
     chosen = any(it["source"] == "usage" for it in gadgets + star_powers)
-    if measured:
+    if matchup:
+        note = "Gadget chosen for this matchup."
+        if chosen:
+            note += " The percentage on the star power shows the share of single-item owners who chose it."
+        if measured:
+            note += " Measured win rates are shown where available."
+    elif measured:
         note = "Measured win rates where the sample is sufficient; effect-based fit otherwise."
     elif chosen:
         note = ("Picks tagged with a % are what most players who own just one of the two chose; "
@@ -628,7 +713,7 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     else:
         note = f"Effect-based fit for {mode} — not a live tier read yet."
     comp_reads = comp["reads"] if comp else []
-    if comp_reads:
+    if comp_reads and not matchup:
         note += " Adjusted for the enemy comp."
     return {
         "brawler_id": b.id,

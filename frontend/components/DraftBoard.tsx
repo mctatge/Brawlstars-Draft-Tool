@@ -456,10 +456,11 @@ function AccSection({ title, items, isMySeat, ownedIds }: {
 }) {
   if (!items || items.length === 0) return null;
   const owns = (it: LoadoutItem) => it.id != null && ownedIds.has(it.id);
+  // A matchup pick can have a lower mode fit. Prefer it whenever this seat can equip it.
   const sorted = [...items].sort((a, b) =>
-    (isMySeat ? Number(owns(b)) - Number(owns(a)) : 0) || b.fit - a.fit);
-  // Marked "pick": the best owned item on your seat, else the best-fit item for the mode.
-  const mark = isMySeat ? sorted.find(owns) : (sorted.find((it) => it.recommended) || sorted[0]);
+    (isMySeat ? Number(owns(b)) - Number(owns(a)) : 0) ||
+    Number(b.recommended) - Number(a.recommended) || b.fit - a.fit);
+  const mark = isMySeat ? sorted.find(owns) : sorted[0];
   const noneOwned = isMySeat && !mark;
   return (
     <div className="mt-2 first:mt-0">
@@ -471,9 +472,7 @@ function AccSection({ title, items, isMySeat, ownedIds }: {
           tagTitle={it.source === "usage" && it.usage_share != null
             ? `Of ${it.usage_n} players who own just one ${title.toLowerCase()} for this brawler, ${Math.round(it.usage_share * 100)}% chose this one.`
             : undefined}
-          // ·COMP badge only off-seat: the my-seat star is the client-side owned-max, so the
-          // server's comp_flipped (about the unfiltered pool) would lie there. Chips still render.
-          compFlip={!isMySeat && mark === it && !!it.comp_flipped} />
+          compFlip={it.recommended && it.comp_flipped} />
       ))}
     </div>
   );
