@@ -4,6 +4,11 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-08
+
+- **Cosmo’s Telescope Trap** now shows how it controls an area. It blocks enemy movement
+  abilities and reveals invisible enemies inside it.
+
 ## 2026-12-06
 
 - **Your first personalized pick no longer stalls for ~30 seconds.** Building your own win rates

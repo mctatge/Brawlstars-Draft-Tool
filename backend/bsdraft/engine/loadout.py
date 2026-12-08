@@ -90,6 +90,11 @@ _AMMO_COST_RE = re.compile(
     r"(?:no\s+|a\s+full\s+|one\s+|an?\s+)?(?:ammo|ammunition)(?:\s+bar)?\b",
     re.IGNORECASE,
 )
+# Telescope Trap lists the movement abilities it blocks. Only the enemy clause is control;
+# a separate dash by the gadget user should still count as mobility.
+_ENEMY_MOVEMENT_BLOCK_RE = re.compile(
+    r"\benemy brawlers (?:inside this area )?cannot use movement abilities(?:\s*\([^)]*\))?"
+)
 # Secondary effects break ties. Many kits put both gadgets (or both star powers) in one bucket, and
 # max() then returned whichever the catalog lists first — the same arbitrary pick on every brawler
 # with a same-bucket pair (17 gadget, 13 SP pairs in the 2026-12 catalog). An item that also does
@@ -231,6 +236,7 @@ def _effects(description: str) -> List[str]:
     # users cleaner, this prevents fields such as ``speedReducePercent`` from looking like a
     # movement effect and lets Super-charge phrases span a removed numeric token.
     d = _AMMO_COST_RE.sub(" ", _clean(description).lower())
+    d = _ENEMY_MOVEMENT_BLOCK_RE.sub("silence", d)
     found: List[str] = []
     super_charge = bool(_SUPER_CHARGE_RE.search(d))
     # A few gadgets trade damage for a faster Super. Only let an explicit Super-charge phrase
@@ -459,16 +465,26 @@ def _advise_accessory(acc: R.Accessory, mode: str, brawler_id: int, itemstats: O
     effects = _effects(acc.description)
     effect = effects[0]
     label, blurb = _EFFECT_META[effect]
+    description = _clean(acc.description)
+    why = f"{label}: {blurb}."
+    # A reworked Telescope Trap can keep its ID while acquiring a different effect.
+    if (
+        acc.id == 23001445
+        and _ENEMY_MOVEMENT_BLOCK_RE.search(description.lower())
+        and "including invisible enemies" in description.lower()
+    ):
+        description = "Blocks enemy movement abilities. Reveals the area, including invisible enemies."
+        why = "Enemies in the area are revealed, even while invisible, and cannot dash, jump, or teleport."
     item = {
         "id": acc.id,
         "name": acc.name,
         "kind": acc.kind,
         "image_url": acc.image_url,
         "effect": label,
-        "description": _clean(acc.description),
+        "description": description,
         "fit": round(_item_fit(effects, mode), 3),
         "recommended": False,  # set by _mark_best once the whole kind is scored
-        "why": f"{label}: {blurb}.",
+        "why": why,
         "source": "heuristic",
         "comp_delta": 0.0,     # applied enemy-comp adjustment; fit - comp_delta = comp-blind fit
         "comp_why": [],        # signed reason chips, e.g. "+ vs dive"

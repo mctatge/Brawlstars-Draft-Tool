@@ -91,6 +91,47 @@ def test_el_primo_gadgets_match_current_rework():
     assert L._classify(primo.gadgets[1].description) == "projectile_defense"
 
 
+def test_telescope_trap_blocks_enemy_mobility():
+    trap = next(g for g in R.brawler_by_name("Cosmo").gadgets if g.name == "Telescope Trap")
+    assert L._effects(trap.description) == ["control", "vision"]
+    assert L._effects("Cosmo jumps. " + trap.description) == ["mobility", "control", "vision"]
+
+
+def test_reworked_telescope_trap_uses_its_new_catalog_description():
+    description = "Cosmo dashes forward to reveal an area, including invisible enemies."
+    trap = R.Accessory(23001445, "Telescope Trap", "gadget", description=description)
+    advice = L._advise_accessory(trap, "Hot Zone", 16000109, None)
+    assert advice["description"] == description
+    assert advice["effect"] == "Mobility"
+    assert "reposition" in advice["why"]
+
+
+def test_cosmo_loadout_explains_trap_and_respects_players_choice(monkeypatch):
+    from fastapi.testclient import TestClient
+    from bsdraft.api.main import app
+
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: None)
+    monkeypatch.setattr(L, "_usage_table", lambda: {
+        "16000109": {"gadget": {"23001444": 424, "23001445": 327}},
+    })
+    response = TestClient(app).get("/api/loadout", params={
+        "brawler": 16000109, "mode": "Hot Zone", "map_id": 15000300,
+        "enemies": "16000041,16000005,16000107",  # Lou, Spike, Nori on Ring of Fire
+    })
+    assert response.status_code == 200
+    gadgets = {g["name"]: g for g in response.json()["gadgets"]}
+    trap, pushback = gadgets["Telescope Trap"], gadgets["Planetary Pushback"]
+    assert trap["effect"] == "Control / CC"
+    assert "reveals the area" in trap["description"].lower()
+    assert "blocks enemy movement abilities" in trap["description"].lower()
+    assert "including invisible enemies" in trap["description"]
+    assert "even while invisible" in trap["why"]
+    assert "cannot dash, jump, or teleport" in trap["why"]
+    assert not trap["recommended"]
+    assert pushback["recommended"] and pushback["source"] == "usage"
+    assert pushback["fit"] > trap["fit"]  # own-seat selection uses the highest owned fit
+
+
 def test_loadout_advice_shape_and_single_recommendation(heuristic_only):
     b = R.brawler_by_name("Shelly")
     adv = L.loadout_advice(b.id, "Knockout")
