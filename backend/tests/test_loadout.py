@@ -51,6 +51,17 @@ def test_classify_catalog_text_is_word_aware_and_handles_projectile_defense():
     assert L._classify("Darryl spins around, dealing damage and recharging his Super") == "damage"
 
 
+def test_knockback_and_homing_in_the_catalog():
+    def effects(name, gadget):
+        return L._effects(next(g.description for g in R.brawler_by_name(name).gadgets if g.name == gadget))
+
+    assert effects("Piper", "Auto Aimer") == ["control", "damage"]
+    assert effects("Piper", "Homemade Recipe") == ["homing"]
+    assert R.brawler_by_name("Piper").id not in L._cc_kit_ids()
+    assert effects("Gene", "Vengeful Spirits") == ["damage", "homing"]
+    assert effects("Pierce", "You Only Brawl Twice") == ["sustain", "control", "damage"]
+
+
 def test_clean_strips_value_tokens():
     assert L._clean("slows for <!card.value1.ticks> sec") == "slows for sec"
     assert L._clean("  extra   spaces ") == "extra spaces"
@@ -130,6 +141,117 @@ def test_cosmo_loadout_explains_trap_and_respects_players_choice(monkeypatch):
     assert not trap["recommended"]
     assert pushback["recommended"] and pushback["source"] == "usage"
     assert pushback["fit"] > trap["fit"]  # own-seat selection uses the highest owned fit
+
+
+@pytest.fixture
+def gadget_advice(monkeypatch):
+    from fastapi.testclient import TestClient
+    from bsdraft.api.main import app
+
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: None)
+    client = TestClient(app)
+
+    def get(brawler: str, enemies: str, mode="Knockout"):
+        params = {"brawler": R.brawler_by_name(brawler).id, "mode": mode, "enemies": enemies}
+        if mode == "Knockout":
+            params["map_id"] = 15000703  # New Horizons
+        response = client.get("/api/loadout", params=params)
+        assert response.status_code == 200
+        return response.json()["gadgets"]
+
+    return get
+
+
+_RANGED_BOARD = "16000009,16000111,16000041"  # Dynamike, Thunder Frogs, Lou
+_EDGAR_AND_RANGED = "16000043,16000009,16000041"
+
+
+def _assert_matchup_pick(gadgets, expected, reason_words):
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == expected
+    # ItemRow displays these chips on the player's seat, even if the comp confirms the default.
+    chips = " ".join(pick["comp_why"]).lower()
+    assert any(word in chips for word in reason_words), chips
+
+
+@pytest.mark.parametrize("mode", ["Knockout", "Bounty", "Gem Grab", "Heist", "Brawl Ball", "Hot Zone"])
+def test_piper_gadget_matches_enemy_threat_in_ranked_modes(gadget_advice, mode):
+    _assert_matchup_pick(gadget_advice("Piper", _RANGED_BOARD, mode),
+                         "Homemade Recipe", ("range", "poke"))
+    _assert_matchup_pick(gadget_advice("Piper", _EDGAR_AND_RANGED, mode),
+                         "Auto Aimer", ("edgar", "dive", "close"))
+
+
+@pytest.mark.parametrize("opponent", ["Edgar", "Bonnie", "Bolt"])
+def test_piper_gadget_recognizes_single_diver(gadget_advice, opponent):
+    gadgets = gadget_advice("Piper", str(R.brawler_by_name(opponent).id))
+    _assert_matchup_pick(gadgets, "Auto Aimer", (opponent.lower(), "dive", "close"))
+
+
+def test_piper_gadget_ignores_duplicates_unknowns_and_self(gadget_advice):
+    assert gadget_advice("Piper", "16000015,999999999,junk") == gadget_advice("Piper", "")
+    assert gadget_advice("Piper", "16000009,16000009,16000015,junk") == gadget_advice("Piper", "16000009")
+
+
+def test_piper_gadget_distinguishes_ranged_laners_and_assassin_pressure(gadget_advice):
+    def ids(*names):
+        return ",".join(str(R.brawler_by_name(name).id) for name in names)
+
+    _assert_matchup_pick(gadget_advice("Piper", ids("Colt", "Byron", "Frank")),
+                         "Homemade Recipe", ("range",))
+    _assert_matchup_pick(gadget_advice("Piper", ids("Stu", "Sam", "Colt"), "Bounty"),
+                         "Auto Aimer", ("stu", "sam"))
+
+
+def test_piper_matchup_precedes_mode_blind_purchases(gadget_advice, monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {
+        "16000015": {"gadget": {"23000268": 900, "23000291": 100}},
+    })
+    blind, = (g for g in gadget_advice("Piper", "") if g["recommended"])
+    assert blind["name"] == "Auto Aimer" and blind["source"] == "usage"
+    pick, = (g for g in gadget_advice("Piper", _RANGED_BOARD) if g["recommended"])
+    assert pick["name"] == "Homemade Recipe" and pick["source"] == "matchup"
+    assert pick["comp_flipped"] and pick["usage_share"] is None
+
+
+def test_piper_gadget_matchup_respects_measured_advantage(gadget_advice, monkeypatch):
+    table = {"cells": {"16000015:23000268": {"significant": 1, "delta": 0.06, "n_eff": 240}}}
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: table)
+    gadgets = gadget_advice("Piper", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == "Auto Aimer" and pick["source"] == "winrate"
+    assert "win rate" in pick["why"]
+
+
+def test_piper_gadget_matchup_cannot_promote_measured_worse_item(gadget_advice, monkeypatch):
+    # Even if a later profile refresh favors buying Recipe, keep the measured disadvantage.
+    monkeypatch.setattr(L, "_usage_table", lambda: {
+        "16000015": {"gadget": {"23000268": 100, "23000291": 900}},
+    })
+    table = {"cells": {"16000015:23000291": {"significant": 1, "delta": -0.06, "n_eff": 240}}}
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: table)
+    gadgets = gadget_advice("Piper", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    recipe, = (g for g in gadgets if g["name"] == "Homemade Recipe")
+    assert pick["name"] == "Auto Aimer"
+    assert recipe["source"] == "winrate" and "win rate" in recipe["why"]
+
+
+def test_amber_gadget_matches_enemy_threat(gadget_advice):
+    _assert_matchup_pick(gadget_advice("Amber", _EDGAR_AND_RANGED),
+                         "Dancing Flames", ("edgar", "dive", "close"))
+    gadgets = gadget_advice("Amber", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == "Fire Starters"
+
+
+def test_gus_gadget_uses_knockback_against_dive_and_usual_pick_against_range(gadget_advice, heuristic_only):
+    _assert_matchup_pick(gadget_advice("Gus", _EDGAR_AND_RANGED, "Bounty"),
+                         "Knockback Spirit", ("edgar", "dive", "close"))
+    for enemies in ("", _RANGED_BOARD):
+        gadgets = gadget_advice("Gus", enemies, "Bounty")
+        pick, = (g for g in gadgets if g["recommended"])
+        assert pick["name"] == "Kooky Popper" and pick["source"] == "heuristic"
 
 
 def test_loadout_advice_shape_and_single_recommendation(heuristic_only):

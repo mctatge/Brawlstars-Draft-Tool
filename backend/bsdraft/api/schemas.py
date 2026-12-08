@@ -393,10 +393,10 @@ class LoadoutItem(BaseModel):
     effect: str = ""               # short effect label, e.g. "Mobility · reload"
     description: str = ""          # cleaned catalog text (gadgets/SP) or guide text (gears)
     fit: float = 0.0               # mode-fit score 0..1 (heuristic; swapped for a win-rate in Phase 2)
-    recommended: bool = False      # the best-fit item of its kind for this mode
+    recommended: bool = False      # selected for the draft; can take priority over the mode-fit score
     why: str = ""                  # one-line reasoning tied to the mode/effect
     source: str = "heuristic"      # "heuristic" (effect-based) | "curated" (gear guide) | "winrate" (measured)
-    #                                | "usage" (players' choice among single-item owners)
+    #                                | "usage" (single owners) | "matchup" (opposing brawlers)
     comp_delta: float = 0.0        # applied enemy-comp fit adjustment; fit - comp_delta = comp-blind fit
     comp_why: List[str] = []       # signed reason chips, e.g. "+ vs dive"
     comp_flipped: bool = False     # recommended only because of the comp (differs from comp-blind pick)

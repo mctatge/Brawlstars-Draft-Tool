@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-08
 
+- Piper now gets Homemade Recipe into ranged lanes and Auto Aimer when a diver can reach her.
+  Amber and Gus also get defensive gadget advice against dive. The loadout shows which enemy
+  the gadget helps against and highlights the recommended gadget when you own it.
+
 - **Cosmo’s Telescope Trap** now shows how it controls an area. It blocks enemy movement
   abilities and reveals invisible enemies inside it.
 
