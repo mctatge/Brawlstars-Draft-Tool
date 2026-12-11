@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Brawler, PickRec, BanRec, Reference, RecommendResponse, Warning, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick,
+  Brawler, PickRec, BanRec, Reference, RecommendBody, RecommendResponse, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick,
   LoadoutResponse, LoadoutItem, OwnedBrawler, ReadinessReason,
   getReference, getRoster, recommend, getHealth, getMeta, getRank, getTopPicks, getLoadout, warmPersonal,
 } from "@/lib/api";
 import AdSlot from "@/components/AdSlot";
+import FirstPickPreview from "@/components/FirstPickPreview";
 import Logo from "@/components/Logo";
 import MapPicker from "@/components/MapPicker";
 
@@ -734,14 +735,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // pick or ban. Entries may go stale (a slot later cleared or refilled); undoLast skips those.
   const [placeHistory, setPlaceHistory] = useState<Slot[]>([]);
   const [preferSolo, setSolo] = useState(true);
-  const [recs, setRecs] = useState<RecommendResponse | null>(null);
+  const [recommendation, setRecommendation] = useState<{ request: RecommendBody; response: RecommendResponse } | null>(null);
   // Blind-pick dual columns only: the personalized pick list fetched alongside the general one.
   const [personalRecs, setPersonalRecs] = useState<RecommendResponse | null>(null);
   const [personalLoading, setPersonalLoading] = useState(false);
   const [personalErr, setPersonalErr] = useState<string | null>(null);
   const [topPicks, setTopPicks] = useState<TopPick[]>([]);
   const [railOk, setRailOk] = useState(true);
-  const [warnings, setWarnings] = useState<Warning[]>([]);
   const [query, setQuery] = useState("");
   const [gridFocus, setGridFocus] = useState(0); // roving tab-stop index into the brawler grid (arrow-key nav)
   const [mySeat, setMySeat] = useState<number | null>(null); // which "our" slot is the user (in pick order)
@@ -1007,16 +1007,19 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => window.removeEventListener("keydown", onKey);
   }, [pickSeq, active, our, their]);
 
-  useEffect(() => {
-    if (!mapId || !mode) return;
+  const openingPick = !blindPick && wePickFirst && step.kind === "pick" && step.side === "us"
+    && pickNo === 1 && our.every(x => x == null) && their.every(x => x == null);
+  const request = useMemo<RecommendBody | null>(() => {
+    if (!mapId || !mode) return null;
     // Roster + mastery + your win-rates apply to YOUR pick only (the seat you marked); a teammate
     // or enemy pick is scored on the pure meta, so its recommendations aren't filtered to what you own.
-    const body = {
+    return {
       map_id: mapId, mode,
       our_team: our.filter((x): x is number => x != null),
       their_team: blindPick ? [] : their.filter((x): x is number => x != null),
       bans: bans.filter((x): x is number => x != null),
       we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, phase,
+      preview_first_pick_replies: openingPick,
       personalize: myTurn,
       personal_tag: myTurn ? personalTag : null,
       // Only brawlers you can actually field this bracket (owned + at/above the power floor); a
@@ -1025,20 +1028,27 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       roster: myTurn ? fieldableOwned : null,
       rank_bracket: bracket, top: 12,
     };
+  }, [mapId, mode, our, their, bans, wePickFirst, solo, phase, myTurn, fieldableOwned, bracket, personalTag, blindPick, openingPick]);
+  // Both the actionable call and its preview belong to the exact board/roster that was scored.
+  const recs = recommendation?.request === request ? recommendation?.response : null;
+  const warnings = recs?.warnings || [];
+
+  useEffect(() => {
+    if (!request) return;
     setLoading(true);
-    let current = true;
+    const controller = new AbortController();
     const t = setTimeout(() => {
-      recommend(body)
+      recommend(request, controller.signal)
         .then((r) => {
-          if (current) { setRecs(r); setWarnings(r.warnings || []); }
+          if (!controller.signal.aborted) setRecommendation({ request, response: r });
         })
         .catch((e) => {
-          if (current) { setRecs(null); setErr(String(e)); }
+          if (!controller.signal.aborted) { setRecommendation(null); setErr(String(e)); }
         })
-        .finally(() => { if (current) setLoading(false); });
+        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     }, 120);
-    return () => { current = false; clearTimeout(t); };
-  }, [mapId, mode, our, their, bans, wePickFirst, solo, phase, myTurn, fieldableOwned, bracket, personalTag, blindPick]);
+    return () => { controller.abort(); clearTimeout(t); };
+  }, [request]);
 
   // Second fetch for the blind-pick dual columns: the personalized list (owned + fieldable +
   // boosted, mastery and your own win-rates folded in). Runs alongside the general fetch above —
@@ -1426,6 +1436,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // Everywhere else (and while your list is still loading) it stays the general #1.
   const topPick = phase === "pick" ? (personalPicks[0] || pickList[0]) : undefined;
   const topBan = phase === "ban" ? banList[0] : undefined;
+  const replyOptions = openingPick ? recs?.first_pick_reply_options : null;
 
   return (
     <div className="p-3 md:p-5 max-w-[1240px] mx-auto">
@@ -1737,7 +1748,12 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
 
             {/* THE CALL — the dominant #1 read (single-list mode) */}
             {!dualCols && step.kind !== "done" && phase === "pick" && topPick && (
-              <TheCall kind="pick" r={topPick} b={byId.get(topPick.brawler_id)} accent={callAccent} onPlace={() => place(topPick.brawler_id)} />
+              <TheCall kind="pick" r={topPick} b={byId.get(topPick.brawler_id)} accent={callAccent}
+                label={replyOptions?.length ? "OPEN BOARD PICK" : undefined} onPlace={() => place(topPick.brawler_id)} />
+            )}
+            {request && topPick && !!replyOptions?.length && topPick.win_prob != null && (
+              <FirstPickPreview request={request} openingPicks={pickList} replies={recs?.first_pick_replies ?? []}
+                replyOptions={replyOptions} brawlers={ref.brawlers} onPick={place} />
             )}
             {step.kind !== "done" && phase === "ban" && topBan && (
               <TheCall kind="ban" r={topBan} b={byId.get(topBan.brawler_id)} accent={callAccent} onPlace={() => place(topBan.brawler_id)} />
@@ -1767,8 +1783,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
 }
 
 // ---- THE CALL: the large, unmistakable #1 recommendation ----
-function TheCall({ kind, r, b, accent, onPlace }: {
-  kind: "pick" | "ban"; r: PickRec | BanRec; b?: Brawler; accent: string; onPlace: () => void;
+function TheCall({ kind, r, b, accent, label = "THE CALL", onPlace }: {
+  kind: "pick" | "ban"; r: PickRec | BanRec; b?: Brawler; accent: string; label?: string; onPlace: () => void;
 }) {
   const isBan = kind === "ban";
   const pr = r as PickRec, br = r as BanRec;
@@ -1788,7 +1804,7 @@ function TheCall({ kind, r, b, accent, onPlace }: {
   return (
     <button onClick={onPlace} className="card-rec block w-full text-left anim-snap" style={cssVars({ "--glow": accent })}>
       <div className="flex items-center justify-between px-3 pt-2.5 pb-2">
-        <span className="mono text-[10px] tracking-[0.15em]" style={{ color: accent }}>▸ THE CALL</span>
+        <span className="mono text-[10px] tracking-[0.15em]" style={{ color: accent }}>▸ {label}</span>
         <span className="mono text-[10px] font-bold px-2 py-1" style={{ background: accent, color: "#0a0a0c" }}>{isBan ? "BAN" : "PICK"} ⏎</span>
       </div>
       <div className="px-3 pb-2 flex gap-3">

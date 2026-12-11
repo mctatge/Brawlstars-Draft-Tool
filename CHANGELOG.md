@@ -4,6 +4,12 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-11
+
+- **Preview counters before locking the first pick.** The draft board shows which common
+  enemy picks would most reduce the opener’s estimated win chance. Select an opponent to
+  compare your picks against that reply while both teams’ draft slots are still empty.
+
 ## 2026-12-08
 
 - **Cosmo’s Telescope Trap** now shows how it controls an area. It blocks enemy movement

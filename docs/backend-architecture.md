@@ -135,6 +135,15 @@ Every Ranked pick requires Power 11. The board and API filter owned brawlers aga
 floor in every bracket and add verified temporary loans at full power. Older roster clients
 that omit power retain their existing unknown-power behavior.
 
+On the first pick of a snake draft, the board requests a counterpick preview for its
+top-ranked opener. The partial-draft model compares that opener against an empty enemy
+team and against each available opponent with at least 20 effective appearances and 5%
+presence on the map at the selected rank. The board shows the three largest drops of
+at least two percentage points. These thresholds describe match presence across all pick
+positions. The player can also choose any available opponent with named model coverage.
+For the selected reply, the board requests a fresh ranking with the same roster, bans
+and rank, and offers its first pick. Choosing that pick fills only the player's slot.
+
 Buffy ownership crosses the home-roster/public-score split in roster schema 3 as an optional
 snake-case object. `None` means old/unknown and is neutral; explicit false flags are interpreted
 only when the candidate id appears in `data/reference/buffies.json`. The policy is cumulative and
