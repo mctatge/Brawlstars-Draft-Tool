@@ -94,7 +94,10 @@ export type GamePlan = {
   head_to_head?: HeadToHead | null;
   model_read?: ModelRead | null;
 };
+export type FirstPickReply = { brawler_id: number; name: string; win_prob: number; delta: number };
 export type RecommendResponse = {
+  first_pick_replies?: FirstPickReply[];
+  first_pick_reply_options?: number[] | null;
   phase: string; picks: PickRec[]; bans: BanRec[];
   composition: Record<string, number>; warnings: Warning[];
   game_plan: GamePlan | null; next_to_act: string | null;
@@ -215,6 +218,7 @@ export type RecommendBody = {
   // True when the bracket drafts blind (BLIND_PICK_BRACKETS in DraftBoard.tsx). Sent explicitly so
   // the backend's draft-position logic follows the board rather than re-deriving it from the bracket.
   blind: boolean;
+  preview_first_pick_replies?: boolean;
   personalize: boolean; personal_tag?: string | null; top: number;
   // The player's owned brawlers + mastery + loadout gaps, sent so the public backend (which can't
   // fetch the roster itself — IP-locked out of Supercell) can personalize the suggestions.
@@ -281,9 +285,9 @@ export async function getTopPicks(body: TopPicksBody): Promise<TopPicksResponse>
   return res.json();
 }
 
-export async function recommend(body: RecommendBody): Promise<RecommendResponse> {
+export async function recommend(body: RecommendBody, signal?: AbortSignal): Promise<RecommendResponse> {
   const res = await fetch(`${API_BASE}/api/recommend`, {
-    method: "POST",
+    signal, method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });

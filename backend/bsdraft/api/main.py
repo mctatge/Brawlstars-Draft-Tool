@@ -1036,8 +1036,9 @@ def recommend(req: S.RecommendRequest):
     personal = _personal_for(req.personal_tag)
     picks = [S.PickRec(**vars(p))
              for p in _engine.recommend_picks(state, top=req.top, roster=roster, personal=personal)]
-
+    options, replies = (_engine.first_pick_preview(state, picks[0].brawler_id)
+                        if req.preview_first_pick_replies and picks and req.phase == "pick" else (None, []))
     return S.RecommendResponse(
-        phase="pick", picks=picks,
+        phase="pick", picks=picks, first_pick_replies=replies, first_pick_reply_options=options,
         composition=composition, warnings=warnings, game_plan=game_plan, next_to_act=next_to_act,
     )
