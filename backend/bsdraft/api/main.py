@@ -890,6 +890,8 @@ def top_picks(req: S.TopPicksRequest):
         our_team=list(req.our_team), their_team=list(req.their_team),
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         we_pick_first=req.we_pick_first, blind=_blind(req),
+        solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
+        counterpick_risk=settings.late_counterpicks and req.counterpick_risk and req.solo_queue,
         rank_bracket=req.rank_bracket,
     )
     picks = _engine.recommend_picks(state, top=req.top, roster=None)  # roster=None ⇒ full loadout
@@ -1016,6 +1018,8 @@ def recommend(req: S.RecommendRequest):
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         we_pick_first=req.we_pick_first, solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
         rank_bracket=req.rank_bracket, blind=_blind(req),
+        counterpick_risk=(settings.late_counterpicks and req.counterpick_risk
+                          and req.solo_queue and req.phase == "pick"),
     )
     roster = _roster_for(req)
     composition = _engine.composition(state)

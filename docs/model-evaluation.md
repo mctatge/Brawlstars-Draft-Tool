@@ -321,6 +321,50 @@ built pooled and per-mode tables from the 11.5M-game archive and scored the prod
   untouched and still lifts Bibi there (empty board 8-Bit .589 > Bibi .566; with Lola Bibi .584 >
   8-Bit .558); that is a model question for the next retrain, not a blend weight.
 
+## Late counterpick candidate
+
+This experiment is disabled by default. `LATE_COUNTERPICKS=true` allows
+the server to honor `counterpick_risk=true` from both pick endpoints.
+The draft board sets the request flag for a contiguous solo snake on
+the opening team at pick four or five in Mythic, Legendary or Masters.
+A stale response from the previous request cannot be used to lock the
+new turn. A server restart with the switch off restores the baseline.
+
+The model evaluates each legal final matchup with individual brawler
+strengths, map effects and directed opponent and teammate pairs. Rank
+offsets apply to every player on both sides. At four it averages over
+possible fifth picks. For each friendly lineup it weights legal last
+replies by estimated usage, observed pair preferences and the threat
+to that lineup. At five only the enemy reply remains. A ban or a lock
+removes that ID from subsequent choices. Personal roster filters and
+readiness adjustments apply after computing the public forecast.
+No brawler class enters this forecast. The blended ranking uses half
+the projected win estimate, 31.25% map performance, 6.25% ally synergy
+and 12.5% fixed at neutral to preserve the score scale. The score itself
+is not a calibrated win probability.
+
+The [offline exporter](../backend/bsdraft/engine/late_pack.py) pins the
+outcome and policy inputs from research commit `6dd64d5`. The outcome
+fit used 750,932 archived sets and the bracket adjustments used 75,090
+later solo lobbies. A new balance era, a changed pool, unsupported board
+or a missing or mismatched bundle keeps the existing scorer. Refresh the
+frozen model only after a separate evaluation and parity test. The API
+needs NumPy alone for this forecast.
+
+The prospective comparison on `codex/counterpick-exposure` uses the
+protocol at `6313076` and runner at `96e2382`. The first fresh block
+yielded 1,032 eligible lobbies on Dec 12, 2026. Predictions for 206,586
+legal candidates at four and five matched the offline ranking. The
+other four seats were bitwise unchanged. This checks implementation
+agreement only. Actual Ranked pick order is unobserved. The first
+outcome comparison is scheduled at 5,000 eligible lobbies.
+
+In a local single-worker API smoke test with the 12,040,537-game control,
+the 95th percentile across 72 map and rank combinations was 10.63 ms at
+four and 4.21 ms at five. Peak RSS was 238 MiB under eight concurrent
+requests and 380 MiB through twelve repeated stats and rank-index reloads.
+These figures exclude production networking and depend on the host.
+
 ## Reproduce
 
 ```bash

@@ -202,7 +202,7 @@ export type TopPick = {
 export type TopPicksBody = {
   map_id: number; mode: string; our_team: number[]; their_team: number[]; bans: number[];
   // Same draft-position inputs as RecommendBody, so the rail and the list score the same seat.
-  we_pick_first: boolean; blind: boolean;
+  we_pick_first: boolean; blind: boolean; solo_queue: boolean; counterpick_risk: boolean;
   rank_bracket?: string | null; top: number;
 };
 export type TopPicksResponse = {
@@ -214,7 +214,7 @@ export type RecommendBody = {
   we_pick_first: boolean; solo_queue: boolean; rank_bracket?: string | null; phase: "pick" | "ban";
   // True when the bracket drafts blind (BLIND_PICK_BRACKETS in DraftBoard.tsx). Sent explicitly so
   // the backend's draft-position logic follows the board rather than re-deriving it from the bracket.
-  blind: boolean;
+  blind: boolean; counterpick_risk: boolean;
   personalize: boolean; personal_tag?: string | null; top: number;
   // The player's owned brawlers + mastery + loadout gaps, sent so the public backend (which can't
   // fetch the roster itself — IP-locked out of Supercell) can personalize the suggestions.

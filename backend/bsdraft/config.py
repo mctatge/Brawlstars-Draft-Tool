@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     brawlstars_api_token: str = ""
     player_tag: str = ""
 
+    # Requires a client-confirmed ordered draft as well. Disabled pending forward tests.
+    late_counterpicks: bool = False
+
     # Crawler tuning
     crawl_rate_limit_per_sec: float = 5.0
     crawl_seed_countries: str = "global,US,DE,KR,BR,JP"

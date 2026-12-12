@@ -359,7 +359,7 @@ def role_fit(state: DraftState, cls: str) -> float:
     return max(0.0, min(1.0, pref - 0.15 * redundancy))
 
 
-def _objective(state: DraftState, candidate: int, stats, cls: str):
+def _objective(state: DraftState, candidate: int, stats, cls: str, *, neutral_role=False):
     """``(map_rate, synergy, counter, role_fit, role_eff)`` — the stats-and-prior signals for one
     candidate. The one implementation behind both `score_candidate` and `compute_components`."""
     map_rate = stats.brawler_rate(candidate, state.map_id)
@@ -371,7 +371,7 @@ def _objective(state: DraftState, candidate: int, stats, cls: str):
         _mean_wr([stats.counter(candidate, e).winrate for e in state.their_team])
         if state.their_team else None
     )
-    rfit = role_fit(state, cls)
+    rfit = 0.5 if neutral_role else role_fit(state, cls)
     # Confidence-scale the role term toward neutral 0.5 by *this candidate's own* per-(brawler,
     # map) map-data confidence. `role_fit` is a hand-set mode+class PRIOR (unvalidated by the
     # ablation), so it should yield to real per-map outcomes where we have them and only speak up
@@ -679,6 +679,25 @@ class Components:
         return ~np.isnan(getattr(self, name))
 
 
+def _late_forecast(state, cands, stats, model):
+    # Only the tested blend can use this forecast. Always simulate the full public
+    # pool, even if the player owns only a single legal candidate.
+    if (not state.counterpick_risk or not state.solo_queue or not cands
+            or draft_position(state) not in (3, 4) or not _model_usable(model)
+            or weights_for(state) != {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}):
+        return None
+    from bsdraft.engine import late_strength
+
+    pool = enemy_pool_for(state, _global_table(stats))
+    index = {b: i for i, b in enumerate(pool)}
+    if any(b not in index for b in cands):
+        return None
+    projected = late_strength.project(state, pool, stats)
+    if projected is None:
+        return None
+    return projected[[index[b] for b in cands]]
+
+
 def compute_components(state: DraftState, candidates: Sequence[int], stats, model, *,
                        enemy_pool: Optional[Sequence[int]] = None,
                        signals: Optional[Iterable[str]] = None) -> Components:
@@ -704,20 +723,24 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         raise ValueError(f"unknown stage signals {sorted(unknown)}")
 
     nan = float("nan")
+    projected = _late_forecast(state, cands, stats, model)
     map_wr, conf, rfit, role, syn, cnt = [], [], [], [], [], []
     for c in cands:
-        map_rate, s, k, rf, re = _objective(state, c, stats, _class_of(c))
+        map_rate, s, k, rf, re = _objective(state, c, stats, _class_of(c),
+                                               neutral_role=projected is not None)
         map_wr.append(map_rate.winrate)
         conf.append(map_rate.confidence)
         rfit.append(rf)
         role.append(re)
         syn.append(nan if s is None else s)
         cnt.append(nan if k is None else k)
-    marginal = np.array([nan if p is None else p for p in model_marginals(state, cands, model, stats)],
-                        dtype=float)
+    marginal = projected
+    if marginal is None:
+        marginal = np.array([nan if p is None else p for p in model_marginals(state, cands, model, stats)],
+                            dtype=float)
 
     exposure, response, pool = np.full(n, nan), np.full(n, nan), None
-    if group == GROUP_OPEN and want and n:
+    if projected is None and group == GROUP_OPEN and want and n:
         used = state.picked_or_banned()
         if enemy_pool is None:
             pool = enemy_pool_for(state, _global_table(stats))
@@ -903,6 +926,10 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
     """Score one candidate. ``weights`` defaults to this board's group weights
     (:func:`weights_for`). The stage signals are not computed here — they need the whole enemy
     pool — but precomputed ``exposure`` / ``response`` values enter the blend like any other."""
+    if (state.counterpick_risk and weights is None and win_prob is _UNSET
+            and exposure is None and response is None):
+        comps = compute_components(state, [candidate], stats, model, signals=())
+        return pick_scores(state, comps, weights_for(state), roster=roster, personal=personal, top=1)[0]
     weights = weights or weights_for(state)
     cls = _class_of(candidate)
     map_rate, synergy, counter, rfit, role_eff = _objective(state, candidate, stats, cls)
