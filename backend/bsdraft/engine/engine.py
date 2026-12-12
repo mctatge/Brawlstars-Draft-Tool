@@ -16,6 +16,7 @@ from bsdraft.engine.scoring import (
     _class_of,
     compute_components,
     data_backed,
+    draft_position,
     enemy_pool_for,
     pick_scores,
     weight_group,
@@ -93,6 +94,43 @@ class DraftEngine:
         # Best-first, cut to `top` (the same stable order sorting every row would give); only the
         # returned rows are assembled.
         return pick_scores(state, comps, w, roster=roster, personal=personal, top=top)
+
+    def first_pick_preview(self, state: DraftState, opener: int) -> tuple[Optional[List[int]], List[dict]]:
+        """Return the opponents we can model manually, plus up to three common threats.
+
+        None for the options means the preview is unavailable. Map presence is observed
+        across all draft positions. The 5% presence and two-point drop cutoffs apply to
+        the suggested examples only. A player can ask about any available named opponent.
+        """
+        model = self.model
+        if (draft_position(state) != 0 or model is None or not model.available
+                or not model.supports_partial or not model.covers_named_pick(opener, state.map_id, state.mode)):
+            return None, []
+        # A requested rank needs its own map appearances, including for the opener. Backing
+        # off to global use here would describe an opponent as common at the wrong rank.
+        stats = self.bracket_stats.get(state.rank_bracket) if state.rank_bracket else self.stats
+        if stats is None or stats.bm_games.get((state.map_id, opener), 0) < MIN_RECO_GAMES:
+            return None, []
+        min_appearances = max(MIN_RECO_GAMES, 0.05 * stats.map_games.get(state.map_id, 0))
+        available = [
+            b for b in R.pickable_brawlers()
+            if b.id != opener and b.id not in state.bans
+            and model.covers_named_pick(b.id, state.map_id, state.mode)
+        ]
+        options = [b.id for b in available]
+        pool = [b for b in available if stats.bm_games.get((state.map_id, b.id), 0) >= min_appearances]
+        if not pool:
+            return options, []
+        # One model snapshot and one batch for both sides of every comparison, even if the
+        # service swaps the active model between ranking and previewing.
+        boards = [[], *([b.id] for b in pool)]
+        baseline, *after = model.prob_cross([[opener]], boards, state.map_id, state.mode)[0]
+        replies = [
+            {"brawler_id": b.id, "name": b.name, "win_prob": float(p), "delta": float(p - baseline)}
+            for b, p in zip(pool, after) if baseline - p >= 0.02
+        ]
+        replies.sort(key=lambda reply: (reply["delta"], reply["brawler_id"]))
+        return options, replies[:3]
 
     def recommend_purchases(self, owned: Dict[int, "purchases_mod.OwnedState"],
                             top: int = 20, rank_bracket: Optional[str] = None,

@@ -214,6 +214,15 @@ class WinProbModel:
         ``prob_batch`` accept teams with fewer than 3 picks. Legacy exports don't."""
         return bool(self.cfg) and self.cfg.get("mask_row") is not None
 
+    def covers_named_pick(self, brawler_id: int, map_id: int, mode: str) -> bool:
+        """Whether all three identities have pinned rows for a named matchup preview.
+
+        Regular scoring can use mean embeddings when the catalog outgrows the export.
+        A fallback row cannot support a warning about a specific opponent on a specific map.
+        """
+        return (brawler_id in self._brawler_rows and map_id in self._map_rows
+                and MODE_CAMEL_TO_DISPLAY.get(mode, mode) in self._mode_rows)
+
     def _team_rows(self, team: Sequence[int]) -> List[int]:
         """Embedding rows for one team, padding missing slots with the mask row."""
         if len(team) > TEAM_SIZE:

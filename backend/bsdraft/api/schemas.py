@@ -81,6 +81,7 @@ class RecommendRequest(BaseModel):
     # Supercell). Used only when ``personalize`` is set; falls back to the server's own roster.
     roster: Optional[List[OwnedBrawler]] = None
     top: int = 8
+    preview_first_pick_replies: bool = False
 
 
 class ReadinessReason(BaseModel):
@@ -292,9 +293,18 @@ class GamePlan(BaseModel):
     model_read: Optional[ModelRead] = None
 
 
+class FirstPickReply(BaseModel):
+    brawler_id: int
+    name: str
+    win_prob: float  # opener's team with this hypothetical opponent
+    delta: float     # signed change from the same opener against an unknown enemy
+
+
 class RecommendResponse(BaseModel):
     phase: str
     picks: List[PickRec] = []
+    first_pick_replies: List[FirstPickReply] = []
+    first_pick_reply_options: Optional[List[int]] = None  # model-covered legal opponents for manual comparisons
     bans: List[BanRec] = []
     composition: Dict[str, int] = {}
     warnings: List[Warning] = []
