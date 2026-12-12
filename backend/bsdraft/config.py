@@ -24,6 +24,7 @@ class Settings(BaseSettings):
 
     # Requires a client-confirmed ordered draft as well. Disabled pending forward tests.
     late_counterpicks: bool = False
+    late_counterpick_brackets: str = ""  # comma-separated rollout, empty keeps every rank on baseline
 
     # Crawler tuning
     crawl_rate_limit_per_sec: float = 5.0

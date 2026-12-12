@@ -875,6 +875,16 @@ async def warm(tag: str):
     return {"ok": True}
 
 
+def _late_counterpick_enabled(req: S.RecommendRequest | S.TopPicksRequest) -> bool:
+    """Gate both pick lists on the same explicit rollout. Reject the entire list on a typo."""
+    if not (settings.late_counterpicks and req.counterpick_risk and req.solo_queue):
+        return False
+    names = [name.strip() for name in settings.late_counterpick_brackets.split(",")]
+    allowed = set(names)
+    return (len(allowed) == len(names) and allowed <= {"Mythic", "Legendary", "Masters"}
+            and req.rank_bracket in allowed)
+
+
 @app.post("/api/top_picks", response_model=S.TopPicksResponse)
 def top_picks(req: S.TopPicksRequest):
     """The strongest picks for the *current board*, with every brawler judged at a full
@@ -891,7 +901,7 @@ def top_picks(req: S.TopPicksRequest):
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         we_pick_first=req.we_pick_first, blind=_blind(req),
         solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
-        counterpick_risk=settings.late_counterpicks and req.counterpick_risk and req.solo_queue,
+        counterpick_risk=_late_counterpick_enabled(req),
         rank_bracket=req.rank_bracket,
     )
     picks = _engine.recommend_picks(state, top=req.top, roster=None)  # roster=None ⇒ full loadout
@@ -1018,8 +1028,7 @@ def recommend(req: S.RecommendRequest):
         bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
         we_pick_first=req.we_pick_first, solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
         rank_bracket=req.rank_bracket, blind=_blind(req),
-        counterpick_risk=(settings.late_counterpicks and req.counterpick_risk
-                          and req.solo_queue and req.phase == "pick"),
+        counterpick_risk=req.phase == "pick" and _late_counterpick_enabled(req),
     )
     roster = _roster_for(req)
     composition = _engine.composition(state)

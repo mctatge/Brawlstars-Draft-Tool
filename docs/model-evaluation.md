@@ -323,8 +323,15 @@ built pooled and per-mode tables from the 11.5M-game archive and scored the prod
 
 ## Late counterpick candidate
 
-This experiment is disabled by default. `LATE_COUNTERPICKS=true` allows
-the server to honor `counterpick_risk=true` from both pick endpoints.
+This experiment is disabled by default. Both `/api/recommend` and
+`/api/top_picks` require `LATE_COUNTERPICKS=true`, an allowed request
+bracket and `counterpick_risk=true`. For a Legendary-only rollout, set
+`LATE_COUNTERPICK_BRACKETS=Legendary` and restart the API. The setting
+accepts comma-separated `Mythic`, `Legendary` and `Masters` names with
+that capitalization. A missing list, empty entry, duplicate or unknown
+name keeps every bracket on the baseline. Ranks outside the list also
+keep the baseline.
+
 The draft board sets the request flag for a contiguous solo snake on
 the opening team at pick four or five in Mythic, Legendary or Masters.
 A stale response from the previous request cannot be used to lock the
