@@ -8,10 +8,13 @@ discovered in production.
 """
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import json
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -57,7 +60,7 @@ def test_removed_brawler_is_destructive_and_blocks_automerge():
     assert [c.name for c in d.removed_brawlers] == ["Colt"]
     assert d.changed and not d.safe_to_automerge
     # Both the removal and the shrink are reported.
-    assert any("removed" in r for r in d.destructive)
+    assert any("absent upstream" in r for r in d.destructive)
     assert any("shrank" in r for r in d.destructive)
 
 
@@ -69,34 +72,128 @@ def test_rename_class_and_rarity_changes():
     assert kinds["renamed"] == "Colt -> Colt Jr"
     assert kinds["class"] == "Marksman -> Assassin"
     assert kinds["rarity"] == "Rare -> Epic"
-    # Reclassification is not destructive: nothing disappears.
-    assert d.safe_to_automerge
+    assert not d.safe_to_automerge  # names and roles affect existing references
 
 
 # --- accessory-level changes ----------------------------------------------------
 
-def test_watcher_write_skips_an_incomplete_live_catalog():
-    import contextlib
-    import io
-    from unittest.mock import patch
-
-    before = {"list": BASE}
-    after = {"list": BASE[:1]}
+def _watch(before, *responses, note_classes=None):
+    """Run the real writing CLI against isolated files and stubbed hosts."""
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         snapshot = root / "brawlers.json"
         snapshot.write_text(json.dumps(before))
         body = root / "body.md"
-        with patch.object(C, "REFERENCE_DIR", root), patch.object(C, "fetch_catalog",
-                return_value=(after, "https://example.org/brawlers")), patch("sys.argv",
-                ["catalog", "--write", "--pr-body", str(body)]):
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
+        out = io.StringIO()
+        ov_path, restore = _isolated(root, {"Colt": "Marksman"})
+        R.class_overrides.cache_clear()
+        try:
+            with patch.object(C, "fetch_catalog", side_effect=responses), patch(
+                    "sys.argv", ["catalog", "--write", "--pr-body", str(body)]), patch.object(
+                    C, "resolve_classes_from_notes", return_value=note_classes or {}), contextlib.redirect_stdout(out):
                 C.main()
-        assert snapshot.read_text() == json.dumps(before)
-        result = json.loads(output.getvalue())
-        assert result["changed"] and not result["safe_to_automerge"]
-        assert "Colt" in body.read_text()
+        finally:
+            restore()
+            R.class_overrides.cache_clear()
+        expected = {"Colt": "Marksman"}
+        if json.loads(out.getvalue())["safe_to_automerge"]:
+            expected.update(note_classes or {})
+        assert json.loads(ov_path.read_text())["overrides"] == expected
+        return json.loads(out.getvalue()), body.read_text(), snapshot.read_text()
+
+
+def test_watcher_write_skips_an_incomplete_live_catalog():
+    before = {"list": BASE}
+    partial = copy.deepcopy(BASE[:1])
+    partial[0]["gadgets"][0]["description"] = "Different kit"
+    partial[0]["starPowers"].clear()
+    source = ({"list": partial}, "primary")
+    result, body, written = _watch(before, source, ValueError("403"))
+    assert written == json.dumps(before)
+    assert result["changed"] and not result["safe_to_automerge"]
+    assert "missing 1" in result["title"] and "Incomplete roster" in body
+    assert "Colt" in body and "Slick Boots" not in body  # omit only the absent owner's kit
+    assert "Shell Shock" in body and "Different kit" in body and "Fast Forward" in body
+    assert f"<!-- bs-catalog:{result['fingerprint']} -->" in body
+    again, _, _ = _watch(before, ValueError("403"), ({"list": partial}, "mirror"))
+    assert again["fingerprint"] == result["fingerprint"]
+    partial[0]["gadgets"][0]["description"] = "Another change"
+    changed, _, _ = _watch(before, source, source)
+    assert changed["fingerprint"] != result["fingerprint"]
+
+
+def test_fallback_can_recover_but_cannot_replace_reviewed_metadata():
+    before = {"list": copy.deepcopy(BASE), "manual": "keep"}
+    before["list"][0].update(imageUrl="local", notes="curated")
+    before["list"][0]["starPowers"][0]["custom"] = True
+    live = copy.deepcopy(BASE)
+    live[0].update(imageUrl="new")
+    live[1]["gadgets"].append({"id": 202, "name": "Speedloader"})
+    live.append(brawler(3, "Nori"))
+    result, body, written = _watch(before, ({"list": BASE[:1]}, "primary"),
+                                  ({"list": live[::-1]}, "mirror"))
+    assert result["safe_to_automerge"] and "mirror" in body
+    before["list"][1]["gadgets"] = live[1]["gadgets"]
+    before["list"].append(live[2])
+    assert json.loads(written) == before
+
+
+def test_unclassified_addition_needs_verified_override_before_write():
+    before = {"list": BASE}
+    live = ({"list": BASE + [brawler(3, "Newcomer", cls="Unknown")]}, "primary")
+    result, body, written = _watch(before, live)
+    assert not result["safe_to_automerge"] and result["unclassified"] == ["Newcomer"]
+    assert written == json.dumps(before)
+    assert "Still unclassified" in body and result["fingerprint"] in body
+    result, _, written = _watch(before, live, note_classes={"Newcomer": "Tank"})
+    assert result["safe_to_automerge"] and result["class_overrides"] == {"Newcomer": "Tank"}
+    assert json.loads(written) == live[0]
+
+
+def test_watch_fails_when_no_host_can_be_checked():
+    with pytest.raises(SystemExit, match="no valid brawler catalog"):
+        _watch({"list": BASE}, ValueError("403"), ValueError("bad JSON"))
+
+
+def test_moving_existing_accessories_is_not_an_addition():
+    for owner, field in [(1, "gadgets"), (0, "starPowers")]:
+        after = copy.deepcopy(BASE)
+        after[owner][field].append(after[0]["gadgets"].pop())
+        source = ({"list": after}, "source")
+        result, body, written = _watch({"list": BASE}, source, source)
+        assert not result["safe_to_automerge"] and "moved" in body
+        assert "Fast Forward" in body and "Shelly gadget" in body
+        assert json.loads(written) == {"list": BASE}
+
+
+def test_release_and_regression_for_both_brawler_and_kit():
+    staged = copy.deepcopy(BASE)
+    staged[0]["released"] = staged[0]["gadgets"][0]["released"] = False
+    released = copy.deepcopy(staged)
+    released[0]["released"] = released[0]["gadgets"][0]["released"] = True
+    result, _, written = _watch({"list": staged}, ({"list": released}, "primary"))
+    assert result["safe_to_automerge"] and json.loads(written)["list"] == released
+    for change in ("release", "missing", "kit", "description"):
+        live = copy.deepcopy(released)
+        if change == "release":
+            live[0]["released"] = False
+        if change == "missing":
+            del live[0]["gadgets"][0]["released"]
+        if change == "kit":
+            live[0]["gadgets"][0]["released"] = False
+        if change == "description":
+            live[0]["gadgets"][0]["description"] = "old"
+        live.append(brawler(3, "Nori"))
+        result, _, written = _watch({"list": released}, ({"list": live}, "primary"))
+        assert not result["safe_to_automerge"] and json.loads(written)["list"] == released
+
+
+def test_invalid_membership_and_non_boolean_release_are_rejected():
+    for invalid in (BASE + [BASE[0]], [dict(BASE[0], released="false")],
+                    [dict(BASE[0], gadgets=[{"name": "Missing id"}])],
+                    [dict(BASE[0], gadgets="unavailable")]):
+        with pytest.raises(ValueError):
+            C.validate({"list": invalid}, "brawlers")
 
 
 def test_watcher_records_release_without_other_catalog_changes():
@@ -129,7 +226,7 @@ def test_accessory_added_and_renamed():
     assert by[("added", "Band-Aid")].kind == "star power"
     ren = [c for c in d.accessory_changes if c.change == "renamed"][0]
     assert (ren.old_name, ren.name) == ("Slick Boots", "Slick Boots II")
-    assert d.safe_to_automerge          # additive + rename only
+    assert not d.safe_to_automerge  # an addition cannot hide an existing kit rewrite
 
 
 def test_accessory_description_change_is_reported():
@@ -141,7 +238,7 @@ def test_accessory_description_change_is_reported():
     assert len(changes) == 1
     assert changes[0].old_description == ""
     assert changes[0].new_description == "Shelly dashes forward."
-    assert d.safe_to_automerge
+    assert not d.safe_to_automerge
     assert "description updated" in d.summary()
 
 
@@ -169,7 +266,7 @@ def test_accessory_removal_blocks_automerge():
              BASE[1]]
     d = C.diff_catalogs(BASE, after)
     assert d.changed and not d.safe_to_automerge
-    assert any("gadget removed" in r for r in d.destructive)
+    assert any("gadget absent upstream" in r for r in d.destructive)
 
 
 # --- duplicated-accessory guard ---------------------------------------------------
@@ -220,12 +317,11 @@ def test_losing_a_class_is_destructive():
     assert any("class lost" in r for r in d.destructive)
 
 
-def test_gaining_a_class_is_not_destructive():
-    # The common, benign direction: Unknown -> a real class (what the notes bridge does).
+def test_gaining_a_class_needs_review_to_avoid_overriding_a_manual_class():
     before = [brawler(1, "Nori", cls="Unknown")]
     after = [brawler(1, "Nori", cls="Assassin")]
     d = C.diff_catalogs(before, after)
-    assert d.changed and d.safe_to_automerge
+    assert d.changed and not d.safe_to_automerge
 
 
 def test_mass_edit_burst_requires_review():

@@ -22,11 +22,9 @@ used (`train.py --class-synergy --candidates 3 --max-full-delta 0.0035`), export
 0.0035 allowance covers seed-to-seed noise only: when the live model records a larger training
 set than the retrain (`training_rows` in its `_analysis`), or records none, the allowance drops
 to 0, so a crawler-only retrain cannot replace the archive-trained model unless it scores
-better. The crawler
-persists a drift-report fingerprint and debounces repeat dispatches, so one week-long shifted
-window does not launch a retrain every hour. The one manual path left is a **new brawler**: run
-`backend/scripts/refresh_reference.py` + retrain + a commit (the reference JSONs are bundled
-into the repo).
+better. The crawler persists a drift-report fingerprint and debounces repeat dispatches.
+Merged changes to the era, brawler and accessory catalog, class overrides or maps also request
+a retrain, independently of the drift signal. See [patch automation](#patch-automation).
 
 **Ranked map rotation needs no human step** for any map already in `data/reference/maps.json`
 (~440 in the six ranked modes). The upstream `disabled` flag is ignored: it hid live Ranked maps
@@ -91,6 +89,62 @@ The collector's stats artifact, the API's capped fallback, personal stats, and `
 that era by default. The API records the era on `/api/health` and rejects a mismatched stats
 artifact. Use `export_stats.py --all-eras` or `train.py --all-eras` only for an explicit historical
 research/backtest run; those outputs must not be published as live artifacts.
+
+### Patch automation
+
+The daily `balance-watch` job in `keepwarm.yml` checks the latest official article. It reads
+dated maintenance and balance sections independently of the notification fingerprint.
+A named brawler and a quantitative balance change with an unambiguous effective day can
+append a boundary at midnight UTC. No announcement, publication timestamp or undated
+gadget text alone is enough. Future dates remain pending. Unclear dates and layout warnings
+go to review. A closed proposal or a `needs-review` label prevents unattended reopening or
+merging. Scraper errors fail the check visibly.
+
+The daily `catalog-watch` compares brawler and accessory IDs, release status, ownership,
+names and descriptions. Additions and explicit releases can be proposed automatically.
+Missing brawlers, unresolved classes, existing kit rewrites, removals and ownership moves
+produce a deduplicated review issue with the independent changes, preserving the saved
+catalog. Check the issue against official sources, then merge verified edits normally.
+This prevents a partial upstream snapshot from erasing a reviewed kit. Gadget changes
+request fresh training on merged data. The win model still observes the brawlers in a
+match and cannot infer which gadget the player equipped.
+
+Both jobs use generated PRs for eligible changes and dispatch CI explicitly on those
+heads. Normal branch protection and required backend and frontend checks apply. The
+balance job can only stage the manifest. For a read-only preview from the repo root run
+
+```bash
+PYTHONPATH=backend python -m bsdraft.collect.patch_era --json
+PYTHONPATH=backend python -m bsdraft.data.catalog --json
+```
+
+The home daemon with `--publish --dispatch-retrain-on-shift` reads the merged manifest
+from main before building each stats asset. It leaves local files and raw history intact.
+After installing this change restart the daemon once between cycles. If the manifest
+lookup fails, keep the previous asset and retry next cycle. While a matching artifact
+is pending, the API rebuilds from current-era matches on raw updates. It refuses the old
+model and archive at an era change. Verify `stats_era`, `stats_source`, `stats_archive`
+and `model` at `/api/health`.
+
+`retrain-model.yml` compares the published model with the active era and a digest of the
+catalog inputs. Pushes to main request an immediate check. A six-hour schedule catches
+token-authored merges that skip push workflows and retries pending changes. The small
+baseline is checked before downloading matches or training dependencies. Manual drift
+requests still force a run. Automatic fits wait for 5,000 eligible games (one normal
+batch), both outcomes in each split and training observations for newly released IDs.
+Exit 75 keeps the release and existing failure issues untouched. The previous model
+only scores validation rows. A fresh checkpoint must pass the paired regression gate,
+capability checks, current-era export verification and a final main reference comparison
+before publication. A refused model stays unpublished. These jobs publish only the base
+win model. The pinned counterpick experiment stays separate from this workflow.
+
+To run the two watchers or the pending-input check explicitly, use the commands below.
+These can create issues, update bot PRs or publish a passing model if changes are pending.
+
+```bash
+gh workflow run keepwarm.yml --ref main -f watchers_only=true
+gh workflow run retrain-model.yml --ref main -f reference_check=true
+```
 
 Personal stats read only one player's lines, through an in-process tag index (`data/tagindex.py`).
 The API builds it in a background thread at boot and refreshes it every refresh tick: it locates
@@ -331,7 +385,7 @@ and it closes that issue once fresh data returns. It used to run once a day with
 threshold, but GitHub drops many scheduled runs (09-23..25 got no daily run), so it missed a
 2.7-day outage.
 
-The heavy retrain Action (`.github/workflows/retrain-model.yml`) is manual/dispatch-only. On
+The heavy retrain Action (`.github/workflows/retrain-model.yml`) also handles reference updates. On
 GitHub's public standard `ubuntu-latest` runner it has 4 vCPU, 16 GB RAM, and 14 GB SSD; the repo
 checkout is tiny, and the workflow downloads only the compressed release dataset, decompresses it
 to `data/raw/matches.jsonl`, and removes the compressed copy. It does not use Actions cache or

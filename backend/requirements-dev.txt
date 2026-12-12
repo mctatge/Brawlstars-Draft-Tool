@@ -1,2 +1,3 @@
 -r requirements.txt
 pytest>=8,<9
+PyYAML>=6  # exercise the exact workflow commands in offline tests

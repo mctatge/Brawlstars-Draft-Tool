@@ -222,14 +222,17 @@ def recent_matches(n: int, path: Optional[Path] = None, min_ts: int = 0, *,
     ``min_ts`` is set, the selection happens within that analysis window rather than selecting
     stale rows first and filtering them after the cap. An optional projection keeps only
     the fields a caller needs in memory. By default the full archived records are returned."""
+    # Seek past the old prefix, then filter each row. Out-of-order backfills can
+    # put older games anywhere after the first match in the window.
+    rows = iter_matches(path, min_ts=min_ts)
     if not n or n <= 0:
-        return [project(r) if project else r for r in iter_matches(path)
+        return [project(r) if project else r for r in rows
                 if not min_ts or int(r.get("ts") or 0) >= min_ts]
     import heapq
     from itertools import count
     tie = count()                       # unique tiebreak so dicts are never compared
     heap: list = []                     # (ts, tiebreak, match) — keeps the n largest ts
-    for r in iter_matches(path):
+    for r in rows:
         ts = int(r.get("ts") or 0)
         if (min_ts and ts < min_ts) or (len(heap) == n and ts <= heap[0][0]):
             continue
@@ -261,7 +264,7 @@ def build_dataset(path: Optional[Path] = None, ranked_maps_only: bool = True,
                   min_ts: int = 0) -> Dataset:
     bidx = E.brawler_encoder()
     a_rows, b_rows, maps, modes, ys, tss, qs = [], [], [], [], [], [], []
-    for r in iter_matches(path):
+    for r in iter_matches(path, min_ts=min_ts):
         if min_ts and int(r.get("ts") or 0) < min_ts:
             continue
         if r.get("a_won") is None:

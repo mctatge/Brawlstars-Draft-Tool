@@ -211,3 +211,57 @@ def test_remote_retrain_dispatch_failure_does_not_record_success(collect, monkey
     )
     assert not collect._trigger_remote_retrain(_shift_report(shifts=[(1, "buff")]))
     assert not collect._RETRAIN_DISPATCH_STATE_PATH.exists()
+
+
+def test_stats_follow_merged_era_without_touching_checkout(collect, monkeypatch, tmp_path):
+    from bsdraft.engine import stats, stats_store
+
+    payload = {"version": 1, "current_era": "example", "eras": [
+        {"id": "example", "effective_from": "2026-01-01T00:00:00Z"}]}
+    calls = []
+
+    def api(args, **kwargs):
+        assert args[:2] == ["gh", "api"]
+        assert args[2].endswith("balance_eras.json?ref=main")
+        assert kwargs["check"] and kwargs["timeout"] <= 30
+        return subprocess.CompletedProcess(args, 0, stdout=json.dumps(payload).encode())
+
+    def build(**kwargs):
+        calls.append(kwargs)
+        return stats.DraftStats([]), {}
+
+    monkeypatch.setattr(collect.subprocess, "run", api)
+    monkeypatch.setattr(stats, "build_bracketed", build)
+    monkeypatch.setattr(collect.publisher, "STATS_PATH", tmp_path / "test.gz")
+    monkeypatch.setattr(collect.publisher, "publish_stats", lambda: calls.append("published"))
+    collect._publish_stats(follow_main=True)
+    assert calls[0]["analysis_era_id"] == "example"
+    assert calls[0]["analysis_start_ts"] == 1767225600
+    assert calls[1:] == ["published"]
+    assert stats_store.load_stats(tmp_path / "test.gz")[0].n == 0
+
+
+@pytest.mark.parametrize("invalid", ["network", "unselected", "old", "future", "unsupported"])
+def test_failed_era_read_does_not_clobber_stats(collect, monkeypatch, invalid):
+    from bsdraft.engine import stats
+
+    payload = {"version": 1, "current_era": "a", "eras": [
+        {"id": "a", "effective_from": "2026-01-01T00:00:00Z"}]}
+    if invalid == "old":
+        payload["eras"].append({"id": "b", "effective_from": "2026-02-01T00:00:00Z"})
+    elif invalid == "future":
+        payload["eras"][0]["effective_from"] = "2999-02-01T00:00:00Z"
+    elif invalid == "unselected":
+        payload.pop("current_era")
+    elif invalid == "unsupported":
+        payload["version"] = 2
+
+    def api(*args, **kwargs):
+        if invalid == "network":
+            raise subprocess.TimeoutExpired("gh", 30)
+        return subprocess.CompletedProcess(args, 0, stdout=json.dumps(payload).encode())
+
+    monkeypatch.setattr(collect.subprocess, "run", api)
+    monkeypatch.setattr(stats, "build_bracketed", lambda **kw: pytest.fail("built stale tables"))
+    monkeypatch.setattr(collect.publisher, "publish_stats", lambda: pytest.fail("published"))
+    collect._publish_stats(follow_main=True)

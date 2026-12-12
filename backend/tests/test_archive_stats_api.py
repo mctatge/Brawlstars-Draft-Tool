@@ -16,15 +16,18 @@ import json
 import os
 import time
 import types
+from unittest.mock import Mock
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from bsdraft.api import main as M
-from bsdraft.data import sync
+from bsdraft.data import balance_eras, dataset, sync
 from bsdraft.data.balance_eras import current_balance_era
 from bsdraft.engine.stats import build_bracketed
 from bsdraft.engine.stats_store import save_stats
+from bsdraft.models import serve
 
 ERA = current_balance_era()
 DAY = 86400
@@ -220,6 +223,67 @@ def test_the_rebuild_fallback_is_merged_too(api, monkeypatch):
     assert body["stats_source"] == "rebuild"
     assert body["stats_archive"] == "merged"
     assert body["stats_n"] == 25 + arch_n
+
+
+def test_patch_boot_follows_raw_syncs_until_the_collector_catches_up(api, monkeypatch):
+    # Simulate a deployment with a newer manifest than both stats artifacts and the model.
+    _write_archive()
+    start = ERA.start_ts + 40 * DAY
+    manifest = api.tmp / "balance_eras.json"
+    manifest.write_text(json.dumps({"current_era": "next", "eras": [{
+        "id": "next", "effective_from": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start))
+    }]}))
+    monkeypatch.setattr(balance_eras, "MANIFEST_PATH", manifest)
+    model = api.tmp / "old.npz"
+    np.savez(model, _analysis=json.dumps({"era_id": ERA.id, "start_ts": ERA.start_ts}))
+    monkeypatch.setattr(serve, "DEFAULT_PATH", model)
+    monkeypatch.setattr(dataset, "RAW_DIR", api.tmp)
+    path = api.tmp / "matches.jsonl"
+
+    def write_rows(times):
+        with path.open("a") as out:
+            for ts in times:
+                row = _match([11, 12, 13], [14, 15, 16], True, ts, map_id=8)
+                out.write(json.dumps(row) + "\n")
+
+    for key in ("model_url", "rank_index_url", "meta_report_url", "itemstats_url", "player_tag"):
+        monkeypatch.setattr(M.settings, key, "")
+    for key in ("_last_change", "_last_check", "_dataset_count"):
+        monkeypatch.setattr(M, key, 0)
+    monkeypatch.setattr(M.settings, "data_url", "https://example.invalid/matches.jsonl.gz")
+    monkeypatch.setattr(M.settings, "refresh_seconds", 0)
+    monkeypatch.setattr(M.settings, "stats_max_matches", 10)
+    monkeypatch.setattr(M, "_warm_tag_index", lambda: None)
+    monkeypatch.setattr(sync, "sync_matches", lambda url: False)
+    monkeypatch.setattr(sync, "sync_stats", lambda url: False)
+    monkeypatch.setattr(sync, "sync_archive_stats", lambda url: False)
+
+    def refresh(*, data_changed, stats_changed=False):
+        # Stop at the start of the second pass.
+        monkeypatch.setattr(sync, "sync_matches", Mock(side_effect=[data_changed, asyncio.CancelledError()]))
+        monkeypatch.setattr(sync, "sync_stats", lambda url: stats_changed)
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(M._refresh_loop())
+
+    write_rows([start - 1])
+    with TestClient(M.app) as client:
+        boot = client.get("/api/health").json()
+        assert boot["current_era"] == boot["stats_era"] == "next"
+        assert boot["stats_source"] == "rebuild" and boot["stats_archive"] == "rejected"
+        assert boot["stats_n"] == 0 and not boot["model"]
+
+        write_rows([start + 10, start - 5, start])
+        refresh(data_changed=True)
+        assert client.get("/api/health").json()["stats_sources"] == {"live": 2, "archive": 0}
+        assert set(M._engine.stats.map_games) == {8}
+
+        save_stats(*_pair(5, start + DAY, era_id="next", start_ts=start), sync.STATS_PATH)
+        refresh(data_changed=False, stats_changed=True)
+        restored = client.get("/api/health").json()
+        assert restored["stats_source"] == "artifact" and restored["stats_n"] == 5
+        current = M._engine.stats
+        refresh(data_changed=True)
+        assert M._engine.stats is current
 
 
 def test_hot_swaps_reuse_one_archive_parse_and_never_double_count(api, monkeypatch):
