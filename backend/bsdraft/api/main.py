@@ -454,7 +454,9 @@ async def _refresh_loop() -> None:
                 if settings.archive_stats_url:
                     archive_changed = await loop.run_in_executor(
                         None, sync.sync_archive_stats, settings.archive_stats_url)
-                if live_changed or archive_changed:
+                # The collector can still publish the previous era's stats after a patch.
+                # While rebuilding from matches, follow raw syncs even when stats lag.
+                if live_changed or archive_changed or (data_changed and _stats_source == "rebuild"):
                     g, br = await loop.run_in_executor(None, _build_stats)
                     _engine.stats, _engine.bracket_stats = g, br
                     logger.info("draft stats refreshed (source=%s, archive=%s): %d matches, "

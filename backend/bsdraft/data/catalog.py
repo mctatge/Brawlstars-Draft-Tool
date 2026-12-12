@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -57,18 +58,20 @@ ACCESSORY_FIELDS = (("starPowers", "star power"), ("gadgets", "gadget"))
 @dataclass
 class AccessoryChange:
     kind: str            # "star power" | "gadget"
-    change: str          # "added" | "removed" | "renamed" | "description"
+    change: str          # "added" | "removed" | "renamed" | "description" | "moved" | "availability"
     accessory_id: int
     brawler: str
     name: str
     old_name: str = ""   # only for "renamed"
     old_description: str = ""   # only for "description"
     new_description: str = ""   # only for "description"
+    detail: str = ""     # change in owner, kind or availability
+    new_status: str = ""  # for availability changes
 
 
 @dataclass
 class BrawlerChange:
-    change: str          # "added" | "removed" | "renamed" | "class" | "rarity"
+    change: str          # "added" | "removed" | "renamed" | "class" | "rarity" | "availability"
     brawler_id: int
     name: str
     detail: str = ""     # e.g. "Damage Dealer -> Assassin"
@@ -85,6 +88,7 @@ class CatalogDiff:
     # Repairs applied to the live payload before it was diffed (see carry_forward_classes).
     # Informational only: they never count as changes and never gate a merge.
     repairs: List[str] = field(default_factory=list)
+    unclassified: List[str] = field(default_factory=list)  # unresolved even after notes/overrides
 
     # --- convenience views -------------------------------------------------
     def _b(self, kind: str) -> List[BrawlerChange]:
@@ -105,24 +109,27 @@ class CatalogDiff:
     def changed(self) -> bool:
         return bool(self.brawler_changes or self.accessory_changes)
 
-    # A degraded upstream payload rarely *removes* only one thing, so a burst of edits to
-    # existing entries is treated as suspicious even when nothing disappears outright.
-    MAX_EDITS = 5
-
     @property
     def destructive(self) -> List[str]:
-        """Reasons this diff must NOT land unattended. Removals are rare and usually mean the
-        upstream API served a partial/degraded payload rather than Supercell deleting content —
-        exactly the case a human should eyeball before it rewrites the model's vocabulary."""
+        """Only additions and explicit releases can land without a person verifying the source.
+
+        A single stale rename or description can undo a reviewed kit, even if the roster
+        count is unchanged. A removed brawler already accounts for its absent accessories.
+        """
         why: List[str] = []
+        if self.unclassified:
+            why.append("No verified class for " + ", ".join(self.unclassified))
         if self.n_after < self.n_before:
-            why.append(f"catalog shrank ({self.n_before} -> {self.n_after} brawlers)")
+            why.append(f"upstream catalog shrank ({self.n_before} -> {self.n_after} brawlers)")
         for c in self.removed_brawlers:
-            why.append(f"brawler removed: {c.name} (#{c.brawler_id})")
+            why.append(f"brawler absent upstream: {c.name} (#{c.brawler_id})")
         for c in self._a("removed"):
-            why.append(f"{c.kind} removed: {c.brawler} — {c.name}")
-        # Losing a class is data loss too: it drops the brawler to UNCLASSIFIED and silently
-        # degrades the composition reasoning, without removing anything the count would catch.
+            why.append(f"{c.kind} absent upstream: {c.brawler} — {c.name}")
+        for c in self._a("moved"):
+            why.append(f"accessory moved: {c.name} ({c.detail})")
+        for c in self._a("availability"):
+            if c.new_status != "released":
+                why.append(f"{c.kind} release status changed: {c.brawler} — {c.name} ({c.detail})")
         for c in self._b("class"):
             if c.old_value and c.new_value in ("", "Unknown"):
                 why.append(f"class lost: {c.name} ({c.old_value} -> {c.new_value or 'missing'})")
@@ -131,20 +138,22 @@ class CatalogDiff:
                 why.append(f"release status changed: {c.name} ({c.detail})")
         kit_edits = {c.accessory_id for c in self.accessory_changes
                      if c.change in ("renamed", "description")}
-        if len(kit_edits) > self.MAX_EDITS:
-            why.append(f"{len(kit_edits)} existing accessories changed in one diff "
-                       f"(> {self.MAX_EDITS}) — verify the source against the current game")
+        if kit_edits:
+            why.append(f"{len(kit_edits)} existing accessories changed — verify the source against the current game")
         edits = len(self._b("renamed")) + len(self._b("class")) + len(self._b("rarity"))
-        if edits > self.MAX_EDITS:
-            why.append(f"{edits} edits to existing brawlers in one diff "
-                       f"(> {self.MAX_EDITS}) — looks like a schema change, not a patch")
+        if edits:
+            why.append(f"{edits} edits to existing brawlers — verify names, classes and rarities")
         return why
 
     @property
     def safe_to_automerge(self) -> bool:
-        """Purely additive (plus renames/reclassifications): nothing the snapshot already has
-        disappears. Only these land without review."""
         return self.changed and not self.destructive
+
+    @property
+    def fingerprint(self) -> str:
+        """Stable across host, list order and class repairs. Include actual kit text."""
+        changes = [asdict(c) for c in self.brawler_changes + self.accessory_changes]
+        return hashlib.sha256(json.dumps(changes, sort_keys=True).encode()).hexdigest()[:24]
 
     def summary(self) -> str:
         if not self.changed:
@@ -153,9 +162,10 @@ class CatalogDiff:
         lines = [f"catalog changed: {self.n_before} -> {self.n_after} brawlers"]
         for label, items in (
             ("NEW brawler(s)", self.new_brawlers),
-            ("REMOVED brawler(s)", self.removed_brawlers),
+            ("MISSING upstream", self.removed_brawlers),
             ("renamed", self._b("renamed")),
             ("class change", self._b("class")),
+            ("release status", self._b("availability")),
             ("rarity change", self._b("rarity")),
         ):
             for c in items:
@@ -187,9 +197,30 @@ def validate(payload: dict, label: str) -> List[dict]:
     if not items:
         raise ValueError(f"{label}: 'list' is empty — refusing to overwrite local data")
     bad = [x for x in items
-           if not isinstance(x, dict) or not isinstance(x.get("id"), int) or not x.get("name")]
+           if not isinstance(x, dict) or type(x.get("id")) is not int
+           or not isinstance(x.get("name"), str) or not x["name"].strip()]
     if bad:
         raise ValueError(f"{label}: {len(bad)} item(s) missing an integer id/name — refusing to overwrite")
+    if label == "brawlers":
+        if len({b["id"] for b in items}) != len(items) or len(
+                {b["name"].strip().casefold() for b in items}) != len(items):
+            raise ValueError("duplicate brawler id or name")
+        for b in items:
+            for key in ("class", "rarity"):
+                if b.get(key) is not None and not isinstance(b[key], dict):
+                    raise ValueError(f"{b['name']}: invalid {key}")
+            for key, kind in ACCESSORY_FIELDS:
+                accessories = b.get(key, [])
+                if not isinstance(accessories, list):
+                    raise ValueError(f"{b['name']}: invalid {kind} list")
+                if accessories:
+                    validate({"list": accessories}, kind)
+    if label in ("brawlers", "star power", "gadget"):
+        for item in items:
+            if "released" in item and type(item["released"]) is not bool:
+                raise ValueError(f"{label}: expected a boolean release status")
+            if item.get("description") is not None and not isinstance(item["description"], str):
+                raise ValueError(f"{label}: invalid description")
     return items
 
 
@@ -376,17 +407,22 @@ def _rarity_of(b: dict) -> str:
     return (b.get("rarity") or {}).get("name") or ""
 
 
-def _accessories(brawlers: Iterable[dict]) -> Dict[int, Tuple[str, str, str, str]]:
-    """accessory id -> (kind, brawler, name, description) across every brawler."""
-    out: Dict[int, Tuple[str, str, str, str]] = {}
+def _accessories(brawlers: Iterable[dict]) -> Dict[int, Tuple[str, dict, dict]]:
+    """Accessory id -> (kind, owning brawler, accessory). Compare ownership by id."""
+    out = {}
     for b in brawlers:
-        bname = b.get("name", str(b.get("id")))
         for fieldname, kind in ACCESSORY_FIELDS:
-            for a in (b.get(fieldname) or []):
-                if isinstance(a, dict) and isinstance(a.get("id"), int):
-                    out[a["id"]] = (kind, bname, a.get("name", ""),
-                                    a.get("description", "") or "")
+            for a in b.get(fieldname) or []:
+                if a["id"] in out:
+                    raise ValueError(f"duplicate accessory id {a['id']}")
+                out[a["id"]] = (kind, b, a)
     return out
+
+
+def _status(record: dict) -> str:
+    if "released" not in record:
+        return "missing"
+    return "released" if record["released"] else "unreleased"
 
 
 def diff_catalogs(before: List[dict], after: List[dict]) -> CatalogDiff:
@@ -409,11 +445,8 @@ def diff_catalogs(before: List[dict], after: List[dict]) -> CatalogDiff:
             changes.append(BrawlerChange("renamed", bid, n.get("name", ""),
                                          detail=f"{o.get('name')} -> {n.get('name')}",
                                          old_value=o.get("name", ""), new_value=n.get("name", "")))
-        if bool(o.get("released", True)) != bool(n.get("released", True)):
-            old_status = "released" if o.get("released", True) else "unreleased"
-            new_status = "released" if n.get("released") else "unreleased"
-            if "released" not in n:
-                new_status = "missing"
+        old_status, new_status = _status(o), _status(n)
+        if old_status != new_status:
             changes.append(BrawlerChange("availability", bid, n.get("name", ""),
                                          detail=f"{old_status} -> {new_status}",
                                          old_value=old_status, new_value=new_status))
@@ -429,19 +462,28 @@ def diff_catalogs(before: List[dict], after: List[dict]) -> CatalogDiff:
     oa, na = _accessories(before), _accessories(after)
     acc: List[AccessoryChange] = []
     for aid in sorted(set(na) - set(oa)):
-        kind, bname, aname, _description = na[aid]
-        acc.append(AccessoryChange(kind, "added", aid, bname, aname))
+        kind, owner, item = na[aid]
+        acc.append(AccessoryChange(kind, "added", aid, owner["name"], item["name"]))
     for aid in sorted(set(oa) - set(na)):
-        kind, bname, aname, _description = oa[aid]
-        acc.append(AccessoryChange(kind, "removed", aid, bname, aname))
+        kind, owner, item = oa[aid]
+        if owner["id"] in nb:  # Absent owners are already reported. Highlight independent losses.
+            acc.append(AccessoryChange(kind, "removed", aid, owner["name"], item["name"]))
     for aid in sorted(set(oa) & set(na)):
-        kind, bname, aname, description = na[aid]
-        if oa[aid][2] != aname:
-            acc.append(AccessoryChange(kind, "renamed", aid, bname, aname, old_name=oa[aid][2]))
-        if oa[aid][3] != description:
+        old_kind, old_owner, old = oa[aid]
+        kind, owner, item = na[aid]
+        bname, aname = owner["name"], item["name"]
+        if old_owner["id"] != owner["id"] or old_kind != kind:
+            acc.append(AccessoryChange(kind, "moved", aid, bname, aname,
+                                       detail=f"{old_owner['name']} {old_kind} -> {bname} {kind}"))
+        if old["name"] != aname:
+            acc.append(AccessoryChange(kind, "renamed", aid, bname, aname, old_name=old["name"]))
+        if (old.get("description") or "") != (item.get("description") or ""):
             acc.append(AccessoryChange(kind, "description", aid, bname, aname,
-                                       old_description=oa[aid][3],
-                                       new_description=description))
+                                       old_description=old.get("description") or "",
+                                       new_description=item.get("description") or ""))
+        if _status(old) != _status(item):
+            acc.append(AccessoryChange(kind, "availability", aid, bname, aname,
+                                       detail=f"{_status(old)} -> {_status(item)}", new_status=_status(item)))
 
     return CatalogDiff(n_before=len(ob), n_after=len(nb),
                        brawler_changes=changes, accessory_changes=acc)
@@ -454,12 +496,57 @@ def diff_against_snapshot(hosts: Iterable[str] = CATALOG_HOSTS
     without re-fetching (and thus without risking a different payload than the one diffed).
     Upstream classes that aren't classes are repaired first (:func:`carry_forward_classes`), so
     both the diff and any write see the repaired payload."""
-    payload, url = fetch_catalog("brawlers", hosts)
-    before = load_snapshot(REFERENCE_DIR / "brawlers.json")
-    repairs = carry_forward_classes(before, payload)
-    diff = diff_catalogs(before, payload["list"])
-    diff.repairs = repairs
-    return diff, payload, url
+    before = validate(json.loads((REFERENCE_DIR / "brawlers.json").read_text(encoding="utf-8")),
+                      "brawlers")
+    # A valid HTTP response can still be weeks behind. Try the mirror for missing ids,
+    # but keep the primary report when both are incomplete or the mirror is unavailable.
+    partial = None
+    errors = []
+    for host in hosts:
+        try:
+            payload, url = fetch_catalog("brawlers", [host])
+        except (ValueError, httpx.HTTPError) as exc:
+            errors.append(str(exc))
+            continue
+        repairs = carry_forward_classes(before, payload)
+        diff = diff_catalogs(before, payload["list"])
+        diff.repairs = repairs
+        if not (diff.removed_brawlers or diff._a("removed") or diff._a("moved")):
+            if partial:
+                print(f"catalog: {partial[2]} omitted known ids, using {url}", file=sys.stderr)
+            return diff, payload, url
+        if partial is None:
+            partial = diff, payload, url
+    if partial:
+        return partial
+    raise ValueError("no valid brawler catalog: " + " | ".join(errors))
+
+
+def _additive_payload(payload: dict) -> dict:
+    """Build from the committed document. Never replace an entire reviewed record on a
+    seemingly harmless addition. Retain order, artwork, local descriptions and other fields.
+    """
+    snapshot = json.loads((REFERENCE_DIR / "brawlers.json").read_text(encoding="utf-8"))
+    before = snapshot["list"]
+    if not diff_catalogs(before, payload["list"]).safe_to_automerge:
+        raise ValueError("catalog update is not additive")
+
+    def extend(existing: list, incoming: list, *, brawlers: bool = False) -> None:
+        known = {item["id"]: item for item in existing}
+        for item in incoming:
+            previous = known.get(item["id"])
+            if previous is None:
+                existing.append(item)
+                continue
+            if item.get("released") is True:
+                previous["released"] = True
+            if brawlers:
+                for key, _ in ACCESSORY_FIELDS:
+                    if item.get(key):
+                        extend(previous.setdefault(key, []), item[key])
+
+    extend(before, payload["list"], brawlers=True)
+    return snapshot
 
 
 # --------------------------------------------------------------------------- apply
@@ -552,42 +639,51 @@ def render_pr(diff: CatalogDiff, source_url: str,
     names new brawlers that neither the catalog, the release notes nor an existing override
     could classify."""
     new = diff.new_brawlers
-    if new:
+    if diff.removed_brawlers:
+        title = f"Catalog review: upstream is missing {len(diff.removed_brawlers)} bundled brawler(s)"
+    elif diff.unclassified:
+        title = "Catalog review: verify new brawler classes"
+    elif diff.destructive:
+        title = "Catalog review: verify changes to existing brawlers and kits"
+    elif new:
         title = "Catalog: add " + ", ".join(c.name for c in new)
-    elif diff.accessory_changes and not diff._b("added"):
+    elif diff.accessory_changes:
         title = f"Catalog: {len(diff.accessory_changes)} accessory change(s)"
     else:
         title = f"Catalog: {len(diff.brawler_changes)} brawler change(s)"
 
-    lines = [
-        f"Automated refresh of `data/reference/` — the live catalog no longer matches the "
-        f"committed snapshot.",
-        "",
-        f"Source: `{source_url}` · brawlers **{diff.n_before} → {diff.n_after}**",
-        "",
-    ]
+    lines = [f"Source: `{source_url}` · brawlers **{diff.n_before} → {diff.n_after}**", ""]
+    if diff.destructive:
+        lines += ["## ⚠️ Needs review — not auto-merged", "",
+                  "**The committed snapshot is unchanged.** The source may be incomplete or stale. "
+                  "Verify changes against Supercell before editing the catalog.", ""]
+        if diff.removed_brawlers:
+            lines += ["**Incomplete roster.** Missing entries do not confirm in-game removals. "
+                      "The item table excludes kits omitted with their owners.", ""]
+        lines += [f"- {r}" for r in diff.destructive]
+        lines.append("")
+    else:
+        lines += ["Automated additions to `data/reference/`.", ""]
     if new:
         lines += ["## 🆕 New brawlers", "",
                   "| Brawler | Id | Rarity / class |", "|---|---|---|"]
         for c in new:
             lines.append(f"| **{c.name}** | `{c.brawler_id}` | {c.detail or '—'} |")
-        lines += ["",
-                  "_Until the model retrains they encode to embedding index 0; the catalog "
-                  "commit alone makes them pickable in the UI._", ""]
+        lines.append("")
     if class_overrides:
-        lines += ["## 🏷 Class overrides added", "",
+        lines += ["## 🏷 Class overrides from release notes", "",
                   "The catalog tags brand-new brawlers as class `Unknown`, which would leave them "
                   "`UNCLASSIFIED` and degrade composition reasoning. Classes taken from the "
                   "official release notes:", ""]
         lines += [f"- **{k}** → `{v}`" for k, v in sorted(class_overrides.items())]
         lines.append("")
-    unclassified = sorted(unclassified)
+    unclassified = sorted(unclassified or diff.unclassified)
     if unclassified:
         lines += ["## ❔ Still unclassified", "",
                   "Neither the catalog nor the latest release notes give a class for "
                   + ", ".join(f"**{n}**" for n in unclassified)
-                  + ". They land as `UNCLASSIFIED` until someone adds them to "
-                    "`backend/bsdraft/data/class_overrides.json`.", ""]
+                  + ". Verify and record each class in "
+                    "`backend/bsdraft/data/class_overrides.json` before adding these brawlers.", ""]
     if diff.repairs:
         lines += ["## 🩹 Upstream payload repairs", "",
                   "Applied before diffing, so they are not changes; no existing class moves:", ""]
@@ -595,27 +691,30 @@ def render_pr(diff: CatalogDiff, source_url: str,
         lines.append("")
     if diff.accessory_changes:
         lines += [f"## 🔧 Star power / gadget changes ({len(diff.accessory_changes)})", "",
-                  "| Change | Kind | Brawler | Name |", "|---|---|---|---|"]
+                  "| Change | Kind | Brawler | Item ID | Name and details |", "|---|---|---|---|---|"]
         for c in diff.accessory_changes:
             if c.change == "renamed":
                 nm = f"`{c.old_name}` → `{c.name}`"
             elif c.change == "description":
-                nm = f"{c.name} (description updated)"
+                nm = f"{c.name} · `{c.old_description}` → `{c.new_description}`"
             else:
-                nm = c.name
-            lines.append(f"| {c.change} | {c.kind} | {c.brawler} | {nm} |")
+                nm = f"{c.name} {c.detail}".strip()
+            nm = " ".join(nm.splitlines()).replace("|", "&#124;")
+            change = "absent upstream" if c.change == "removed" else c.change
+            lines.append(f"| {change} | {c.kind} | {c.brawler} | `{c.accessory_id}` | {nm} |")
         lines.append("")
-    rest = [c for c in diff.brawler_changes if c.change != "added"]
+    rest = [c for c in diff.brawler_changes if c.change not in ("added", "removed")]
     if rest:
         lines += ["## ♻️ Other brawler changes", ""]
         lines += [f"- {c.change}: **{c.name}** (`{c.brawler_id}`) {c.detail}" for c in rest]
         lines.append("")
     if diff.destructive:
-        lines += ["## ⚠️ Needs review — not auto-merged", "",
-                  "This diff removes content, which usually means the upstream API served a "
-                  "partial payload rather than Supercell deleting anything:", ""]
-        lines += [f"- {r}" for r in diff.destructive]
-        lines += ["", "Confirm against the live catalog before merging.", ""]
+        # GitHub limits issue bodies to 65,536 characters. Keep the dedup marker even for
+        # a schema-wide rewrite. The full diff remains available through --json.
+        body = "\n".join(lines)
+        if len(body) > 60000:
+            body = body[:60000] + "\n\nTruncated. Run `python -m bsdraft.data.catalog --json` for all changes."
+        return title, body + f"\n\n<!-- bs-catalog:{diff.fingerprint} -->"
     lines += ["---",
               "_Opened by the `catalog-watch` job (`.github/workflows/keepwarm.yml`) from "
               "`bsdraft.data.catalog`. Touches `brawlers.json` + `class_overrides.json` only — "
@@ -630,6 +729,7 @@ def render_pr(diff: CatalogDiff, source_url: str,
 def _to_dict(diff: CatalogDiff) -> dict:
     d = asdict(diff)
     d["changed"] = diff.changed
+    d["fingerprint"] = diff.fingerprint
     d["safe_to_automerge"] = diff.safe_to_automerge
     d["destructive"] = diff.destructive
     return d
@@ -641,7 +741,7 @@ def main() -> None:
     ap.add_argument("--json", action="store_true", help="emit the diff as JSON (for CI)")
     ap.add_argument("--write", action="store_true",
                     help="write the refreshed brawler snapshot and any class-override updates "
-                         "when the catalog changed (brand-new maps are left to "
+                         "only for safe additions and releases (brand-new maps are left to "
                          "refresh_reference.py — see "
                          "apply_catalog)")
     ap.add_argument("--pr-body", metavar="PATH", default=None,
@@ -654,34 +754,33 @@ def main() -> None:
         raise SystemExit(f"catalog check failed: {e}")
 
     overrides: Dict[str, str] = {}
-    unclassified: List[str] = []
-    if diff.changed and (args.write or args.pr_body):
-        # Only brawlers the catalog itself couldn't classify need an override from the notes.
-        unknown = [c.name for c in diff.new_brawlers
-                   if not (c.detail or "").endswith(tuple(BRAWLER_CLASSES))]
-        overrides = resolve_classes_from_notes(unknown)
+    if diff.safe_to_automerge and diff.new_brawlers:
+        # Verify the same class resolution used at serving time. Unknown would silently
+        # bypass the composition logic and break the fully classified snapshot invariant.
         from bsdraft.data.reference import class_overrides as committed_overrides
-        unclassified = [n for n in unknown if n not in overrides and n not in committed_overrides()]
+        known = committed_overrides()
+        added = {c.brawler_id for c in diff.new_brawlers}
+        unknown = [b["name"] for b in payload["list"] if b["id"] in added
+                   and _class_of(b) not in BRAWLER_CLASSES and known.get(b["name"]) not in BRAWLER_CLASSES]
+        overrides = resolve_classes_from_notes(unknown)
+        diff.unclassified = [n for n in unknown if known.get(n, overrides.get(n)) not in BRAWLER_CLASSES]
 
-    if args.write and diff.removed_brawlers:
-        names = ", ".join(c.name for c in diff.removed_brawlers)
-        print(f"Catalog write skipped: upstream is missing bundled brawlers: {names}",
-              file=sys.stderr)
-    elif args.write and diff.changed:
-        renames = [(c.old_value, c.new_value) for c in diff.brawler_changes
-                   if c.change == "renamed"]
-        written = apply_catalog(payload, overrides, renames)
+    if args.write and diff.destructive:
+        print("Catalog write skipped. Manual review required.", file=sys.stderr)
+    elif args.write and diff.safe_to_automerge:
+        written = apply_catalog(_additive_payload(payload), overrides)
         # stderr: --pr-body mode requires stdout to carry the JSON header and nothing else,
         # or the caller's `jq` chokes on the progress lines.
         for p in written:
             print(f"wrote {p}", file=sys.stderr)
 
     if args.pr_body:
-        title, body = render_pr(diff, url, overrides, unclassified)
+        title, body = render_pr(diff, url, overrides)
         with open(args.pr_body, "w", encoding="utf-8") as fh:
             fh.write(body)
         print(json.dumps({
             "changed": diff.changed,
+            "fingerprint": diff.fingerprint,
             "safe_to_automerge": diff.safe_to_automerge,
             "title": title,
             "destructive": diff.destructive,
@@ -689,7 +788,7 @@ def main() -> None:
             "n_after": diff.n_after,
             "new_brawlers": [c.name for c in diff.new_brawlers],
             "class_overrides": overrides,
-            "unclassified": unclassified,
+            "unclassified": diff.unclassified,
             "repairs": diff.repairs,
         }, ensure_ascii=False))
     elif args.json:

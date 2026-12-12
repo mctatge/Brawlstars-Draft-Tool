@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from bsdraft.data.balance_eras import current_balance_era, load_balance_eras
-from bsdraft.data.dataset import recent_matches
+from bsdraft.data.dataset import build_dataset, recent_matches
 from bsdraft.engine.stats import DraftStats, build_bracketed
 from bsdraft.engine.stats_store import load_payload, stats_payload
 
@@ -20,11 +20,12 @@ def _match(ts: int, map_id: int = 7) -> dict:
 
 
 def test_manifest_selects_active_era():
+    eras = load_balance_eras()
     era = current_balance_era()
     assert era is not None
-    assert era.id == "2026-11-11"
-    assert era.start_ts == 1_794_355_200
-    assert load_balance_eras()[-1] == era
+    assert era == eras[-1]
+    # Keep the archive's boundary stable when a later patch becomes current.
+    assert {e.id: e.start_ts for e in eras}["2026-11-11"] == 1_794_355_200
 
 
 def test_manifest_rejects_duplicate_or_non_chronological_eras(tmp_path):
@@ -46,6 +47,20 @@ def test_recent_cap_is_applied_inside_analysis_window(tmp_path):
     path.write_text("\n".join(json.dumps(_match(ts, ts)) for ts in (10, 20, 30, 40)) + "\n")
     rows = recent_matches(2, path=path, min_ts=25)
     assert [r["ts"] for r in rows] == [30, 40]
+
+
+def test_stats_and_training_keep_in_window_backfills_after_an_old_prefix(tmp_path):
+    path = tmp_path / "matches.jsonl"
+    rows = [_match(ts) for ts in (1, 2, 60, 7, 35, 30, 22, 45, 50)]
+    for row in rows:
+        for p in row["team_a"] + row["team_b"]:
+            p["brawler_id"] += 16_000_000
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    assert [r["ts"] for r in recent_matches(3, path, min_ts=30)] == [45, 50, 60]
+    expected = [60, 35, 30, 45, 50]
+    assert [r["ts"] for r in recent_matches(0, path, min_ts=30)] == expected
+    assert build_dataset(path, ranked_maps_only=False, min_ts=30).ts.tolist() == expected
 
 
 def test_stats_filter_and_artifact_metadata():

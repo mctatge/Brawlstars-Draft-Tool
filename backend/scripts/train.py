@@ -40,6 +40,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from bsdraft.constants import PROCESSED_DIR, REPO_ROOT  # noqa: E402
+from bsdraft.collect.retrain_inputs import catalog_digest, newly_released  # noqa: E402
+from bsdraft.data.reference import pickable_brawlers  # noqa: E402
 from bsdraft.data.balance_eras import current_balance_era  # noqa: E402
 from bsdraft.data import dataset as D  # noqa: E402
 from bsdraft.data import encoders as E  # noqa: E402
@@ -287,6 +289,8 @@ def main() -> None:
                          "data/processed/winprob.npz if present, else winprob.pt. Unattended "
                          "runs should point this at the PUBLISHED artifact — the model on the "
                          "site is not always this script's last output.")
+    ap.add_argument("--wait-for-data", action="store_true",
+                    help="Exit 75 before training if a scheduled retrain needs more games")
     ap.add_argument("--require-baseline", action="store_true",
                     help="exit 1 (no artifacts written) if no paired baseline could be scored, "
                          "instead of training ungated. Set on every unattended retrain.")
@@ -328,6 +332,16 @@ def main() -> None:
     ds = D.build_dataset(min_ts=analysis_start_ts)
     n = len(ds)
     print(f"dataset ({analysis_era_id or 'all eras'}): {D.summary(ds)}")
+    released = {b.id for b in pickable_brawlers()}
+    if args.wait_for_data:
+        if not args.require_baseline or not args.baseline or args.baseline.suffix != ".npz":
+            raise SystemExit("--wait-for-data requires --baseline MODEL.npz --require-baseline")
+        if args.all_eras or args.min_ts or not era:
+            raise SystemExit("Automatic retraining needs the active balance era")
+        # Start after at least one normal crawler batch of eligible games.
+        if n < 5000:
+            print(f"Waiting for current-era data ({n}/5000 labeled games)")
+            raise SystemExit(75)
     if n < 200:
         print("Not enough labeled data yet — let the crawl collect more, then retrain.")
         return
@@ -350,6 +364,13 @@ def main() -> None:
     val_i, tr_i = idx[:n_val], idx[n_val:]
     vai, tri = torch.tensor(val_i), torch.tensor(tr_i)
     yv = ds.y[val_i]
+    if args.wait_for_data:
+        new = newly_released(args.baseline, released)
+        observed = set(np.unique(ds.team_a[tr_i])) | set(np.unique(ds.team_b[tr_i]))
+        unseen = sorted(b for b in new if E.encode_brawler(b) not in observed)
+        if unseen or len(np.unique(yv)) < 2 or len(np.unique(ds.y[tr_i])) < 2:
+            print(f"Waiting for both outcomes and training examples for released IDs {unseen}")
+            raise SystemExit(75)
 
     # --- baselines (seed-independent given the split) ---
     const_ll = log_loss(yv, np.full_like(yv, 0.5), labels=[0, 1])
@@ -528,7 +549,8 @@ def main() -> None:
     # Provenance export_model.py copies into the served .npz's ``_analysis``. ``training_rows`` is
     # what the next run's gate reads to decide whether its noise allowance applies.
     analysis = {"era_id": analysis_era_id, "start_ts": analysis_start_ts,
-                "end_ts": tmax, "training_rows": train_rows}
+                "end_ts": tmax, "training_rows": train_rows,
+                "catalog_sha256": catalog_digest(), "released_ids": sorted(released)}
     # The exact vocabulary this model was trained against, by embedding row. export_model.py
     # compares these ids to the live reference at export time — identity, not just counts, so
     # a same-size catalog swap between train and export fails loudly instead of silently

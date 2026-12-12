@@ -27,6 +27,8 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 
 from bsdraft.collect import publish as publisher
@@ -120,7 +122,28 @@ def _try_publish() -> None:
         print(f"publish failed: {e}")
 
 
-def _publish_stats() -> None:
+def _published_era():
+    """Read the authoritative data file without pulling code into the long-running checkout."""
+    from bsdraft.data.balance_eras import current_balance_era, load_balance_eras
+
+    result = subprocess.run(
+        ["gh", "api", "repos/{owner}/{repo}/contents/data/reference/balance_eras.json?ref=main",
+         "-H", "Accept: application/vnd.github.raw+json"],
+        check=True, capture_output=True, timeout=30, cwd=REPO_ROOT,
+    )
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "balance_eras.json"
+        path.write_bytes(result.stdout)
+        manifest = json.loads(result.stdout)
+        current = current_balance_era(path)
+        if (manifest.get("version") != 1 or not current or manifest.get("current_era") != current.id
+                or current != load_balance_eras(path)[-1] or current.start_ts <= 0
+                or current.start_ts > datetime.now(timezone.utc).timestamp()):
+            raise ValueError("Invalid or future balance era on main")
+        return current
+
+
+def _publish_stats(*, follow_main: bool = False) -> None:
     """Build current balance-era stats and publish stats.json.gz for the live API.
 
     The raw archive remains available for drift detection and research, but live map, matchup,
@@ -131,7 +154,9 @@ def _publish_stats() -> None:
         from bsdraft.data.balance_eras import current_balance_era
         from bsdraft.engine.stats import build_bracketed
         from bsdraft.engine.stats_store import save_stats
-        era = current_balance_era()
+        # Keep stats on the deployed boundary even if the Mac has local edits.
+        # On a failed lookup preserve the previous asset and retry next cycle.
+        era = _published_era() if follow_main else current_balance_era()
         print(f"Building stats for balance era {era.id if era else 'all eras'}...", flush=True)
         g, br = build_bracketed(
             halflife_days=settings.stats_halflife_days,
@@ -475,7 +500,7 @@ async def _loop(target: int, countries: list, interval: int, do_publish: bool,
             _clear_stalled()
             if do_publish:
                 _try_publish()
-                _publish_stats()
+                _publish_stats(follow_main=dispatch_retrain_on_shift)
                 _publish_rank_index()
             if collect_itemstats:
                 _build_itemstats(do_publish=do_publish)

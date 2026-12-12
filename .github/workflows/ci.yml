@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_dispatch: {}  # run the required checks explicitly for bot-authored PRs
   push:
     branches: [main]
 

@@ -6,8 +6,23 @@ name: retrain-model
 # and uploads only winprob.npz when every gate passes.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - data/reference/balance_eras.json
+      - data/reference/brawlers.json
+      - data/reference/maps.json
+      - backend/bsdraft/data/class_overrides.json
+  # Catch token-authored merges and retry deferred/rejected updates. Most
+  # runs compare the small published model with the reference and exit.
+  schedule:
+    - cron: "43 */6 * * *"
   workflow_dispatch:
     inputs:
+      reference_check:
+        description: Train only for pending era or catalog changes
+        type: boolean
+        default: false
       reason:
         description: Why this retrain was requested
         required: false
@@ -27,28 +42,48 @@ concurrency:
 
 jobs:
   retrain:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       PYTHONPATH: backend
-      RETRAIN_REASON: ${{ inputs.reason || 'manual' }}
+      REFERENCE_CHECK: ${{ inputs.reference_check || 'false' }}
+      RETRAIN_REASON: ${{ inputs.reason || github.event_name }}
       REPORT_FINGERPRINT: ${{ inputs.report_fingerprint || '' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      - name: Check the published baseline and pending reference changes
+        id: plan
+        shell: bash
+        run: |
+          python -m pip install 'numpy>=1.26'
+          mkdir -p data/processed
+          gh release download data-latest --pattern winprob.npz --dir data/processed --clobber
+          sha256sum data/processed/winprob.npz
+          changes=$(python -m bsdraft.collect.retrain_inputs data/processed/winprob.npz)
+          echo "Reference status: $changes" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$changes" != current || ( "$GITHUB_EVENT_NAME" == workflow_dispatch && "${REFERENCE_CHECK:-false}" != true ) ]]; then
+            echo 'train=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install training dependencies
+        if: steps.plan.outputs.train == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
       - name: Download published match dataset
+        if: steps.plan.outputs.train == 'true'
         run: |
           set -euo pipefail
           mkdir -p data/raw
@@ -63,26 +98,39 @@ jobs:
           PY
           df -h .
 
-      - name: Download published model as the gate baseline
-        # The regression gate must compare against the model the site is serving. The checkout's
-        # git-tracked winprob.npz can be months stale, and the runner has no winprob.pt, so without
-        # this the gate either judged a stale model or silently skipped.
+      - name: Train from scratch against the published baseline
+        if: steps.plan.outputs.train == 'true'
+        id: fit
+        shell: bash
         run: |
-          set -euo pipefail
-          mkdir -p data/processed
-          gh release download data-latest --pattern winprob.npz --dir data/processed --clobber
-          sha256sum data/processed/winprob.npz
-
-      - name: Train, export, and publish model
-        run: |
-          set -euo pipefail
+          rm -f data/processed/winprob.pt
+          rc=0
           python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035 \
-            --baseline data/processed/winprob.npz --require-baseline
+            --baseline data/processed/winprob.npz --require-baseline --wait-for-data || rc=$?
+          if [[ "$rc" == 75 ]]; then
+            echo "Waiting for eligible games. Pending reference changes retry on schedule." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$rc" != 0 ]]; then exit "$rc"; fi
+          test -s data/processed/winprob.pt
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Export and publish only a verified current model
+        id: publish
+        if: steps.fit.outputs.ready == 'true'
+        shell: bash
+        run: |
           python backend/scripts/export_model.py
+          python -m bsdraft.collect.retrain_inputs data/processed/winprob.npz --verify
+          # A patch or roster refresh can merge while fitting. A superseded
+          # candidate must not replace a newer reference's model.
+          git fetch --no-tags --depth=1 origin main
+          git diff --exit-code --quiet HEAD FETCH_HEAD -- data/reference/balance_eras.json \
+            data/reference/brawlers.json data/reference/maps.json backend/bsdraft/data/class_overrides.json
           python -m bsdraft.collect.publish --only-model
 
       - name: Close stale retrain issue after success
-        if: success()
+        if: steps.publish.outcome == 'success'
         run: |
           set -euo pipefail
           ISSUE=$(gh issue list --label model-stale --state open --limit 50 \
@@ -114,7 +162,7 @@ jobs:
             echo
             echo "The release asset was left untouched. Most failures are the full-comp regression gate in \`train.py\`, a capability-downgrade refusal in \`export_model.py\`, or a release upload/auth issue."
             echo
-            echo "If the gate message says \"Kept the incumbent\", the live model was trained on more data than this retrain (for example the 11.5M-game archive model). The gate then allows no loss at all, so this refusal is expected and the site is unaffected."
+            echo "If the gate message says \"Kept the incumbent\", the live model was trained on more data than this retrain (for example the 11.5M-game archive model). The gate then allows no loss. Check /api/health for model availability. After a balance change the API uses current-era stats until a matching model passes."
             echo
             echo "Production command:"
             echo

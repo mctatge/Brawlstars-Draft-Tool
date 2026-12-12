@@ -270,7 +270,7 @@ def test_default_source_excludes_rows_appended_between_passes(monkeypatch, brack
 @pytest.mark.parametrize("cap", [1, 5, 100])
 def test_default_source_preserves_most_recent_cap_before_label_filter(monkeypatch, cap):
     rows = _corpus()
-    monkeypatch.setattr(dataset, "iter_matches", lambda path=None: iter(rows))
+    monkeypatch.setattr(dataset, "iter_matches", lambda path=None, *, min_ts: iter(rows))
 
     def uncapped_source():
         raise AssertionError("max_matches must not reopen the uncapped dataset")
@@ -312,7 +312,12 @@ def test_recent_cap_is_applied_after_balance_cutoff(monkeypatch):
         _match(NOW - 2 * DAY, map_id=2),
         _match(NOW, map_id=3),
     ]
-    monkeypatch.setattr(dataset, "iter_matches", lambda path=None: iter(rows))
+
+    def source(path, *, min_ts):
+        assert min_ts == NOW - 3 * DAY
+        return iter(rows)
+
+    monkeypatch.setattr(dataset, "iter_matches", source)
     selected = dataset.recent_matches(1, min_ts=NOW - 3 * DAY)
     assert [r["map_id"] for r in selected] == [3]
 

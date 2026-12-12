@@ -5,10 +5,10 @@ name: keep-warm
 #   * meta-alert — once a day, hit /api/meta and open a GitHub issue when the meta has
 #     shifted or a new brawler is in play (the drift detector's signal — see
 #     backend/bsdraft/engine/drift.py). The crawler dispatches retrain-model.yml on a shift;
-#     the issue is the human signal, mainly for the new-brawler case, which needs a manual
-#     refresh_reference.py + retrain + commit.
+#     merged catalog and era changes have their own training trigger.
 #   * balance-watch — once a day, scrape Supercell's official release-notes blog directly
-#     (backend/bsdraft/collect/patchnotes.py) and open a 'balance-change' issue when the notes
+#     (backend/bsdraft/collect/patchnotes.py) and propose active era updates for clear, dated
+#     changes. Open a balance-change issue when the notes
 #     change. This is the *leading* signal: drift.py can only infer a patch from match data
 #     after enough ranked games accumulate, whereas the notes announce buffs/nerfs and new
 #     brawlers the moment they publish. Deduped on a content fingerprint, so a living-doc
@@ -41,13 +41,19 @@ on:
     # Daily meta-drift check (13:17 UTC ~ morning US Eastern; odd minute to dodge the
     # top-of-hour scheduling pileup).
     - cron: "17 13 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      watchers_only:
+        description: Run just the balance and catalog checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   ping:
+    if: ${{ !inputs.watchers_only }}
     runs-on: ubuntu-latest
     steps:
       - name: Ping health endpoint
@@ -65,7 +71,7 @@ jobs:
 
   meta-alert:
     # Only on the daily cron (or a manual run) — not every 10 minutes.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.watchers_only) || github.event.schedule == '17 13 * * *'
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -118,14 +124,9 @@ jobs:
             if [ -n "$NEW" ]; then
               echo "## New brawler(s): $NEW"
               echo
-              echo "These are invisible to the model (encode to index 0) until the reference is refreshed:"
-              echo '```'
-              echo "PYTHONPATH=backend python backend/scripts/refresh_reference.py"
-              echo "PYTHONPATH=backend python backend/scripts/train.py"
-              echo "PYTHONPATH=backend python backend/scripts/export_model.py"
-              echo "PYTHONPATH=backend python -m bsdraft.collect.publish --model"
-              echo "git add data/reference/ && git commit && git push   # Render deploy picks up the catalog"
-              echo '```'
+              echo "Check the catalog-watch result and any catalog-change issue for missing IDs."
+              echo "Merging a trusted catalog change requests a retrain on the updated roster."
+              echo "The model needs training examples of newly released brawlers before publication."
               echo
             fi
             SHIFTS=$(jq -r '.shifts[:10][] |
@@ -151,6 +152,7 @@ jobs:
           gh issue create --title "$TITLE" --label meta-alert --body-file /tmp/issue-body.md
 
   pipeline-stale:
+    if: ${{ !inputs.watchers_only }}
     # Every run, not just the daily cron: GitHub drops many scheduled runs (09-23..09-25 got
     # ~8 runs in 28h and no daily one), so a daily-only check missed a 2.7-day outage. The
     # check is one API call plus a 2 KB download.
@@ -245,14 +247,18 @@ jobs:
           gh issue create --title "$TITLE" --label pipeline-stale --body-file /tmp/stale-body.md
 
   catalog-watch:
-    # Only on the daily cron (or a manual run) — not every 10 minutes.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *')
     runs-on: ubuntu-latest
+    concurrency: catalog-watch
     permissions:
+      actions: write         # dispatch CI for the generated commit
+      issues: write          # report incomplete or regressive catalogs even without a diff to commit
       contents: write        # push the refresh branch
       pull-requests: write   # open + auto-merge the PR
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -263,6 +269,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BRANCH: bot/catalog-refresh
+        shell: bash
         run: |
           BODY="$RUNNER_TEMP/catalog-pr.md"
           # --write refreshes data/reference/brawlers.json and fills in class_overrides for
@@ -270,17 +277,45 @@ jobs:
           # class). maps.json is not written here: rotation among catalog maps needs no refresh
           # (collected Ranked games decide what the board shows, and the vocab is every
           # ranked-mode map), and a brand-new map id has no additive merge policy here yet.
-          # Progress goes to stderr, so stdout is exactly the one-line JSON header. Non-zero exit
-          # = every catalog host failed -> skip quietly; the next run retries.
-          if ! HEADER=$(PYTHONPATH=backend python -m bsdraft.data.catalog --pr-body "$BODY" --write); then
-            echo "Catalog fetch failed (all hosts) — skipping this run." >&2
-            exit 0
-          fi
-          echo "$HEADER" | jq .
-
-          if [ "$(jq -r '.changed' <<<"$HEADER")" != "true" ]; then
+          # A failed fetch or malformed response should fail the check, never look current.
+          HEADER=$(PYTHONPATH=backend python -m bsdraft.data.catalog --pr-body "$BODY" --write)
+          jq . <<<"$HEADER"
+          if [ "$(jq -r '.changed' <<<"$HEADER")" = "false" ]; then
             echo "Catalog matches the committed snapshot — nothing to do."
             exit 0
+          fi
+
+          TITLE=$(jq -er '.title' <<<"$HEADER")
+          if [ "$(jq -r '.safe_to_automerge' <<<"$HEADER")" != "true" ]; then
+            # No files are written for a risky feed. Deduplicate by actual content, including
+            # independent kit changes, even when a reviewer has closed a previous issue.
+            FP=$(jq -er '.fingerprint' <<<"$HEADER")
+            MARKER="<!-- bs-catalog:${FP} -->"
+            EXISTS=$(gh issue list --label catalog-change --state all --limit 500 --json body |
+                       jq --arg m "$MARKER" 'any(.[]; .body | contains($m))')
+            if [ "$EXISTS" = "true" ]; then
+              echo "Already reported catalog mismatch $FP."
+              exit 0
+            fi
+            gh label create catalog-change --color 1D76DB \
+              --description "Automated: live brawler catalog differs from the committed snapshot" --force
+            gh label create needs-review --color B60205 \
+              --description "Automated: needs a human before it can land" --force
+            gh issue create --title "$TITLE" --label catalog-change --label needs-review --body-file "$BODY"
+            exit 0
+          fi
+
+          # Never overwrite a pending human review with the next unattended update.
+          PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          needs_review() {
+            gh pr view "$1" --json labels --jq 'any(.labels[]; .name == "needs-review")'
+          }
+          if [ -n "$PR" ]; then
+            REVIEW=$(needs_review "$PR")
+            if [ "$REVIEW" != "false" ]; then
+              echo "PR #$PR is still flagged needs-review — leaving it untouched."
+              exit 0
+            fi
           fi
 
           # Sanity gate: the rewritten reference must still load with sane counts before any of
@@ -291,12 +326,10 @@ jobs:
           # along into an auto-merged commit.
           git add -- data/reference/brawlers.json backend/bsdraft/data/class_overrides.json
           if git diff --cached --quiet; then
-            echo "Diff reported a change but no tracked file moved — nothing to commit."
-            exit 0
+            echo "Expected a safe catalog update but no tracked file changed." >&2
+            exit 1
           fi
 
-          TITLE=$(jq -r '.title' <<<"$HEADER")
-          SAFE=$(jq -r '.safe_to_automerge' <<<"$HEADER")
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Give --force-with-lease a basis to compare against: the shallow checkout has never
@@ -307,8 +340,7 @@ jobs:
           git commit -m "$TITLE" -m "Automated by the catalog-watch job. See the PR body for the diff."
           git push --force-with-lease origin "HEAD:refs/heads/$BRANCH"
 
-          # Reuse the open PR for this rolling branch if there is one; the push already updated it.
-          PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          # Reuse the open PR for this rolling branch if there is one.
           if [ -z "$PR" ]; then
             gh label create catalog-change --color 1D76DB \
               --description "Automated: live brawler catalog differs from the committed snapshot" --force
@@ -320,89 +352,42 @@ jobs:
             echo "Updated existing PR #$PR."
           fi
 
-          if [ "$SAFE" != "true" ]; then
-            echo "Destructive diff — leaving PR #$PR for review:"
-            jq -r '.destructive[]' <<<"$HEADER"
-            gh label create needs-review --color B60205 \
-              --description "Automated: catalog diff removes or mass-edits content — verify before merging" --force
-            gh pr edit "$PR" --add-label "needs-review"
-            exit 0
-          fi
-
-          # A PR previously flagged for review must not be auto-merged just because today's diff
-          # happens to look additive — the flagged content is still in the branch.
-          if gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx "needs-review"; then
+          # Recheck after the push. A failed label lookup must never authorize a merge.
+          REVIEW=$(needs_review "$PR")
+          if [ "$REVIEW" != "false" ]; then
             echo "PR #$PR is still flagged needs-review — not auto-merging."
             exit 0
           fi
 
-          # Additive only -> land it. Prefer --auto (waits for required checks); fall back to a
-          # direct squash merge when the repo has auto-merge disabled.
-          gh pr merge "$PR" --auto --squash --delete-branch \
-            || gh pr merge "$PR" --squash --delete-branch \
-            || echo "Could not merge PR #$PR automatically — left open."
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh pr merge "$PR" --match-head-commit "$(git rev-parse HEAD)" --auto --squash --delete-branch
 
   balance-watch:
-    # Only on the daily cron (or a manual run) — not every 10 minutes.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *')
     runs-on: ubuntu-latest
+    concurrency: balance-watch
     permissions:
-      contents: read   # checkout (the scraper is stdlib + httpx; no repo secrets needed)
+      actions: write
+      contents: write
       issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install scraper deps
-        # patchnotes.py needs only httpx at runtime (the reference layer it imports is stdlib).
-        run: pip install "httpx>=0.27"
-      - name: Scrape release notes and file an issue when they change
+      - run: pip install "httpx>=0.27"
+      - name: Check release notes and propose eligible balance cutoffs
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          BODY="$RUNNER_TEMP/balance-body.md"
-          # Discover + parse the latest release notes. Print the human summary to the log for
-          # visibility, and (in --issue-body mode) write the rendered issue + a JSON header.
-          PYTHONPATH=backend python -m bsdraft.collect.patchnotes || true
-          if ! HEADER=$(PYTHONPATH=backend python -m bsdraft.collect.patchnotes --issue-body "$BODY"); then
-            echo "Scrape failed (site down or layout changed) — skipping this run." >&2
-            exit 0
-          fi
-          echo "$HEADER" | jq .
-
-          FP=$(jq -r '.fingerprint' <<<"$HEADER")
-          TITLE=$(jq -r '.title' <<<"$HEADER")
-          # File when there's real balance content OR when a recognized section was present but
-          # parsed empty (layout_warning) — the latter means the scraper likely broke and must
-          # not fail silently. A genuinely balance-free update (no recognized section at all) is
-          # neither, so it stays quiet. Fingerprint dedup keeps a broken page to a single issue.
-          if [ "$(jq -r '.has_content' <<<"$HEADER")" != "true" ] \
-             && [ "$(jq -r '.layout_warning' <<<"$HEADER")" != "true" ]; then
-            echo "Latest notes carry no parsed balance changes or new brawlers — nothing to file."
-            exit 0
-          fi
-
-          # Dedup on the content fingerprint embedded in every issue body. --state all so a
-          # patch you've already seen and CLOSED doesn't re-alert; a living-doc edit changes the
-          # fingerprint and files a fresh issue on its own.
-          MARKER="<!-- bs-patch:${FP} -->"
-          EXISTS=$(gh issue list --label balance-change --state all --limit 50 --json body |
-                     jq --arg m "$MARKER" '[.[] | select(.body | contains($m))] | length')
-          if [ "${EXISTS:-0}" -gt 0 ]; then
-            echo "Already alerted on fingerprint ${FP} — skipping."
-            exit 0
-          fi
-
-          gh label create balance-change --color 5319E7 \
-            --description "Automated: official release notes changed (balance / new brawler)" --force
-          gh issue create --title "$TITLE" --label balance-change --body-file "$BODY"
-          echo "Filed balance-change issue for fingerprint ${FP}."
+        run: bash .github/scripts/balance-watch.sh
 
   boosted-watch:
     # Only on the daily cron (or a manual run) — not every 10 minutes.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * *'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.watchers_only) || github.event.schedule == '17 13 * * *'
     runs-on: ubuntu-latest
     permissions:
       contents: write        # push the rotation-update branch

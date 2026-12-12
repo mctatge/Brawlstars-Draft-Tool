@@ -162,17 +162,21 @@ def _host_ok(url: str) -> bool:
     return host == _ALLOWED_HOST or host.endswith("." + _ALLOWED_HOST)
 
 
-def _fetch(url: str, timeout: float = 30.0, max_redirects: int = 5) -> str:
+def _fetch(url: str, timeout: float = 30.0, max_redirects: int = 5, *,
+           allowed_url: Optional[Callable[[str], bool]] = None) -> str:
     """GET ``url`` as text, following the site's trailing-slash redirects **manually** so the
     on-host guard is re-checked *before every hop* — ``follow_redirects=True`` would let a 3xx
     (an open redirect, or an injected off-site link) walk the request off supercell.com to an
     internal address, defeating the guard :func:`_is_release_notes_link` advertises. Only ever
-    fetches supercell.com."""
+    fetches supercell.com. Callers may additionally restrict every hop, including
+    the initial URL, to a specific HTTPS resource via ``allowed_url``."""
     with httpx.Client(follow_redirects=False, timeout=timeout,
                       headers={"User-Agent": _UA}) as client:
         for _ in range(max_redirects + 1):
             if not _host_ok(url):
                 raise ValueError(f"refusing to fetch off-site URL: {url!r}")
+            if allowed_url is not None and not allowed_url(url):
+                raise ValueError("refusing unexpected release-notes URL")
             resp = client.get(url)
             if resp.is_redirect:
                 url = urljoin(url, resp.headers.get("location", ""))
