@@ -138,9 +138,17 @@ const SWING_HINT = "projected gain in your win probability if this brawler is ba
 // Meters on THE CALL: room for every blend signal (MAP SYN CTR ROLE MDL SAFE ANS); the
 // display-only personal reads (MST, YOU) fill whatever is left.
 const CALL_METERS = 7;
+
+function openingMapDetail(r: PickRec): string | null {
+  if (r.opening_map_games == null || r.breakdown?.map == null) return null;
+  const games = Math.round(r.opening_map_games).toLocaleString();
+  return `${games} weighted games on this map at your rank · ${pct(r.map_winrate)} across all pick positions · ${pct(r.breakdown.map)} used for first pick. Small samples earn less credit above 50%.`;
+}
+
 // present signals for a pick, in a stable display order
 function pickSignals(r: PickRec): { k: string; v: number }[] {
-  const s: { k: string; v: number }[] = [{ k: "MAP", v: r.map_winrate }];
+  const map = r.opening_map_games != null ? r.breakdown?.map ?? r.map_winrate : r.map_winrate;
+  const s: { k: string; v: number }[] = [{ k: "MAP", v: map }];
   if (r.synergy != null) s.push({ k: "SYN", v: r.synergy });
   if (r.counter != null) s.push({ k: "CTR", v: r.counter });
   // ROLE is the confidence-scaled value the blend actually used (breakdown.role), not the raw class
@@ -240,6 +248,8 @@ function historyLabel(r: PickRec): string | null {
 function scoreTrace(r: PickRec): string | undefined {
   if (r.base_score == null) return undefined;
   const parts = [`meta baseline ${pct(r.base_score)}`];
+  const mapDetail = openingMapDetail(r);
+  if (mapDetail) parts.push(mapDetail);
   if ((r.readiness || 0) > 0) parts.push(`your build −${((r.readiness || 0) * 100).toFixed(1)}pp`);
   if (Math.abs(r.item_edge || 0) >= 0.00005)
     parts.push(`owned items ${(r.item_edge || 0) < 0 ? "−" : "+"}${Math.abs((r.item_edge || 0) * 100).toFixed(1)}pp`);
@@ -1863,9 +1873,15 @@ function TheCall({ kind, r, b, accent, onPlace }: {
           pickSignals(pr).slice(0, CALL_METERS).map((s) => <Meter key={s.k} k={s.k} v={s.v} />)
         )}
         <div className="flex flex-wrap gap-1 items-center justify-between pt-1.5 border-t border-[var(--line)]">
-          <span className="label" title={isBan ? undefined : "How much match data supports this brawler’s map win rate"}>
-            {isBan ? "CONFIDENCE" : "MAP CONF."} {pct(r.confidence)}
-          </span>
+          {!isBan && pr.opening_map_games != null ? (
+            <span className="label" title={openingMapDetail(pr) ?? undefined}>
+              MAP · {Math.round(pr.opening_map_games).toLocaleString()} WT. GAMES
+            </span>
+          ) : (
+            <span className="label" title={isBan ? undefined : "How much match data supports this brawler’s map win rate"}>
+              {isBan ? "CONFIDENCE" : "MAP CONF."} {pct(r.confidence)}
+            </span>
+          )}
           {history && (
             <span className="mono text-[10px] px-1.5 py-0.5" style={{ background: "#3b82f622", color: "#7fb4ff" }}
               title="Your weighted Ranked games across maps and the points your record adds to or subtracts from this score">YOU · {history}</span>

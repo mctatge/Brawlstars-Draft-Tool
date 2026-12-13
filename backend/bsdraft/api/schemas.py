@@ -113,6 +113,9 @@ class PickRec(BaseModel):
     role_fit: float
     win_prob: Optional[float] = None
     confidence: float
+    # With an opening forecast, breakdown.map is the credited input. The
+    # usual map_winrate stays comparable across seats and endpoints.
+    opening_map_games: Optional[float] = None
     # Stage-aware safety signals, win-rate-shaped (above 0.5 = good for us). Null unless the board
     # is our snake turn with enemy picks still to come AND the signal carries blend weight;
     # `exposure` also when the counter table is too thin, `response` without a partial-draft model.

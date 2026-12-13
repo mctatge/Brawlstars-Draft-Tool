@@ -97,7 +97,7 @@ export default function Page() {
         <a href="#train"><span>05</span> Training</a>
         <a href="#worth"><span>06</span> What it&apos;s worth</a>
         <a href="#twice"><span>07</span> Written twice</a>
-        <a href="#blend"><span>08</span> One of seven</a>
+        <a href="#blend"><span>08</span> Pick score</a>
         <a href="#limits"><span>09</span> What it can&apos;t do</a>
       </nav>
 
@@ -536,8 +536,8 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
 
         {/* ============================ 08 ONE OF SEVEN ============================ */}
         <section id="blend" className="wrap">
-          <SecHead n="08" title="One signal out of seven"
-            lede="The net never speaks alone. It is blended with count-based statistics, and its share of the answer changes with every pick made." />
+          <SecHead n="08" title="How the pick score combines signals"
+            lede="The board combines match results with a team estimate. The weights depend on the turn and whether a forecast is available." />
 
           <div className="stack">
             <Equation
@@ -547,27 +547,38 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
                 `\\mathrm{score}(b) = \\frac{\\sum_{k \\in \\mathcal{A}} \\omega_k\\, v_k(b)}{\\sum_{k \\in \\mathcal{A}} \\omega_k}`,
               ]}
             >
-              Every raw win rate is Bayesian-shrunk toward a prior <b>π</b> with a pseudo-count of 20 games, and
+              The map rate uses a prior <b>π</b> worth 20 games. For a rank bracket, the prior is the brawler’s overall rate on that map. Both
               &ldquo;wins&rdquo; and &ldquo;games&rdquo; are themselves recency-weighted counts{" "}
               <Tex>{"\\sum_i w_i"}</Tex> on a 21-day half-life. <b>𝒜</b> is the set of signals <em>active</em> at
               this draft state — an inactive one is dropped from the average entirely rather than defaulted to a
               neutral 0.5 that would drag every candidate toward the middle.
             </Equation>
 
+            <Equation
+              title="First pick with a forecast"
+              tex={[
+                "\\mathrm{MAP}_1 = \\begin{cases}\\widehat{w} & \\widehat{w} \\leq 0.5 \\\\ 0.5 + \\dfrac{n}{n+400}(\\widehat{w}-0.5) & \\widehat{w}>0.5\\end{cases}",
+                "\\mathrm{base\\ score}_1 = \\frac{0.40\\,\\mathrm{MAP}_1 + 0.25\\,\\mathrm{forecast} + 0.10\\cdot 0.5}{0.75}",
+              ]}
+            >
+              Only the opening pick in an ordered Mythic, Legendary or Masters solo draft with an active
+              forecast uses these weights. <Tex>{"\\widehat{w}"}</Tex> is the smoothed map win rate in
+              your rank bracket. It includes every pick position. With <Tex>{"n=400"}</Tex> weighted games,
+              the board counts half the advantage above 50%. MAP shows the adjusted value and the top card
+              shows <Tex>{"n"}</Tex> in place of MAP CONF. Role stays neutral. Account adjustments come last.
+            </Equation>
+
             <Fig caption={<>
-              <b>A weight means nothing without its divisor.</b> Inactive signals are dropped from the average
-              entirely, not defaulted, so the remaining weights rescale. Saturated bars are the four signals
-              fitted against 995,135 held-out matches; the grey ones marked <span className="mono">*</span> are
-              hand-set heuristics that have never been ablated — and even on a fully personalized board they take
-              at most {pct(heuristicShare)} of the answer, against {pct(modelPersonal)} for the net. At most, because
-              the personal weight is itself scaled by how much you have played the brawler: the bottom row is drawn
-              at the limit where that confidence reaches 1, and every real board sits below it.
+              <b>Earlier scoring weights.</b> The illustration uses default model and map weights.
+              Under the earlier account formula, role, mastery and personal history together contributed up
+              to {pct(heuristicShare)} of a personalized score, with {pct(modelPersonal)} from the network.
+              The current board shows mastery for context and applies account adjustments after scoring.
             </>}><SignalShares /></Fig>
 
             <div className="grid-2">
               <div className="tablewrap">
                 <table>
-                  <caption className="tcap">The seven signals</caption>
+                  <caption className="tcap">Earlier scoring weights shown in the figure</caption>
                   <thead><tr><th>Signal</th><th>Weight</th><th>Status</th><th>Active when</th></tr></thead>
                   <tbody>
                     <tr className="hi"><td>model</td><td>0.40</td><td>fitted</td><td>artifact loaded</td></tr>
@@ -581,7 +592,7 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
                 </table>
               </div>
               <div className="panel panel-2">
-                <div className="kicker">Why 0.40</div>
+                <div className="kicker">Why the model defaults to 0.40</div>
                 <p>A sweep over candidate weightings on 995k matches put the model at 0.40 — it beat the previous
                 shipped weights in 200 of 200 paired bootstrap resamples and landed within 0.0005 AUC of the
                 linear ceiling. The curve plateaus between 0.40 and 0.50 and falls away toward model-only.</p>
@@ -596,7 +607,7 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
             </div>
 
             <Equation
-              title="A heuristic that yields to data"
+              title="Role fit without a forecast"
               tex={`\\text{role}_{\\text{eff}} = 0.5 + \\big(1 - \\mathrm{conf}\\big)\\big(\\text{role fit} - 0.5\\big)`}
             >
               Role fit is a hand-set mode-and-class <em>prior</em>, and its 0.5–0.9 spread punched far above its

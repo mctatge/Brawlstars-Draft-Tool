@@ -92,6 +92,11 @@ DEFAULT_PREF = 0.5
 # computed and returned (`PickScore.counter`), so the board keeps showing it as information.
 DEFAULT_WEIGHTS = {"map": 0.25, "model": 0.40, "counter": 0.0, "synergy": 0.05, "role": 0.10}
 
+# Only for the first lock with a supported reply forecast. See "Opening map
+# evidence" in docs/model-evaluation.md. Other seats keep the original blend.
+FIRST_PICK_WEIGHTS = {**DEFAULT_WEIGHTS, "map": 0.40, "model": 0.25}
+FIRST_PICK_HALF_CREDIT = 400.0
+
 # The signals the blend reads, in the order it sums them — the order `score_candidate` has always
 # built its parts in, so the vectorized `blend` reproduces its base score bit for bit.
 BLEND_ORDER = ("map", "role", "synergy", "counter", "model", "exposure", "response")
@@ -163,6 +168,7 @@ class PickScore:
     # Objective parts only — every value here is a win-rate-shaped [0,1] quantity. The signed
     # adjustments deliberately stay OUT of it: mixing units in one dict is the bug this phase fixes.
     breakdown: Dict[str, float] = field(default_factory=dict)
+    opening_map_games: Optional[float] = None  # recency-weighted support for the opening adjustment
 
 
 # --- stage weights ---------------------------------------------------------------------------
@@ -699,6 +705,7 @@ class Components:
     exposure: np.ndarray
     response: np.ndarray
     enemy_pool: Optional[List[int]] = None   # the pool E the stage signals read, when they ran
+    opening_map_games: Optional[np.ndarray] = None  # only set for a supported first-pick forecast
 
     def active(self, name: str) -> np.ndarray:
         return ~np.isnan(getattr(self, name))
@@ -749,11 +756,14 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
 
     nan = float("nan")
     projected = _counterpick_forecast(state, cands, stats, model)
+    opening_games = [] if projected is not None and pos == 0 else None
     map_wr, conf, rfit, role, syn, cnt = [], [], [], [], [], []
     for c in cands:
         map_rate, s, k, rf, re = _objective(state, c, stats, _class_of(c),
                                               neutral_role=projected is not None)
         map_wr.append(map_rate.winrate)
+        if opening_games is not None:
+            opening_games.append(map_rate.games)
         conf.append(map_rate.confidence)
         rfit.append(rf)
         role.append(re)
@@ -785,7 +795,22 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         map=as_array(map_wr), confidence=as_array(conf), role_fit=as_array(rfit),
         role=as_array(role), synergy=as_array(syn), counter=as_array(cnt), model=marginal,
         exposure=exposure, response=response, enemy_pool=pool,
+        opening_map_games=as_array(opening_games) if opening_games is not None else None,
     )
+
+
+def _blend_inputs(components: Components, weights: Mapping[str, float]):
+    """Keep the empirical rate available separately from the credit it earns.
+
+    Battle logs pool all positions. A high rate from a few favorable drafts
+    is weak evidence for opening blind. Discount only the upside so a small
+    sample never gives a struggling pick a higher map score.
+    """
+    rate, games = components.map, components.opening_map_games
+    if games is None or weights != WEIGHTS_OPEN:
+        return weights, rate, None
+    discount = np.maximum(rate - .5, 0) * FIRST_PICK_HALF_CREDIT / (games + FIRST_PICK_HALF_CREDIT)
+    return FIRST_PICK_WEIGHTS, rate - discount, games
 
 
 def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
@@ -794,12 +819,13 @@ def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
     numerator or the denominator — so zero-weight signals cannot move a score. Sums in
     :data:`BLEND_ORDER`, the order :func:`score_candidate` uses, so the two agree bit for bit."""
     n = len(components.candidates)
+    weights, map_input, _ = _blend_inputs(components, weights)
     num, den = np.zeros(n), np.zeros(n)
     for name in BLEND_ORDER:
         w = float(weights.get(name, 0.0))
         if w == 0.0:
             continue
-        v = getattr(components, name)
+        v = map_input if name == "map" else getattr(components, name)
         active = ~np.isnan(v)
         num = num + np.where(active, v * w, 0.0)
         den = den + np.where(active, w, 0.0)
@@ -875,7 +901,8 @@ def _personalize(state: DraftState, candidate: int, base: float, roster, persona
 def _assemble(candidate: int, cls: str, adjusted: tuple, *, map_winrate: float,
               confidence: float, synergy: Optional[float], counter: Optional[float], rfit: float,
               win_prob: Optional[float], exposure: Optional[float], response: Optional[float],
-              base: float, breakdown: Dict[str, float]) -> PickScore:
+              base: float, breakdown: Dict[str, float],
+              opening_map_games: Optional[float] = None) -> PickScore:
     (score, deficit, reasons, item_adj, history_adj, mastery_val, personal_wr, personal_games,
      owned, gaps) = adjusted
     return PickScore(
@@ -902,6 +929,7 @@ def _assemble(candidate: int, cls: str, adjusted: tuple, *, map_winrate: float,
         owned=owned,
         gaps=gaps,
         breakdown=breakdown,
+        opening_map_games=opening_map_games,
     )
 
 
@@ -918,6 +946,10 @@ def pick_scores(state: DraftState, components: Components, weights: Mapping[str,
     if top is not None:
         order = sorted(order, key=lambda i: adjusted[i][0], reverse=True)[:top]
     cols = {name: getattr(components, name).tolist() for name in BLEND_ORDER}
+    map_rates = cols["map"]
+    weights, map_input, opening_games = _blend_inputs(components, weights)
+    if opening_games is not None:
+        cols["map"] = map_input.tolist()
     conf, rfit = components.confidence.tolist(), components.role_fit.tolist()
     blended = [k for k in BLEND_ORDER if float(weights.get(k, 0.0)) != 0.0]
     out: List[PickScore] = []
@@ -925,11 +957,16 @@ def pick_scores(state: DraftState, components: Components, weights: Mapping[str,
         c = cands[i]
         # Python floats (exactly the values the arrays hold), None for an inactive signal.
         val = {k: _none_if_nan(cols[k][i]) for k in BLEND_ORDER}
+        breakdown = {k: round(val[k], 3) for k in blended if val[k] is not None}
+        if opening_games is not None:
+            # This value is the MAP bar's only source. Round once in the UI.
+            breakdown["map"] = val["map"]
         out.append(_assemble(
-            c, _class_of(c), adjusted[i], map_winrate=val["map"], confidence=conf[i],
+            c, _class_of(c), adjusted[i], map_winrate=map_rates[i], confidence=conf[i],
+            opening_map_games=float(opening_games[i]) if opening_games is not None else None,
             synergy=val["synergy"], counter=val["counter"], rfit=rfit[i], win_prob=val["model"],
             exposure=val["exposure"], response=val["response"], base=base[i],
-            breakdown={k: round(val[k], 3) for k in blended if val[k] is not None},
+            breakdown=breakdown,
         ))
     return out
 

@@ -1,0 +1,195 @@
+{
+  "inputs": {
+    "stats_sha256": "8cb1b56b183ffefb2884756102aacaf3f2fe3a1684e4c86cf7f6654372170870",
+    "map_log_sha256": "e1a1d14b55ebf815d2e2531c0fa0ec3572380d5511f082a090747c13c89ba9e9",
+    "season_sha256": "0a7b0c3064fb794b50dc0cd8ffb15c5f09a59f91a741a37efeb924e4daba3f65",
+    "bundle_sha256": "67d4aa7ba8f2526c02b6a524c1404d3e914a8167af9fab3e6a52c8719ba0bed8",
+    "outcome_sha256": "c8d4a1400e1373a9d8d188189f16c405c8c06396c21de12da8cacd1bbe2747a7",
+    "map_rounds": 11482633,
+    "map_through_utc": "2026-11-26T04:55:13+00:00",
+    "outcome_through_utc": "2026-12-03T22:44:22+00:00",
+    "rank_offsets": false,
+    "choice_tilt": 0
+  },
+  "selection": {
+    "duplicates": 0,
+    "before_pool_filter": 832893,
+    "excluded_thunder_frogs": 77018
+  },
+  "map_weight_and_positive_prior": {
+    "control": [
+      0.25,
+      0
+    ],
+    "discount_only": [
+      0.25,
+      400
+    ],
+    "weights_only": [
+      0.5,
+      0
+    ],
+    "candidate": [
+      0.5,
+      400
+    ],
+    "smaller_swap": [
+      0.4,
+      400
+    ],
+    "smaller_weights_only": [
+      0.4,
+      0
+    ]
+  },
+  "dry_season_legendary_nov27_dec10": {
+    "ash_sets": 116,
+    "ash_wins": 59,
+    "ash_rounds": 282,
+    "ash_round_wins": 147,
+    "brock_sets": 30884,
+    "brock_wins": 16569,
+    "brock_rounds": 74107,
+    "brock_round_wins": 38994,
+    "ash_early_weighted_rounds": 313.108043,
+    "ash_early_smoothed_rate": 0.5691885139889034,
+    "brock_early_weighted_rounds": 64463.598512,
+    "brock_early_smoothed_rate": 0.5261425979882273
+  },
+  "dec4_dec10": {
+    "first_utc": "2026-12-04T00:00:19+00:00",
+    "last_utc": "2026-12-10T10:46:52+00:00",
+    "sets": 755875,
+    "by_rank": {
+      "Mythic": 82375,
+      "Legendary": 625197,
+      "Masters": 48303
+    },
+    "rounds": 1786148,
+    "boards": 72,
+    "choices": 108,
+    "small_picks": 106884,
+    "arms": {
+      "control": {
+        "set_pair_order": 0.5518675559965456,
+        "delta": 0.0,
+        "delta_ci95_by_map": [
+          0.0,
+          0.0
+        ],
+        "by_rank": {
+          "Mythic": 0.5541325240263025,
+          "Legendary": 0.5526135495425176,
+          "Masters": 0.5383493548824895
+        },
+        "dry_season": 0.5447775204956505,
+        "first_decisive_order": 0.5428588648181835,
+        "round_order": 0.539899455886821,
+        "mse": 0.2479876828580948,
+        "small_mse": 0.2467246073090416,
+        "changed_leaders": 0,
+        "small_leaders": 14
+      },
+      "discount_only": {
+        "set_pair_order": 0.5518334527681311,
+        "delta": -3.4103228414457116e-05,
+        "delta_ci95_by_map": [
+          -6.717038260512919e-05,
+          -4.356139805413409e-07
+        ],
+        "by_rank": {
+          "Mythic": 0.5541122913505311,
+          "Legendary": 0.5525899125484536,
+          "Masters": 0.5381561301690486
+        },
+        "dry_season": 0.5446627865740452,
+        "first_decisive_order": 0.5428447531374603,
+        "round_order": 0.5398763770477649,
+        "mse": 0.2479959442764015,
+        "small_mse": 0.2467802780008734,
+        "changed_leaders": 12,
+        "small_leaders": 7
+      },
+      "weights_only": {
+        "set_pair_order": 0.5531014460797824,
+        "delta": 0.0012338900832368667,
+        "delta_ci95_by_map": [
+          0.0009558809708025352,
+          0.001537197133209444
+        ],
+        "by_rank": {
+          "Mythic": 0.5568126791434834,
+          "Legendary": 0.5538684428890236,
+          "Masters": 0.5368449624706999
+        },
+        "dry_season": 0.5468635917975676,
+        "first_decisive_order": 0.5439351744666777,
+        "round_order": 0.5408496695433724,
+        "mse": 0.2479044692247707,
+        "small_mse": 0.2468527131593991,
+        "changed_leaders": 26,
+        "small_leaders": 22
+      },
+      "candidate": {
+        "set_pair_order": 0.5531696525366113,
+        "delta": 0.001302096540065781,
+        "delta_ci95_by_map": [
+          0.0010090799755384816,
+          0.001615147314275348
+        ],
+        "by_rank": {
+          "Mythic": 0.556801888383072,
+          "Legendary": 0.5538791061946163,
+          "Masters": 0.5377926836842433
+        },
+        "dry_season": 0.5471243507103073,
+        "first_decisive_order": 0.5439578119545045,
+        "round_order": 0.5408934633511768,
+        "mse": 0.24791523655937256,
+        "small_mse": 0.24685064731879638,
+        "changed_leaders": 23,
+        "small_leaders": 5
+      },
+      "smaller_swap": {
+        "set_pair_order": 0.5528649284309942,
+        "delta": 0.0009973724344486707,
+        "delta_ci95_by_map": [
+          0.0007560057315201533,
+          0.0012589124073218991
+        ],
+        "by_rank": {
+          "Mythic": 0.5557511380880121,
+          "Legendary": 0.553602037970965,
+          "Masters": 0.538402261649265
+        },
+        "dry_season": 0.5463455507575915,
+        "first_decisive_order": 0.5437239402458519,
+        "round_order": 0.5406631726175236,
+        "mse": 0.24793521759964535,
+        "small_mse": 0.2467748541492145,
+        "changed_leaders": 19,
+        "small_leaders": 7
+      },
+      "smaller_weights_only": {
+        "set_pair_order": 0.552899178656083,
+        "delta": 0.001031622659537328,
+        "delta_ci95_by_map": [
+          0.0007927435023126128,
+          0.0012895621184164346
+        ],
+        "by_rank": {
+          "Mythic": 0.5557497892429607,
+          "Legendary": 0.553650200567892,
+          "Masters": 0.5383171507635827
+        },
+        "dry_season": 0.5462551543345083,
+        "first_decisive_order": 0.5437243812358745,
+        "round_order": 0.5406780401176162,
+        "mse": 0.24792476197132013,
+        "small_mse": 0.24674021650993144,
+        "changed_leaders": 17,
+        "small_leaders": 19
+      }
+    }
+  }
+}

@@ -6,6 +6,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-13
 
+- **First picks give less credit to high win rates from small samples.**
+  In Mythic, Legendary and Masters solo queue, opening recommendations
+  with a draft forecast now put more weight on well-supported map results.
+  The MAP bar shows the adjusted value and the top card shows how many
+  weighted games support it. Later picks are unchanged.
+
 - **Final picks now account for map-specific matchups.** In Mythic, Legendary
   and Masters solo queue, the board averages two estimates for each completed
   lineup. One uses the existing network and the other accounts for rank and
