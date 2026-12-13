@@ -8,6 +8,7 @@ export type PickRec = {
   brawler_id: number; name: string; cls: string; score: number; map_winrate: number;
   synergy: number | null; counter: number | null; role_fit: number;
   win_prob: number | null; confidence: number;
+  opening_map_games?: number | null; // recency-weighted games behind the first-pick map adjustment
   // Stage-aware safety signals, win-rate-shaped like the rest (above 0.5 = good for you). Null
   // wherever they don't apply: blind pick, the enemy's turn, an off-snake board, or the last pick
   // (nothing is left to answer it); `exposure` also when the counter table is too thin to trust.

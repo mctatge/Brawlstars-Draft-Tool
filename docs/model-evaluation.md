@@ -347,7 +347,8 @@ pairs and directed matchups. The forecast replaces the masked network
 term in the usual blend. Role fit stays neutral. With allies known the
 model gets 50%, map results 31.25%, teammate results 6.25% and the fixed
 neutral role term 12.5%. Before an ally is known, the remaining weights
-are renormalized. The score is a ranking measure. The displayed confidence
+are renormalized. The [first pick](#opening-map-evidence) has separate weights.
+The score is a ranking measure. The displayed confidence
 measures map sample coverage.
 
 ### Evidence and limits
@@ -372,6 +373,69 @@ early boards, a separate 2,048-draw replay kept all 12 leaders. Mean
 absolute difference in candidate forecasts was 0.27 percentage points,
 with a maximum of 1.32 points. This compares numerical approximations
 only. See [activation and rollback](deployment-topology.md#predictive-counters).
+
+## Opening map evidence
+
+December 13, 2026. Only the first pick with an active solo forecast
+uses the following adjustment. Let $n$ be a brawler's recency-weighted
+rounds on this map in the current bracket, $r$ its usual smoothed rate
+and $p$ the team forecast over legal drafts. Battle logs include all
+pick positions together. We discount positive evidence from small
+samples. Doing this symmetrically would also raise scores for weak records.
+
+$$
+r_1 = r - \max(0,r-0.5)\frac{400}{n+400},
+\qquad
+s_1 = \frac{0.40r_1 + 0.25p + 0.10 \cdot 0.5}{0.75}.
+$$
+
+At 400 weighted games the opening score credits half the advantage.
+The numbers are a ranking policy. They are not an estimate of how often
+a brawler was picked first. The API keeps the original map win rate,
+sets `breakdown.map` to the credited value and exposes `opening_map_games`
+for the card. Account adjustments follow the blend. The same forecast
+eligibility checks govern both lists. Picks two through six, ban values,
+unsupported boards and the game plan keep their prior behavior.
+
+**Dry Season.** With Najia, Edgar, Mr. P and Mandy banned, Ash's
+Legendary map rate was 57.55% on 197 weighted games versus Brock's
+52.60% on 39,835. The forecast put them at 52.31% and 52.48%.
+The original ranking gave the personalized account Ash 53.17 and Brock
+52.63. In the same replay Brock led at 52.64 and Ash ranked fifth at
+51.52. Unrestricted recommendations depend on a different pool.
+The observations cannot distinguish pick-order bias from sampling noise.
+
+**Evaluation.** Score all six played choices as possible openers. Compare
+each winner with each loser in the same lobby and count ties as half.
+The archived sets use a November map table and outcome fit through Dec 3,
+with later rank and choice adjustments removed. They lack bans and exclude
+77,018 sets with Thunder Frogs, who lacked November results. The second
+study used the production forecast with recorded bans and the frozen
+December 12–13 sample. The first 7,500 lobbies informed development.
+An exploratory no-ban comparison also used the full sample.
+
+| Comparison | Original | New | Difference in percentage points, 95% interval |
+| --- | ---: | ---: | ---: |
+| 755,875 earlier sets, no bans | 55.187% | 55.286% | +0.100 [+0.076, +0.126] |
+| 15,137 later lobbies, recorded bans | 54.597% | 54.684% | +0.087 [−0.025, +0.200] |
+| 5,444 Legendary lobbies in the later sample | 54.625% | 54.845% | +0.220 [+0.037, +0.404] |
+
+Intervals use a paired bootstrap over 24 maps in the archive and paired
+lobby means in the later sample. Repeated players can narrow them.
+The later overall result remains inconclusive. These checks measure
+ordering. Neither source establishes actual first-pick win lift.
+
+The weight change drove the gain. With the new weights alone, leaders
+with fewer than 400 weighted games increased from 45 to 62 on a systematic
+sample of 757 later boards. Discounting positive map results brought
+that count down to 23 and changed 110 leaders versus the original.
+The larger swap also produced 23 such leaders but changed 175 leaders.
+The discount alone slightly worsened ordering. In the earlier archive
+the chosen combination slightly increased squared error on small samples
+(0.246725 to 0.246775). The later winner-minus-loser percentile gap
+changed by −0.014 points [−0.257, +0.229] on the 757 boards.
+
+[Method, alternatives and reproduction](../research_notes/Opening%20map%20evidence/plan.md)
 
 ## Sixth-pick experiment
 
