@@ -21,21 +21,28 @@ everything can never contribute an acquisition. Each player stays for ``--panel-
     PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --seed 20000   # grow the cohort
     PYTHONPATH=backend python -m bsdraft.collect.buffy_panel                # daily visit pass
 
+The same visits supply a separate local inventory history. A complete profile
+records every owned item ID, including brawler-specific gears. The new output
+is separate so earlier Buffy measurements retain their format and memory use.
+
 Two API calls per player per day. Home-only (the key is IP-locked), like the crawler.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import fcntl
 import json
 import time
+import zlib
 from collections import Counter
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
 from bsdraft.collect.client import AuthError, BrawlStarsClient, BrawlStarsError, normalize_tag
 from bsdraft.collect.match import parse_match
+from bsdraft.collect.panel_inventory import InventoryWriter, ownership, positive
 from bsdraft.config import settings
 from bsdraft.constants import RAW_DIR
 from bsdraft.data.reference import BUFFIE_SLOTS, load_buffie_brawlers
@@ -44,6 +51,7 @@ from bsdraft.engine.tiers import match_tier
 
 PANEL_DIR = RAW_DIR / "buffy_panel"
 VISITS_PATH = PANEL_DIR / "visits.jsonl"
+INVENTORY_PATH = PANEL_DIR / "inventory.jsonl.gz"
 COHORT_PATH = PANEL_DIR / "cohort.json"
 LOCK_PATH = PANEL_DIR / ".lock"
 MATCHES_PATH = RAW_DIR / "matches.jsonl"
@@ -59,17 +67,21 @@ _INFLIGHT = 8
 # ---------------------------------------------------------------------------------------
 
 def summarize_visit(tag: str, player: dict, battlelog: List[dict], fetched: float,
-                    buffy_ids: Iterable[int]) -> dict:
+                    buffy_ids: Iterable[int], *, inventory: Optional[dict] = None) -> dict:
     """One panel row: functional Buffy ownership on released Buffy brawlers + own ranked games.
 
     ``bf`` maps brawler id -> ``[gadget, star_power, hypercharge]`` as 0/1, only for brawlers the
     player owns whose Buffies are released and whose ownership object is complete; a partial or
     absent object is unknown and left out rather than read as missing. ``games`` holds this
-    player's own decided ranked 3v3 games: ``[match_key, ts, brawler_id, won, tier]``."""
+    player's own decided ranked 3v3 games: ``[match_key, ts, brawler_id, won, tier]``.
+    Optional inventory rows append map ID, mode, focal rank, both teams' brawler
+    IDs (focal team first), focal power and queue type. No other player tags."""
     buffy_ids = set(buffy_ids)
     tag = normalize_tag(tag)
     bf: Dict[str, List[int]] = {}
     hc: Dict[str, int] = {}
+    if inventory is not None:
+        inventory.update(b=ownership(player), games=[])
     for bid, m in parse_roster(player).items():
         if bid not in buffy_ids or not isinstance(m.buffies, dict):
             continue
@@ -89,7 +101,15 @@ def summarize_visit(tag: str, player: dict, battlelog: List[dict], fetched: floa
             continue
         won = match.a_won if on_a else not match.a_won
         tier = match_tier({"team_a": match.team_a, "team_b": match.team_b})
-        games.append([match.match_key, match.ts, me["brawler_id"], int(won), tier])
+        game = [match.match_key, match.ts, me["brawler_id"], int(won), tier]
+        games.append(game)
+        if inventory is not None:
+            opponents = match.team_b if on_a else match.team_a
+            inventory["games"].append(game + [
+                positive(match.map_id), match.mode, positive(me["trophies"]),
+                [p["brawler_id"] for p in side], [p["brawler_id"] for p in opponents],
+                positive(me["power"]), match.queue_type,
+            ])
     return {"tag": tag, "ts": int(fetched), "bf": bf, "hc": hc, "games": games}
 
 
@@ -169,13 +189,23 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
     out = open(VISITS_PATH, "a", encoding="utf-8")
     stop = asyncio.Event()
     t0 = time.time()
+    inventory = None
+    inventory_errors = (OSError, ValueError, zlib.error)
     try:
+        if tags:
+            try:
+                inventory = InventoryWriter(VISITS_PATH.with_name(INVENTORY_PATH.name))
+            except inventory_errors as exc:
+                print(f"inventory history disabled for this pass ({type(exc).__name__})", flush=True)
+                stats["inventory_error"] += 1
         async with BrawlStarsClient(rate_per_sec=rate) as client:
             async def worker() -> None:
+                nonlocal inventory
                 while not queue.empty() and not stop.is_set():
                     tag = queue.get_nowait()
                     try:
                         player = await client.get_player(tag)
+                        fetched = time.time()
                         log = await client.get_battlelog(tag)
                     except AuthError as e:
                         # a rotated home IP invalidates the whole pass; stop, don't skip thousands
@@ -185,7 +215,8 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
                     except BrawlStarsError:
                         stats["error"] += 1
                         continue
-                    visit = summarize_visit(tag, player, log, time.time(), buffy_ids)
+                    extra = {}
+                    visit = summarize_visit(tag, player, log, fetched, buffy_ids, inventory=extra)
                     entry = cohort.setdefault(tag, {})
                     if seeding and not informative(visit, entry.get("b", ())):
                         entry["until"] = 0          # owns everything they play: retire at once
@@ -194,6 +225,16 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
                         out.write(json.dumps(visit, separators=(",", ":")) + "\n")
                         out.flush()
                         stats["visited"] += 1
+                        if inventory is not None:
+                            try:
+                                inventory.append(visit, extra["b"], extra["games"])
+                                stats["inventory"] += 1
+                            except inventory_errors as exc:
+                                print(f"inventory history write failed ({type(exc).__name__})", flush=True)
+                                stats["inventory_error"] += 1
+                                with contextlib.suppress(OSError):
+                                    inventory.close()
+                                inventory = None
                     entry["last"] = visit["ts"]
                     done = stats["visited"] + stats["uninformative"]
                     if done % 1000 == 0:
@@ -204,6 +245,9 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
     finally:
         out.close()
         save_cohort(cohort)
+        if inventory is not None:
+            with contextlib.suppress(OSError):
+                inventory.close()
     if stop.is_set():
         stats["auth_stopped"] = 1
     return stats
