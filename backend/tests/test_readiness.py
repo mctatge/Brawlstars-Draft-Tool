@@ -16,6 +16,7 @@ import pytest
 
 from bsdraft.api import schemas as S
 from bsdraft.engine import readiness as RD
+from bsdraft.engine.personal import PersonalStats
 from bsdraft.engine.readiness import Fielded, readiness
 from bsdraft.engine.scoring import DEFAULT_WEIGHTS, PickScore, score_candidate
 from bsdraft.engine.state import DraftState
@@ -339,20 +340,67 @@ class _StubPersonal:
         return _Rate(self._overall, confidence=0.8, games=200.0)
 
 
-def _with_personal(cand, stats, personal):
+def _with_personal(cand, stats, personal, roster=None):
     state = DraftState(map_id=MAP, mode=MODE, our_team=[], their_team=[BULL])
     return score_candidate(state, cand, stats, model=None, weights=DEFAULT_WEIGHTS,
-                           roster=None, personal=personal)
+                           roster=roster, personal=personal)
 
 
 def test_history_edge_is_capped():
-    """A handful of lucky games must not float a brawler up the board. A first-ever 4-0 on a 55%
-    brawler shrinks to +3.3 points of raw edge — the cap holds it to +2.0."""
+    """An established record retains the two-point ceiling in either direction."""
     stats = _StubStats({SHELLY: 0.55})
     p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: 0.40}))
     assert p.history_edge == pytest.approx(RD.HISTORY_CAP)
     n = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: -0.40}))
     assert n.history_edge == pytest.approx(-RD.HISTORY_CAP)
+
+
+@pytest.mark.parametrize("games", [0.25, 1.6, 2, 3.8, 4, 10, 19.9, 20, 40])
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_history_limit_grows_with_weighted_games(games, sign):
+    stats = _StubStats({SHELLY: 0.55})
+    p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: sign * 0.04}, games))
+    assert p.history_edge == pytest.approx(sign * min(games * 0.001, 0.02))
+    assert p.personal_games == games
+    assert p.personal_winrate == 0.5 + sign * 0.04
+    assert p.score == pytest.approx(p.base_score + p.history_edge)
+
+
+def test_small_edges_below_the_limit_keep_their_fitted_value():
+    stats = _StubStats({SHELLY: 0.55})
+    p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: -0.001}, games=4))
+    assert p.history_edge == pytest.approx(-0.001)
+
+
+def test_short_streaks_cannot_erase_a_one_point_lead():
+    stats = _StubStats({SHELLY: 0.55, COLT: 0.54})
+    matches = [
+        dict(match_key=(b, i), player_tags=["AAA"], a_won=(b == COLT),
+             team_a=[dict(tag="AAA", brawler_id=b)], team_b=[])
+        for b in (SHELLY, COLT) for i in range(4)
+    ]
+    personal = PersonalStats("AAA", matches, fallback=stats)
+    state = DraftState(map_id=MAP, mode=MODE)
+    ahead, behind = [
+        score_candidate(state, b, stats, model=None, weights={"map": 1.0}, personal=personal)
+        for b in (SHELLY, COLT)
+    ]
+    assert ahead.personal_winrate < behind.personal_winrate
+    assert ahead.base_score - behind.base_score == pytest.approx(0.01)
+    assert ahead.score - behind.score == pytest.approx(0.002)
+
+
+@pytest.mark.parametrize("games,share", [(2, 0.1), (8, 0.4), (20, 1.0), (40, 1.0)])
+def test_balanced_history_has_limited_effect_on_missing_items(games, share):
+    stats = _StubStats({SHELLY: 0.55})
+    roster = {SHELLY: _Entry(Fielded(power=11, has_starpower=False, n_gears=0))}
+    base = _score(SHELLY, stats, roster)
+    personal = _StubPersonal({}, games)
+    p = _with_personal(SHELLY, stats, personal, roster)
+    assert p.history_edge == 0.0
+    assert base.readiness > 0
+    assert p.readiness == pytest.approx(base.readiness * (1 - share * personal.brawler_rate(SHELLY).confidence))
+    assert sum(r.points for r in p.readiness_reasons) == pytest.approx(-p.readiness)
 
 
 def test_history_edge_ignores_the_players_overall_rate():

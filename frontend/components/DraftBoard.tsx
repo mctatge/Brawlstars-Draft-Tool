@@ -227,14 +227,24 @@ function compactLiability(r: PickRec): { text: string; title: string; buffie: bo
   };
 }
 
+function historyLabel(r: PickRec): string | null {
+  if (r.personal_games == null || r.history_edge == null) return null;
+  const games = r.personal_games < 0.1 ? "<0.1" : Number(r.personal_games.toFixed(1));
+  const edge = r.history_edge;
+  const points = Math.abs(edge) < 0.0005
+    ? (edge === 0 ? "0.0" : "<0.1")
+    : Math.abs(edge * 100).toFixed(1);
+  return `${games}G · ${edge === 0 ? "" : edge < 0 ? "−" : "+"}${points}PP`;
+}
+
 function scoreTrace(r: PickRec): string | undefined {
   if (r.base_score == null) return undefined;
   const parts = [`meta baseline ${pct(r.base_score)}`];
   if ((r.readiness || 0) > 0) parts.push(`your build −${((r.readiness || 0) * 100).toFixed(1)}pp`);
   if (Math.abs(r.item_edge || 0) >= 0.00005)
     parts.push(`owned items ${(r.item_edge || 0) < 0 ? "−" : "+"}${Math.abs((r.item_edge || 0) * 100).toFixed(1)}pp`);
-  if (Math.abs(r.history_edge || 0) >= 0.00005)
-    parts.push(`your record ${(r.history_edge || 0) < 0 ? "−" : "+"}${Math.abs((r.history_edge || 0) * 100).toFixed(1)}pp`);
+  const history = historyLabel(r);
+  if (history) parts.push(`your record ${history}`);
   return parts.join(" · ");
 }
 
@@ -1793,6 +1803,7 @@ function TheCall({ kind, r, b, accent, onPlace }: {
 }) {
   const isBan = kind === "ban";
   const pr = r as PickRec, br = r as BanRec;
+  const history = isBan ? null : historyLabel(pr);
   // Shown instantly (no count-up): under a 20s clock the headline number must read true on the
   // first glance — an animated ramp from 0 briefly shows a misleadingly low value.
   const score = isBan ? br.threat : pr.score;
@@ -1850,11 +1861,13 @@ function TheCall({ kind, r, b, accent, onPlace }: {
         ) : (
           pickSignals(pr).slice(0, CALL_METERS).map((s) => <Meter key={s.k} k={s.k} v={s.v} />)
         )}
-        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--line)]">
-          <span className="label">CONFIDENCE {pct((r as PickRec).confidence ?? (r as BanRec).confidence)}</span>
-          {!isBan && pr.personal_games != null && (
+        <div className="flex flex-wrap gap-1 items-center justify-between pt-1.5 border-t border-[var(--line)]">
+          <span className="label" title={isBan ? undefined : "How much match data supports this brawler’s map win rate"}>
+            {isBan ? "CONFIDENCE" : "MAP CONF."} {pct(r.confidence)}
+          </span>
+          {history && (
             <span className="mono text-[10px] px-1.5 py-0.5" style={{ background: "#3b82f622", color: "#7fb4ff" }}
-              title="your recent ranked games with this brawler">YOU · {Math.round(pr.personal_games)}G</span>
+              title="Your weighted Ranked games across maps and the points your record adds to or subtracts from this score">YOU · {history}</span>
           )}
         </div>
         {!isBan && <ReadinessChips r={pr} />}
@@ -1869,6 +1882,7 @@ function RankedPick({ r, i, b, onClick }: { r: PickRec; i: number; b?: Brawler; 
   const sig = pickSignals(r).sort((a, b2) => Math.abs(b2.v - 0.5) - Math.abs(a.v - 0.5)).slice(0, liability ? 2 : 3);
   return (
     <button onClick={onClick} className="card-rec flex items-center gap-2.5 w-full text-left px-3 py-2 border-t border-[var(--line)]"
+      title={scoreTrace(r)}
       style={cssVars({ "--glow": "var(--blue)" })}>
       <span className="mono text-[11px] text-[var(--dim)] w-4 text-right tabular-nums">{i}</span>
       <Avatar b={b} size={34} />
@@ -1985,7 +1999,7 @@ function MiniPick({ r, b, top, accent, enterHint, onClick }: {
     <button onClick={onClick}
       className="card-rec flex items-center gap-2 w-full text-left px-2 py-1.5 border-t border-[var(--line)]"
       style={cssVars({ "--glow": accent })}
-      title={`${r.name} · ${pct(r.score)}\n${detail}${liabilityNote}`}>
+      title={[`${r.name} · ${pct(r.score)}`, detail + liabilityNote, scoreTrace(r)].filter(Boolean).join("\n")}>
       <Avatar b={b} size={top ? 40 : 30} />
       <div className="flex-1 min-w-0">
         <div className={`font-semibold truncate ${top ? "text-[13px]" : "text-[12px]"}`}>{r.name}</div>

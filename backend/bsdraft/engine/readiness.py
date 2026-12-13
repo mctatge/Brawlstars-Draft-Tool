@@ -87,13 +87,11 @@ ITEM_EDGE_CAP = 0.05    # most measured item quality can move a score, either di
 # measured power effect, because unlike readiness this is an unvalidated product knob: a personal
 # win rate is confounded with when you played, who you queued with, and meta drift since.
 #
-# It is also the signal that was cut on 2026-08-17 for out-driving the objective blend, so the size
-# is a product decision, not just a statistical one — personalization is meant to be a nudge that
-# breaks near-ties, never something that floats a sub-50% brawler into the top ten. The shrinkage
-# underneath is fitted (personal.PERSONAL_PRIOR, 50 pseudo-games): a first-ever 2-0 set on a 55%
-# brawler reaches +1.7 points and stays under the cap; a 4-0 reaches +3.3, which the cap holds to
-# +2.0. If that still proves too hot in use, lower it before widening it.
+# The fitted rate can still move by 1.7 points on a single 2-0 set. For ranking, allow
+# at most 0.1 points per recency-weighted game up to the original two-point ceiling.
+# Two opposite four-game streaks then cannot flip a one-point lead. See docs/readiness.md.
 HISTORY_CAP = 0.02
+HISTORY_FULL_GAMES = 20.0
 
 
 @dataclass(frozen=True)
@@ -237,7 +235,7 @@ def readiness(f: Optional[Fielded], confidence: float = 0.0, *,
               buffies_available: bool = False) -> Tuple[float, List[Reason]]:
     """``(deficit, reasons)`` for one candidate. Deficit is >= 0 and is *subtracted* by the caller.
 
-    ``confidence`` is the player's own sample confidence on this brawler, and it **fades the
+    ``confidence`` is the player's sample confidence after the small-record limit. It **fades the
     deficit out**: a record built on this exact copy already contains the handicap, so charging it
     again double-counts. The caveat is a brawler you just upgraded, whose old record drags for a
     while — transient, self-correcting, and it errs toward under-recommending something you just

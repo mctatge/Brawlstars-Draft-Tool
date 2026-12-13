@@ -6,6 +6,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-13
 
+- **Short streaks have less influence on your picks.** Each weighted game on a
+  brawler can move its score by up to 0.1 points, with a two-point limit.
+  The YOU badge shows the adjustment. Short records also have less effect on
+  missing-item deductions. Older tabs that send pick order now get predictive
+  counters automatically on eligible solo turns.
 - **Picks now account for likely counters.** In Mythic, Legendary and Masters
   solo queue, the board weighs who can still answer your pick and how those
   replies affect your team. It updates after each ban and lock. Picks one

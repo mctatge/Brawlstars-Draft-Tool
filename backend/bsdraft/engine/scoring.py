@@ -36,6 +36,7 @@ from bsdraft.constants import PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
 from bsdraft.engine.readiness import (
     HISTORY_CAP,
+    HISTORY_FULL_GAMES,
     ITEM_EDGE_CAP,
     Reason as RReason,
     clamp_score,
@@ -808,17 +809,24 @@ def _personalize(state: DraftState, candidate: int, base: float, roster, persona
             fn = getattr(m, "fielded", None)
             fielded = fn() if callable(fn) else None
 
-    # The player's own record with this brawler (on this map when they've played it there).
+    # Keep the fitted personal rate for display. Limit how far a short record
+    # can move the ranking in either direction, including via build penalties.
     personal_wr: Optional[float] = None
     personal_games: Optional[float] = None
     personal_conf = 0.0
-    pr = None
+    history_adj = 0.0
     if personal is not None:
         pr = personal.brawler_rate(candidate, state.map_id)
         if pr.games > 0:
             personal_wr = pr.winrate
             personal_games = pr.games
-            personal_conf = pr.confidence
+            share = min(1.0, pr.games / HISTORY_FULL_GAMES)
+            personal_conf = pr.confidence * share
+            # Compare against the same map baseline used for shrinkage. A
+            # player's overall win rate is constant across candidate picks.
+            own = pr.winrate - personal.baseline_rate(candidate, state.map_id)
+            limit = HISTORY_CAP * share
+            history_adj = max(-limit, min(limit, own))
 
     # --- personalization, applied after the blend ------------------------------------------
     # Each correction is a signed win-rate-point delta on `base`, individually capped and (for
@@ -834,20 +842,6 @@ def _personalize(state: DraftState, candidate: int, base: float, roster, persona
 
     edge = item_edge()
     item_adj = 0.0 if edge is None else max(-ITEM_EDGE_CAP, min(ITEM_EDGE_CAP, edge))
-
-    # How far this player's own record moves the estimate off the population baseline for this
-    # brawler. `brawler_rate` is already shrunk toward that same baseline, so an unplayed brawler
-    # contributes exactly 0 and a thin record contributes proportionally — no extra gating needed.
-    #
-    # Deliberately NOT netted against the player's overall win rate. That correction is a per-player
-    # constant: it shifts every candidate by the same amount, so it cannot reorder the list, and all
-    # it does to the number is move the level. On a 40%-overall account it silently added ~5.5
-    # points to every row. The player's global rate is a real and useful fact — it belongs in the
-    # column header, stated once (see PersonalStats.overall_rate), not smeared across every pick.
-    history_adj = 0.0
-    if personal is not None and pr is not None and pr.games > 0:
-        own = pr.winrate - personal.baseline_rate(candidate, state.map_id)
-        history_adj = max(-HISTORY_CAP, min(HISTORY_CAP, own))
 
     score = clamp_score(base - deficit + item_adj + history_adj)
     return (score, deficit, reasons, item_adj, history_adj, mastery_val, personal_wr,
