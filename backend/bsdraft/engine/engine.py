@@ -84,8 +84,9 @@ class DraftEngine:
         roster narrows what WE can pick, not what they can."""
         stats = self._stats_for(state)
         cands = self._data_backed(self.candidates(state, roster))
-        if state.counterpick_risk and (weights is not None or state.rank_bracket not in self.bracket_stats):
-            state = replace(state, counterpick_risk=False)
+        if ((state.counterpick_risk or state.sixth_pick_blend)
+                and (weights is not None or state.rank_bracket not in self.bracket_stats)):
+            state = replace(state, counterpick_risk=False, sixth_pick_blend=False)
         w = weights or weights_for(state)
         stage = [k for k in STAGE_SIGNALS if float(w.get(k, 0.0)) != 0.0]
         pool = None

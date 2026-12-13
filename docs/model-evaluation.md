@@ -373,6 +373,52 @@ absolute difference in candidate forecasts was 0.27 percentage points,
 with a maximum of 1.32 points. This compares numerical approximations
 only. See [activation and rollback](deployment-topology.md#predictive-counters).
 
+## Sixth-pick experiment
+
+December 13, 2026. The network uses the map for team strength and shares
+its opponent pairings across maps. At pick six all opponents are known.
+The experimental scorer averages the network's win probability with the
+complete lineup probability from the existing forecast model. The latter
+adds a map-specific adjustment to each shared matchup and uses rank when
+estimating brawler strength. No future pick is sampled. The role prior,
+map score, synergy and account adjustments stay unchanged. The separate
+head-to-head display retains zero weight.
+
+On 22,637 later solo lobbies from December 12–13, we hid one player per
+lobby, scored 2,230,599 legal choices and evaluated the actual choice.
+The hash assignment is independent of results. Actual lock order and the
+outcomes of unchosen alternatives are unknown. The sample is shared with
+a separate study of earlier turns. This analysis uses only the final seat.
+
+| Model component | Pick score AUC | Winning minus losing pick percentile | Team log loss | First choice changed |
+| --- | ---: | ---: | ---: | ---: |
+| Network | 0.62020 | 4.850 | 0.66995 | — |
+| Map and rank model | 0.63367 | 5.394 | 0.66350 | 61.2% |
+| Equal average | 0.63307 | 5.305 | 0.66363 | 37.3% |
+
+The equal average gained 0.01287 AUC (paired 95% interval +0.01048 to
++0.01526) and 0.455 percentile points (+0.253 to +0.657) over the
+network. The two alternatives were close. The average trailed full
+replacement by 0.00061 AUC (−0.00291 to +0.00169). We chose it for the
+local prototype because it changes fewer recommendations. These are
+nominal paired intervals using DeLong placements for AUC and standard
+errors of paired means for the other metrics. Shared players across
+lobbies can narrow the intervals artificially. No measured win lift.
+
+**Bridge Too Far.** Under the screenshot's roster and history, Otis and
+Brock faced Byron, Piper and Chuck. The old scorer ranked Draco 55.98 and
+Kaze 55.53. The average put Kaze first at 54.49, Bibi second at 53.45 and
+Draco third at 52.93. Full replacement put Bibi first. These are pick
+scores. Among 973 later lobbies on this map, the equal average gained
+0.00489 AUC (−0.00341 to +0.01320). Repeating the ranking analysis with
+each of the six players hidden in turn gave a change of −0.043 percentile
+points (−0.395 to +0.310). The map alone shows no clear gain. A future
+test with recorded last picks would address the simulated-order limitation.
+
+[Method and reproduction](../research_notes/Sixth%20pick/plan.md) ·
+[Full results](../research_notes/Sixth%20pick/results.json) ·
+[All six substitutions](../research_notes/Sixth%20pick/sensitivity.json)
+
 ## Reproduce
 
 ```bash

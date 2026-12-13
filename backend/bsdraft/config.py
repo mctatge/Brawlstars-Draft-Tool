@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     # settings are supplied and the request identifies an eligible solo turn.
     late_counterpicks: bool = False
     late_counterpick_brackets: str = ""  # comma-separated rollout, empty keeps every rank on baseline
+    sixth_pick_blend: bool = False  # requires a rank in the existing counterpick rollout
 
     # Crawler tuning
     crawl_rate_limit_per_sec: float = 5.0

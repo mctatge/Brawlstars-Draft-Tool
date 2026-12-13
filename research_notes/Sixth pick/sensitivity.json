@@ -1,0 +1,60 @@
+{
+  "map": "Bridge Too Far",
+  "lobbies": 973,
+  "masks": 5838,
+  "supported": 5838,
+  "boards_sha256": "70dfca7aa42572dee617c3fc76bfdb4adb9e4b8b381ef0d26038fa2b76d69329",
+  "original_percentile_gap": {
+    "current": {
+      "estimate": 6.024688828544527,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "map_rank": {
+      "estimate": 5.111517789107438,
+      "delta": -0.9131710394370884,
+      "ci95": [
+        -2.3014728602848704,
+        0.47513078141069354
+      ]
+    },
+    "equal_mix": {
+      "estimate": 5.654558333030494,
+      "delta": -0.370130495514033,
+      "ci95": [
+        -1.1135943810509497,
+        0.3733333900228837
+      ]
+    }
+  },
+  "all_masks_percentile_gap": {
+    "current": {
+      "estimate": 6.085720274385681,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "map_rank": {
+      "estimate": 5.818870265668738,
+      "delta": -0.26685000871694253,
+      "ci95": [
+        -0.942061762988652,
+        0.4083617455547669
+      ]
+    },
+    "equal_mix": {
+      "estimate": 6.0431586734368725,
+      "delta": -0.04256160094880812,
+      "ci95": [
+        -0.39539030461222235,
+        0.3102671027146061
+      ]
+    }
+  },
+  "interval": "Paired 95% normal interval on change from current, one gap per lobby."
+}

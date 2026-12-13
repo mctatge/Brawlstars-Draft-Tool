@@ -21,7 +21,7 @@ from typing import Dict, List, Optional
 
 from bsdraft.constants import TEAM_SIZE
 from bsdraft.engine import positioning, tactics
-from bsdraft.engine.scoring import _class_of, _name_map
+from bsdraft.engine.scoring import _class_of, _name_map, final_team_probabilities
 from bsdraft.engine.state import DraftState
 
 MODE_PLAN: Dict[str, dict] = {
@@ -321,9 +321,8 @@ _MODEL_VERDICT = [
 ]
 
 
-def _model_read(state: DraftState, model) -> Optional[dict]:
-    """The win-prob model's read on the finished 3v3 — the same net the pick board's `model`
-    component comes from, run once on the final board instead of per candidate.
+def _model_read(state: DraftState, model, stats=None) -> Optional[dict]:
+    """Use the same model estimate for the locked lineup as for its last slot.
 
     Only for a complete draft: on a partial board the number is a marginal over how drafts
     usually continue, which is the right thing to *rank picks* with and the wrong thing to
@@ -333,13 +332,18 @@ def _model_read(state: DraftState, model) -> Optional[dict]:
     if len(state.our_team) < TEAM_SIZE or len(state.their_team) < TEAM_SIZE:
         return None
     prob = model.prob(state.our_team[:TEAM_SIZE], state.their_team[:TEAM_SIZE], state.map_id, state.mode)
+    if (state.sixth_pick_blend and len(state.our_team) == len(state.their_team) == TEAM_SIZE
+            and getattr(model, "supports_partial", False)):
+        prob = final_team_probabilities(state, [], stats, [prob])[0]
     if prob is None:
         return None
     verdict = next(text for floor, text in _MODEL_VERDICT if prob >= floor)
     return {
         "win_prob": round(float(prob), 4),
         "verdict": verdict,
-        "note": "Draft only — the model sees six brawlers and the map, nothing about how either team plays.",
+        "note": ("Draft estimate for these teams and map. Supported forecasts also use rank."
+                 if state.sixth_pick_blend else
+                 "Draft only — the model sees six brawlers and the map, nothing about how either team plays."),
     }
 
 
@@ -451,5 +455,5 @@ def game_plan(state: DraftState, stats=None, model=None) -> dict:
         "map_read": map_read,
         "pairs": pairs,
         "head_to_head": head_to_head,
-        "model_read": _model_read(state, model),
+        "model_read": _model_read(state, model, stats),
     }

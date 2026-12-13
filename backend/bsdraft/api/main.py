@@ -23,7 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from bsdraft.api import schemas as S
 from bsdraft.collect.client import BrawlStarsClient, normalize_tag
 from bsdraft.config import settings
-from bsdraft.constants import RANKED_MODES
+from bsdraft.constants import RANKED_MODES, TEAM_SIZE
 from bsdraft.data.balance_eras import current_balance_era
 from bsdraft.data import reference as R
 from bsdraft.data.ranked_maps import select_current_ranked_maps
@@ -37,7 +37,7 @@ from bsdraft.engine.loadout import loadout_advice
 from bsdraft.engine import purchases as purchases_mod
 from bsdraft.engine.personal import build_personal_stats, matches_from_battlelog
 from bsdraft.engine.readiness import Fielded
-from bsdraft.engine.scoring import GROUP_OPEN, weight_group
+from bsdraft.engine.scoring import GROUP_LAST, GROUP_OPEN, weight_group
 from bsdraft.engine.state import DraftState
 from bsdraft.engine.playerrank import build_rank_index, current_ranked_tier
 from bsdraft.engine.rank_store import RankIndex, load_rank_index
@@ -555,6 +555,7 @@ def health():
         "status": "ok",
         "model": bool(_engine and _engine.model and _engine.model.available),
         "counterpicks": {"brackets": brackets, "bundle": bundle},
+        "sixth_pick_blend": bool(brackets and settings.sixth_pick_blend),
         "matches": _dataset_count or (_engine.stats.n if _engine else 0),
         "stats_source": _stats_source,
         # Games behind the served tables: live + archive once merged (the board's MATCHES counter).
@@ -896,13 +897,18 @@ def _draft_state(req: S.RecommendRequest | S.TopPicksRequest) -> DraftState:
     # false for slot gaps that the compact team arrays no longer show.
     order_known = "we_pick_first" in req.model_fields_set or "counterpick_risk" in req.model_fields_set
     # Check the client's actual queue before the Masters-only solo override.
-    # GROUP_OPEN requires our turn in the snake with at least one enemy reply left.
-    state.counterpick_risk = (
+    eligible = (
         req.counterpick_risk and order_known and req.solo_queue
         and (not isinstance(req, S.RecommendRequest) or req.phase == "pick")
         and req.rank_bracket in settings.counterpick_brackets
-        and weight_group(state) == GROUP_OPEN
+        and not state.blind
     )
+    if eligible:
+        group = weight_group(state)
+        state.counterpick_risk = group == GROUP_OPEN
+        # Explicit false also protects compact requests with hidden gaps.
+        finished = len(state.our_team) == len(state.their_team) == TEAM_SIZE
+        state.sixth_pick_blend = settings.sixth_pick_blend and (group == GROUP_LAST or finished)
     return state
 
 

@@ -400,6 +400,19 @@ disable the forecast until a compatible bundle ships. The packaged
 model is independent of hourly stats and the retrained neural network.
 See [evaluation](model-evaluation.md#predictive-counters).
 
+### Optional final-lineup estimate
+
+`SIXTH_PICK_BLEND` defaults to false. The Blueprint leaves it off.
+To test locally, set it to true alongside the two predictive counter
+settings above. It applies on the second team's final turn and to the
+locked game plan from either side. No future picks are simulated.
+The server honors explicit false on `counterpick_risk`, including from
+older boards that always sent false at pick six. Refresh those tabs to
+use the new client. The health field `sixth_pick_blend` reports configuration.
+Check `counterpicks.bundle` for availability. Unsupported inputs fall
+back to the original scorer. Setting `SIXTH_PICK_BLEND=false` leaves the
+early forecasts unchanged. See the [comparison](model-evaluation.md#sixth-pick-experiment).
+
 ## Keepwarm + drift alerts (GitHub Actions)
 
 A scheduled Action (`.github/workflows/keepwarm.yml`) pings `/api/health` to keep Render's

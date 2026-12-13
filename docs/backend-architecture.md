@@ -89,7 +89,9 @@ separate from these instructions.
    edge. Mastery remains display-only. Keeping the stages separate makes the meta and personal
    scores comparable and keeps every estimate visible with its provenance. For eligible solo picks one through five, the model
    signal uses [predicted continuations](model-evaluation.md#predictive-counters)
-   from `engine/late_strength.py`. Other picks keep the network's masked
+   from `engine/late_strength.py`. For eligible sixth picks and the final
+   game plan, the optional [sixth-pick blend](model-evaluation.md#sixth-pick-experiment)
+   averages the direct lineup estimate with the network. Other picks keep the network's masked
    board estimate, with team completion for legacy artifacts. See [readiness.md](readiness.md).
 
 ## Bans are valued, not ranked by threat
