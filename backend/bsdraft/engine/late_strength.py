@@ -1,4 +1,4 @@
-"""Rank-aware forecasts of legal continuations for solo snake picks one to five.
+"""Rank-aware forecasts of legal continuations and final solo lineups.
 
 Sample intermediate choices at picks one through three. Always integrate
 the final reply exactly, and at four also sum all possible fifth picks.
@@ -265,6 +265,35 @@ def bundle_ready() -> bool:
         return _current_bundle() is not None
 
 
+def _supported(state, pool, stats):
+    """Validate distinct legal choices and enough map observations."""
+    locks = (*state.our_team, *state.their_team, *pool)
+    # Both teams can ban the same brawler.
+    if len(set(locks)) != len(locks) or set(locks).intersection(state.bans):
+        return False
+    mid = state.map_id
+    observed = stats.map_games.get(mid, 0)
+    if observed < PRIOR and stats.fallback is not None:
+        observed = stats.fallback.map_games.get(mid, 0)
+    return np.isfinite(observed) and observed >= PRIOR
+
+
+def _context(state, pool, stats):
+    """Validate the frozen fit and map under the loader lock."""
+    locks = (*state.our_team, *state.their_team, *pool)
+    bundle = _current_bundle()
+    if (bundle is None
+            or getattr(stats, "analysis_era_id", "") not in ("", str(bundle.tables["era"]))
+            or getattr(stats, "analysis_start_ts", 0) not in (0, int(bundle.tables["era_start"]))):
+        return None
+    m = bundle.maps.get((state.map_id, state.mode))
+    index = bundle.ids
+    if m is None or not all(b in index for b in (*locks, *state.bans)):
+        return None
+    model = _model(bundle, m, _BRACKETS.index(state.rank_bracket))
+    return model, index
+
+
 def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.ndarray | None:
     """Return tilted win forecasts in public pool order, or None to retain baseline."""
     pos = draft_position(state)
@@ -272,32 +301,19 @@ def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.nda
             or pos is None or pos >= len(PICK_ORDER) - 1 or len(pool) < len(PICK_ORDER) - pos
             or len(state.bans) > 6 or stats is None):
         return None
-    locks = (*state.our_team, *state.their_team, *pool)
-    # Both teams can ban the same brawler.
-    if len(set(locks)) != len(locks) or set(locks).intersection(state.bans):
+    if not _supported(state, pool, stats):
         return None
     mid = state.map_id
-    observed = stats.map_games.get(mid, 0)
-    if observed < PRIOR and stats.fallback is not None:
-        observed = stats.fallback.map_games.get(mid, 0)
-    if not np.isfinite(observed) or observed < PRIOR:
-        return None
     usage = np.array([stats.bm_games.get((mid, b), 0.) for b in pool], dtype=float)
     if (not np.isfinite(usage).all() or (usage < 0).any()
             or usage.sum() - usage.max() < PRIOR):
         return None
     # Bound both memory and concurrent cold loads on the small serving instance.
     with _LOCK:
-        bundle = _current_bundle()
-        if (bundle is None
-                or getattr(stats, "analysis_era_id", "") not in ("", str(bundle.tables["era"]))
-                or getattr(stats, "analysis_start_ts", 0) not in (0, int(bundle.tables["era_start"]))):
+        context = _context(state, pool, stats)
+        if context is None:
             return None
-        m = bundle.maps.get((mid, state.mode))
-        index = bundle.ids
-        if m is None or not all(b in index for b in (*locks, *state.bans)):
-            return None
-        model = _model(bundle, m, _BRACKETS.index(state.rank_bracket))
+        model, index = context
         ours = tuple(sorted(index[b] for b in state.our_team))
         theirs = tuple(sorted(index[b] for b in state.their_team))
         order = np.argsort(pool)
@@ -308,3 +324,34 @@ def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.nda
         result = np.empty_like(values)
         result[order] = values
         return result
+
+
+def complete(state: DraftState, candidates: Sequence[int], stats: DraftStats) -> np.ndarray | None:
+    """Score the last slot directly, with no opponent reply or pick-frequency tilt.
+
+    A completed game plan passes the locked third ally as the only candidate.
+    The roster affects which scores we return, never their values.
+    """
+    if (not state.solo_queue or state.blind or state.rank_bracket not in _BRACKETS
+            or len(state.our_team) != 2 or len(state.their_team) != 3
+            or len(candidates) == 0 or len(state.bans) > 6 or stats is None
+            or getattr(stats, "bracket", None) != state.rank_bracket):
+        return None
+    if not _supported(state, candidates, stats):
+        return None
+    with _LOCK:
+        context = _context(state, candidates, stats)
+    if context is None:
+        return None
+    model, index = context
+    allies = sorted(index[b] for b in state.our_team)
+    enemies = np.array(sorted(index[b] for b in state.their_team))
+    teams = np.empty((len(candidates), 3), dtype=np.intp)
+    teams[:, :2] = allies
+    teams[:, 2] = [index[b] for b in candidates]
+    # Use the same order for a locked trio regardless of which slot was hidden.
+    teams.sort(axis=1)
+    logits = model.team(teams) - model.team(enemies[None, :])
+    logits += model.opponent[teams[:, :, None], enemies].sum(axis=(1, 2))
+    probabilities = 1. / (1. + np.exp(-logits))
+    return probabilities if np.isfinite(probabilities).all() else None

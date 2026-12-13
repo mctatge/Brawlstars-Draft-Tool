@@ -963,13 +963,14 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     [active, order]
   );
   const pickNo = orderPos >= 0 ? orderPos - bans.length + 1 : 0;
-  // Our first-pick team acts at 1, 4, 5. Our second-pick team acts at 2, 3, 6,
-  // but nobody can reply at 6. Check for holes before compacting the pick slots.
+  // Check for holes before compacting slots. At six and after lock the server
+  // can score the final lineup directly, without forecasting another pick.
+  const locked = step.kind === "done" ? pickSeq.length : pickNo - 1;
   const counterpickRisk = solo && !blindPick && COUNTERPICK_BRACKETS.has(bracket || "")
-    && active?.zone === "our" && pickNo > 0 && pickNo < pickSeq.length
-    && pickSeq.every(({ zone, index }, i) => ((zone === "our" ? our : their)[index] != null) === (i < pickNo - 1))
+    && (step.kind === "done" || (active?.zone === "our" && pickNo > 0))
+    && pickSeq.every(({ zone, index }, i) => ((zone === "our" ? our : their)[index] != null) === (i < locked))
     // Each lock must add a distinct, unbanned brawler to the board.
-    && used.size === new Set(bans.filter((x) => x != null)).size + pickNo - 1;
+    && used.size === new Set(bans.filter((x) => x != null)).size + locked;
 
   // Personalize only the user's OWN pick: when the active slot is the seat they marked as
   // themselves. Teammate/enemy/ban slots draw from the full pool (their rosters aren't ours).

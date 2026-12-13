@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from statistics import mean
@@ -394,6 +394,28 @@ def _objective(state: DraftState, candidate: int, stats, cls: str, *, neutral_ro
     return map_rate, synergy, counter, rfit, role_eff
 
 
+def final_team_probabilities(state, candidates, stats, neural):
+    """Change the model component only. Keep the original last-pick role prior."""
+    if (not state.sixth_pick_blend or len(neural) == 0
+            or WEIGHTS_LAST != {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}):
+        return neural
+    from bsdraft.engine import late_strength
+
+    if len(state.our_team) == len(state.their_team) == TEAM_SIZE:
+        # A finished board has no open slot. Both sides see the same 3v3,
+        # including any extra recommendation rows returned after lock.
+        prefix = replace(state, our_team=state.our_team[:-1])
+        direct = late_strength.complete(prefix, state.our_team[-1:], stats)
+    elif weight_group(state) == GROUP_LAST:
+        direct = late_strength.complete(state, candidates, stats)
+    else:
+        return neural
+    if direct is None:
+        return neural
+    return [None if p is None else float((p + q) / 2)
+            for p, q in zip(neural, np.broadcast_to(direct, (len(neural),)), strict=True)]
+
+
 def model_marginals(state: DraftState, candidates: List[int], model, stats) -> List[Optional[float]]:
     """Vectorized :func:`model_marginal` over a candidate list — one batched model call instead
     of ~100 per-candidate ones. Every candidate shares the same enemy team and differs only by
@@ -410,7 +432,8 @@ def model_marginals(state: DraftState, candidates: List[int], model, stats) -> L
         their = state.their_team[:TEAM_SIZE]
         teams_a = [(state.our_team + [c])[:TEAM_SIZE] for c in candidates]
         teams_b = [their] * len(candidates)
-        return model.prob_marginals(teams_a, teams_b, state.map_id, state.mode)
+        neural = model.prob_marginals(teams_a, teams_b, state.map_id, state.mode)
+        return final_team_probabilities(state, candidates, stats, neural)
     return [model_marginal(state, c, model, stats) for c in candidates]
 
 
@@ -429,7 +452,8 @@ def model_marginal(state: DraftState, candidate: int, model, stats) -> Optional[
         # where the candidate can't actually join — every candidate then scores the same
         # finished board, exactly as the legacy completion's [:size] truncation behaved.
         our = (state.our_team + [candidate])[:TEAM_SIZE]
-        return model.prob(our, state.their_team[:TEAM_SIZE], state.map_id, state.mode)
+        neural = model.prob(our, state.their_team[:TEAM_SIZE], state.map_id, state.mode)
+        return final_team_probabilities(state, [candidate], stats, [neural])[0]
     exclude = state.picked_or_banned()
     pool = [bid for bid, _ in stats.top_brawlers(state.map_id, n=40, min_games=3)]
     our = _complete_team(state.our_team + [candidate], pool, 3, exclude | {candidate})
@@ -920,6 +944,8 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
     """Score one candidate. ``weights`` defaults to this board's group weights
     (:func:`weights_for`). The stage signals are not computed here — they need the whole enemy
     pool — but precomputed ``exposure`` / ``response`` values enter the blend like any other."""
+    if state.sixth_pick_blend and weights is not None:
+        state = replace(state, sixth_pick_blend=False)
     if (state.counterpick_risk and weights is None and win_prob is _UNSET
             and exposure is None and response is None):
         comps = compute_components(state, [candidate], stats, model, signals=())
