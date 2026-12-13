@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     player_tag: str = ""
 
     # The Render Blueprint opts in. Local runs stay on the baseline unless both
-    # settings are supplied and the client confirms an ordered solo draft.
+    # settings are supplied and the request identifies an eligible solo turn.
     late_counterpicks: bool = False
     late_counterpick_brackets: str = ""  # comma-separated rollout, empty keeps every rank on baseline
 

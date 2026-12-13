@@ -377,8 +377,14 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
 ## Predictive counters
 
 The Blueprint sets `LATE_COUNTERPICKS=true` and
-`LATE_COUNTERPICK_BRACKETS=Mythic,Legendary,Masters`. Both endpoints
-require the board's `counterpick_risk=true` on a legal solo turn.
+`LATE_COUNTERPICK_BRACKETS=Mythic,Legendary,Masters`. Both pick endpoints
+forecast eligible solo turns by default when the request includes
+`we_pick_first`. Older tabs send this order flag without `counterpick_risk`.
+Current tabs explicitly send `counterpick_risk=false` on incomplete or
+out-of-order boards. That opt-out takes precedence. Legacy compact lists
+cannot expose hidden slot gaps, and the old meta rail omits `solo_queue`,
+which defaults to true. If both order and forecast flags are absent the
+server retains the baseline.
 Local defaults leave the forecast off. A missing, invalid or duplicate
 bracket list disables all ranks. Set `LATE_COUNTERPICKS=false` and sync
 to roll back, or remove a rank from the explicit list to disable it.
@@ -386,7 +392,8 @@ Deleting a key from the Blueprint leaves its previous value on Render.
 
 After the code deployment and environment sync, check
 `/api/health` for `counterpicks.bundle` equal to `ready` and the intended
-brackets. Verify both pick endpoints with the request flag on and off.
+brackets. For an eligible ordered request, verify that omitting the forecast
+flag matches explicit true on both endpoints and false retains the baseline.
 Health checks the packed model and era. The scorer also requires live
 rank data and a covered map. A new balance era or brawler catalog can
 disable the forecast until a compatible bundle ships. The packaged

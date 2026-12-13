@@ -34,7 +34,7 @@ from bsdraft.engine import bans as B
 from bsdraft.engine import engine as engine_mod
 from bsdraft.engine import scoring
 from bsdraft.engine.engine import DraftEngine
-from bsdraft.engine.readiness import (HISTORY_CAP, ITEM_EDGE_CAP, Fielded, clamp_score,
+from bsdraft.engine.readiness import (HISTORY_CAP, HISTORY_FULL_GAMES, ITEM_EDGE_CAP, Fielded, clamp_score,
                                       item_edge, readiness)
 from bsdraft.engine.scoring import (
     DEFAULT_WEIGHTS,
@@ -377,13 +377,15 @@ def _legacy_pick(state, candidate, stats, model, roster, personal) -> PickScore:
     parts = {k: vw for k, vw in parts.items() if vw[1] != 0.0}
     wsum = sum(w for _, w in parts.values())
     base = sum(v * w for v, w in parts.values()) / wsum
-    deficit, reasons = readiness(fielded, personal_conf, buffies_available=R.has_buffies(candidate))
+    # Apply the current account policy to the independently computed legacy blend.
+    share = min(1.0, (personal_games or 0.0) / HISTORY_FULL_GAMES)
+    deficit, reasons = readiness(fielded, personal_conf * share, buffies_available=R.has_buffies(candidate))
     edge = item_edge()
     item_adj = 0.0 if edge is None else max(-ITEM_EDGE_CAP, min(ITEM_EDGE_CAP, edge))
     history_adj = 0.0
     if personal is not None and pr is not None and pr.games > 0:
         own = pr.winrate - personal.baseline_rate(candidate, state.map_id)
-        history_adj = max(-HISTORY_CAP, min(HISTORY_CAP, own))
+        history_adj = max(-HISTORY_CAP * share, min(HISTORY_CAP * share, own))
     return PickScore(
         brawler_id=candidate, name=_name_map().get(candidate, str(candidate)), cls=cls,
         score=clamp_score(base - deficit + item_adj + history_adj), map_winrate=map_rate.winrate,

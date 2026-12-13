@@ -891,10 +891,14 @@ def _draft_state(req: S.RecommendRequest | S.TopPicksRequest) -> DraftState:
         solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
         rank_bracket=req.rank_bracket,
     )
+    # Older tabs sent pick order before the forecast flag existed. Don't infer
+    # the opening side when neither was supplied. Current tabs explicitly send
+    # false for slot gaps that the compact team arrays no longer show.
+    order_known = "we_pick_first" in req.model_fields_set or "counterpick_risk" in req.model_fields_set
     # Check the client's actual queue before the Masters-only solo override.
     # GROUP_OPEN requires our turn in the snake with at least one enemy reply left.
     state.counterpick_risk = (
-        req.counterpick_risk and req.solo_queue
+        req.counterpick_risk and order_known and req.solo_queue
         and (not isinstance(req, S.RecommendRequest) or req.phase == "pick")
         and req.rank_bracket in settings.counterpick_brackets
         and weight_group(state) == GROUP_OPEN

@@ -96,7 +96,7 @@ def test_missing_model_or_bundle_keeps_baseline(engine):
 
 
 @pytest.mark.parametrize("state", OPEN_SEATS, ids=SEAT_IDS)
-def test_both_endpoints_require_explicit_activation(engine, monkeypatch, state):
+def test_ordered_solo_requests_default_to_forecast_with_opt_out(engine, monkeypatch, state):
     monkeypatch.setattr(main, "_engine", engine)
     monkeypatch.setattr(settings, "late_counterpicks", False)
     monkeypatch.setattr(settings, "late_counterpick_brackets", "Legendary")
@@ -110,14 +110,30 @@ def test_both_endpoints_require_explicit_activation(engine, monkeypatch, state):
         assert scores == [(p.brawler_id, p.score) for p in meta]
         return scores
 
-    default = api()
-    assert api(counterpick_risk=True) == default
+    baseline = api()
+    assert api(counterpick_risk=True) == baseline
     monkeypatch.setattr(settings, "late_counterpicks", True)
-    assert api() == api(counterpick_risk=True, solo_queue=False) == default
-    assert api(counterpick_risk=True) != default
+    forecast = api(counterpick_risk=True)
+    assert forecast != baseline
+    # Older tabs send pick order to both lists but solo_queue only to /recommend.
+    assert api(solo_queue=True) == api() == forecast
+    assert api(counterpick_risk=False) == baseline  # e.g. a gap hidden by compacting the slots
+    assert api(solo_queue=False) == api(counterpick_risk=True, solo_queue=False) == baseline
     with patch("bsdraft.engine.late_strength.project", side_effect=AssertionError("ban forecast")):
-        assert main.recommend(schemas.RecommendRequest(
-            **body, counterpick_risk=True, phase="ban")).phase == "ban"
+        for flags in ({}, {"counterpick_risk": True}):
+            assert main.recommend(schemas.RecommendRequest(
+                **body, **flags, phase="ban")).phase == "ban"
+
+
+def test_default_forecast_requires_known_pick_order(monkeypatch):
+    monkeypatch.setattr(settings, "late_counterpicks", True)
+    monkeypatch.setattr(settings, "late_counterpick_brackets", ",".join(RANKS))
+    body = request_body(OPEN_SEATS[0])
+    del body["we_pick_first"]
+    for schema in (schemas.RecommendRequest, schemas.TopPicksRequest):
+        # Defaulting to the opening side here would forecast even on the enemy's turn.
+        assert not main._draft_state(schema(**body)).counterpick_risk
+        assert main._draft_state(schema(**body, we_pick_first=True)).counterpick_risk
 
 
 @pytest.mark.parametrize("rank", RANKS)
@@ -182,9 +198,11 @@ def test_both_endpoints_skip_ineligible_drafts(engine, monkeypatch, change):
     with patch("bsdraft.engine.late_strength.project", side_effect=AssertionError("ineligible draft")):
         for endpoint, schema in ((main.recommend, schemas.RecommendRequest),
                                  (main.top_picks, schemas.TopPicksRequest)):
-            req = schema(**body, counterpick_risk=True)
-            assert not main._draft_state(req).counterpick_risk
-            assert endpoint(req) == endpoint(schema(**body))
+            baseline = endpoint(schema(**body, counterpick_risk=False))
+            for flags in ({}, {"counterpick_risk": True}):
+                req = schema(**body, **flags)
+                assert not main._draft_state(req).counterpick_risk
+                assert endpoint(req) == baseline
 
 
 def test_health_reports_configured_ranks_and_bundle(engine, monkeypatch):
