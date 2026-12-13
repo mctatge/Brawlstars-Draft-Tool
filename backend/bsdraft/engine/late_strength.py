@@ -1,7 +1,7 @@
-"""Exact fourth- and fifth-pick forecasts from named brawlers and rank.
+"""Rank-aware forecasts of legal continuations for solo snake picks one to five.
 
-The first team picks twice before the second team's last reply. At four,
-integrate over the ally and then the enemy. At five, only the enemy remains.
+Sample intermediate choices at picks one through three. Always integrate
+the final reply exactly, and at four also sum all possible fifth picks.
 All choices use the public legal pool. Account eligibility belongs downstream.
 See late_pack.py for the frozen inputs and export procedure.
 """
@@ -17,8 +17,10 @@ from zipfile import BadZipFile
 
 import numpy as np
 
+from bsdraft.constants import PICK_ORDER
 from bsdraft.data import reference
 from bsdraft.data.balance_eras import current_balance_era
+from bsdraft.engine.scoring import draft_position
 from bsdraft.engine.state import DraftState
 from bsdraft.engine.stats import PRIOR, DraftStats
 
@@ -26,6 +28,8 @@ _PATH = Path(__file__).with_suffix(".npz")
 _SHA256 = "67d4aa7ba8f2526c02b6a524c1404d3e914a8167af9fab3e6a52c8719ba0bed8"
 _BRACKETS = ("Mythic", "Legendary", "Masters")
 _LOCK = Lock()
+_DRAWS = 256
+_BATCH = 4  # Bound the early sampler to 1,024 draft paths at once.
 _BLOCK = 384  # Keep a block of possible teams by replies below 350 KiB.
 
 
@@ -117,6 +121,77 @@ def _model(bundle: _Bundle, m: int, k: int) -> _Model:
                   *factors, float(t["beta"]))
 
 
+def _prefixes(candidates, turns, draws, own, opp, ally, enemy):
+    """Draw the locks after each candidate through pick five, in pool indices.
+
+    The choice tables have zero diagonals. Each lock updates BOTH teams, so
+    the next choice cannot repeat a brawler even when a side picks twice.
+    Side zero here means the team currently requesting a recommendation.
+    """
+    count = draws.shape[1]
+    first = np.repeat(candidates, count)
+    paths = [first]
+    weights = [own * ally[first], opp * enemy[first]]
+    for turn, u in zip(turns, draws, strict=True):
+        cdf = weights[turn].cumsum(axis=1)
+        total = cdf[:, -1:]
+        # Roundoff must not select a zero-mass tail or walk past the last ID.
+        target = np.minimum(total * np.tile(u, len(candidates))[:, None],
+                            np.nextafter(total, 0.))
+        pick = np.count_nonzero(cdf <= target, axis=1)
+        paths.append(pick)
+        weights[turn] *= ally[pick]
+        weights[1 - turn] *= enemy[pick]
+    return np.column_stack(paths), weights[1 - turns[-1]]  # Pick six is on the opposite side from five.
+
+
+def _finish(model, ids, opening, closing, weights):
+    """Average over every legal sixth pick from the opening team's perspective.
+
+    A row has three opening locks and two closing locks. Factor out all terms
+    independent of the final choice. The fitted tilt always rewards the team
+    picking LAST, even when that team is ours (requests for picks 2 and 3).
+    """
+    x, y = closing.T
+    fixed = (model.team(opening) - model.strength[x] - model.strength[y]
+             - model.teammate[x, y])
+    for pick in opening.T:
+        fixed += model.opponent[pick, x] + model.opponent[pick, y]
+    logits = fixed[:, None] - model.strength[ids]
+    for pick in opening.T:
+        logits += model.opponent[pick[:, None], ids]
+    for pick in closing.T:
+        logits -= model.teammate[pick[:, None], ids]
+    win = 1. / (1. + np.exp(-logits))
+    weights *= np.exp(-model.beta * win)
+    return np.einsum("ij,ij->i", win, weights) / weights.sum(1)
+
+
+def _early(model, ours, theirs, ids, own, opp, ally, enemy):
+    """Picks 1–3. Sample intermediate locks, integrating the last reply exactly."""
+    pos = len(ours) + len(theirs)
+    seat = PICK_ORDER[pos]
+    turns = [int(s != seat) for s in PICK_ORDER[pos + 1:-1]]
+    # Stratify each future turn, with independent permutations across turns.
+    # Common draws across all candidates and requests reduce ranking noise.
+    rng = np.random.default_rng(43807)
+    draws = np.stack([(rng.permutation(_DRAWS) + rng.random(_DRAWS)) / _DRAWS
+                      for _ in turns])
+    opening = np.asarray(PICK_ORDER[:-1]) == 0
+    values = np.empty(len(ids))
+    # Through pick three the only possible prefix is opener then responder.
+    known = ours + theirs if seat == 0 else theirs + ours
+    for start in range(0, len(ids), _BATCH):
+        candidates = np.arange(start, min(start + _BATCH, len(ids)))
+        paths, weights = _prefixes(candidates, turns, draws, own, opp, ally, enemy)
+        teams = np.empty((len(paths), 5), dtype=np.intp)
+        teams[:, :pos] = known
+        teams[:, pos:] = ids[paths]
+        win = _finish(model, ids, teams[:, opening], teams[:, ~opening], weights)
+        values[candidates] = win.reshape(len(candidates), _DRAWS).mean(axis=1)
+    return values if seat == 0 else 1. - values
+
+
 @lru_cache(maxsize=16)
 def _forecast(model: _Model, ours: tuple, theirs: tuple, pool: tuple) -> np.ndarray:
     """Canonical public inputs let the roster and meta calls share the same work."""
@@ -127,6 +202,12 @@ def _forecast(model: _Model, ours: tuple, theirs: tuple, pool: tuple) -> np.ndar
         for b in locks:
             side *= model.ally[b, ids]
             other *= model.enemy[b, ids]
+
+    if len(ours) + len(theirs) < 3:
+        values = _early(model, ours, theirs, ids, own, opp,
+                        model.ally[np.ix_(ids, ids)], model.enemy[np.ix_(ids, ids)])
+        values.setflags(write=False)
+        return values
 
     # An unordered pair of allies has the same final matchup whichever locked first.
     fourth = len(ours) == 1
@@ -166,12 +247,29 @@ def _forecast(model: _Model, ours: tuple, theirs: tuple, pool: tuple) -> np.ndar
     return values
 
 
+def _current_bundle():
+    """Called under _LOCK. Reject stale artifacts after a balance change."""
+    try:
+        era = current_balance_era()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        return None
+    bundle = _load(_PATH, _SHA256)
+    if (bundle is None or not era or era.id != str(bundle.tables["era"])
+            or era.start_ts != int(bundle.tables["era_start"])):
+        return None
+    return bundle
+
+
+def bundle_ready() -> bool:
+    with _LOCK:
+        return _current_bundle() is not None
+
+
 def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.ndarray | None:
     """Return tilted win forecasts in public pool order, or None to retain baseline."""
-    # On the 1-2-2-1 snake only the opening team can act at four and five.
-    if (not state.counterpick_risk or not state.solo_queue or state.blind or not state.we_pick_first
-            or state.rank_bracket not in _BRACKETS or len(state.their_team) != 2
-            or len(state.our_team) not in (1, 2) or len(pool) < 4 - len(state.our_team)
+    pos = draft_position(state)
+    if (not state.counterpick_risk or not state.solo_queue or state.rank_bracket not in _BRACKETS
+            or pos is None or pos >= len(PICK_ORDER) - 1 or len(pool) < len(PICK_ORDER) - pos
             or len(state.bans) > 6 or stats is None):
         return None
     locks = (*state.our_team, *state.their_team, *pool)
@@ -188,17 +286,12 @@ def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.nda
     if (not np.isfinite(usage).all() or (usage < 0).any()
             or usage.sum() - usage.max() < PRIOR):
         return None
-    try:
-        era = current_balance_era()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
-        return None
     # Bound both memory and concurrent cold loads on the small serving instance.
     with _LOCK:
-        bundle = _load(_PATH, _SHA256)
-        if (bundle is None or not era or era.id != str(bundle.tables["era"])
-                or era.start_ts != int(bundle.tables["era_start"])
-                or getattr(stats, "analysis_era_id", "") not in ("", era.id)
-                or getattr(stats, "analysis_start_ts", 0) not in (0, era.start_ts)):
+        bundle = _current_bundle()
+        if (bundle is None
+                or getattr(stats, "analysis_era_id", "") not in ("", str(bundle.tables["era"]))
+                or getattr(stats, "analysis_start_ts", 0) not in (0, int(bundle.tables["era_start"]))):
             return None
         m = bundle.maps.get((mid, state.mode))
         index = bundle.ids

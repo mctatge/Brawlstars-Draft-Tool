@@ -1,18 +1,10 @@
 # Model Evaluation — How the draft signals are weighted, and whether that should change
 
-The recommender fuses six signals into one pick score: a brawler's **map** win-rate, the
-learned **model** (win-prob net), pairwise **synergy** with allies, **counter** vs. revealed
-enemies, mode-based **role** fit, and player-specific **mastery**/**personal** history. The
-first four are combined with fixed global weights ([`DEFAULT_WEIGHTS`](../backend/bsdraft/engine/scoring.py)).
-
-**Personalization weights are product judgment, not ablation output.** `mastery` and `personal`
-apply only on a loaded roster seat; the ablation below never scores them. On **2026-08-17** they
-were cut (`mastery .25 → .10`, `personal .20 → .08`): at the old values the two "how good is
-*this* player on it" terms were ~31% of a personalized pick's score (~37% before any enemy is
-drafted), out-driving the model and outweighing `counter` — so the board over-ranked
-already-mastered brawlers and buried meta picks the player could improve into. They're now a
-nudge (~15% combined), not a driver. No accuracy claim rides on them; tune freely — a per-seat
-*meta / my-roster* toggle is the planned next step. Guarded by `backend/tests/test_scoring.py`.
+For the current release see [predictive counters](#predictive-counters).
+The objective blend uses map results, a model forecast, role fit and available
+ally synergy. The separate head-to-head bar has zero weight. Readiness and
+personal history adjust the result after blending. Mastery is display-only.
+Earlier ablations below describe the weights at the time of each experiment.
 
 This doc records the held-out ablation that tunes those weights. It has been run twice —
 June 2026 on ~40k matches, and **August 2026 on ~995k matches** — and the headline finding
@@ -321,56 +313,65 @@ built pooled and per-mode tables from the 11.5M-game archive and scored the prod
   untouched and still lifts Bibi there (empty board 8-Bit .589 > Bibi .566; with Lola Bibi .584 >
   8-Bit .558); that is a model question for the next retrain, not a blend weight.
 
-## Late counterpick candidate
+## Predictive counters
 
-This experiment is disabled by default. Both `/api/recommend` and
-`/api/top_picks` require `LATE_COUNTERPICKS=true`, an allowed request
-bracket and `counterpick_risk=true`. For a Legendary-only rollout, set
-`LATE_COUNTERPICK_BRACKETS=Legendary` and restart the API. The setting
-accepts comma-separated `Mythic`, `Legendary` and `Masters` names with
-that capitalization. A missing list, empty entry, duplicate or unknown
-name keeps every bracket on the baseline. Ranks outside the list also
-keep the baseline.
+December 13, 2026. The draft board requests a forecast for the acting
+team on picks one through five in Mythic, Legendary and Masters solo
+queue. The first team acts at one, four and five. The second team acts
+at two and three, then takes the sixth pick with no reply left. At six,
+in blind drafts, on incomplete or out-of-order entries and when forecast
+inputs are missing, the previous scorer remains available.
 
-The draft board sets the request flag for a contiguous solo snake on
-the opening team at pick four or five in Mythic, Legendary or Masters.
-A stale response from the previous request cannot be used to lock the
-new turn. A server restart with the switch off restores the baseline.
+### How the forecast works
 
-The model evaluates each legal final matchup with individual brawler
-strengths, map effects and directed opponent and teammate pairs. Rank
-offsets apply to every player on both sides. At four it averages over
-possible fifth picks. For each friendly lineup it weights legal last
-replies by estimated usage, observed pair preferences and the threat
-to that lineup. At five only the enemy reply remains. A ban or a lock
-removes that ID from subsequent choices. Personal roster filters and
-readiness adjustments apply after computing the public forecast.
-No brawler class enters this forecast. The blended ranking uses half
-the projected win estimate, 31.25% map performance, 6.25% ally synergy
-and 12.5% fixed at neutral to preserve the score scale. The score itself
-is not a calibrated win probability.
+[The NumPy scorer](../backend/bsdraft/engine/late_strength.py) starts with
+every data-backed legal brawler. Bans, existing picks and each simulated
+pick remove IDs for both teams. Every choice changes the distribution of
+future picks through map and rank usage, ally pairings and matchups. The
+last team to pick gets more probability on replies that reduce the opening
+team's chance of winning. The tilt multiplies each choice weight by
+$\exp(-5.84p)$ before normalization, where $p$ is the opening team's
+predicted win probability for that complete lineup. When we pick second
+or third this last player is our ally. The estimate averages over the
+remaining choices, so a rare counter can still punish a recommendation.
 
-The [offline exporter](../backend/bsdraft/engine/late_pack.py) pins the
-outcome and policy inputs from research commit `6dd64d5`. The outcome
-fit used 750,932 archived sets and the bracket adjustments used 75,090
-later solo lobbies. A new balance era, a changed pool, unsupported board
-or a missing or mismatched bundle keeps the existing scorer. Refresh the
-frozen model only after a separate evaluation and parity test. The API
-needs NumPy alone for this forecast.
+At picks one through three we use 256 stratified paths per candidate
+through the fifth lock. Common deterministic draws keep repeated requests
+and roster comparisons stable. The final reply is integrated exactly on
+every path. Picks four and five sum all legal completions exactly. The
+public result is shared by the two endpoints. The caller's roster and
+personal history affect only their own choices.
 
-The prospective comparison on `codex/counterpick-exposure` uses the
-protocol at `6313076` and runner at `96e2382`. The first fresh block
-yielded 1,032 eligible lobbies on Dec 12, 2026. Predictions for 206,586
-legal candidates at four and five matched the offline ranking. The
-other four seats were bitwise unchanged. This checks implementation
-agreement only. Actual Ranked pick order is unobserved. The first
-outcome comparison is scheduled at 5,000 eligible lobbies.
+Every full lineup uses brawler strengths by map and rank, teammate
+pairs and directed matchups. The forecast replaces the masked network
+term in the usual blend. Role fit stays neutral. With allies known the
+model gets 50%, map results 31.25%, teammate results 6.25% and the fixed
+neutral role term 12.5%. Before an ally is known, the remaining weights
+are renormalized. The score is a ranking measure. The displayed confidence
+measures map sample coverage.
 
-In a local single-worker API smoke test with the 12,040,537-game control,
-the 95th percentile across 72 map and rank combinations was 10.63 ms at
-four and 4.21 ms at five. Peak RSS was 238 MiB under eight concurrent
-requests and 380 MiB through twelve repeated stats and rank-index reloads.
-These figures exclude production networking and depend on the host.
+### Evidence and limits
+
+The [offline exporter](../backend/bsdraft/engine/late_pack.py) pins its
+inputs by SHA-256. The outcome fit used 750,932 archived sets. Rank effects
+used 75,090 later solo lobbies. Ranked battle logs omit pick order. In
+the first 5,000 fresh lobbies with reconstructed order, the average AUC
+for played picks four and five was 0.5953 for the previous scorer,
+0.6060 for the individual model without rank offsets and 0.6018 with
+rank offsets. The rank-adjusted improvement over the previous scorer
+had bounds of −0.0069 to +0.0200. The point estimate was lower than
+the previous scorer in Masters. The trial continues under its original
+rules. Shipping the rank-aware forecast was a product decision before
+the trial reached a verdict. Its results do not cover picks one to three
+or measure the wins caused by switching.
+
+A local integration check ran both list endpoints for each of six seats
+on all 24 covered maps, rotating the three ranks. The public rankings
+agreed and all sixth picks matched the previous scorer. In 12 sampled
+early boards, a separate 2,048-draw replay kept all 12 leaders. Mean
+absolute difference in candidate forecasts was 0.27 percentage points,
+with a maximum of 1.32 points. This compares numerical approximations
+only. See [activation and rollback](deployment-topology.md#predictive-counters).
 
 ## Reproduce
 

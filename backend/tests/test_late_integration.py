@@ -21,6 +21,20 @@ GENE, GROM, SPIKE, GUS, SPROUT, EDGAR, MICO = (
     16000021, 16000048, 16000005, 16000061, 16000037, 16000043, 16000075)
 STATE = DraftState(FP, "Knockout", [GENE], [SPIKE, GUS], [16000001],
                    rank_bracket="Legendary", counterpick_risk=True)
+OPEN_SEATS = [
+    replace(STATE, our_team=[], their_team=[]),
+    replace(STATE, our_team=[], their_team=[GENE], we_pick_first=False),
+    replace(STATE, our_team=[SPIKE], their_team=[GENE], we_pick_first=False),
+    STATE,
+    replace(STATE, our_team=[GENE, GROM]),
+]
+SEAT_IDS = [f"pick-{i}" for i in range(1, 6)]
+
+
+def request_body(state):
+    return dict(map_id=state.map_id, mode=state.mode, our_team=state.our_team,
+                their_team=state.their_team, we_pick_first=state.we_pick_first,
+                bans=state.bans, rank_bracket=state.rank_bracket, top=200)
 
 
 @pytest.fixture(scope="module")
@@ -37,7 +51,7 @@ def engine():
     return DraftEngine(global_stats, model, tables)
 
 
-@pytest.mark.parametrize("state", [STATE, replace(STATE, our_team=[GENE, GROM])])
+@pytest.mark.parametrize("state", OPEN_SEATS, ids=SEAT_IDS)
 def test_public_and_personalized_paths(engine, state):
     baseline = engine.recommend_picks(replace(state, counterpick_risk=False), top=200)
     with patch.object(scoring, "role_fit", side_effect=AssertionError("class prior consulted")):
@@ -59,13 +73,14 @@ def test_public_and_personalized_paths(engine, state):
 
 
 @pytest.mark.parametrize("change", [
-    dict(our_team=[], their_team=[]),  # 1
-    dict(our_team=[], their_team=[SPIKE], we_pick_first=False),  # 2
-    dict(our_team=[GENE], their_team=[SPIKE], we_pick_first=False),  # 3
+    dict(our_team=[], their_team=[], we_pick_first=False),  # their opener
+    dict(our_team=[GENE], their_team=[]),  # their second pick
+    dict(our_team=[], their_team=[SPIKE, GUS]),  # skipped opener
     dict(our_team=[GENE, GROM], their_team=[SPIKE, GUS, EDGAR], we_pick_first=False),  # 6
     dict(blind=True), dict(we_pick_first=False), dict(our_team=[GENE, SPIKE]),
     dict(solo_queue=False), dict(rank_bracket=None), dict(rank_bracket="Diamond"),
-    dict(bans=[GENE]), dict(mode="unknown"), dict(map_id=-1),
+    dict(bans=[GENE]), dict(bans=[16000001] * 7), dict(bans=[-1]),
+    dict(mode="unknown"), dict(map_id=-1),
 ])
 def test_no_change_elsewhere(engine, change):
     state = replace(STATE, **change)
@@ -80,13 +95,12 @@ def test_missing_model_or_bundle_keeps_baseline(engine):
             assert test.recommend_picks(STATE) == baseline
 
 
-@pytest.mark.parametrize("our", [[GENE], [GENE, GROM]])
-def test_both_endpoints_require_explicit_activation(engine, monkeypatch, our):
+@pytest.mark.parametrize("state", OPEN_SEATS, ids=SEAT_IDS)
+def test_both_endpoints_require_explicit_activation(engine, monkeypatch, state):
     monkeypatch.setattr(main, "_engine", engine)
     monkeypatch.setattr(settings, "late_counterpicks", False)
     monkeypatch.setattr(settings, "late_counterpick_brackets", "Legendary")
-    body = dict(map_id=FP, mode=STATE.mode, our_team=our, their_team=STATE.their_team,
-                bans=STATE.bans, rank_bracket="Legendary", top=15)
+    body = request_body(state)
 
     def api(**kw):
         req = {**body, **kw}
@@ -107,21 +121,23 @@ def test_both_endpoints_require_explicit_activation(engine, monkeypatch, our):
 
 
 @pytest.mark.parametrize("rank", RANKS)
-@pytest.mark.parametrize("our", [[GENE], [GENE, GROM]])
-def test_rollout_isolates_ranks_and_preserves_all_scores(engine, monkeypatch, our, rank):
+@pytest.mark.parametrize("seat", OPEN_SEATS, ids=SEAT_IDS)
+def test_rollout_isolates_ranks_and_preserves_all_scores(engine, monkeypatch, seat, rank):
     monkeypatch.setattr(main, "_engine", engine)
     monkeypatch.setenv("LATE_COUNTERPICKS", "true")
-    state = replace(STATE, rank_bracket=rank, our_team=our)
-    body = dict(map_id=FP, mode=state.mode, our_team=our, their_team=state.their_team,
-                bans=state.bans, rank_bracket=rank, counterpick_risk=True, top=200)
+    # Repeated bans across the two teams are legal. Each removes a candidate once.
+    state = replace(seat, rank_bracket=rank, bans=[16000001, 16000002, EDGAR, MICO, 16000003, EDGAR])
+    body = {**request_body(state), "counterpick_risk": True}
     # Compare the complete, ordered responses with the unchanged engine paths. All
     # ranks have supported tables so a fallback cannot conceal a leaking gate.
     baseline = engine.recommend_picks(replace(state, counterpick_risk=False), top=200)
     forecast = engine.recommend_picks(state, top=200)
     assert forecast != baseline
+    assert not state.picked_or_banned().intersection(p.brawler_id for p in forecast)
     for rollout, enabled in [
         ("Mythic", {"Mythic"}), ("Legendary", {"Legendary"}), ("Masters", {"Masters"}),
-        ("Mythic, Legendary", {"Mythic", "Legendary"}), ("", set()), ("Legendary,Pro", set()),
+        ("Mythic, Legendary", {"Mythic", "Legendary"}), (",".join(RANKS), set(RANKS)),
+        ("", set()), ("Legendary,Pro", set()),
     ]:
         monkeypatch.setenv("LATE_COUNTERPICK_BRACKETS", rollout)
         monkeypatch.setattr(main, "settings", Settings(_env_file=None))
@@ -149,4 +165,37 @@ def test_missing_or_malformed_allowlist_disables_every_bracket(monkeypatch, valu
     for rank in (*RANKS, None, "", "Pro"):
         req = schemas.RecommendRequest(map_id=FP, mode=STATE.mode, rank_bracket=rank,
                                        counterpick_risk=True)
-        assert not main._late_counterpick_enabled(req)
+        assert not main._draft_state(req).counterpick_risk
+
+
+@pytest.mark.parametrize("change", [
+    dict(solo_queue=False, rank_bracket="Masters"),
+    dict(blind=True), dict(rank_bracket="Diamond"), dict(rank_bracket="Pro"),
+    dict(we_pick_first=False), dict(our_team=[], their_team=[SPIKE, GUS]),
+    dict(our_team=[GENE, GROM], their_team=[SPIKE, GUS, EDGAR], we_pick_first=False),
+])
+def test_both_endpoints_skip_ineligible_drafts(engine, monkeypatch, change):
+    monkeypatch.setattr(main, "_engine", engine)
+    monkeypatch.setattr(settings, "late_counterpicks", True)
+    monkeypatch.setattr(settings, "late_counterpick_brackets", ",".join(RANKS))
+    body = {**request_body(STATE), **change}
+    with patch("bsdraft.engine.late_strength.project", side_effect=AssertionError("ineligible draft")):
+        for endpoint, schema in ((main.recommend, schemas.RecommendRequest),
+                                 (main.top_picks, schemas.TopPicksRequest)):
+            req = schema(**body, counterpick_risk=True)
+            assert not main._draft_state(req).counterpick_risk
+            assert endpoint(req) == endpoint(schema(**body))
+
+
+def test_health_reports_configured_ranks_and_bundle(engine, monkeypatch):
+    monkeypatch.setattr(main, "_engine", engine)
+    monkeypatch.delenv("LATE_COUNTERPICKS", raising=False)
+    monkeypatch.setenv("LATE_COUNTERPICK_BRACKETS", ",".join(RANKS))
+    monkeypatch.setattr(main, "settings", Settings(_env_file=None))
+    with patch("bsdraft.engine.late_strength.bundle_ready", side_effect=AssertionError("disabled")):
+        assert main.health()["counterpicks"] == {"brackets": [], "bundle": "disabled"}
+    monkeypatch.setenv("LATE_COUNTERPICKS", "true")
+    monkeypatch.setattr(main, "settings", Settings(_env_file=None))
+    assert main.health()["counterpicks"] == {"brackets": list(RANKS), "bundle": "ready"}
+    with patch("bsdraft.engine.late_strength._load", return_value=None):
+        assert main.health()["counterpicks"] == {"brackets": list(RANKS), "bundle": "unavailable"}

@@ -679,11 +679,11 @@ class Components:
         return ~np.isnan(getattr(self, name))
 
 
-def _late_forecast(state, cands, stats, model):
-    # Only the tested blend can use this forecast. Always simulate the full public
+def _counterpick_forecast(state, cands, stats, model):
+    # Only the standard blend can use this forecast. Always simulate the full public
     # pool, even if the player owns only a single legal candidate.
     if (not state.counterpick_risk or not state.solo_queue or not cands
-            or draft_position(state) not in (3, 4) or not _model_usable(model)
+            or weight_group(state) != GROUP_OPEN or not _model_usable(model)
             or weights_for(state) != {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}):
         return None
     from bsdraft.engine import late_strength
@@ -723,11 +723,11 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         raise ValueError(f"unknown stage signals {sorted(unknown)}")
 
     nan = float("nan")
-    projected = _late_forecast(state, cands, stats, model)
+    projected = _counterpick_forecast(state, cands, stats, model)
     map_wr, conf, rfit, role, syn, cnt = [], [], [], [], [], []
     for c in cands:
         map_rate, s, k, rf, re = _objective(state, c, stats, _class_of(c),
-                                               neutral_role=projected is not None)
+                                              neutral_role=projected is not None)
         map_wr.append(map_rate.winrate)
         conf.append(map_rate.confidence)
         rfit.append(rf)

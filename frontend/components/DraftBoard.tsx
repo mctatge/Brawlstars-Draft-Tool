@@ -953,10 +953,10 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     [active, order]
   );
   const pickNo = orderPos >= 0 ? orderPos - bans.length + 1 : 0;
-  // Check the actual slots before the requests compact them. A manual jump or a hole
-  // can look like a normal late turn after filtering. Skipped bans are fine.
+  // Our first-pick team acts at 1, 4, 5. Our second-pick team acts at 2, 3, 6,
+  // but nobody can reply at 6. Check for holes before compacting the pick slots.
   const counterpickRisk = solo && !blindPick && COUNTERPICK_BRACKETS.has(bracket || "")
-    && wePickFirst && active?.zone === "our" && (pickNo === 4 || pickNo === 5)
+    && active?.zone === "our" && pickNo > 0 && pickNo < pickSeq.length
     && pickSeq.every(({ zone, index }, i) => ((zone === "our" ? our : their)[index] != null) === (i < pickNo - 1))
     // Each lock must add a distinct, unbanned brawler to the board.
     && used.size === new Set(bans.filter((x) => x != null)).size + pickNo - 1;

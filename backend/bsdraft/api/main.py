@@ -30,13 +30,14 @@ from bsdraft.data.ranked_maps import select_current_ranked_maps
 from bsdraft.data import sync
 from bsdraft.data.dataset import count_matches
 from bsdraft.data import tagindex
-from bsdraft.engine import mastery
+from bsdraft.engine import late_strength, mastery
 from bsdraft.engine.drift import detect_drift, load_report
 from bsdraft.engine.engine import DraftEngine
 from bsdraft.engine.loadout import loadout_advice
 from bsdraft.engine import purchases as purchases_mod
 from bsdraft.engine.personal import build_personal_stats, matches_from_battlelog
 from bsdraft.engine.readiness import Fielded
+from bsdraft.engine.scoring import GROUP_OPEN, weight_group
 from bsdraft.engine.state import DraftState
 from bsdraft.engine.playerrank import build_rank_index, current_ranked_tier
 from bsdraft.engine.rank_store import RankIndex, load_rank_index
@@ -546,9 +547,14 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list,
 @app.get("/api/health")
 def health():
     era = current_balance_era()
+    brackets = settings.counterpick_brackets
+    bundle = "disabled"
+    if brackets:
+        bundle = "ready" if late_strength.bundle_ready() else "unavailable"
     return {
         "status": "ok",
         "model": bool(_engine and _engine.model and _engine.model.available),
+        "counterpicks": {"brackets": brackets, "bundle": bundle},
         "matches": _dataset_count or (_engine.stats.n if _engine else 0),
         "stats_source": _stats_source,
         # Games behind the served tables: live + archive once merged (the board's MATCHES counter).
@@ -875,14 +881,25 @@ async def warm(tag: str):
     return {"ok": True}
 
 
-def _late_counterpick_enabled(req: S.RecommendRequest | S.TopPicksRequest) -> bool:
-    """Gate both pick lists on the same explicit rollout. Reject the entire list on a typo."""
-    if not (settings.late_counterpicks and req.counterpick_risk and req.solo_queue):
-        return False
-    names = [name.strip() for name in settings.late_counterpick_brackets.split(",")]
-    allowed = set(names)
-    return (len(allowed) == len(names) and allowed <= {"Mythic", "Legendary", "Masters"}
-            and req.rank_bracket in allowed)
+def _draft_state(req: S.RecommendRequest | S.TopPicksRequest) -> DraftState:
+    """Apply the same queue, seat and rollout checks to both pick lists."""
+    state = DraftState(
+        map_id=req.map_id, mode=req.mode,
+        our_team=list(req.our_team), their_team=list(req.their_team),
+        bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
+        we_pick_first=req.we_pick_first, blind=_blind(req),
+        solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
+        rank_bracket=req.rank_bracket,
+    )
+    # Check the client's actual queue before the Masters-only solo override.
+    # GROUP_OPEN requires our turn in the snake with at least one enemy reply left.
+    state.counterpick_risk = (
+        req.counterpick_risk and req.solo_queue
+        and (not isinstance(req, S.RecommendRequest) or req.phase == "pick")
+        and req.rank_bracket in settings.counterpick_brackets
+        and weight_group(state) == GROUP_OPEN
+    )
+    return state
 
 
 @app.post("/api/top_picks", response_model=S.TopPicksResponse)
@@ -895,15 +912,7 @@ def top_picks(req: S.TopPicksRequest):
     to /api/recommend, which personalizes to the player's roster & history. It takes the same
     pick-order flags as /api/recommend, so both score the board in the same weight group and
     print the same base score for it."""
-    state = DraftState(
-        map_id=req.map_id, mode=req.mode,
-        our_team=list(req.our_team), their_team=list(req.their_team),
-        bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
-        we_pick_first=req.we_pick_first, blind=_blind(req),
-        solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
-        counterpick_risk=_late_counterpick_enabled(req),
-        rank_bracket=req.rank_bracket,
-    )
+    state = _draft_state(req)
     picks = _engine.recommend_picks(state, top=req.top, roster=None)  # roster=None ⇒ full loadout
     return S.TopPicksResponse(
         map_id=req.map_id, mode=req.mode, rank_bracket=req.rank_bracket,
@@ -1022,14 +1031,7 @@ def _blind(req) -> bool:
 
 @app.post("/api/recommend", response_model=S.RecommendResponse)
 def recommend(req: S.RecommendRequest):
-    state = DraftState(
-        map_id=req.map_id, mode=req.mode,
-        our_team=list(req.our_team), their_team=list(req.their_team),
-        bans=[] if req.rank_bracket in NO_BAN_BRACKETS else list(req.bans),
-        we_pick_first=req.we_pick_first, solo_queue=req.solo_queue or req.rank_bracket in SOLO_ONLY_BRACKETS,
-        rank_bracket=req.rank_bracket, blind=_blind(req),
-        counterpick_risk=req.phase == "pick" and _late_counterpick_enabled(req),
-    )
+    state = _draft_state(req)
     roster = _roster_for(req)
     composition = _engine.composition(state)
     warnings = _engine.composition_report(state)["warnings"]

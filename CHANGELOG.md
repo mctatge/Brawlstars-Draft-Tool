@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-13
+
+- **Picks now account for likely counters.** In Mythic, Legendary and Masters
+  solo queue, the board weighs who can still answer your pick and how those
+  replies affect your team. It updates after each ban and lock. Picks one
+  through three sample possible drafts. Picks four and five check every
+  legal continuation. Pick six keeps the existing scoring.
+
 ## 2026-12-08
 
 - **Cosmo’s Telescope Trap** now shows how it controls an area. It blocks enemy movement

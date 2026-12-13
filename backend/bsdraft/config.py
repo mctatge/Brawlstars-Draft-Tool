@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     brawlstars_api_token: str = ""
     player_tag: str = ""
 
-    # Requires a client-confirmed ordered draft as well. Disabled pending forward tests.
+    # The Render Blueprint opts in. Local runs stay on the baseline unless both
+    # settings are supplied and the client confirms an ordered solo draft.
     late_counterpicks: bool = False
     late_counterpick_brackets: str = ""  # comma-separated rollout, empty keeps every rank on baseline
 
@@ -101,6 +102,16 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()] or ["*"]
+
+    @property
+    def counterpick_brackets(self) -> list[str]:
+        """Disable the whole rollout on an empty, duplicate or unsupported rank."""
+        if not self.late_counterpicks:
+            return []
+        names = [name.strip() for name in self.late_counterpick_brackets.split(",")]
+        if len(set(names)) != len(names) or not set(names) <= {"Mythic", "Legendary", "Masters"}:
+            return []
+        return names
 
     @property
     def seed_countries(self):

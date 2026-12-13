@@ -136,8 +136,9 @@ class LateStrengthTest(unittest.TestCase):
         state = flaring()
         pool, stats = public_pool(state), observed(state)
         invalid = [
-            dict(our_team=[], their_team=[]), dict(our_team=[], their_team=[SPIKE], we_pick_first=False),
-            dict(their_team=[SPIKE], we_pick_first=False),
+            dict(our_team=[], their_team=[], we_pick_first=False),
+            dict(our_team=[], their_team=[SPIKE], we_pick_first=True),
+            dict(their_team=[SPIKE], we_pick_first=True),
             dict(our_team=[GENE, GROM], their_team=[SPIKE, GUS, MICO], we_pick_first=False),
             dict(we_pick_first=False), dict(blind=True), dict(our_team=[SPIKE]), dict(solo_queue=False),
             dict(bans=[GENE]), dict(bans=[-1]), dict(our_team=[-1]),

@@ -374,6 +374,25 @@ separate asset because the crawler overwrites `stats.json.gz` every hour.
   - 177 crawler rows also appear in the archive, so they count twice.
   - The archive keeps 569 near-duplicate set pairs (about 1.4k games).
 
+## Predictive counters
+
+The Blueprint sets `LATE_COUNTERPICKS=true` and
+`LATE_COUNTERPICK_BRACKETS=Mythic,Legendary,Masters`. Both endpoints
+require the board's `counterpick_risk=true` on a legal solo turn.
+Local defaults leave the forecast off. A missing, invalid or duplicate
+bracket list disables all ranks. Set `LATE_COUNTERPICKS=false` and sync
+to roll back, or remove a rank from the explicit list to disable it.
+Deleting a key from the Blueprint leaves its previous value on Render.
+
+After the code deployment and environment sync, check
+`/api/health` for `counterpicks.bundle` equal to `ready` and the intended
+brackets. Verify both pick endpoints with the request flag on and off.
+Health checks the packed model and era. The scorer also requires live
+rank data and a covered map. A new balance era or brawler catalog can
+disable the forecast until a compatible bundle ships. The packaged
+model is independent of hourly stats and the retrained neural network.
+See [evaluation](model-evaluation.md#predictive-counters).
+
 ## Keepwarm + drift alerts (GitHub Actions)
 
 A scheduled Action (`.github/workflows/keepwarm.yml`) pings `/api/health` to keep Render's
