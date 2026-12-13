@@ -87,9 +87,10 @@ separate from these instructions.
    capped account adjustments in win-rate points: fielded-copy readiness (power, loadout, and
    released Buffy ownership), measured item quality when available, and a small personal-history
    edge. Mastery remains display-only. Keeping the stages separate makes the meta and personal
-   scores comparable and keeps every estimate visible with its provenance. The model signal reads
-   the board as it stands: masked comps are first-class inputs (`supports_partial`), with a legacy
-   top-meta completion fallback for old artifacts. See [readiness.md](readiness.md).
+   scores comparable and keeps every estimate visible with its provenance. For eligible solo picks one through five, the model
+   signal uses [predicted continuations](model-evaluation.md#predictive-counters)
+   from `engine/late_strength.py`. Other picks keep the network's masked
+   board estimate, with team completion for legacy artifacts. See [readiness.md](readiness.md).
 
 ## Bans are valued, not ranked by threat
 

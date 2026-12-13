@@ -28,7 +28,7 @@ This project keeps that as a *baseline* and adds layers that no single competito
 | Layer | What it does |
 | --- | --- |
 | 🎯 **Win-probability model** | Learned brawler + map embeddings predict `P(win)` for any 3v3 vs 3v3 on any map. Calibrated (ECE ≈ 0.01). |
-| 🔮 **Partial-draft native** | Trained on masked comps, the model scores the board *as it stands* — first pick, mid-snake, or blind pick — marginalizing over how real drafts continued from that position. No fill-in guesses, no separate search pass. |
+| 🔮 **Predictive counters** | On solo picks 1–5 in Mythic, Legendary and Masters, the board weighs likely replies and their effect on your team. It removes banned and locked brawlers from every future turn. |
 | ⚖️ **Composition warnings** | Flags comp holes: no frontline, no long range, double-tank, "enemy is tank-heavy — bring a Marksman," mode-specific advice. |
 | 👤 **Roster readiness** | Personalizes to *your* account: restricts to brawlers you can field, prices power and missing build pieces — including released **Buffies** — and conservatively nudges from your own record. |
 | 🔍 **Explainability** | Every suggestion shows its objective signals, sample confidence, and the signed account adjustments that turn the meta baseline into your score. |
@@ -92,10 +92,9 @@ $$
 holds **by construction** — no team-order bias and no global offset to learn. The bilinear counter
 term captures specific matchups (brawler X beats Y) that a pure strength model can't express.
 
-**3. Draft engine.** Given a draft state, it fuses the model with empirical map win-rates,
-synergy, counters, and role-fit into a transparent, *renormalized* weighted average over only the
-objective signals that are **active** so far (synergy needs allies; counters need a revealed
-enemy):
+**3. Draft engine.** The board combines a model estimate with map win rates,
+available teammate synergy and role fit. The separate counter bar has zero
+weight because the model already accounts for matchups.
 
 $$
 \mathrm{base}(b) = \frac{\sum_{k \in \mathcal{A}} \omega_k\, v_k(b)}{\sum_{k \in \mathcal{A}} \omega_k}, \qquad
@@ -116,10 +115,9 @@ f_\theta(A, B \mid c) \;\approx\; \Pr\bigl(\text{win} \;\bigm|\; A \subseteq A^\
 $$
 
 for any partial board $(A, B)$ — the probability marginalized over how real ranked drafts
-containing those picks actually finished ($A^\*, B^\*$ are the completed teams). Mid-draft, a
-candidate's model signal is therefore its win probability *given everything on the board and
-nothing more*: no top-meta fill-ins, no simulated opponent. Antisymmetry survives masking, so an
-empty board is exactly $0.5$ by construction.
+containing those picks actually finished ($A^\*, B^\*$ are the completed teams). On supported solo picks one through five the board
+uses [predictive counters](docs/model-evaluation.md#predictive-counters) in
+the model slot and keeps role fit neutral. Other picks use the network.
 
 **4. App.** A FastAPI backend serves the engine; a Next.js board calls it and renders live,
 explainable recommendations.

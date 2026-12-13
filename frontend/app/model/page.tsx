@@ -623,17 +623,18 @@ logit = S_a - S_b + (pa*qb).sum(1) - (pb*qa).sum(1)`}</pre>
             <ul className="clean">
               <li><b>Player skill matters.</b> The August model reached 0.625 AUC on held-out complete teams.
               It scored the draft before seeing how either team played.</li>
-              <li><b>It is seat-blind.</b> The battle logs provide final teams without explicit pick order.
-              The model has no input for who picks next. The same board scores identically whether the next pick is
-              yours or theirs.</li>
+              <li><b>The network cannot see pick order.</b> Battle logs provide final teams without explicit
+              pick order. On your team’s turns through pick five, the board can use a separate forecast in
+              Mythic, Legendary and Masters solo queue. It uses the live pick order to weigh possible replies
+              and supplies the model signal in place of the network. Role fit then stays neutral.</li>
               <li><b>Ban history arrives after the match.</b> Recent Ranked battle logs can identify the
               brawler each player banned. Players enter bans on the draft board to remove unavailable picks.
               The win-probability model scores the revealed teams, map and mode. A separate recommendation
               estimates which bans would deny the opposing team a valuable pick.{" "}
               <a href="https://github.com/mctatge/Brawlstars-Draft-Tool/blob/main/backend/bsdraft/collect/match.py">Battle-log fields</a></li>
-              <li><b>Partial boards are averages, not worst cases.</b> An unfinished board marginalizes over how
-              real opponents continued such drafts. It does not simulate an opponent finding the sharpest answer,
-              so a pick with a rare but devastating counter is overvalued against a strong one.</li>
+              <li><b>A rare counter can still surprise you.</b> The forecast weighs a range of possible teams.
+              It cannot know an opponent’s roster or whether they will take the strongest available counter.
+              When the forecast is unavailable, the network scores the revealed board with empty slots hidden.</li>
               <li><b>One population, and it is a mixture.</b> The crawler seeds from leaderboards but expands
               through battle-log tags. In the historical 200,000-match sample about <b>61% of
               matches are Diamond-or-below</b>, and Pro never appeared. A single un-conditioned net is therefore

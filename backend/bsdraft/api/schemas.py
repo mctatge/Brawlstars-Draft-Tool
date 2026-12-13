@@ -69,6 +69,7 @@ class RecommendRequest(BaseModel):
     bans: List[int] = []
     we_pick_first: bool = True
     solo_queue: bool = True
+    counterpick_risk: bool = False  # client confirms all prior picks are filled in order
     rank_bracket: Optional[str] = None   # condition stats on this rank bracket, e.g. "Masters"
     # Blind pick (no snake position, no visible enemy). None = infer from the bracket: True in
     # tiers.BLIND_PICK_BRACKETS (Bronze..Diamond). It selects the draft-position weight group.
@@ -315,6 +316,8 @@ class TopPicksRequest(BaseModel):
     # The same draft-position inputs as RecommendRequest, so the rail scores the seat the pick
     # list scores (same weight group, same base score for the same board).
     we_pick_first: bool = True
+    solo_queue: bool = True
+    counterpick_risk: bool = False  # same ordered-draft opt-in as RecommendRequest
     blind: Optional[bool] = None         # None = infer from rank_bracket (BLIND_PICK_BRACKETS)
     top: int = 10
 

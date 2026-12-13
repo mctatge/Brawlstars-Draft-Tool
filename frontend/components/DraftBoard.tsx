@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Brawler, PickRec, BanRec, Reference, RecommendResponse, Warning, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick,
+  Brawler, PickRec, BanRec, Reference, RecommendBody, RecommendResponse, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick, TopPicksBody,
   LoadoutResponse, LoadoutItem, OwnedBrawler, ReadinessReason,
   getReference, getRoster, recommend, getHealth, getMeta, getRank, getTopPicks, getLoadout, warmPersonal,
 } from "@/lib/api";
@@ -67,6 +67,7 @@ const PICK_ORDER = [0, 1, 1, 0, 0, 1]; // 1-2-2-1 snake; 0 = first-pick team
 // Ranks that draft blind pick their own team without ever
 // seeing the enemy's picks. In Brawl Stars this is Diamond and below.
 const BLIND_PICK_BRACKETS = new Set(["Bronze", "Silver", "Gold", "Diamond"]);
+const COUNTERPICK_BRACKETS = new Set(["Mythic", "Legendary", "Masters"]);
 const NO_BAN_BRACKETS = new Set(["Bronze", "Silver", "Gold"]);
 const RANKED_MIN_POWER = 11;
 const NO_BANS: readonly null[] = [];
@@ -734,14 +735,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // pick or ban. Entries may go stale (a slot later cleared or refilled); undoLast skips those.
   const [placeHistory, setPlaceHistory] = useState<Slot[]>([]);
   const [preferSolo, setSolo] = useState(true);
-  const [recs, setRecs] = useState<RecommendResponse | null>(null);
+  const [recommendation, setRecommendation] = useState<{ request: RecommendBody; response: RecommendResponse } | null>(null);
   // Blind-pick dual columns only: the personalized pick list fetched alongside the general one.
   const [personalRecs, setPersonalRecs] = useState<RecommendResponse | null>(null);
   const [personalLoading, setPersonalLoading] = useState(false);
   const [personalErr, setPersonalErr] = useState<string | null>(null);
-  const [topPicks, setTopPicks] = useState<TopPick[]>([]);
+  const [railResult, setRailResult] = useState<{ request: TopPicksBody; picks: TopPick[] } | null>(null);
   const [railOk, setRailOk] = useState(true);
-  const [warnings, setWarnings] = useState<Warning[]>([]);
   const [query, setQuery] = useState("");
   const [gridFocus, setGridFocus] = useState(0); // roving tab-stop index into the brawler grid (arrow-key nav)
   const [mySeat, setMySeat] = useState<number | null>(null); // which "our" slot is the user (in pick order)
@@ -953,6 +953,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     [active, order]
   );
   const pickNo = orderPos >= 0 ? orderPos - bans.length + 1 : 0;
+  // Our first-pick team acts at 1, 4, 5. Our second-pick team acts at 2, 3, 6,
+  // but nobody can reply at 6. Check for holes before compacting the pick slots.
+  const counterpickRisk = solo && !blindPick && COUNTERPICK_BRACKETS.has(bracket || "")
+    && active?.zone === "our" && pickNo > 0 && pickNo < pickSeq.length
+    && pickSeq.every(({ zone, index }, i) => ((zone === "our" ? our : their)[index] != null) === (i < pickNo - 1))
+    // Each lock must add a distinct, unbanned brawler to the board.
+    && used.size === new Set(bans.filter((x) => x != null)).size + pickNo - 1;
 
   // Personalize only the user's OWN pick: when the active slot is the seat they marked as
   // themselves. Teammate/enemy/ban slots draw from the full pool (their rosters aren't ours).
@@ -1007,16 +1014,17 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => window.removeEventListener("keydown", onKey);
   }, [pickSeq, active, our, their]);
 
-  useEffect(() => {
-    if (!mapId || !mode) return;
+  const request = useMemo<RecommendBody | null>(() => {
+    if (!mapId || !mode) return null;
     // Roster + mastery + your win-rates apply to YOUR pick only (the seat you marked); a teammate
     // or enemy pick is scored on the pure meta, so its recommendations aren't filtered to what you own.
-    const body = {
+    return {
       map_id: mapId, mode,
       our_team: our.filter((x): x is number => x != null),
       their_team: blindPick ? [] : their.filter((x): x is number => x != null),
       bans: bans.filter((x): x is number => x != null),
       we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, phase,
+      counterpick_risk: counterpickRisk,
       personalize: myTurn,
       personal_tag: myTurn ? personalTag : null,
       // Only brawlers you can actually field this bracket (owned + at/above the power floor); a
@@ -1025,20 +1033,27 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       roster: myTurn ? fieldableOwned : null,
       rank_bracket: bracket, top: 12,
     };
+  }, [mapId, mode, our, their, bans, wePickFirst, solo, phase, myTurn, fieldableOwned, bracket, personalTag, blindPick, counterpickRisk]);
+  // A previous seat's picks must stop accepting Enter and clicks as soon as the board changes.
+  const recs = recommendation?.request === request ? recommendation?.response : null;
+  const warnings = recs?.warnings || [];
+
+  useEffect(() => {
+    if (!request) return;
     setLoading(true);
     let current = true;
     const t = setTimeout(() => {
-      recommend(body)
+      recommend(request)
         .then((r) => {
-          if (current) { setRecs(r); setWarnings(r.warnings || []); }
+          if (current) setRecommendation({ request, response: r });
         })
         .catch((e) => {
-          if (current) { setRecs(null); setErr(String(e)); }
+          if (current) { setRecommendation(null); setErr(String(e)); }
         })
         .finally(() => { if (current) setLoading(false); });
     }, 120);
     return () => { current = false; clearTimeout(t); };
-  }, [mapId, mode, our, their, bans, wePickFirst, solo, phase, myTurn, fieldableOwned, bracket, personalTag, blindPick]);
+  }, [request]);
 
   // Second fetch for the blind-pick dual columns: the personalized list (owned + fieldable +
   // boosted, mastery and your own win-rates folded in). Runs alongside the general fetch above —
@@ -1053,6 +1068,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       bans: bans.filter((x): x is number => x != null),
       // Same pick-order flags as the META fetch, so both columns score the same board.
       we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, phase: "pick" as const,
+      counterpick_risk: false,
       personalize: true, personal_tag: personalTag,
       roster: fieldableOwned, rank_bracket: bracket, top: 12,
     };
@@ -1066,25 +1082,30 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => clearTimeout(t);
   }, [blindPick, personalizeReady, mapId, mode, our, bans, wePickFirst, solo, phase, fieldableOwned, bracket, personalTag]);
 
-  useEffect(() => {
-    if (!mapId || !mode) return;
-    const body = {
+  const railRequest = useMemo<TopPicksBody | null>(() => {
+    if (!mapId || !mode) return null;
+    return {
       map_id: mapId, mode,
       our_team: our.filter((x): x is number => x != null),
       their_team: blindPick ? [] : their.filter((x): x is number => x != null),
       bans: bans.filter((x): x is number => x != null),
       // The rail scores the same seat as the pick list, so it needs the same pick-order flags.
-      we_pick_first: wePickFirst, blind: blindPick,
+      we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, counterpick_risk: counterpickRisk,
       rank_bracket: bracket, top: 10,
     };
+  }, [mapId, mode, our, their, bans, wePickFirst, bracket, blindPick, solo, counterpickRisk]);
+  const topPicks = railResult?.request === railRequest ? railResult.picks : [];
+
+  useEffect(() => {
+    if (!railRequest) return;
     let cancelled = false;
     const t = setTimeout(() => {
-      getTopPicks(body)
-        .then((r) => { if (!cancelled) { setTopPicks(r.picks); setRailOk(true); } })
+      getTopPicks(railRequest)
+        .then((r) => { if (!cancelled) { setRailResult({ request: railRequest, picks: r.picks }); setRailOk(true); } })
         .catch(() => { if (!cancelled) setRailOk(false); });
     }, 120);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [mapId, mode, our, their, bans, wePickFirst, bracket, blindPick]);
+  }, [railRequest]);
 
   const setZone = (zone: Zone, idx: number, val: number | null) => {
     const apply = (arr: (number | null)[]) => arr.map((x, i) => (i === idx ? val : x));
