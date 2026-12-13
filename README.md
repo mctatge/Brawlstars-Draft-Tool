@@ -117,7 +117,9 @@ $$
 for any partial board $(A, B)$ — the probability marginalized over how real ranked drafts
 containing those picks actually finished ($A^\*, B^\*$ are the completed teams). On supported solo picks one through five the board
 uses [predictive counters](docs/model-evaluation.md#predictive-counters) in
-the model slot and keeps role fit neutral. Other picks use the network.
+the model slot and keeps role fit neutral. On supported sixth picks the
+board [averages two full-lineup forecasts](docs/model-evaluation.md#sixth-pick-experiment)
+and uses that same estimate in the game plan. Other picks use the network.
 
 **4. App.** A FastAPI backend serves the engine; a Next.js board calls it and renders live,
 explainable recommendations.

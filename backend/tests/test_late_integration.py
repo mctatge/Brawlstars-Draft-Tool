@@ -191,6 +191,8 @@ def test_missing_or_malformed_allowlist_disables_every_bracket(monkeypatch, valu
     dict(our_team=[GENE, GROM], their_team=[SPIKE, GUS, EDGAR], we_pick_first=False),
 ])
 def test_both_endpoints_skip_ineligible_drafts(engine, monkeypatch, change):
+    # Isolate the reply forecast. Direct lineup estimates have their own rollout.
+    monkeypatch.setattr(settings, "sixth_pick_blend", False)
     monkeypatch.setattr(main, "_engine", engine)
     monkeypatch.setattr(settings, "late_counterpicks", True)
     monkeypatch.setattr(settings, "late_counterpick_brackets", ",".join(RANKS))

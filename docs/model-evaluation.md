@@ -318,9 +318,9 @@ built pooled and per-mode tables from the 11.5M-game archive and scored the prod
 December 13, 2026. The draft board requests a forecast for the acting
 team on picks one through five in Mythic, Legendary and Masters solo
 queue. The first team acts at one, four and five. The second team acts
-at two and three, then takes the sixth pick with no reply left. At six,
-in blind drafts, on incomplete or out-of-order entries and when forecast
-inputs are missing, the previous scorer remains available.
+at two and three, then takes [the sixth pick](#sixth-pick-experiment)
+with no reply left. Blind drafts, out-of-order entries and requests
+without supported forecast inputs keep the previous scorer.
 
 ### How the forecast works
 
@@ -377,7 +377,7 @@ only. See [activation and rollback](deployment-topology.md#predictive-counters).
 
 December 13, 2026. The network uses the map for team strength and shares
 its opponent pairings across maps. At pick six all opponents are known.
-The experimental scorer averages the network's win probability with the
+The sixth-pick scorer averages the network's win probability with the
 complete lineup probability from the existing forecast model. The latter
 adds a map-specific adjustment to each shared matchup and uses rank when
 estimating brawler strength. No future pick is sampled. The role prior,
@@ -399,8 +399,8 @@ a separate study of earlier turns. This analysis uses only the final seat.
 The equal average gained 0.01287 AUC (paired 95% interval +0.01048 to
 +0.01526) and 0.455 percentile points (+0.253 to +0.657) over the
 network. The two alternatives were close. The average trailed full
-replacement by 0.00061 AUC (−0.00291 to +0.00169). We chose it for the
-local prototype because it changes fewer recommendations. These are
+replacement by 0.00061 AUC (−0.00291 to +0.00169). We chose the average
+because it changes fewer recommendations. These are
 nominal paired intervals using DeLong placements for AUC and standard
 errors of paired means for the other metrics. Shared players across
 lobbies can narrow the intervals artificially. No measured win lift.

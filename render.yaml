@@ -25,6 +25,9 @@ services:
         value: "true"
       - key: LATE_COUNTERPICK_BRACKETS
         value: "Mythic,Legendary,Masters"
+      # Set false and sync to roll back only pick six and locked game plans.
+      - key: SIXTH_PICK_BLEND
+        value: "true"
       - key: DATA_URL
         value: https://github.com/mctatge/Brawlstars-Draft-Tool/releases/download/data-latest/matches.jsonl.gz
       - key: MODEL_URL

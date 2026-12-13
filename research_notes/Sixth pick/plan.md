@@ -35,8 +35,8 @@ complete blocks. Results contain only aggregate metrics.
 ```bash
 export PYTHONPATH=backend
 dir="research_notes/Sixth pick"
-boards="$HOME/.codex/bsdraft-forward/forward.json"
-control="$HOME/.codex/worktrees/counterpick-exposure/Brawl Draft/data/processed/counterpick-forward/control"
+boards="/path/to/forward.json"
+control="/path/to/counterpick-forward/control"
 out=$(mktemp -d)
 python "$dir/replay.py" "$boards" "$control" "$out/sixth.npz"
 python "$dir/metrics.py" "$out/sixth.npz" > "$out/results.json"
