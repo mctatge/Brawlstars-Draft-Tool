@@ -57,12 +57,11 @@ The same profiles still answer a different question: when a player owns only one
 - **Build:** `backend/scripts/export_loadout_usage.py` reads `data/raw/profiles.jsonl` (latest
   profile per tag), counts single owners per item, and writes `data/reference/loadout_usage.json`
   (counts only, no tags; ships with the code). Re-run and commit to refresh.
-- **Rule (pre-specified, not tuned):** an item is the pick when its share's Wilson 95% lower bound
-  is above 50%, i.e. a clear majority. Otherwise the effect heuristic decides. Precedence:
-  measured-better win-rate cell > players' choice > heuristic. The pick's `fit` is lifted 0.01
-  above its sibling (the own-seat view stars the best-fit owned item) and its comp fields are
-  cleared: the comp overlay is capped opinion and doesn't override data. `source:"usage"`, with
-  `usage_share` and `usage_n`; the popover tags the pick with the share.
+- **Ownership rule.** An item qualifies when the Wilson 95% lower bound on its ownership
+  share exceeds 50%. The API uses this fallback after considering measured results and the
+  specific gadget matchups below. It returns `source:"usage"`, `usage_share` and `usage_n`.
+  The popover shows the share. The preferred item's fit is lifted above its sibling for
+  older clients that order the results by score.
 - **Check against the 52 pro loadouts** (`research_notes/Drage draft review/`, with enemy comps):
 
   | | Heuristic | Preference alone | Rule (LB > 50%) |
@@ -144,6 +143,48 @@ class-count reads on top of the mode score. That's the mechanism behind e.g. Tic
 Hurrah* gadget picking up a `+ vs poke` chip only once 2+ ranged enemies are drafted — the same
 brawler on the same map/mode scores differently depending on who's actually in the enemy team
 slots, not on a static per-map table.
+
+## Gadget choices against revealed opponents (2026-12-08)
+
+| Brawler | When a diver can reach the backline | When two ranged lanes are revealed |
+|---|---|---|
+| Piper | Auto Aimer knocks the diver back. One recognized threat such as Edgar, Bonnie or Bolt takes priority over two ranged teammates. Two assassins also qualify. | Homemade Recipe helps land the next long-range shot. |
+| Amber | Dancing Flames damages a diver who stays close. | Fire Starters places an oil barrel to control the lane. |
+| Gus | Knockback Spirit creates room when a diver commits. | Use the usual mode and ownership recommendation. |
+
+The eight base-kit dive profiles in `engine/tactics.py` apply to all three brawlers. Piper
+also recognizes a wider set of close-range threats including cannon launches, rolls and
+stealth approaches. The ranged check includes long-range damage dealers and supports.
+Dynamike, Thunder Frogs and Lou qualify as ranged lanes even though Frogzilla can jump once
+its Super is available. An incomplete draft can already reveal a diver. Ambiguous boards
+fall back to the existing recommendation. [Thunder Frogs' abilities](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/)
+
+The rule requires the catalog gadget pair it was written for. A significant measured gadget
+cell goes through the usual win-rate selection first. Otherwise a matching rule selects the
+gadget ahead of pooled purchase preference. The API sets `source:"matchup"`, attaches a reason
+in `comp_why`, and keeps the mode and effect rating in `fit`. Use `recommended` to select the
+item. The board highlights that item when owned, then falls back to the best available item
+if the recommendation is locked.
+
+### Equipment replay
+
+We compared the December 8 production recommendations with the rules above on the same
+opponents, modes and maps. Worlds and APAC count each player once per set. These examples
+informed the rules, so the results measure retrospective agreement with equipped gadgets.
+The effect on ranked win rate remains unmeasured.
+
+| Recorded gadgets | Previous matches | Updated matches | Choices |
+|---|---:|---:|---:|
+| World Finals | 381 | 387 | 540 |
+| Battle of Drafts APAC #29 | 319 | 330 | 456 |
+| Filmed Drage ranked drafts | 33 | 36 | 51 |
+
+Piper improved from 3 to 14 matches in 15 choices, Amber from 23 to 28 in 32, and Gus
+from 24 to 28 in 46. The two new misses were Gus using Kooky Popper against Byron, Gene
+and Edgar, and Amber using Fire Starters against Stu, Buzz and Surge. Gale had a different
+issue. The ownership rule picked Twister in all 15 tournament appearances, while players
+equipped North Wind Wall in 14 across different kinds of opponents. This comparison supports
+investigating Gale's default separately. [Worlds records](https://www.leafstats.net/officials/?t=10652003391&match=370814303569) · [APAC bracket](https://www.leafstats.net/matcherinos/?t=227810) · [Filmed New Horizons draft](https://www.youtube.com/watch?v=ZF1_jtbiJyU&t=100s)
 
 ## Comp-aware overlay (heuristic, Phase 1 — 2026-08-18)
 

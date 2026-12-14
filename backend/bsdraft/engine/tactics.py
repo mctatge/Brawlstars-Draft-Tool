@@ -61,6 +61,11 @@ _DIVE = {
 _BACKLINE = {"Artillery", "Marksman", "Controller", "Support"}
 
 
+def has_dive_profile(name: str) -> bool:
+    """The base kit has a documented backline engage and an answer in the tactics guide."""
+    return name in _DIVE
+
+
 def _backline(allies):
     return [a for a in sorted(allies, key=lambda a: a["id"])
             if a["cls"] in _BACKLINE or a["name"] in ("Rico", "Colt")]
@@ -69,7 +74,7 @@ def _backline(allies):
 def dive_defense(mode, allies, enemies):
     if mode not in RANKED_MODES:
         return None
-    divers = sorted(e["name"] for e in enemies if e["name"] in _DIVE)
+    divers = sorted(e["name"] for e in enemies if has_dive_profile(e["name"]))
     if not divers:
         return None
     by_name = {a["name"]: a for a in allies}
