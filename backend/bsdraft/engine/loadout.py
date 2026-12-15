@@ -41,23 +41,30 @@ _FIT_PER_DELTA = 3.0
 # matching turned "removes" into mobility via the word "moves", and catalog value tokens such as
 # ``speedReducePercent`` into movement effects.
 _EFFECT_KEYWORDS = [
-    ("mobility", ("dash", "dashes", "jump", "jumps", "leap", "teleport", "sprint", "roll",
-                  "charges forward", "moves to", "moves faster", "movement speed", "hop",
-                  "speed boost")),
+    ("mobility", ("dash", "dashes", "jump", "jumps", "leap", "teleport", "teleports", "sprint",
+                  "sprints", "sprinting", "roll", "charges forward", "moves to", "moves faster",
+                  "movement speed", "hop", "speed boost", "travels to", "fly into the air",
+                  "flies into the air")),
     ("reload",   ("reload", "reloads", "ammo", "ammunition", "attack speed")),
     # Inflections are listed out because matching is whole-word: a bare "shield" missed Bibi's
     # Batting Stance ("she shields herself from all damage") and read it as raw damage, and
     # "recovers x health" (Nita, Leon, Rosa, Emz, Sam, Meg, Lola's Stunt Double, ...) matched nothing.
-    ("sustain",  ("heal", "heals", "healing", "restore", "restores", "shield", "shields",
-                  "shielded", "shielding", "recover", "recovers", "recovering", "regenerat",
-                  "regain", "invulnerab", "immune", "immunity")),
-    ("control",  ("slow", "slows", "slowed", "slowing", "stun", "stuns", "stunned", "stunning",
-                  "freeze", "freezes", "frozen", "knock", "knocks", "knocking", "knockback", "push",
-                  "pushes", "pushed", "pull", "pulls", "pulled", "root", "snare", "silence",
-                  "silenced", "hypnotiz", "fear", "fears", "fearing", "feared", "from attacking",
-                  "charm", "charms", "charmed")),
-    ("vision",   ("vision", "reveal", "reveals", "bush", "bushes", "detect")),
-    ("damage",   ("damage", "damages", "deals", "pierc", "poison", "burn", "explo", "destroy")),
+    ("sustain",  ("heal", "heals", "healed", "healing", "restore", "restores", "restored",
+                  "restoring", "shield", "shields", "shielded", "shielding", "recover", "recovers",
+                  "recovering", "regenerat", "regain", "regains", "invulnerab", "immune", "immunity",
+                  "untargetable")),
+    ("control",  ("slow", "slows", "slowed", "slowing", "more slowly", "stun", "stuns", "stunned",
+                  "stunning", "freeze", "freezes", "frozen", "knock", "knocks", "knocking",
+                  "knockback", "push", "pushes", "pushed", "pushing", "pull", "pulls", "pulled",
+                  "root", "roots", "rooted", "snare", "silence", "silenced", "hypnotiz", "fear",
+                  "fears", "fearing", "feared", "from attacking", "from reloading", "to sleep",
+                  "throws enemies in the air", "charm", "charms", "charmed")),
+    # Vision means revealing enemies. A bare "bush" fired on conditions ("when she's hidden in a
+    # bush" — Piper's Ambush is a damage star power) and on Rosa growing bushes for cover.
+    ("vision",   ("vision", "reveal", "reveals", "detect", "spots", "sight into", "see into",
+                  "see all enemies")),
+    ("damage",   ("damage", "damages", "deals", "pierc", "poison", "poisonous", "burn", "burns",
+                  "explo", "destroy")),
     # `range` sits last (before the utility fallback) and is phrase-matched only (_RANGE_RE):
     # bare "range"/"longer"/"reach" fired on "in range", "notes last longer" and "within reach".
     ("range",    ()),
@@ -66,13 +73,54 @@ _EFFECT_KEYWORDS = [
 # Added 2026-12-02 after a pro-loadout review found effects the keyword scan misread: "runs faster"
 # (Rico's Robo Retreat) read as utility, "the next damage taken is reduced" (Gray's Fake Injury)
 # read as damage, and duration items ("notes last x% longer") read as range.
-_MOBILITY_RE = re.compile(r"\b(?:runs?|moves?|walks?)\s+(?:\S+\s+){0,2}faster\b", re.IGNORECASE)
+_MOBILITY_RE = re.compile(
+    r"\b(?:runs?|moves?|walks?)\s+(?:\S+\s+){0,2}faster\b"
+    r"|\bgains?\s+\+?\d+%\s+speed\b",
+    re.IGNORECASE,
+)
+# Damage reduction is the item's headline whenever it appears, so it is checked before the keyword
+# buckets (like projectile defense): Darryl's Steel Hoops ("After Barrel Roll all damage Darryl
+# takes is reduced") otherwise read as mobility via the Super's name. The 2026-12-15 audit added the
+# "damage he receives is reduced" / "reduce incoming damage" phrasings: Carl's Protective Pirouette,
+# Jacky's Hardy Hard Hat, Bull's Tough Guy, Fang's Divine Soles and both Hank items read as damage.
 _DAMAGE_REDUCTION_RE = re.compile(
     r"\bdamage\s+taken\b[^.!?]{0,30}\breduced\b"
     r"|\breduc\w*\b[^.!?]{0,30}\bdamage\s+taken\b"
     r"|\btakes?\s+(?:\S+\s+)?less\s+damage\b"
-    r"|\bdamage\s+reduction\b",
+    r"|\bdamage\s+reduction\b"
+    r"|\bdamage\s+(?:\S+\s+){0,2}(?:takes?|receives?)\s+is\s+reduced\b"
+    r"|\breduc\w*\s+(?:any\s+|all\s+)?damage\s+(?:\S+\s+)?takes?\b"
+    r"|\breduc\w*\s+(?:\S+\s+){0,2}(?:incoming\s+damage|damage\s+from\s+incoming)\b"
+    r"|\btransfer\w*\s+(?:\S+\s+)?incoming\s+damage\b",
     re.IGNORECASE,
+)
+# Sustain read at the sustain bucket's priority (not a headline override): shrinking what the
+# enemy deals (Crow's Extra Toxic, Trunk's ants), extra max health (Frank's Sponge, Ruffs' Field
+# Promotion) and a death-floor (Draco's Last Stand) all keep you alive through trades.
+_SUSTAIN_RE = re.compile(
+    r"\breduc\w*\s+(?:the\s+)?(?:enemy\s+damage|damage\s+of\s+enemies)\b"
+    r"|\bdeal\s+x%?\s+less\s+damage\b"
+    r"|\bgains?\s+\+?x?\s*health\b"
+    r"|\b(?:increased|additional|extra|bonus)\s+(?:x\s+)?(?:max(?:imum)?\s+)?health\b"
+    r"|\bmax(?:imum)?\s+health\s+increased\b"
+    r"|\bcan\s?not\s+fall\s+under\b",
+    re.IGNORECASE,
+)
+# Phrases rewritten before matching because their keywords mean the opposite of the bucket:
+# self-displacement is movement, not CC (Carl's Flying Hook "pull him", Janet's Backstage Pass
+# "pushes her back"); anti-heal and enemy reload debuffs are offensive (Byron's Malaise, Wendy's
+# Green Grenade, Willow's Love Is Blind, Finx's Hieroglyph Halt); ability names and conditions
+# ("shield generator", "Super jumps", "last ammo", "doesn't stun", enemies made immune) aren't
+# the item's effect.
+_REWRITES = (
+    (re.compile(r"\b(?:pull|pulls|push|pushes)\s+(?:him|her|himself|herself|itself)\b"), "dashes"),
+    (re.compile(r"\breceives?\s+(?:x%?\s+)?less\s+healing\b|\bstops?\s+(?:them\s+)?healing\b"), "debuff"),
+    (re.compile(r"\breduc\w*\s+(?:the\s+)?reload\s+speed\s+of\b"), "slows"),
+    (re.compile(r"\bshield\s+generator\b"), "generator"),
+    (re.compile(r"\bsuper\s+jumps?\b"), "super"),
+    (re.compile(r"\blast\s+ammo\b"), "last shot"),
+    (re.compile(r"\bdoesn'?t\s+stun\b"), ""),
+    (re.compile(r"\bmaking\s+them\s+immune\b"), ""),
 )
 _RANGE_RE = re.compile(
     r"\b(?:longer|increase|increases|increased|increasing|extend|extends|extended|extra|more|bigger)"
@@ -82,7 +130,7 @@ _RANGE_RE = re.compile(
     r"|\bfarther\b|\bfurther\s+away\b",
     re.IGNORECASE,
 )
-_EFFECT_PATTERNS = {"mobility": _MOBILITY_RE, "sustain": _DAMAGE_REDUCTION_RE, "range": _RANGE_RE}
+_EFFECT_PATTERNS = {"mobility": _MOBILITY_RE, "sustain": _SUSTAIN_RE, "range": _RANGE_RE}
 # Ammo *cost* phrasing ("Consumes ammo", "Spend ammo to ...", "cost no ammo") is how an ability is
 # paid for, not a reload effect; strip it so it can't put e.g. Mandy's slow shot in the reload bucket.
 _AMMO_COST_RE = re.compile(
@@ -109,9 +157,15 @@ _SUPER_CHARGE_RE = re.compile(
     r"|\bcharg(?:e|es|ed|ing)\s+up\b[^.!?]{0,40}\bsuper\b"
     r"|\bsuper\s+(?:charge|charging)\s+rate\b"
     r"|\bsuper\s+(?:fully\s+)?charged\b"
-    r"|\bsuper\b[^.!?]{0,24}\brecharged\b",
+    r"|\bsuper\b[^.!?]{0,24}\brecharge[sd]\b"
+    r"|\b(?:full|extra)\s+super\s+charge\b"
+    r"|\bfills\s+the\s+super\s+meter\b",
     re.IGNORECASE,
 )
+# "damage has been received" / "absorbing damage taken" are conditions, not a damage payload, so
+# they mustn't stop an explicit Super-charge phrase from being the headline (Gigi's Plie Protection).
+_DAMAGE_CONDITION_RE = re.compile(r"\bdamage\s+(?:has\s+been\s+|is\s+)?(?:received|taken)\b")
+_HEAL_RE = re.compile(r"\bheal")
 _EFFECT_META = {
     "mobility": ("Mobility", "reposition, engage, or escape"),
     "reload":   ("Reload / ammo", "more attack uptime and burst"),
@@ -156,7 +210,8 @@ _SUPER_CHARGE_MODE = {
 }
 _PROJECTILE_DEFENSE_RE = re.compile(
     r"\b(?:destroy|destroys|destroying|redirect|redirects|redirecting|reflect|reflects|reflecting)"
-    r"\b[^.!?]{0,30}\b(?:incoming|enemy)\s+projectiles?\b",
+    r"\b[^.!?]{0,30}\b(?:incoming|enemy)\s+projectiles?\b"
+    r"|\bblocks?\s+(?:enemy\s+)?projectiles?\b",
     re.IGNORECASE,
 )
 _DIRECT_DAMAGE_RE = re.compile(
@@ -202,6 +257,8 @@ _COMP_READ_MIN = {"aggro": 2, "tanky": 2, "poke": 2, "cc_heavy": 3}
 # Name-keyed: an unknown name silently falls back to the scan, so catalog renames degrade safely.
 _CC_KIT_OVERRIDES = {
     "Carl": False, "Janet": False,
+    # 2026-12-15: Love Is Blind now reads as control (enemy reload debuff), but it locks nothing down.
+    "Willow": False,
     "Berry": True, "Bibi": True, "Bolt": True, "Bonnie": True, "Cordelius": True, "Draco": True,
     "El Primo": True, "Finx": True, "Frank": True, "Gene": True, "Moe": True, "Ollie": True,
     "Otis": True, "Pierce": True, "Sandy": True, "Sirius": True, "Wendy": True,
@@ -237,16 +294,24 @@ def _effects(description: str) -> List[str]:
     # movement effect and lets Super-charge phrases span a removed numeric token.
     d = _AMMO_COST_RE.sub(" ", _clean(description).lower())
     d = _ENEMY_MOVEMENT_BLOCK_RE.sub("silence", d)
+    for pat, repl in _REWRITES:
+        d = pat.sub(repl, d)
     found: List[str] = []
     super_charge = bool(_SUPER_CHARGE_RE.search(d))
     # A few gadgets trade damage for a faster Super. Only let an explicit Super-charge phrase
-    # win when the description has no direct damage payload; Darryl's spin, for example, deals
-    # damage and recharges his Super, so it should remain a damage gadget.
-    if super_charge and not _DIRECT_DAMAGE_RE.search(d):
+    # win when the description has no direct damage (or healing) payload; Darryl's spin, for
+    # example, deals damage and recharges his Super, so it should remain a damage gadget, and
+    # Starr Nova's heal-to-charge star power is a heal first.
+    if super_charge and not _DIRECT_DAMAGE_RE.search(_DAMAGE_CONDITION_RE.sub("", d)) \
+            and not _HEAL_RE.search(d):
         found.append("super_charge")
     if _PROJECTILE_DEFENSE_RE.search(d):
         found.append("projectile_defense")
+    if _DAMAGE_REDUCTION_RE.search(d):
+        found.append("sustain")
     for effect, keywords in _EFFECT_KEYWORDS:
+        if effect in found:
+            continue
         pat = _EFFECT_PATTERNS.get(effect)
         if any(_keyword_match(d, k) for k in keywords) or (pat is not None and pat.search(d)):
             found.append(effect)

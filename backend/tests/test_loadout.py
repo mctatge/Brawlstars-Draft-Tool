@@ -196,6 +196,49 @@ def test_classify_phrase_patterns_from_pro_review():
     assert L._classify("Amber reloads x% of her fire-breathing when an enemy takes fire damage.") == "reload"
 
 
+@pytest.mark.parametrize("text,primary", [
+    # Damage reduction, however it is phrased, headlines as sustain (2026-12-15 full-catalog audit).
+    ("During Carl's Super, all damage he receives is reduced by x%.", "sustain"),
+    ("After Barrel Roll all damage Darryl takes is reduced by x% for x seconds.", "sustain"),
+    ("Jacky's Hard Hat protects her by reducing any damage she takes by x%.", "sustain"),
+    ("Reduce x damage from incoming hits once every x seconds.", "sustain"),
+    ("Temporarily reduce incoming damage.", "sustain"),
+    ("While Lawrie is in range, transfer x% incoming damage to himself instead.", "sustain"),
+    ("Crow's poison saps the strength of enemies, who deal x% less damage while poisoned.", "sustain"),
+    ("Frank gains +x health.", "sustain"),
+    ("Draco can not fall under one health for x seconds.", "sustain"),
+    ("Barley regains x health from each attack.", "sustain"),
+    # Moving yourself is mobility, not CC.
+    ("Carl's next attack makes his pickaxe pull him to the farthest point of the attack.", "mobility"),
+    ("Janet's next High Note pushes her back, even over walls.", "mobility"),
+    ("8-Bit instantly teleports to his Damage Booster.", "mobility"),
+    ("Nori gains +20% speed for 1 sec whenever he hits an enemy with his Main Attack.", "mobility"),
+    # Bushes in a condition are not vision; spotting enemies is.
+    ("Piper's attack deals +x extra damage (at max range) when she's hidden in a bush.", "damage"),
+    ("Rosa fertilizes the ground around her and bushes instantly grow to provide great cover.", "utility"),
+    ("Bo spots enemies hidden in bushes from x% longer distance than normally.", "vision"),
+    # Enemy debuffs are offensive.
+    ("Byron's Super will also cause opponents to receive x% less healing from any source.", "utility"),
+    ("Finx reduces the reload speed of any enemy Brawlers hit by his main attack by 25%.", "control"),
+    ("Pierce's last ammo also slows enemies by x%.", "control"),
+    ("Aim a fishing net that roots the first Brawler hit for x sec and deals x damage.", "control"),
+    ("The next attack puts enemies to sleep. Any damage wakes them.", "control"),
+    # Super charge phrasings, and a "no damage received" condition isn't a damage payload.
+    ("Surge always spawns with a full Super Charge.", "super_charge"),
+    ("Increases Super charge rate by x% if no damage has been received for x secs", "super_charge"),
+    ("Starr Nova's main attack also heals teammates for x, charging her Super based on healing.", "sustain"),
+    ("Creates a wall of wind that blocks projectiles for x sec.", "projectile_defense"),
+])
+def test_classify_catalog_audit_2026_12(text, primary):
+    assert L._classify(text) == primary
+
+
+def test_byron_booster_shots_keeps_its_heal():
+    # The anti-heal rewrite is for "receive less healing" debuffs, not a split heal/damage shot.
+    text = "Byron's next attack shoots x darts instead of one, each dealing x% less damage and x% less healing."
+    assert L._effects(text)[0] == "sustain"
+
+
 def test_secondary_effect_breaks_same_bucket_ties():
     # Two items with the same headline effect used to tie and fall to catalog order. A secondary
     # effect the mode values now decides it — but only as a nudge, never past a primary-effect gap.

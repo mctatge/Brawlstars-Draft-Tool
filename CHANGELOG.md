@@ -4,6 +4,16 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-15
+
+- **Gadget and star power labels fixed across the roster.** A full audit of
+  all 448 items corrected about 60 effect labels that the loadout advice
+  ranks by. Damage reduction now reads as Sustain (Carl's Protective
+  Pirouette, Jacky's Hardy Hard Hat, Darryl's Steel Hoops), self-pulls and
+  teleports read as Mobility (Carl's Flying Hook, Janet's Backstage Pass,
+  8-Bit's Cheat Cartridge), and enemy debuffs no longer read as your own
+  buffs. Some recommended builds change as a result.
+
 ## 2026-12-13
 
 - **First picks give less credit to high win rates from small samples.**
