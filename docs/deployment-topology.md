@@ -306,6 +306,21 @@ The precomputed artifacts exist to fit Render's 512 MB free tier:
   drift check) — what `/api/meta` serves. Recomputing drift streams the full dataset twice,
   which takes minutes on the free tier's CPU sliver and times out the frontend's meta banner.
 
+**Linux budget, measured 2026-12-16** in a 512 MB container replaying boot plus hourly hot-swap
+ticks: ~255 MB resident at boot (macOS reports about half that, so measure on Linux), tick peaks
+up to ~390 MB. The rank index (33 MB `.npz` at 4.7M tags) now costs ~+89 MB to load. Two
+guards keep the box under the limit:
+- `_trim_heap()` runs `malloc_trim` after every refresh tick. Without it glibc kept freed
+  stats/model pages and resident memory ratcheted 254 → 305 MB over ten swaps. With it,
+  resident stays at ~261 MB.
+- `sync._sync_file` flushes and drops page cache every 32 MB. The hourly rewrite of the
+  ~5.5 GB `matches.jsonl` is charged to the service's cgroup, and dirty pages can't be
+  reclaimed on demand.
+
+To re-measure, use a `python:3.11-slim` image with `requirements-serve.txt` and
+`--memory=512m`, and read `/sys/fs/cgroup/memory.current` and `memory.stat` (`anon`,
+`file_dirty`, `file_writeback`).
+
 ### Archive stats merge (`ARCHIVE_STATS_URL`)
 
 `stats_archive.json.gz` holds draft stats from the 11.5M-game Ranked archive. It is built once at

@@ -63,6 +63,8 @@ def run(tmp, script, case="normal", header=None, issues=(), pull=None, code=0, p
                RC=str(code), PLAN=plan, GITHUB_EVENT_NAME=event)
     (tmp / "out").write_text("")
     (tmp / "calls").write_text("")
+    if not (tmp / ".github").exists():
+        (tmp / ".github").symlink_to(REPO_ROOT / ".github")   # steps source .github/scripts
     result = subprocess.run(["bash", "-eo", "pipefail", "-c", STUB+script], env=env, cwd=tmp,
                             text=True, capture_output=True)
     calls = (tmp / "calls").read_text()
@@ -126,3 +128,34 @@ def test_pending_change_retry_and_no_duplicate_training(tmp_path):
     publish = _step("retrain-model.yml", "retrain", "publish")
     assert "--only-model" not in run(tmp_path, publish, case="stale", rc=1)[0]
     assert "--only-model" in run(tmp_path, publish)[0]
+
+
+def _release_download(tmp, asset, script):
+    """Run release_download against a scripted `gh`: ``script`` runs once per attempt, with
+    $N = the attempt number and $OUT = the file the real download would write."""
+    body = f"""
+N=0
+function gh {{ N=$((N+1)); OUT="{tmp}/dl/{asset}"; {script}; }}
+source {REPO_ROOT}/.github/scripts/release-download.sh
+release_download {asset} {tmp}/dl
+echo "attempts=$N"
+"""
+    return subprocess.run(["bash", "-eo", "pipefail", "-c", body], text=True, capture_output=True,
+                          env=dict(PATH=os.environ["PATH"], RELEASE_RETRY_SECONDS="0"))
+
+
+def test_release_download_retries_through_a_republish(tmp_path):
+    # Missing while the crawler re-uploads, then cut off mid-stream, then whole.
+    script = ('if [[ $N == 1 ]]; then echo "no assets match the file pattern" >&2; return 1; fi; '
+              'printf "line\\n" | gzip > "$OUT"; '
+              'if [[ $N == 2 ]]; then head -c 10 "$OUT" > "$OUT.cut"; mv "$OUT.cut" "$OUT"; fi')
+    r = _release_download(tmp_path, "matches.jsonl.gz", script)
+    assert r.returncode == 0, r.stderr
+    assert "attempts=3" in r.stdout
+    assert "truncated" in r.stdout
+
+
+def test_release_download_gives_up_after_eight_attempts(tmp_path):
+    r = _release_download(tmp_path, "winprob.npz", "return 1")
+    assert r.returncode != 0
+    assert r.stdout.count("download failed") == 8
