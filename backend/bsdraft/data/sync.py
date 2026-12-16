@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 import zlib
 from pathlib import Path
 
@@ -50,6 +51,23 @@ _META_SHA_PATH = PROCESSED_DIR / ".meta_report.sha"
 ITEMSTATS_PATH = PROCESSED_DIR / "itemstats.json"
 _ITEMSTATS_ETAG_PATH = PROCESSED_DIR / ".itemstats.etag"
 _ITEMSTATS_SHA_PATH = PROCESSED_DIR / ".itemstats.sha"
+
+
+# Flush and drop the written pages every this many bytes. Linux charges page cache to the
+# writer's cgroup, and dirty or in-writeback pages cannot be reclaimed on demand. Rewriting the
+# ~5.5 GB matches file in one unthrottled stream left up to ~130 MB dirty + ~75 MB writeback in
+# a 512 MB container (1 OOM kill in 9 runs), and returned with much of it still pending, right
+# before the stats hot-swap's own peak. Flushing per 32 MB halved the dirty peak (~38 MB) and
+# returns with none outstanding (measured 2026-12-16).
+_FLUSH_BYTES = 32 << 20
+_DONTNEED = getattr(os, "POSIX_FADV_DONTNEED", None)
+
+
+def _release_pages(fd: int) -> None:
+    """Write back ``fd``'s dirty pages and drop its cached ones (no-op where unsupported)."""
+    os.fdatasync(fd) if hasattr(os, "fdatasync") else os.fsync(fd)
+    if _DONTNEED is not None:
+        os.posix_fadvise(fd, 0, 0, _DONTNEED)
 
 
 def _read(path: Path) -> str:
@@ -93,6 +111,7 @@ def _sync_file(url: str, dest: Path, etag_path: Path, sha_path: Path,
                 dec = None          # zlib gzip decompressor, created once we see the magic bytes
                 sniffed = False
                 with open(tmp, "wb") as out:
+                    pending = 0     # bytes written since the last page release
                     for chunk in resp.iter_bytes(chunk_size=1 << 20):
                         if not chunk:
                             continue
@@ -105,11 +124,18 @@ def _sync_file(url: str, dest: Path, etag_path: Path, sha_path: Path,
                         if chunk:
                             hasher.update(chunk)
                             out.write(chunk)
+                            pending += len(chunk)
+                            if pending >= _FLUSH_BYTES:
+                                out.flush()
+                                _release_pages(out.fileno())
+                                pending = 0
                     if dec is not None:
                         tail = dec.flush()
                         if tail:
                             hasher.update(tail)
                             out.write(tail)
+                    out.flush()
+                    _release_pages(out.fileno())
     except Exception as e:  # noqa: BLE001 — never let a sync failure take down serving
         logger.warning("%s sync failed (%s); keeping last-good copy", label, e)
         tmp.unlink(missing_ok=True)

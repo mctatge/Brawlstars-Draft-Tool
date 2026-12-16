@@ -11,6 +11,7 @@ the IP-locked key).
 from __future__ import annotations
 
 import asyncio
+import ctypes
 import logging
 import threading
 import time
@@ -417,6 +418,17 @@ def _warm_personal(tag: Optional[str]) -> None:
         _warm_slots.release()
 
 
+def _trim_heap() -> None:
+    """Hand freed heap back to the OS after a hot-swap. glibc keeps the pages a replaced stats
+    table or model freed, so resident memory ratcheted ~50 MB over ten hourly swaps in a 512 MB
+    Linux container (254 -> 305 MB); trimming after each swap held it flat (~261 MB) and cut the
+    swap peak ~25 MB (2026-12-16). No-op off glibc (macOS dev, musl)."""
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 async def _refresh_loop() -> None:
     """Periodically re-sync the dataset (and model) and hot-swap rebuilt stats / a reloaded
     model into the live engine, so a fresh crawl or retrain rolls out with no restart."""
@@ -470,6 +482,7 @@ async def _refresh_loop() -> None:
                         None, lambda: WinProbModel(validate_current_era=True)
                     )  # atomic swap
                     logger.info("win-prob model hot-swapped (available=%s)", _engine.model.available)
+            _trim_heap()
             # Item win-rate table: just refresh the file — the loadout loader reloads it on mtime
             # change per request, so there's no engine object to hot-swap.
             if settings.itemstats_url:
