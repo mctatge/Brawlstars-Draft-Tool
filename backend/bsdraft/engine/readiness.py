@@ -67,6 +67,8 @@ POWER_DEFICIT: Dict[int, float] = {11: 0.0, 10: 0.040, 9: 0.075}
 UNIT = 0.007
 MISSING_STAR_POWER = 3 * UNIT   # 0.021
 MISSING_GADGET = 2 * UNIT       # 0.014
+# Fallback only: the per-slot gear deficit is measured (see gear_slot_deficit, docs/readiness.md
+# "Gear slots"). This declared prior is used when readiness.json has no gated ``gear`` block.
 MISSING_GEAR_SLOT = 1 * UNIT    # 0.007, per empty slot
 MISSING_HYPERCHARGE = 0.0       # unpriced — no estimator exists (see module docstring)
 # Fallback only: the per-slot deficit is measured (see buffie_deficit, docs/readiness.md "Buffy
@@ -224,6 +226,26 @@ def buffie_deficit() -> Tuple[float, str]:
     return MISSING_BUFFIE, ESTIMATED
 
 
+@lru_cache(maxsize=1)
+def gear_slot_deficit() -> Tuple[float, str]:
+    """``(per-slot deficit, provenance)`` for one empty, unlocked gear slot.
+
+    ``backend/scripts/export_gear.py`` writes a ``gear`` block into ``readiness.json`` from the daily
+    ownership panel (:mod:`bsdraft.data.gear_build`): owned Power 11 copies with zero gears against
+    the same players' copies with both slots filled. Its per-slot ``ship`` value is used — as
+    MEASURED — only when the block passed every gate (``ok``), was not forced, and is sane.
+    Anything else falls back to the declared ``MISSING_GEAR_SLOT`` prior, labelled ESTIMATED."""
+    block = load_readiness().get("gear")
+    if isinstance(block, dict) and block.get("ok") is True and not block.get("forced"):
+        try:
+            val = float(block.get("ship"))
+        except (TypeError, ValueError):
+            val = -1.0
+        if 0.0 <= val <= READY_CAP / len(_GEAR_SLOT_POWERS):
+            return val, MEASURED
+    return MISSING_GEAR_SLOT, ESTIMATED
+
+
 def _power_points(power: int) -> float:
     """Deficit for a power level. Unknown (0) draws nothing — see :class:`Fielded`."""
     if power <= 0:
@@ -257,7 +279,8 @@ def readiness(f: Optional[Fielded], confidence: float = 0.0, *,
     empty_slots = max(0, f.gear_slots - f.n_gears)
     if empty_slots > 0:
         label = "no gear" if f.n_gears == 0 else f"{empty_slots} empty gear slot"
-        raw.append((label, empty_slots * MISSING_GEAR_SLOT, ESTIMATED))
+        per_slot, source = gear_slot_deficit()
+        raw.append((label, empty_slots * per_slot, source))
     if not f.has_hypercharge:
         raw.append((GAP_NO_HYPERCHARGE, MISSING_HYPERCHARGE, UNPRICED))
     if buffies_available and f.buffies is not None:
@@ -317,6 +340,8 @@ def _ordering_invariant_holds() -> bool:
     # invariant merely because each slot was represented by a separate reason chip.
     per_slot, provenance = buffie_deficit()
     buffy_prior = (len(BUFFIE_SLOTS) * per_slot,) if provenance == ESTIMATED else ()
-    priors = (MISSING_STAR_POWER, MISSING_GADGET, MISSING_GEAR_SLOT, *buffy_prior)
+    gear, gear_source = gear_slot_deficit()
+    gear_prior = (gear,) if gear_source == ESTIMATED else ()
+    priors = (MISSING_STAR_POWER, MISSING_GADGET, *gear_prior, *buffy_prior)
     measured = [v for v in power_deficit_table().values() if v > 0]
     return bool(measured) and max(priors) < min(measured)

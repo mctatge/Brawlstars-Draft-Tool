@@ -6,6 +6,12 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-17
 
+- **Missing gears now cost what the data says.** A Power 11 copy with no
+  gears plays about 4 points worse than the same player's fully geared
+  brawlers. The penalty was a 1.4-point guess; it is now 2.5 points (1.25
+  per empty slot), measured on the daily ownership panel, and the
+  "no gear" chip is labelled measured.
+
 - **Ranked Season 52's free brawlers are on the board.** Pam, Edgar, Janet,
   Clancy, Sandy and Draco are this season's six maxed loans. They show as
   free and count as fully built whether or not you own them. Season 51's
