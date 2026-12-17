@@ -370,6 +370,65 @@
     ],
     "spread": 0.0025741118566906356
   },
+  "gear": {
+    "contrast": "owned P11: zero gears vs both slots filled",
+    "games": {
+      "full": 128868,
+      "none": 15305,
+      "one": 10866
+    },
+    "meta": {
+      "build_seconds": 24.1,
+      "built_ts": 1797534295,
+      "players": 9682,
+      "visit_max_ts": 1797534291,
+      "visit_min_ts": 1797183501,
+      "visits": 45171
+    },
+    "method": "panel_one_sided",
+    "no_gears": {
+      "n_control": 22431.0,
+      "n_strata": 1887,
+      "n_treated": 11772.0,
+      "rd": -0.040030573917279474,
+      "se": 0.007102056471687111,
+      "z": -5.636476431420167
+    },
+    "ok": true,
+    "one_gear": {
+      "n_control": 25560.0,
+      "n_strata": 1877,
+      "n_treated": 9537.0,
+      "rd": -0.04015961193197494,
+      "se": 0.007233172575566909,
+      "z": -5.552143476796195
+    },
+    "params": {
+      "cap_per_arm": 30,
+      "methodology_margin": 0.015,
+      "min_abs_z": 3.0,
+      "min_strata": 200,
+      "placebo_seed": 7,
+      "placebo_tol": 0.005,
+      "pop_prior": 50.0,
+      "se_haircut": 2.0,
+      "ship_grid": 0.005,
+      "slots": 2
+    },
+    "placebo": {
+      "n_control": 62492.0,
+      "n_strata": 7374,
+      "n_treated": 62967.0,
+      "ok": true,
+      "rd": -0.0031692065163284287,
+      "se": 0.0028321217718632083,
+      "tol": 0.005,
+      "z": -1.119021981262994
+    },
+    "ship": 0.0125,
+    "ship_total": 0.025,
+    "shippable": true
+  },
   "levels": {
     "10": {
       "n_control": 84504.0,

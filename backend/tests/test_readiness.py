@@ -217,7 +217,54 @@ def test_gear_slots_that_power_has_not_unlocked_are_not_charged():
     assert p9_one_gear == pytest.approx(RD.power_deficit_table()[9])
     # ...while a Power 11 copy with one gear IS missing a slot it could fill.
     p11_one_gear = readiness(Fielded(power=11, n_gears=1))[0]
-    assert p11_one_gear == pytest.approx(RD.MISSING_GEAR_SLOT)
+    assert p11_one_gear == pytest.approx(RD.gear_slot_deficit()[0])
+
+
+def test_the_checked_in_gear_constant_is_a_gated_measurement():
+    """The shipped readiness.json carries a gear block that passed every gate, so an empty slot is
+    priced from the panel measurement, not the 0.007 fallback. See docs/readiness.md, "Gear slots"."""
+    block = RD.load_readiness().get("gear")
+    assert block and block["ok"] is True and not block.get("forced")
+    assert block["placebo"]["ok"] is True
+    assert abs(block["no_gears"]["z"]) >= block["params"]["min_abs_z"]
+    per_slot, provenance = RD.gear_slot_deficit()
+    assert provenance == RD.MEASURED and per_slot == block["ship"]
+    # a floor: the two-slot charge never exceeds the point estimate it was derived from
+    assert 0.0 < 2 * per_slot <= -block["no_gears"]["rd"]
+
+
+@pytest.fixture
+def gear_block(monkeypatch):
+    """Point readiness at an in-memory artifact carrying a ``gear`` block."""
+    def use(block):
+        doc = {"gear": block} if block is not None else {}
+        monkeypatch.setattr(RD, "load_readiness", lambda: doc)
+        RD.gear_slot_deficit.cache_clear()
+    yield use
+    RD.gear_slot_deficit.cache_clear()
+
+
+def test_a_gated_gear_measurement_prices_each_unlocked_empty_slot(gear_block):
+    gear_block({"ok": True, "ship": 0.0125})
+    deficit, reasons = readiness(Fielded(power=11, n_gears=0))
+    assert deficit == pytest.approx(0.025)
+    assert [(r.label, r.source) for r in reasons] == [("no gear", RD.MEASURED)]
+    # Power 9 has one slot unlocked: charged once, never for the locked second slot.
+    p9 = readiness(Fielded(power=9, n_gears=0))[0]
+    assert p9 == pytest.approx(RD.power_deficit_table()[9] + 0.0125)
+
+
+@pytest.mark.parametrize("block", [
+    None,
+    {"ok": False, "ship": 0.0125},
+    {"ok": True, "ship": 0.0125, "forced": True},  # a forced write never reaches a score
+    {"ok": True, "ship": "x"},
+    {"ok": True, "ship": -0.01},
+    {"ok": True, "ship": 0.5},                     # absurd per-slot value
+])
+def test_anything_but_a_clean_gear_measurement_keeps_the_declared_prior(gear_block, block):
+    gear_block(block)
+    assert RD.gear_slot_deficit() == (RD.MISSING_GEAR_SLOT, RD.ESTIMATED)
 
 
 def test_reasons_sum_to_the_deficit():

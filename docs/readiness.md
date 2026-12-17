@@ -174,7 +174,7 @@ same board.
 
 | Adjustment | Cap | Provenance |
 | --- | --- | --- |
-| `readiness` | 0.12 | **measured** (power, Buffies) + **estimated** (loadout) + **unpriced** (hypercharge) |
+| `readiness` | 0.12 | **measured** (power, gear slots, Buffies) + **estimated** (star power, gadget) + **unpriced** (hypercharge) |
 | `item_edge` | 0.05 | measured — inert, the table does not exist |
 | `history_edge` | 0.02 | shrinkage **fitted** ([below](#personal-history)); the cap is a product knob |
 
@@ -352,6 +352,43 @@ write a release block over a gated panel one.
 
 The first cohort was seeded on 2026-12-06 with the 15,000 most active recent Buffy-brawler players.
 Expect a gated estimate after two to three weeks of daily visits.
+
+## Gear slots
+
+**Owner:** `backend/bsdraft/data/gear_build.py` → `backend/scripts/export_gear.py` → the `gear` block
+of `readiness.json` → `readiness.gear_slot_deficit()`.
+
+The declared prior charged 0.7 points per empty slot. Measured, an owned Power 11 copy with **no
+gears** plays **4.0 points** worse than the same players' copies with both slots filled
+(2026-12-17: RD −4.04pp, SE 0.71, z −5.7, 1,882 paired strata; placebo +0.03pp). The shipping rule
+is the power one, $|RD| - \max(2\,SE,\ 1.5\text{pp})$ floored to half a point, so the two-slot
+charge is 2.5 points: **1.25 per empty unlocked slot**.
+
+**Data.** The daily Buffy panel's inventory history (`data/raw/buffy_panel/inventory.jsonl.gz`).
+Each visit holds per-brawler ownership *with power* and the player's own recent ranked games.
+
+**Classification is one-sided.** Gears are never lost. A visit at or after a game that shows zero
+gears proves zero gears in that game (treated). A visit at or before a game that shows both slots
+filled proves them filled (control). Both arms also need the game at Power 11 and a visit at or
+before it showing the player's *own* copy at Power 11.
+
+**Why the panel and not `profiles.jsonl`.** That file records no power, so it cannot tell an owned
+unbuilt copy from a **free Ranked loan**. A loan fields at Power 11 while the player's own copy is
+low and empty. A profile-only read put a no-star-power, no-gear copy at −2.6pp; on the panel with
+loans excluded the same contrast reads −5.4 to −8.7pp. Loans dilute any "missing item" contrast
+toward zero.
+
+**Diagnostic, not shipped.** A copy with *one* gear measures about the same as one with none
+(−4.0pp vs full). The per-slot linear charge therefore under-bills a one-gear copy (1.25 against a
+shippable 2.5), which errs in the recoverable direction. The effect behaves like "fully built vs.
+not", which partly measures how much the player mains the copy. The deficit fades with the
+player's own record on the copy, so it bites hardest where no record exists yet.
+
+**Star power stays a prior.** The same panel puts a missing star power at −4.7pp (SE 1.9, z −2.5).
+That misses the |z| ≥ 3 bar, so the 2.1-point prior remains. The point estimate is above the prior,
+so the prior under-charges rather than over-charges.
+
+Re-run `export_gear.py` as the panel grows. It writes only the `gear` block.
 
 ## What this does not measure
 
