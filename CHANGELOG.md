@@ -4,6 +4,16 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-17
+
+- **Ranked Season 52's free brawlers are on the board.** Pam, Edgar, Janet,
+  Clancy, Sandy and Draco are this season's six maxed loans. They show as
+  free and count as fully built whether or not you own them. Season 51's
+  list expired December 15, so the board showed no free brawlers until this
+  update. Supercell hadn't posted the list, so it was read from today's
+  Ranked games: these six were the only brawlers players picked while their
+  profiles showed them under Power 11 or not owned.
+
 ## 2026-12-15
 
 - **Gadget and star power labels fixed across the roster.** A full audit of
