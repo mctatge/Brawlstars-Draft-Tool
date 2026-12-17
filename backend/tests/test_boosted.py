@@ -544,6 +544,40 @@ def test_write_document_carries_staged_dates_forward():
         assert "active_from" not in doc["upcoming"][0]
 
 
+def test_write_document_dated_overrides_and_explicit_path():
+    # The live-data detector knows the flip hour, so its dates win over anything carried forward,
+    # the entry's own end replaces a stale legacy top-level one, and an inferred rotation (no
+    # page) omits source_url rather than committing an empty link. It writes into a scratch
+    # worktree, so the path is explicit and the default committed file is untouched.
+    rot = B.Rotation(season="Ranked Season 53", season_num=53,
+                     brawlers=["Pam", "Edgar", "Janet", "Clancy", "Sandy", "Draco"],
+                     brawler_ids=[R.brawler_by_name(n).id for n in
+                                  ("Pam", "Edgar", "Janet", "Clancy", "Sandy", "Draco")])
+    report = B.BoostedReport(url="", title="", publish_date="", fingerprint="x", rotations=[rot])
+    committed = {"valid_until": "2026-12-15",
+                 "active": {"season": "Ranked Season 53", "brawlers": ["Frank"],
+                            "active_from": "2026-11-19", "valid_until": "2026-12-15"},
+                 "upcoming": [], "grants": [{"brawler": "Nori", "since": "2026-12-01"}]}
+    with _committed_at(None) as default_path, tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "ranked_boosted.json"
+        p.write_text(json.dumps(committed), encoding="utf-8")
+        B.write_document(report, p, active_from="2026-12-17T08:00:00Z", valid_until="2027-01-21",
+                         scraped_at="2026-12-17T18:15:00Z", comment="inferred")
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        assert not default_path.exists()
+    assert doc["active"]["active_from"] == "2026-12-17T08:00:00Z"
+    assert doc["active"]["valid_until"] == "2027-01-21"
+    assert doc["valid_until"] is None
+    assert doc["scraped_at"] == "2026-12-17T18:15:00Z" and doc["_comment"] == "inferred"
+    assert "source_url" not in doc
+    assert doc["grants"] == committed["grants"]
+    assert set(doc) <= _DOC_KEYS and set(doc["active"]) <= _ROTATION_KEYS
+    with _committed_at(doc), _serving_now("2026-12-17T08:00:01Z"):
+        assert len(R.load_ranked_rotation()) == 6
+    with _committed_at(doc), _serving_now("2026-12-17T07:59:59Z"):
+        assert R.load_ranked_rotation() == ()
+
+
 def test_reference_skips_unknown_names():
     with _committed_at({"active": {"brawlers": ["Berry", "Zzzznotreal"]}}):
         assert len(R.load_ranked_boosted()) == 1

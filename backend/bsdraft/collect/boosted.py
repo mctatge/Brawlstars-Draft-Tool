@@ -30,6 +30,10 @@ here — the earliest-listed season is treated as active and the rest as upcomin
 ``boosted-watch`` CI job routes any change through a **human-reviewed PR** (a seasonal wholesale
 swap, not an additive diff, so it must not auto-merge).
 
+Supercell has since stopped reliably printing the rotation (Season 52's never appeared), so
+:mod:`bsdraft.collect.boosted_detect` covers the gap from live data on the home machine and writes
+through this module's :func:`write_document`.
+
 Pure ``httpx`` + stdlib (no torch/pandas) — safe to import on any dependency tier.
 
     PYTHONPATH=backend python -m bsdraft.collect.boosted            # human summary
@@ -300,23 +304,36 @@ def _today() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dict:
+def _to_document(report: BoostedReport, committed: Optional[dict] = None, *,
+                 active_from: Optional[str] = None, valid_until: Optional[str] = None,
+                 scraped_at: Optional[str] = None, comment: Optional[str] = None) -> dict:
     """The committed ``ranked_boosted.json`` shape. ``valid_until`` / per-entry ``active_from``
     are *hand-staged* season-flip boundaries the serving layer honors (all UTC; see the emitted
     ``_comment``) — a scrape knows rotation *content*, never dates, so a rewrite carries the
     committed dates forward for seasons whose **names still match** rather than silently
     destroying a staged handover. A season that changed identity drops its dates (a human
-    restages; the PR body says so)."""
+    restages; the PR body says so).
+
+    The keyword overrides are for a writer that *does* know the dates — the live-data detector
+    (:mod:`bsdraft.collect.boosted_detect`) measures the flip hour — and win over anything
+    carried forward. They apply to the ``active`` entry; ``scraped_at`` / ``comment`` replace the
+    defaults (a full ISO ``scraped_at`` lets the verification instant sit after ``active_from``)."""
     active = report.active
     committed = committed or {}
     old_active = committed.get("active") or {}
-    valid_until = (committed.get("valid_until")
-                   if active and old_active.get("season") == active.season else None)
+    same_season = bool(active and old_active.get("season") == active.season)
+    top_valid_until = committed.get("valid_until") if same_season else None
     active_entry = active.to_committed() if active else None
-    if active_entry and old_active.get("season") == active.season:
+    if active_entry and same_season:
         for key in ("active_from", "valid_until"):
             if old_active.get(key):
                 active_entry[key] = old_active[key]
+    if active_entry:
+        for key, value in (("active_from", active_from), ("valid_until", valid_until)):
+            if value:
+                active_entry[key] = value
+        if valid_until:
+            top_valid_until = None   # the entry's own end wins; never leave a contradicting legacy one
     staged = {e.get("season"): e for e in (committed.get("upcoming") or []) if isinstance(e, dict)}
     upcoming = []
     for r in report.upcoming:
@@ -326,8 +343,8 @@ def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dic
             if old.get(k):
                 entry[k] = old[k]
         upcoming.append(entry)
-    return {
-        "_comment": ("Ranked free / 'boosted' brawlers — the maxed brawlers everyone may use in "
+    doc = {
+        "_comment": comment or ("Ranked free / 'boosted' brawlers — the maxed brawlers everyone may use in "
                      "Ranked this season, scraped from the release-notes 'Ranked' section by "
                      "backend/bsdraft/collect/boosted.py (the boosted-watch CI job). 'active' is "
                      "the current season; the serving layer resolves the names to ids and treats "
@@ -344,8 +361,8 @@ def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dic
                      "through untouched by a rewrite. A boosted-watch rewrite carries these "
                      "dates forward for seasons whose names still match."),
         "source_url": _safe_url(report.url),
-        "scraped_at": _today(),
-        "valid_until": valid_until,
+        "scraped_at": scraped_at or _today(),
+        "valid_until": top_valid_until,
         "active": active_entry,
         "upcoming": upcoming,
         # Grants are free brawlers the notes never mention (see reference._active_grants), so a
@@ -353,13 +370,17 @@ def _to_document(report: BoostedReport, committed: Optional[dict] = None) -> dic
         # document from the page alone would silently delete a live one.
         "grants": list(committed.get("grants") or []),
     }
+    if not doc["source_url"]:
+        del doc["source_url"]   # an inferred rotation has no page to cite; its _comment says how
+    return doc
 
 
-def load_committed() -> Optional[dict]:
-    if not BOOSTED_PATH.exists():
+def load_committed(path: Optional[Path] = None) -> Optional[dict]:
+    path = Path(path or BOOSTED_PATH)
+    if not path.exists():
         return None
     try:
-        return json.loads(BOOSTED_PATH.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
 
@@ -381,18 +402,21 @@ def has_changed(report: BoostedReport) -> bool:
     return scraped != _rotation_state(load_committed())
 
 
-def write_document(report: BoostedReport) -> Path:
-    """Write ``ranked_boosted.json`` atomically. Refuses to persist a rotation with an unmatched
-    name (a catalog/notes mismatch a human should resolve first)."""
+def write_document(report: BoostedReport, path: Optional[Path] = None, **overrides) -> Path:
+    """Write ``ranked_boosted.json`` atomically (to ``path``, default the checkout's committed
+    file — the detector writes into a scratch worktree of ``origin/main`` instead). Refuses to
+    persist a rotation with an unmatched name (a catalog/notes mismatch a human should resolve
+    first). ``overrides`` are :func:`_to_document`'s dated keywords."""
     if report.unresolved:
         raise ValueError(f"refusing to write: unmatched brawler name(s) {report.unresolved} — "
                          "add an alias in patchnotes._NAME_ALIASES or check the notes")
-    BOOSTED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = BOOSTED_PATH.parent / (BOOSTED_PATH.name + ".tmp")
-    tmp.write_text(json.dumps(_to_document(report, load_committed()), ensure_ascii=False, indent=2)
-                   + "\n", encoding="utf-8")
-    tmp.replace(BOOSTED_PATH)
-    return BOOSTED_PATH
+    path = Path(path or BOOSTED_PATH)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / (path.name + ".tmp")
+    doc = _to_document(report, load_committed(path), **overrides)
+    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    return path
 
 
 # --------------------------------------------------------------------------- PR rendering

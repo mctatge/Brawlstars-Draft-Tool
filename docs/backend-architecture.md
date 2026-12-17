@@ -146,6 +146,10 @@ items for every ineligible brawler.
 
 The draft board, recommender, and purchase advisor use the same dated loan list in
 `data/reference/ranked_boosted.json`. The seasonal strip shows only the rotation.
+Two watchers propose updates to it as PRs, and both need review. `collect/boosted.py` scrapes
+the release notes in CI. `collect/boosted_detect.py` runs on the home machine and infers the set
+from live profiles after a season flip (see
+[deployment-topology.md](deployment-topology.md#ranked-loan-detector-season-flips)).
 Independent time-bounded grants can also count for eligibility. Match power no longer
 identifies loans because every Ranked entrant is maxed. The live API ignores the legacy
 `free_brawler_ids` field even when an older stats artifact supplies it.
