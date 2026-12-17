@@ -8,9 +8,11 @@ live site.
 
 ## Home machine (has the key)
 
-The crawler runs on a home machine via four launchd plists under `deploy/`: crawler
-(`com.bsdraft.crawler`), API (`com.bsdraft.api`), tunnel (`com.bsdraft.tunnel`), and the
-IP-lockout watchdog (`com.bsdraft.watchdog`, below). It publishes `matches.jsonl.gz` +
+The crawler runs on a home machine via launchd plists under `deploy/`: crawler
+(`com.bsdraft.crawler`), API (`com.bsdraft.api`), tunnel (`com.bsdraft.tunnel`), the
+IP-lockout watchdog (`com.bsdraft.watchdog`, below), the daily Buffy panel
+(`com.bsdraft.buffypanel`, see [readiness.md](readiness.md)), and the Ranked loan detector
+(`com.bsdraft.boosteddetect`, below). It publishes `matches.jsonl.gz` +
 `winprob.npz` + precomputed stats, rank-index, meta-drift-report, and itemstats artifacts
 to a GitHub Release.
 
@@ -258,6 +260,50 @@ and writes `data/raw/watchdog_status.json` containing the new public IP and the 
 The watchdog re-reads `.env` each cycle, so it confirms the fix with a one-shot
 "recovered" notification. On first install, run `python3 backend/scripts/watchdog.py
 --test-notify` once and approve the notification permission so real alerts get through.
+
+### Ranked loan detector (season flips)
+
+Each Ranked season lends everyone six maxed brawlers, two each of Epic, Mythic and Legendary.
+The board reads them from `data/reference/ranked_boosted.json`. Supercell stopped reliably
+publishing the list: Season 51's came from a YouTube post and Season 52's was never announced.
+The release-notes scrape (`boosted-watch` in keepwarm) then finds nothing. The board showed no
+loans from 12-16 to 12-17, because the dated entry had expired and nothing replaced it.
+
+`com.bsdraft.boosteddetect` runs `backend/bsdraft/collect/boosted_detect.py` hourly from a
+pinned runner worktree (`.claude/runners/boosted-detect`; setup steps are in the plist).
+
+1. **Flip.** It reads the last 5 days of `matches.jsonl` backward from EOF, read-only, which
+   takes a few seconds. It looks for the latest run of at least 12 hours with no Ranked games.
+   Every flip since the crawl went continuous shows a 23-26 h break ending at 08Z: 06-18,
+   08-20, 09-17, 10-15, 11-19 and 12-17. Crawler outages leave no such gap, because battle logs
+   backfill it; the 45 h outage of 09-23 left none. `active_from` is the first busy hour after the
+   break. Flips before `freebrawlers.POWER_INFERENCE_END_TS` are ignored, because the test
+   below needs the P11 rule.
+2. **Loans.** Every rank has required Power 11 since 2026-11-11. A Ranked pick of a brawler
+   that the picker's live profile shows under P11, or not owned, can therefore only be a loan.
+   Non-loans show exactly zero such picks. After 6 h of new-season play and 1,500 players, it
+   fetches a random 500 pickers at 4 req/s. It then sweeps every remaining picker, lowest tier
+   first, of any rarity still short of two loans, capped at 4,000 profiles.
+3. **PR.** A clean 2/2/2 set that differs from `origin/main`'s file is written with
+   `boosted.write_document` into a scratch worktree of `origin/main`. It is pushed to
+   `bot/boosted-detect` and opened as a `boosted-change` + `needs-review` PR, never merged,
+   and a banner announces it. No source gives the season's end, so `valid_until` is set to the
+   flip day + 34 days. Seasons run 4 or 5 weeks, so that is the Wednesday a 5-week season's
+   break starts. If the season runs only 4 weeks, the stale set serves until the next detector PR
+   merges. Set `valid_until` to the announced end if one appears.
+
+State is in `data/raw/boosted_detect_state.json`. Once a flip is handled (`pr_opened`,
+`no_change` or `already_recorded`), later runs skip it. A short rarity retries every 3 h.
+A third candidate in a rarity, or a rarity still short 72 h after the flip, sets `needs_human`
+and posts a banner, so the detector never guesses. A crawl gap that only looks like a break
+re-detects the current set, which is a no-op.
+
+Reproduce or audit a season by hand, which writes no state and opens no PR:
+
+```bash
+PYTHONPATH=backend .venv/bin/python -m bsdraft.collect.boosted_detect --dry-run
+PYTHONPATH=backend .venv/bin/python -m bsdraft.collect.boosted_detect --dry-run --flip 2026-12-17T08:00:00Z
+```
 
 ### Crawl order, per-cycle target, and fresh-data volume
 

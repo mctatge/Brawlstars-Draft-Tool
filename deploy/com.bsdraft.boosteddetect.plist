@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent: the Ranked loan detector (backend/bsdraft/collect/boosted_detect.py).
+  Every hour it reads the tail of data/raw/matches.jsonl (read-only) for a Ranked season break.
+  On most runs it finds no new flip and exits in seconds. After a flip, once the new season has
+  6 h of play, it checks post-flip pickers' live profiles at 4 req/s (the key is shared with the
+  crawler) and opens a needs-review PR updating data/reference/ranked_boosted.json. It never
+  merges. A macOS banner announces the PR, or asks for a human when the evidence isn't a clean
+  two-per-rarity set. See docs/deployment-topology.md, "Ranked loan detector".
+
+  It runs from a pinned runner worktree, so a branch checked out in the main checkout can't
+  change what runs, and it points at the main checkout's data/raw explicitly:
+
+  1. Replace every /ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool below with your repo's real path.
+  2. git -C /ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool worktree add -.-detach .claude/runners/boosted-detect origin/main
+     ln -s ../../../.env .claude/runners/boosted-detect/.env      (run from the repo root)
+     (replace -.- with two dashes; XML comments can't contain them)
+  3. Check it once:  PYTHONPATH=.claude/runners/boosted-detect/backend .venv/bin/python -m
+     bsdraft.collect.boosted_detect -.-dry-run -.-matches data/raw/matches.jsonl
+  4. cp deploy/com.bsdraft.boosteddetect.plist ~/Library/LaunchAgents/
+     launchctl load ~/Library/LaunchAgents/com.bsdraft.boosteddetect.plist     # start
+     launchctl unload ~/Library/LaunchAgents/com.bsdraft.boosteddetect.plist   # stop
+  To pick up new detector code: git -C .claude/runners/boosted-detect checkout -.-detach origin/main
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bsdraft.boosteddetect</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/.venv/bin/python</string>
+    <string>-m</string>
+    <string>bsdraft.collect.boosted_detect</string>
+    <string>--matches</string>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/matches.jsonl</string>
+    <string>--state</string>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/boosted_detect_state.json</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/.claude/runners/boosted-detect</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key>
+    <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/.claude/runners/boosted-detect/backend</string>
+    <!-- git and gh (Homebrew) for the PR. -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/boosteddetect.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool/data/raw/boosteddetect.err.log</string>
+</dict>
+</plist>
