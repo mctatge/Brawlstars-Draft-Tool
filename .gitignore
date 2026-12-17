@@ -43,7 +43,9 @@ frontend/.env*
 .DS_Store
 .vscode/
 .idea/
-.claude/
+# .claude/docs/ holds tracked agent docs; local settings, launch configs and worktrees stay untracked
+.claude/*
+!.claude/docs/
 
 # --- Obsidian / Smart Connections (this folder is also an Obsidian vault) ---
 .obsidian/

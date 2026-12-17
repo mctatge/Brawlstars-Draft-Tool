@@ -12,10 +12,21 @@ AI ranked-draft assistant for Brawl Stars: a Python win-probability model + draf
 - `backend/bsdraft/constants.py` and `data/reference.py` stay pure stdlib — no third-party imports.
 - Frontend `npm run dev` hits the **deployed** API by default — see [docs/dev-commands.md](docs/dev-commands.md).
 
+## Session protocol
+
+Mitch directs and approves; agents run git and never hand him commands. How-to, the home services and a plain-words PR explanation: [.claude/docs/session-protocol.md](.claude/docs/session-protocol.md).
+
+- **Start:** work on your own branch in your own worktree from fresh `origin/main`, never in `~/Projects/Brawl Draft`: the roster API, crawler and watchdog run from there. If another session covers the same files, say so before editing.
+- **During:** commit as you go, staging only files you changed.
+- **Merging deploys brawldraft.com:** one go-ahead from Mitch per merge. You open the PR and merge it once the `backend` and `frontend` checks pass. Never merge while a review or the tests are running, or through failing tests. For a change players can see, try it in the PR preview first, name the one thing you could not check, and offer no merge until he has tried it. When a PR comes up, explain it in plain words.
+- **After merging:** check the live site and say whether a home service needs a restart to pick up the change.
+- **Before stopping:** push your branch. End with what is live, what is pushed but not merged, and what is left.
+
 ## Where things live
 
 | Doc | What it covers | When to read it |
 | --- | --- | --- |
+| [.claude/docs/session-protocol.md](.claude/docs/session-protocol.md) | Worktrees, PRs, previews, merging, live checks, home-service restarts, the end-of-session report | Before your first edit, before any merge, and before stopping |
 | [docs/dev-commands.md](docs/dev-commands.md) | Every command: setup, run the API, collect→train→export pipeline, tests, frontend dev/build | Before running, training, or testing anything |
 | [docs/backend-architecture.md](docs/backend-architecture.md) | Backend layers, data flow, the four cross-cutting design constraints, the two recommend endpoints | Before changing anything under `backend/bsdraft/` |
 | [docs/deployment-topology.md](docs/deployment-topology.md) | Home crawler → GitHub Release artifacts → Render hot-swap; keepwarm/drift Actions; roster tunnel | Before touching `deploy/`, `data/sync.py`, `render.yaml`, `.github/workflows/`, artifact export scripts, or any `*_URL` env var — and when debugging the live site |
