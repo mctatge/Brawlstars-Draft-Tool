@@ -31,7 +31,9 @@ the merged games, so the served rates are mostly the archive's until a balance-e
 - `data/` — reference loaders, encoders, dataset builder, runtime release sync in `data/sync.py`,
   and the in-process per-tag line index behind personal stats in `data/tagindex.py` (see
   [deployment-topology.md](deployment-topology.md#balance-era-boundary)).
-- `models/` — train (`winprob.py`) + serve (`serve.py`).
+- `models/` — train (`winprob.py`) + serve (`serve.py`). Serving alone can add per-brawler patch
+  offsets to a previous-era model after a balance bump (`data/patch_changes.py`,
+  [deployment-topology.md](deployment-topology.md#patch-adjusted-model-across-an-era-bump)).
 - `world/` — strict, patch-pinned mechanics/map schema plus dependency-free geometry and
   factorized offline evaluation. It is synthetic-only and intentionally disconnected from pick
   scoring until verified production data passes the gate in

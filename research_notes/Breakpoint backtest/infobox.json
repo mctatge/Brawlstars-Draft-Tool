@@ -1,0 +1,1052 @@
+{
+ "Angelo": {
+  "Health": "3100",
+  "Attack": "200",
+  "AttackLabel": "Min. Damage",
+  "Attack2": "2000",
+  "AttackLabel2": "Max. Damage",
+  "AttackBullets": "",
+  "AttackRange": "10 (Very Long)",
+  "Reload": "0.1 seconds (Very Fast)"
+ },
+ "Draco": {
+  "Health": "5600",
+  "Attack": "700",
+  "AttackLabel": "Damage",
+  "Attack2": "1400",
+  "AttackLabel2": "Damage at max range",
+  "AttackBullets": null,
+  "AttackRange": "4 (Normal)",
+  "Reload": "1 second (Very Fast)"
+ },
+ "Bo": {
+  "Health": "3800",
+  "Attack": "700",
+  "AttackLabel": "Damage per arrow",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3<br>4 (with Hypercharge and Buffie)",
+  "AttackRange": "8.67 (Long)",
+  "Reload": "1.7 seconds (Normal)"
+ },
+ "Frank": {
+  "Health": "6800",
+  "Attack": "1160",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "6 (Normal)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Jessie": {
+  "Health": "3300",
+  "Attack": "1060",
+  "AttackLabel": "Damage",
+  "Attack2": "795",
+  "AttackLabel2": "After 1st bounce",
+  "AttackBullets": null,
+  "AttackRange": "9 (Long)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Ash": {
+  "Health": "5900",
+  "Attack": "800",
+  "AttackLabel": "Stage 1 damage",
+  "Attack2": "1200",
+  "AttackLabel2": "Stage 2 damage",
+  "AttackBullets": null,
+  "AttackRange": "4.67 (Normal)",
+  "Reload": "1.4 seconds (Fast)<br>1 second (with full Rage and Mad As Heck)"
+ },
+ "Wendy": {
+  "Health": "2500",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": "304",
+  "AttackLabel2": "Shield Health on herself",
+  "AttackBullets": null,
+  "AttackRange": "8 (Long)",
+  "Reload": "1.45 seconds (Fast)"
+ },
+ "Belle": {
+  "Health": "2900",
+  "Attack": "1140",
+  "AttackLabel": "Damage",
+  "Attack2": "570",
+  "AttackLabel2": "Bounce Damage",
+  "AttackBullets": null,
+  "AttackRange": "10 (Very Long)",
+  "Reload": "1.4 seconds (Fast)<br>1.19 seconds (with Reload Gear)"
+ },
+ "Mortis": {
+  "Health": "4000",
+  "Attack": "1000",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "2.67 (Short)<br>4.67 (with dash bar charged)",
+  "Reload": "2.4 seconds (Very Slow)"
+ },
+ "Pierce": {
+  "Health": "3000",
+  "Attack": "950",
+  "AttackLabel": "Damage",
+  "Attack2": "1400",
+  "AttackLabel2": "Last Ammo Damage",
+  "AttackBullets": null,
+  "AttackRange": "10 (Very Long)",
+  "Reload": "3 seconds (full ammo bar; Very Slow)"
+ },
+ "Stu": {
+  "Health": "3500",
+  "Attack": "540",
+  "AttackLabel": "Damage per firework",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "2",
+  "AttackRange": "7.67 (Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Barley": {
+  "Health": "2700",
+  "Attack": "800",
+  "AttackLabel": "Damage per second",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7.33 (Long)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Carl": {
+  "Health": "4200",
+  "Attack": "820",
+  "AttackLabel": "Damage on hit",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "8.33 (Long)",
+  "Reload": ""
+ },
+ "Lumi": {
+  "Health": "3500",
+  "Attack": "600",
+  "AttackLabel": "Damage while throwing maces",
+  "Attack2": "800",
+  "AttackLabel2": "Damage while retrieving maces",
+  "AttackBullets": "2 (when retrieving the maces)",
+  "AttackRange": "8 (Long)",
+  "Reload": null
+ },
+ "Sam": {
+  "Health": "5700",
+  "Attack": "800",
+  "AttackLabel": "Damage per punch with Knuckle Busters",
+  "Attack2": "500",
+  "AttackLabel2": "Damage per punch without Knuckle Busters",
+  "AttackBullets": "2",
+  "AttackRange": "3 (Short)",
+  "Reload": "1.6 seconds (with Knuckle Busters; Normal)<br> 0.9 seconds (without Knuckle Busters; Very Fast)"
+ },
+ "Amber": {
+  "Health": "3400",
+  "Attack": "180",
+  "AttackLabel": "Damage per flame",
+  "Attack2": "1800",
+  "AttackLabel2": "Damage per second",
+  "AttackBullets": "40 (full ammo bar)",
+  "AttackRange": "8.33 (Long)",
+  "Reload": "0.235 seconds (9.4 seconds max; Very Fast)"
+ },
+ "Vince": {
+  "Health": "3400",
+  "Attack": "1100",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "8.33 (Long)",
+  "Reload": "1.45 seconds (Fast)"
+ },
+ "Bea": {
+  "Health": "2800",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": "2200",
+  "AttackLabel2": "Supercharged Damage",
+  "AttackBullets": null,
+  "AttackRange": "10 (Very Long)",
+  "Reload": "0.9 seconds (Very Fast)"
+ },
+ "Rosa": {
+  "Health": "5400",
+  "Attack": "500",
+  "AttackLabel": "Damage per punch",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3",
+  "AttackRange": "3.67 (Short)",
+  "Reload": "1 second (Very Fast)"
+ },
+ "Thunder Frogs": {
+  "Health": "3500\n<!-- Attack -->",
+  "Attack": "480",
+  "AttackLabel": "Frog Damage",
+  "Attack2": "900",
+  "AttackLabel2": "Area Damage",
+  "AttackBullets": null,
+  "AttackRange": "8.67 (Long)",
+  "Reload": ""
+ },
+ "Finx": {
+  "Health": "3700",
+  "Attack": "900",
+  "AttackLabel": "Main Damage",
+  "Attack2": "450",
+  "AttackLabel2": "Sides Damage",
+  "AttackBullets": "3",
+  "AttackRange": "8.33 (middle; Long)",
+  "Reload": "1.3 seconds (Very Fast)"
+ },
+ "Poco": {
+  "Health": "4000",
+  "Attack": "760",
+  "AttackLabel": "Damage",
+  "Attack2": "200",
+  "AttackLabel2": "Healing",
+  "AttackBullets": null,
+  "AttackRange": "7 (Long)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Otis": {
+  "Health": "3600",
+  "Attack": "500",
+  "AttackLabel": "Damage per paint blob",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "3 <br> 4 (with Ink Refills) <br> 1 (with Phat Splatter)",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Charlie": {
+  "Health": "3700",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "9 (Long)",
+  "Reload": ""
+ },
+ "Mico": {
+  "Health": "3500",
+  "Attack": "1140",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "4 (Normal)<br>5.33 (with Presto)",
+  "Reload": "2.4 seconds (Very Slow)"
+ },
+ "Dynamike": {
+  "Health": "3000",
+  "Attack": "800",
+  "AttackLabel": "Damage per dynamite",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "2",
+  "AttackRange": "7.33 (Long)",
+  "Reload": "1.4 seconds (Fast)"
+ },
+ "R-T": {
+  "Health": "4100",
+  "Attack": "700",
+  "AttackLabel": "Damage",
+  "Attack2": "1240",
+  "AttackLabel2": "Split damage",
+  "AttackBullets": "",
+  "AttackRange": "10 (Very Long)<br> 3.33 (split; Short)",
+  "Reload": "1.5 seconds (Normal)<br>1.8 seconds (split; Normal)"
+ },
+ "Jae-yong": {
+  "Health": "3700",
+  "Attack": "750",
+  "AttackLabel": "Dmg in work mode",
+  "Attack2": "850",
+  "AttackLabel2": "Dmg in party mode",
+  "AttackBullets": null,
+  "AttackRange": "8.33 (Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Sprout": {
+  "Health": "3200",
+  "Attack": "1100",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "5 (throw; Normal)<br>8.33 (after landing; Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Squeak": {
+  "Health": "3800",
+  "Attack": "1280",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7.67 (Long)<br>15.33 (with Windup; Very Long)",
+  "Reload": "2.1 seconds (Slow)"
+ },
+ "Larry & Lawrie": {
+  "Health": "3000",
+  "Attack": "700",
+  "AttackLabel": "Damage per explosion",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7.33 (Long)",
+  "Reload": "2.2 seconds (Very Slow)"
+ },
+ "Gray": {
+  "Health": "3400",
+  "Attack": "1280",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.4 seconds (Fast)"
+ },
+ "Chuck": {
+  "Health": "4400",
+  "Attack": "540",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3<br>9 (with Hypercharge and Hyper Buffie)",
+  "AttackRange": "6 (Normal)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Grom": {
+  "Health": "3000",
+  "Attack": "1040",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "4<br>12 (with Radio Check)",
+  "AttackRange": "7.67 (Long)<br>11 (walkie talkie shells)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Mandy": {
+  "Health": "3000",
+  "Attack": "1400",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "9 (Long)<br> 12 (Focused)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Buster": {
+  "Health": "5000",
+  "Attack": "1380",
+  "AttackLabel": "Damage at min. range",
+  "Attack2": "690",
+  "AttackLabel2": "Damage at max range",
+  "AttackBullets": "",
+  "AttackRange": "5.33 (Normal)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Darryl": {
+  "Health": "5500",
+  "Attack": "240",
+  "AttackLabel": "Damage per shell",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "10",
+  "AttackRange": "6 (Normal)",
+  "Reload": "1.8 seconds (Normal)<br>0.9 seconds (with Rolling Reload)"
+ },
+ "Meeple": {
+  "Health": "3300",
+  "Attack": "1260",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7.67 (Long)",
+  "Reload": "1.7 seconds (Normal)<br> 1.417 seconds (with Rule Bending)<br>2 seconds (while Mansions of Meeple is active)<br>1.667 seconds (with Rule Bending and while Mansions of Meeple is active)"
+ },
+ "8-Bit": {
+  "Health": "5200",
+  "Attack": "340",
+  "AttackLabel": "Damage per beam",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "6<br>18 (with Extra Credits)",
+  "AttackRange": "10 (Very Long)",
+  "Reload": "1.35 seconds (Very Fast)<br>0.1 seconds (while Hyper Buffie is active)"
+ },
+ "Gigi": {
+  "Health": "4100",
+  "Attack": "600",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "10 (full ammo bar)",
+  "AttackRange": "2.33 (Short)",
+  "Reload": "0.22 seconds (2.2 seconds max; Very Fast)"
+ },
+ "Penny": {
+  "Health": "3500",
+  "Attack": "980",
+  "AttackLabel": "Damage",
+  "Attack2": "735",
+  "AttackLabel2": "Spray Damage",
+  "AttackBullets": "1<br>4 (after split)<br>6 (after split; with Heavy Coffers)",
+  "AttackRange": "8.67 (Long)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Pam": {
+  "Health": "5000",
+  "Attack": "300",
+  "AttackLabel": "Damage per projectile",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "9",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.3 seconds (Very Fast)"
+ },
+ "Mina": {
+  "Health": "3600",
+  "Attack": "800",
+  "AttackLabel": "Sandal Damage",
+  "Attack2": "1000",
+  "AttackLabel2": "Tambourine Damage",
+  "AttackBullets": null,
+  "AttackRange": "8 (first sequence; Long)<br>6 (second sequence; Normal)<br>4.67 (third sequence; Normal)",
+  "Reload": "1.4 seconds (Fast)"
+ },
+ "Cordelius": {
+  "Health": "3500",
+  "Attack": "800",
+  "AttackLabel": "Damage per mushroom",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "2<br>1 (with Poison Mushroom)",
+  "AttackRange": "5.33 (Normal)",
+  "Reload": "1.2 seconds (Very Fast)<br>0.96 seconds (with Super)"
+ },
+ "Damian": {
+  "Health": "5600",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": "880",
+  "AttackLabel2": "Empowered Attack Damage",
+  "AttackBullets": null,
+  "AttackRange": "2.67 (Short)",
+  "Reload": "1.2 seconds (Very Fast)"
+ },
+ "Byron": {
+  "Health": "2600",
+  "Attack": "380",
+  "AttackLabel": "Damage / Heal per second",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "1<br>3 (with Booster Shots)",
+  "AttackRange": "10 (Very Long)",
+  "Reload": "1.45 seconds (Fast)"
+ },
+ "Berry": {
+  "Health": "2600",
+  "Attack": "660",
+  "AttackLabel": "Damage per second",
+  "Attack2": "330",
+  "AttackLabel2": "Healing per second",
+  "AttackBullets": "",
+  "AttackRange": "6.33 (Normal)",
+  "Reload": "2.4 seconds (Very Slow)<br>1.6 seconds (With Floor is Fine; Normal)"
+ },
+ "Pearl": {
+  "Health": "4300",
+  "Attack": "280",
+  "AttackLabel": "Minimum damage per cookie",
+  "Attack2": "490",
+  "AttackLabel2": "Maximum damage per cookie",
+  "AttackBullets": "6",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Clancy": {
+  "Health": "3800",
+  "Attack": "700",
+  "AttackLabel": "Damage at Stage 1",
+  "Attack2": "750",
+  "AttackLabel2": "Damage at Stage 2",
+  "AttackBullets": "1 (Stage 1)<br>2 (Stage 2)<br>4 (Stage 3)",
+  "AttackRange": "7.67 (Long)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Bonnie": {
+  "Health": "5000",
+  "Attack": "1220",
+  "AttackLabel": "Damage (Clyde)",
+  "Attack2": "580",
+  "AttackLabel2": "Damage per grenade (Bonnie)",
+  "AttackBullets": "1 (Clyde)<br>3 (Bonnie)",
+  "AttackRange": "9 (Clyde; Long)<br> 5 (Bonnie; Normal)",
+  "Reload": "1 second (Clyde; Very Fast)<br>0.769 seconds (with Sugar Rush)<br>2 seconds (Bonnie; Slow)"
+ },
+ "Melodie": {
+  "Health": "4000",
+  "Attack": "500",
+  "AttackLabel": "Damage",
+  "Attack2": "1000",
+  "AttackLabel2": "Damage per note",
+  "AttackBullets": null,
+  "AttackRange": "8 (Long)<br>2.17 (monster notes)<br>3.47 (monster notes; with Perfect Pitch)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Ziggy": {
+  "Health": "3200",
+  "Attack": "1050",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7.33 (Long)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Piper": {
+  "Health": "2800",
+  "Attack": "360",
+  "AttackLabel": "Damage at min. range",
+  "Attack2": "1800",
+  "AttackLabel2": "Damage at max. range",
+  "AttackBullets": null,
+  "AttackRange": "10 (Very Long)<br>11.67 (with Homemade Recipe)",
+  "Reload": "2.3 seconds (Very Slow)"
+ },
+ "Janet": {
+  "Health": "3400",
+  "Attack": "1100",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "4 (min range; Normal)<br>8.33 (max range; Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Hank": {
+  "Health": "6000",
+  "Attack": "525",
+  "AttackLabel": "Min. damage",
+  "Attack2": "2100",
+  "AttackLabel2": "Max. damage",
+  "AttackBullets": null,
+  "AttackRange": "1.67 (min. range)<br> 3.33 (max. range)",
+  "Reload": "0.25 seconds (Very Fast)"
+ },
+ "Lily": {
+  "Health": "4200",
+  "Attack": "1060",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "2 (Short)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Leon": {
+  "Health": "3300",
+  "Attack": "480",
+  "AttackLabel": "Damage per blade at min. range",
+  "Attack2": "168",
+  "AttackLabel2": "Damage per blade at max. range",
+  "AttackBullets": "4",
+  "AttackRange": "9.67 (Very Long)",
+  "Reload": "1.9 seconds (Normal)"
+ },
+ "Cosmo": {
+  "Health": "3600",
+  "Attack": "250",
+  "AttackLabel": "Min. Damage",
+  "Attack2": "1000",
+  "AttackLabel2": "Max. Damage",
+  "AttackBullets": "3",
+  "AttackRange": "9 (Long)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Mr. P": {
+  "Health": "3700",
+  "Attack": "760",
+  "AttackLabel": "Damage on hit",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "7 (Long)<br>10.33 (after bounce)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Bull": {
+  "Health": "5000",
+  "Attack": "440",
+  "AttackLabel": "Damage per shell",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "5",
+  "AttackRange": "5.33 (Normal)<br>4.67 (with Hyper Buffie)",
+  "Reload": "1.6 seconds (Normal)<br>0.8 seconds (with Berserker)"
+ },
+ "Kit": {
+  "Health": "3100",
+  "Attack": "1000",
+  "AttackLabel": "Damage",
+  "Attack2": "1600",
+  "AttackLabel2": "Attached damage",
+  "AttackBullets": null,
+  "AttackRange": "3.67 (Short)<br> 7.33 (attached; Long)<br>10 (attached; with Hypercharge)",
+  "Reload": "0.8 seconds (Very Fast)<br>2 seconds (attached; Slow)"
+ },
+ "Colette": {
+  "Health": "3600",
+  "Attack": "500",
+  "AttackLabel": "Minimum damage",
+  "Attack2": "1100",
+  "AttackLabel2": "Damage to special targets",
+  "AttackBullets": null,
+  "AttackRange": "8.67 (Long)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Alli": {
+  "Health": "3900",
+  "Attack": "1300",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "2.67 (dash)<br>3.67 (jump)",
+  "Reload": "2.1 seconds (dash; Slow)<br>2.8 seconds (jump; Very Slow)<br>1.68 seconds (dash; with You Better Run, You Better Take Cover)<br>2.24 seconds (jump; with You Better Run, You Better Take Cover)"
+ },
+ "Nita": {
+  "Health": "4200",
+  "Attack": "960",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "6 (Normal)<br>6.67 (with Hyper Buffie)",
+  "Reload": "1.1 seconds (Very Fast)"
+ },
+ "Shade": {
+  "Health": "3400",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": "1600",
+  "AttackLabel2": "Center Hug Damage",
+  "AttackBullets": null,
+  "AttackRange": "3.67 (Short)<br>5.33 (with Longarms)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Edgar": {
+  "Health": "3700",
+  "Attack": "540",
+  "AttackLabel": "Damage per punch",
+  "Attack2": "189",
+  "AttackLabel2": "Heal per punch",
+  "AttackBullets": "2",
+  "AttackRange": "2 (Short)<br>4 (additional projectiles; with Hyper Buffie)",
+  "Reload": "0.7 seconds (Very Fast)<br>0.467 seconds (with Hypercharge)"
+ },
+ "Bolt": {
+  "Health": "5000",
+  "Attack": "524",
+  "AttackLabel": "Min. Damage",
+  "Attack2": "740",
+  "AttackLabel2": "Max. Damage",
+  "AttackBullets": null,
+  "AttackRange": null,
+  "Reload": "2.2 seconds (Very Slow)"
+ },
+ "Fang": {
+  "Health": "4800",
+  "Attack": "1360",
+  "AttackLabel": "Kick Damage",
+  "Attack2": "340",
+  "AttackLabel2": "Shoe Damage",
+  "AttackBullets": "",
+  "AttackRange": "2.67 (kick; Short)<br>9.33 (shoe; Very Long)",
+  "Reload": "1 second (Very Fast)"
+ },
+ "El Primo": {
+  "Health": "6500",
+  "Attack": "380",
+  "AttackLabel": "Damage per punch",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "4",
+  "AttackRange": "3 (Short)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Eve": {
+  "Health": "3100",
+  "Attack": "400",
+  "AttackLabel": "Small Egg",
+  "Attack2": "520",
+  "AttackLabel2": "Medium Egg",
+  "AttackBullets": "3",
+  "AttackRange": "9.33 (Very Long)",
+  "Reload": "1.6 seconds (Normal) <br> 1.36 seconds (with Reload Gear)"
+ },
+ "Spike": {
+  "Health": "3000",
+  "Attack": "540",
+  "AttackLabel": "Damage per spike",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "6<br>5 (with Popping Pincushion)",
+  "AttackRange": "7.67 (Long)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Gus": {
+  "Health": "3300",
+  "Attack": "1080",
+  "AttackLabel": "Damage per balloon",
+  "Attack2": "800",
+  "AttackLabel2": "Heal per spirit",
+  "AttackBullets": "1",
+  "AttackRange": "9.33 (Very Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Gale": {
+  "Health": "4000",
+  "Attack": "300",
+  "AttackLabel": "Damage per snowball",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "6",
+  "AttackRange": "8.33 (Long)",
+  "Reload": "1.2 seconds (Very Fast)"
+ },
+ "Colt": {
+  "Health": "3100",
+  "Attack": "360",
+  "AttackLabel": "Damage per bullet",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "6<br>1 (with Silver Bullet)",
+  "AttackRange": "9 (Long)<br/>10 (with Magnum Special)",
+  "Reload": "1.3 seconds (Very Fast)<br>1.4 seconds (while Hyper Buffie is active)"
+ },
+ "Sirius": {
+  "Health": "3400",
+  "Attack": "600",
+  "AttackLabel": "Bomb Damage",
+  "Attack2": "600",
+  "AttackLabel2": "Strike Damage",
+  "AttackBullets": "2",
+  "AttackRange": "7.33 (Long)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Max": {
+  "Health": "3500",
+  "Attack": "320",
+  "AttackLabel": "Damage per projectile",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "4",
+  "AttackRange": "8.33 (Long)",
+  "Reload": "1.3 seconds (Very Fast)<br>1.1 seconds (with Run n' Gun)"
+ },
+ "Tick": {
+  "Health": "2400",
+  "Attack": "680",
+  "AttackLabel": "Damage per mine",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3<br>6 (with Mine Mania)",
+  "AttackRange": "8.67 (Long)",
+  "Reload": "2.4 seconds (Very Slow)<br>2.18 seconds (with Automa-Tick Reload)"
+ },
+ "Shelly": {
+  "Health": "3900",
+  "Attack": "340",
+  "AttackLabel": "Damage per shell",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "5",
+  "AttackRange": "7.67 (Long)<br>10 (with Clay Pigeons)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Ruffs": {
+  "Health": "3000",
+  "Attack": "600",
+  "AttackLabel": "Damage per laser",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "2",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.4 seconds (Fast)"
+ },
+ "Tara": {
+  "Health": "3300",
+  "Attack": "480",
+  "AttackLabel": "Damage per card",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3",
+  "AttackRange": "8 (Long)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Doug": {
+  "Health": "5200",
+  "Attack": "1200",
+  "AttackLabel": "Damage",
+  "Attack2": "600",
+  "AttackLabel2": "Heal",
+  "AttackBullets": null,
+  "AttackRange": "3.33 (Short)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Moe": {
+  "Health": "3600",
+  "Attack": "500",
+  "AttackLabel": "Damage per stone",
+  "Attack2": "2800",
+  "AttackLabel2": "Driller damage per second",
+  "AttackBullets": "4 (split)<br>8 (second split)<br>12 (with Skipping Stones)",
+  "AttackRange": "7.67 (Long)<br>7 (with Skipping Stones)<br>1.67 (Driller; Short)<br>3.33 (Driller; with Hypercharge)",
+  "Reload": "1.5 seconds (Normal)<br>0.22 seconds (Driller; Very Fast)"
+ },
+ "Starr Nova": {
+  "Health": "3700",
+  "Attack": "480",
+  "AttackLabel": "Damage per projectile",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "2",
+  "AttackRange": "5.67 (Normal)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Crow": {
+  "Health": "2800",
+  "Attack": "320",
+  "AttackLabel": "Damage per dagger",
+  "Attack2": "80",
+  "AttackLabel2": "Poison Damage",
+  "AttackBullets": "3",
+  "AttackRange": "8.67 (Long)",
+  "Reload": "1.6 seconds (Normal)"
+ },
+ "Lola": {
+  "Health": "4000",
+  "Attack": "280",
+  "AttackLabel": "Damage per jewel",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "6",
+  "AttackRange": "9 (Long)",
+  "Reload": "1.7 seconds (Normal)<br>1.445 seconds (with Reload Gear)"
+ },
+ "Ollie": {
+  "Health": "5400",
+  "Attack": "1000",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "6.33 (Normal)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Kenji": {
+  "Health": "4000",
+  "Attack": "750",
+  "AttackLabel": "Dash Damage",
+  "Attack2": "1000",
+  "AttackLabel2": "Slash Damage",
+  "AttackBullets": null,
+  "AttackRange": "2.67 (dash; Short)<br>3.67 (slash; Short)",
+  "Reload": "1 second (Very Fast)"
+ },
+ "Glowy": {
+  "Health": "3900",
+  "Attack": "280",
+  "AttackLabel": "Initial damage",
+  "Attack2": "550",
+  "AttackLabel2": "Damage per second",
+  "AttackBullets": null,
+  "AttackRange": "7.33 (Normal)",
+  "Reload": "1.7 seconds (Normal)"
+ },
+ "Bibi": {
+  "Health": "5000",
+  "Attack": "1400",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "3.67 (Short)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Griff": {
+  "Health": "3700",
+  "Attack": "280",
+  "AttackLabel": "Damage per coin",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "9<br>12 (with Keep the Change)",
+  "AttackRange": "8.33 (Long)",
+  "Reload": "1.6 seconds (Normal)<br>1.7 seconds (while Hyper Buffie is active)"
+ },
+ "Jacky": {
+  "Health": "5200",
+  "Attack": "1240",
+  "AttackLabel": "Damage",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "",
+  "AttackRange": "3.33 (Short)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Meg": {
+  "Health": "2400",
+  "Attack": "300",
+  "AttackLabel": "Damage per bolt",
+  "Attack2": "150",
+  "AttackLabel2": "Mecha damage per bolt",
+  "AttackBullets": "2<br>16 (Mecha)",
+  "AttackRange": "9 (Long)<br>7.33 (Mecha; Long)",
+  "Reload": "1.3 seconds (Very Fast)<br>1.1 seconds (Mecha; Very Fast)"
+ },
+ "Gene": {
+  "Health": "3800",
+  "Attack": "1000",
+  "AttackLabel": "Damage",
+  "Attack2": "166",
+  "AttackLabel2": "Split Damage",
+  "AttackBullets": "1 (close range)<br>6 (max range)",
+  "AttackRange": "5.67 (close range; Normal)<br>11.33 (max range; Very long)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Najia": {
+  "Health": "3400",
+  "Attack": "300",
+  "AttackLabel": "Jar Damage",
+  "Attack2": "600",
+  "AttackLabel2": "Snake Damage",
+  "AttackBullets": null,
+  "AttackRange": "6 (jar; Normal)<br>6.67 (snake; Normal)",
+  "Reload": "0.8 seconds (Very Fast)"
+ },
+ "Nani": {
+  "Health": "2500",
+  "Attack": "800",
+  "AttackLabel": "Damage per orb",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "3",
+  "AttackRange": "8.67 (Long)<br>11.67 (after convergence)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Willow": {
+  "Health": "3600",
+  "Attack": "400",
+  "AttackLabel": "Damage per second",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "7.33 (Long)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Trunk": {
+  "Health": "5200",
+  "Attack": "1050",
+  "AttackLabel": "Center Damage",
+  "Attack2": "1400",
+  "AttackLabel2": "Edge Damage",
+  "AttackBullets": null,
+  "AttackRange": "3.33 (Short)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Maisie": {
+  "Health": "4000",
+  "Attack": "1360",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": null,
+  "AttackRange": "8.67 (Long)",
+  "Reload": "1.5 seconds (Normal)"
+ },
+ "Sandy": {
+  "Health": "4100",
+  "Attack": "900",
+  "AttackLabel": "Damage",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "",
+  "AttackRange": "6 (Normal)",
+  "Reload": "1.8 seconds (Normal)"
+ },
+ "Lou": {
+  "Health": "3500",
+  "Attack": "440",
+  "AttackLabel": "Damage per snow cone",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "3",
+  "AttackRange": "9.33 (Very Long)",
+  "Reload": "1.1 seconds (Very Fast)"
+ },
+ "Buzz": {
+  "Health": "5000",
+  "Attack": "420",
+  "AttackLabel": "Damage per sound wave",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "5",
+  "AttackRange": "2.67 (Short)",
+  "Reload": "1 second (Very Fast)"
+ },
+ "Rico": {
+  "Health": "3000",
+  "Attack": "300",
+  "AttackLabel": "Damage per bullet",
+  "Attack2": null,
+  "AttackLabel2": null,
+  "AttackBullets": "5",
+  "AttackRange": "9.67 (Very Long)",
+  "Reload": "1.1 seconds (Very Fast)"
+ },
+ "Juju": {
+  "Health": "3500",
+  "Attack": "800",
+  "AttackLabel": "Damage",
+  "Attack2": "1000",
+  "AttackLabel2": "Damage on the ground",
+  "AttackBullets": null,
+  "AttackRange": "6.33 (Normal)<br>9 (in bushes; Long)<br>9 (with Voodoo Chile; Long)",
+  "Reload": "1.6 seconds (Normal)<br>2 seconds (while Voodoo Chile is active)"
+ },
+ "Emz": {
+  "Health": "3900",
+  "Attack": "560",
+  "AttackLabel": "Damage per tick",
+  "Attack2": "",
+  "AttackLabel2": "",
+  "AttackBullets": "",
+  "AttackRange": "6.67 (Normal)",
+  "Reload": "2 seconds (Slow)"
+ },
+ "Nori": {
+  "Health": "3500",
+  "Attack": "1000",
+  "AttackLabel": "Melee Damage",
+  "Attack2": "720",
+  "AttackLabel2": "Dash/Ranged Damage",
+  "AttackBullets": null,
+  "AttackRange": "8.33 (melee; Very Long)<br>13.33 (ranged; Very Long)<br>16.67 (hook; Very Long)",
+  "Reload": "0.1 seconds (Very Fast)"
+ }
+}

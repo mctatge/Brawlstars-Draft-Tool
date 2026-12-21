@@ -479,7 +479,7 @@ async def _refresh_loop() -> None:
             if settings.model_url and _engine is not None:
                 if await loop.run_in_executor(None, sync.sync_model, settings.model_url):
                     _engine.model = await loop.run_in_executor(
-                        None, lambda: WinProbModel(validate_current_era=True)
+                        None, _load_model
                     )  # atomic swap
                     logger.info("win-prob model hot-swapped (available=%s)", _engine.model.available)
             _trim_heap()
@@ -492,6 +492,14 @@ async def _refresh_loop() -> None:
             raise
         except Exception as e:  # noqa: BLE001 — a refresh hiccup must not kill the loop
             logger.warning("refresh loop error: %s", e)
+
+
+def _load_model() -> WinProbModel:
+    """The served model: the current era's, or — between a balance-era bump and the first retrain
+    that passes its gate — the previous era's with patch offsets when the new era's numeric
+    changes are listed in data/reference/patch_changes.json. Anything older or unlisted is
+    refused (the engine then scores from empirical stats alone)."""
+    return WinProbModel(validate_current_era=True, allow_patch_adjusted=True)
 
 
 @asynccontextmanager
@@ -514,7 +522,7 @@ async def lifespan(app: FastAPI):
     if settings.itemstats_url:
         await loop.run_in_executor(None, sync.sync_itemstats, settings.itemstats_url)
     g, br = _build_stats()
-    _engine = DraftEngine(g, WinProbModel(validate_current_era=True), bracket_stats=br)
+    _engine = DraftEngine(g, _load_model(), bracket_stats=br)
     _warm_tag_index()   # in the background, so personal builds read only their player's lines
     _dataset_count = await loop.run_in_executor(None, count_matches)  # headline count over the full dataset
     if settings.player_tag:
@@ -567,6 +575,10 @@ def health():
     return {
         "status": "ok",
         "model": bool(_engine and _engine.model and _engine.model.available),
+        # Era the served model was trained on, and — when it is the previous era's model kept
+        # through a balance-era bump — the era its patch offsets lead into ("" otherwise).
+        "model_era": getattr(_engine.model, "analysis_era_id", "") if _engine else "",
+        "model_patch_adjusted_for": getattr(_engine.model, "patch_adjusted_for", "") if _engine else "",
         "counterpicks": {"brackets": brackets, "bundle": bundle},
         "sixth_pick_blend": bool(brackets and settings.sixth_pick_blend),
         "matches": _dataset_count or (_engine.stats.n if _engine else 0),

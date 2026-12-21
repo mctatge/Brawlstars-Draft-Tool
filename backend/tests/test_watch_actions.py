@@ -27,7 +27,10 @@ STUB = r"""
 function git {
   echo "git $*" >> calls
   case "$1" in
+    status) if [[ "$CASE" == patch || "$CASE" == extra ]]; then echo " M data/reference/patch_changes.json"; fi ;;
     diff) if [[ $* == *--name-only* ]]; then echo data/reference/balance_eras.json
+            if [[ "$CASE" == patch ]]; then echo data/reference/patch_changes.json; fi
+            if [[ "$CASE" == extra ]]; then echo data/reference/patch_changes.json; echo README.md; fi
           elif [[ "$CASE" == stale ]]; then return 1
           elif [[ "$CASE" == additive ]]; then return 1; fi ;;
     rev-parse) echo expected ;;
@@ -84,6 +87,14 @@ def test_effective_date_after_already_announced_notes(tmp_path):
     assert "gh workflow run ci.yml --ref bot/balance-era-2026-12-01" in calls
     assert "gh pr merge 5 --match-head-commit expected --auto" in calls
     assert "gh issue create" not in calls
+
+
+def test_era_proposal_carries_its_parsed_patch_changes_and_nothing_else(tmp_path):
+    calls, _ = run(tmp_path, SCRIPT, case="patch", header=ERA, issues=[{"body": "<!-- bs-patch:old -->"}])
+    assert "git add -- data/reference/patch_changes.json" in calls
+    assert "gh pr create --head bot/balance-era-2026-12-01" in calls
+    calls, _ = run(tmp_path, SCRIPT, case="extra", header=ERA, rc=1)
+    assert "git commit" not in calls and "gh pr" not in calls
 
 
 @pytest.mark.parametrize("status", ["review", "unchanged", "future"])

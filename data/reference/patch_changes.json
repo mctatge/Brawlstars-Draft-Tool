@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "_doc": "Numeric main-attack damage, max health and reload-time changes each balance era brought in, relative to the era before it. Values are the base numbers printed in Supercell's release notes. An entry lets the API keep serving the previous era's model, with per-brawler patch offsets, until a retrain on the new era passes its gate (bsdraft/data/patch_changes.py). An empty 'changes' list is a reviewed 'no numeric changes'. Only damage/health/reload are read; Super, gadget, star-power and other changes are deliberately left out.",
+  "eras": {
+    "2026-11-11": {
+      "source_url": "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+      "changes": [
+        {
+          "brawler_id": 16000069,
+          "stat": "health",
+          "from": 5500,
+          "to": 6000,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000000,
+          "stat": "damage",
+          "from": 300,
+          "to": 340,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000098,
+          "stat": "damage",
+          "from": 950,
+          "to": 1050,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000073,
+          "stat": "reload",
+          "from": 2000,
+          "to": 1800,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000078,
+          "stat": "damage",
+          "from": 460,
+          "to": 500,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000086,
+          "stat": "health",
+          "from": 3700,
+          "to": 3400,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000068,
+          "stat": "damage",
+          "from": 1500,
+          "to": 1360,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000109,
+          "stat": "health",
+          "from": 3400,
+          "to": 3600,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000047,
+          "stat": "damage",
+          "from": 1160,
+          "to": 1280,
+          "patch": "2026-11-03"
+        },
+        {
+          "brawler_id": 16000108,
+          "stat": "damage",
+          "from": 1000,
+          "to": 800,
+          "patch": "2026-11-11"
+        },
+        {
+          "brawler_id": 16000040,
+          "stat": "damage",
+          "from": 2100,
+          "to": 1800,
+          "patch": "2026-11-11"
+        }
+      ]
+    }
+  }
+}

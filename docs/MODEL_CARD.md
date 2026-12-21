@@ -163,6 +163,16 @@ research/backtest override.
 - **Balance-era cutoff:** live training excludes matches before the reviewed current-era boundary;
   this matters especially for thin map cells where a formerly dominant brawler could otherwise
   carry stale post-nerf evidence forward. Historical rows are preserved, not discarded.
+- **Across a balance patch (serve-time only):** until a retrain on the new era passes its gate,
+  the API serves the previous era's model. Changed brawlers add a per-team logit offset
+  $o_b = \operatorname{logit}(0.5 + \delta_b)$, where
+  $\delta_b = \operatorname{clip}(0.1745\,x_b,\ \pm 0.05)$ and
+  $x_b = \ln\frac{D'}{D} + \ln\frac{H'}{H} + \ln\frac{R}{R'}$ (damage, health, reload).
+  This is not a trained weight: `WinProbNet` has no such term, and training never sees it. The
+  slope was fitted on 23 changes from Jun–Sep 2026, frozen, and confirmed on 14 unseen changes.
+  On 3.36M games in the first days after the Nov 3 and Nov 11, 2026 patches, the adjusted
+  previous-era model beat stats-only scoring and the unadjusted model (held-out log loss; see
+  `research_notes/Breakpoint backtest/RESULTS-patch-adjusted-model.md`).
 - **Split:** random 85/15 train/val (seeded). Optimizer AdamW, weight decay 1e-4, early
   stopping on a fixed masked copy of the val split (same mixture as training, so full-comp
   regressions still move it); headline metrics are reported unmasked for comparability.
@@ -235,6 +245,10 @@ The historical validation split contained 158,966 of 1,059,778 matches. These re
   and full comps + reliability diagram).
 
 ## Limitations
+
+- **Patch offsets read three stats.** Damage, health and reload changes drive them. Super,
+  gadget, star-power and rework changes are ignored. The index under-predicts large packages
+  (it read Shade's −12.9-point drop as −1.1), and a rework can point the wrong way.
 
 - **Skill-dominated outcomes.** At top ladder both teams draft well; the *draft* explains only
   a slice of the result. The August validation set yielded 0.625 AUC. The tool therefore

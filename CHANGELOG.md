@@ -6,6 +6,14 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-21
 
+- **Balance patches no longer switch the model off.** After a patch, the board
+  used to fall back to new-patch stats until the model was retrained. That took
+  days, and the stats are thin in the meantime. Now it keeps the previous
+  patch's model and shifts each buffed or nerfed brawler using the patch's
+  damage, health and reload numbers. On the first days after the November
+  patches, those predictions beat both the stats alone and the unadjusted
+  model. The daily patch-notes check records the numbers automatically.
+
 - **Your record breaks ties; it no longer overrides the meta.** A brawler's
   personal-history adjustment now tops out at 1 point (was 2), reached at 20
   weighted games (0.05 per game). Two records could previously swing a pair
