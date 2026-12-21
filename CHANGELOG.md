@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-21
+
+- **Your record breaks ties; it no longer overrides the meta.** A brawler's
+  personal-history adjustment now tops out at 1 point (was 2), reached at 20
+  weighted games (0.05 per game). Two records could previously swing a pair
+  of picks by 4 points, enough to put a brawler you win a lot with ahead of a
+  clearly stronger meta pick. The YOU badge shows the new, smaller adjustment.
+
 ## 2026-12-17
 
 - **Missing gears now cost what the data says.** A Power 11 copy with no

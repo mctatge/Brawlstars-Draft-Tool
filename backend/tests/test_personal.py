@@ -89,13 +89,15 @@ def test_map_picks_the_anchor_not_the_sample():
     assert ps.baseline_rate(1, 100) == 0.60                  # ...measured against each map's meta
 
 
-def test_one_won_set_cannot_max_the_history_cap():
+def test_one_won_set_stays_a_small_fitted_move():
     """The board that motivated the fit: a 2-0 set on El Primo floated it over a meta pick 4 points
-    better. A first-ever 2-0 on a 55% brawler must stay a nudge, under HISTORY_CAP."""
+    better. Shrinkage holds a first-ever 2-0 on a 55% brawler to under two points of fitted rate
+    (the raw record says +45); the game-count ramp in scoring then caps the score move at
+    HISTORY_CAP * 2 / HISTORY_FULL_GAMES (pinned in test_readiness)."""
     rows = [mk(f"w{i}", [("AAA", 1)], [("D", 4)], True, 100) for i in range(2)]
     ps = PersonalStats("AAA", rows, fallback=_MapStats({100: 0.55}), halflife_days=0.0)
     edge = ps.brawler_rate(1, 100).winrate - ps.baseline_rate(1, 100)
-    assert 0.0 < edge < HISTORY_CAP
+    assert 0.0 < edge < 2 * HISTORY_CAP
 
 
 def test_never_played_brawler_has_no_signal():

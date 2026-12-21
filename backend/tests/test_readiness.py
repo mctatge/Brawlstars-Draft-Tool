@@ -394,7 +394,7 @@ def _with_personal(cand, stats, personal, roster=None):
 
 
 def test_history_edge_is_capped():
-    """An established record retains the two-point ceiling in either direction."""
+    """An established record reaches the one-point ceiling in either direction, no further."""
     stats = _StubStats({SHELLY: 0.55})
     p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: 0.40}))
     assert p.history_edge == pytest.approx(RD.HISTORY_CAP)
@@ -407,7 +407,7 @@ def test_history_edge_is_capped():
 def test_history_limit_grows_with_weighted_games(games, sign):
     stats = _StubStats({SHELLY: 0.55})
     p = _with_personal(SHELLY, stats, _StubPersonal({SHELLY: sign * 0.04}, games))
-    assert p.history_edge == pytest.approx(sign * min(games * 0.001, 0.02))
+    assert p.history_edge == pytest.approx(sign * min(games * 0.0005, 0.01))
     assert p.personal_games == games
     assert p.personal_winrate == 0.5 + sign * 0.04
     assert p.score == pytest.approx(p.base_score + p.history_edge)
@@ -434,7 +434,7 @@ def test_short_streaks_cannot_erase_a_one_point_lead():
     ]
     assert ahead.personal_winrate < behind.personal_winrate
     assert ahead.base_score - behind.base_score == pytest.approx(0.01)
-    assert ahead.score - behind.score == pytest.approx(0.002)
+    assert ahead.score - behind.score == pytest.approx(0.006)
 
 
 @pytest.mark.parametrize("games,share", [(2, 0.1), (8, 0.4), (20, 1.0), (40, 1.0)])
