@@ -22,6 +22,7 @@ import httpx
 
 from bsdraft.collect import patchnotes as notes
 from bsdraft.constants import REPO_ROOT
+from bsdraft.data import patch_changes
 from bsdraft.data.balance_eras import MANIFEST_PATH, current_balance_era, load_balance_eras
 
 _BLOG = r"https://supercell\.com/(?:brawlstars/en|en/games/brawlstars)/blog/"
@@ -190,8 +191,9 @@ def _balance(lines, active):
 
 
 def _events(blocks, anchor):
-    """Do not assign a maintenance date to an adjacent undated base release."""
-    dates, undated, uncertain = set(), False, False
+    """Do not assign a maintenance date to an adjacent undated base release. Also returns each
+    single-dated balance block's ``(day, lines)``, for the numeric changes it lists."""
+    dates, undated, uncertain, dated = set(), False, False, []
     for block in blocks:
         if not isinstance(block, dict) or block.get("__typename", "TextBlock") != "TextBlock":
             continue
@@ -238,8 +240,10 @@ def _events(blocks, anchor):
             continue
         if len(days) != 1:
             uncertain = True
+        else:
+            dated.append((next(iter(days)), lines))
         dates.update(days)
-    return dates, uncertain or (undated and not dates)
+    return dates, uncertain or (undated and not dates), dated
 
 
 def _evaluate(html: str, url: str, today: date, manifest: Path):
@@ -250,7 +254,7 @@ def _evaluate(html: str, url: str, today: date, manifest: Path):
     report = notes.parse_release_notes(html, url)
     page = notes._next_data(html)["props"]["pageProps"]
     anchor = _anchor(report.title, location[1])
-    events, uncertain = _events(page.get("bodyCollection") or [], anchor)
+    events, uncertain, dated = _events(page.get("bodyCollection") or [], anchor)
     eras = load_balance_eras(manifest)
     current = current_balance_era(manifest)
     if not eras or not current or json.loads(manifest.read_text()).get("version") != 1:
@@ -287,6 +291,11 @@ def _evaluate(html: str, url: str, today: date, manifest: Path):
         source_url=url,
         written=False,
     )
+    # Numeric damage/health/reload changes dated to the new active era: catalog ids and numbers
+    # only (bsdraft/data/patch_changes.py). They let the API keep the previous era's model, with
+    # patch offsets, until a retrain on the new era passes its gate. Empty = none read.
+    patch = [c for day, lines in dated if day.isoformat() == payload["proposed_era"]
+             for c in patch_changes.changes_from_lines(lines, day.isoformat())]
     token = json.dumps([report.fingerprint, payload], sort_keys=True).encode()
     title, body = notes.render_issue(report)
     # Only this issue title can contain article text. Keep it out of manifest,
@@ -297,6 +306,7 @@ def _evaluate(html: str, url: str, today: date, manifest: Path):
         fingerprint=sha256(token).hexdigest()[:16],
         notes_fingerprint=report.fingerprint,
         title=title,
+        patch_changes=patch,
         has_new_brawlers=bool(report.new_brawlers),
         has_content=bool(report.new_brawlers or report.all_changes or report.content_changes),
         layout_warning=report.layout_warning,
@@ -357,7 +367,36 @@ def _write(result, manifest, original, root):
             path.replace(manifest)
         finally:
             path.unlink(missing_ok=True)
+    _write_patch_changes(result, manifest.parent / patch_changes.MANIFEST_PATH.name)
     result["written"] = True
+
+
+def _write_patch_changes(result, path):
+    """Record the new era's parsed numeric changes beside the era manifest. Never overwrites an
+    existing (possibly hand-corrected) entry, and writes nothing when no change was read — no
+    entry keeps today's behaviour (the previous era's model is not served)."""
+    era_id, changes = result["proposed_era"], result.get("patch_changes") or []
+    if not changes:
+        return
+    payload = (json.loads(path.read_text(encoding="utf-8")) if path.exists()
+               else {"version": 1, "eras": {}})
+    if payload.get("version") != 1 or era_id in payload.setdefault("eras", {}):
+        return
+    payload["eras"][era_id] = dict(source_url=result["source_url"], changes=changes)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode())
+            stream.close()
+            if era_id not in patch_changes.load(tmp):          # validates ids, stats, values
+                raise ValueError("Inconsistent patch changes")
+            if path.exists():
+                os.chmod(tmp, path.stat().st_mode & 0o777)
+            else:
+                os.chmod(tmp, 0o644)
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def main():

@@ -24,6 +24,15 @@ fewer than 3 picks are padded with that row and scored directly; the prediction
 marginalizes over how real drafts continued from such boards. Legacy artifacts reject
 partial teams (callers gate on ``supports_partial`` and fall back to team completion).
 
+Patch offsets (serve-time only — training has no such term): after a balance-era bump the API
+used to drop the model until a retrain on the new era passed its gate. With
+``allow_patch_adjusted=True`` (the API's mode) a model trained on exactly the previous era is
+still served when ``data/reference/patch_changes.json`` lists the numeric changes the current era
+brought in; each changed brawler then adds a fixed per-team logit offset (see
+``bsdraft.data.patch_changes``), so the logit above gains ``+ sum_A o_a - sum_B o_b``. The
+offsets are not trained weights and do not exist in ``WinProbNet``; every forward path below
+(``_forward`` and ``prob_cross``) applies them identically.
+
 Degrades gracefully in two ways:
 
   * if no export exists yet, ``available`` is False and ``prob`` returns 0.5, so the engine can
@@ -65,8 +74,13 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 class WinProbModel:
-    def __init__(self, path: Optional[Path] = None, *, validate_current_era: bool = False):
+    def __init__(self, path: Optional[Path] = None, *, validate_current_era: bool = False,
+                 allow_patch_adjusted: bool = False):
         self.path = Path(path) if path else DEFAULT_PATH
+        # Set when a previous-era model is served with patch offsets: the era they lead into.
+        self.patch_adjusted_for: str = ""
+        self._patch_offsets: Dict[int, float] = {}       # brawler id -> logit offset
+        self._offset_rows: Optional[np.ndarray] = None   # per embedding row, built after load
         self.cfg: Optional[dict] = None
         self._w: Optional[Dict[str, np.ndarray]] = None
         self.analysis_era_id: str = ""
@@ -95,8 +109,22 @@ class WinProbModel:
                     logger.warning("ignoring malformed analysis provenance in %s", self.path)
             if validate_current_era:
                 era = current_balance_era()
-                if era and (self.analysis_start_ts != era.start_ts or
-                            self.analysis_era_id != era.id):
+                stale = era and (self.analysis_start_ts != era.start_ts or
+                                 self.analysis_era_id != era.id)
+                adjusted = None
+                if stale and allow_patch_adjusted:
+                    from bsdraft.data import patch_changes
+                    try:
+                        adjusted = patch_changes.offsets_for(self.analysis_era_id,
+                                                             self.analysis_start_ts)
+                    except (ValueError, KeyError, TypeError, OSError) as e:
+                        logger.warning("ignoring patch_changes.json: %s", e)
+                if adjusted is not None:
+                    self.patch_adjusted_for, self._patch_offsets = adjusted
+                    logger.info(
+                        "serving %s (era %s) with patch offsets for era %s: %d brawler(s) shifted",
+                        self.path.name, self.analysis_era_id, era.id, len(self._patch_offsets))
+                elif stale:
                     logger.warning(
                         "model artifact %s is for era %s / %s, current era is %s / %s; "
                         "serving empirical stats only until the model is retrained",
@@ -109,6 +137,7 @@ class WinProbModel:
             self._load_vocab(data)
             self._add_fallback_rows()
             self._class_rows = self._build_class_rows()
+            self._offset_rows = self._build_offset_rows()
 
     def _load_vocab(self, data) -> None:
         """Read the pinned id->row tables written by ``scripts/export_model.py``. Without them a
@@ -165,6 +194,27 @@ class WinProbModel:
             if 0 <= row < n1 - 1:                        # real brawler rows only
                 rows[row] = cls_idx.get(cls_by_id.get(bid), _N_CLASSES)
         return rows
+
+    def _build_offset_rows(self) -> Optional[np.ndarray]:
+        """Patch logit offset per brawler embedding row (real rows, mask, OOV fallback), or None
+        when no offsets apply. A brawler the export has no row for gets none: it already scores
+        as the mean embedding, and the shared fallback row must not carry one brawler's shift."""
+        n1 = self._vocab.get("brawler.weight")
+        if not self._patch_offsets or n1 is None:
+            return None
+        rows = np.zeros(n1 + 1, dtype=np.float64)
+        mask = int(self.cfg["mask_row"]) if self.supports_partial else -1
+        for bid, off in self._patch_offsets.items():
+            r = self._brawler_row(bid)
+            if 0 <= r < n1 and r != mask:
+                rows[r] = off
+        return rows if rows.any() else None
+
+    def _patch_term(self, a: np.ndarray, b: np.ndarray) -> Optional[np.ndarray]:
+        """``sum_A o - sum_B o`` per board for (N, 3) row arrays, or None with no offsets."""
+        if self._offset_rows is None:
+            return None
+        return self._offset_rows[a].sum(axis=1) - self._offset_rows[b].sum(axis=1)
 
     def _brawler_row(self, brawler_id: int) -> int:
         """Trained row for a brawler id. An id the export predates returns a sentinel past the
@@ -366,6 +416,9 @@ class WinProbModel:
         if csyn_w is not None and self._class_rows is not None:
             M = csyn_w + csyn_w.T                                       # symmetrize (N_CLASSES^2)
             logit = logit + (self._class_synergy(a, M) - self._class_synergy(b, M))
+        patch = self._patch_term(a, b)
+        if patch is not None:
+            logit = logit + patch
         return _sigmoid(logit).tolist()
 
     def _class_synergy(self, team_rows: np.ndarray, M: np.ndarray) -> np.ndarray:
@@ -431,7 +484,10 @@ class WinProbModel:
             h = np.concatenate([team_vec, np.broadcast_to(ctx, (team.shape[0], ctx.shape[0]))], axis=1)
             h = np.maximum(h @ w["strength.0.weight"].T + w["strength.0.bias"], 0.0)
             out = (h @ w["strength.3.weight"].T + w["strength.3.bias"])[:, 0]
-            return out + self._class_synergy(team, M) if M is not None else out
+            out = out + self._class_synergy(team, M) if M is not None else out
+            if self._offset_rows is not None:
+                out = out + self._offset_rows[team].sum(axis=1)       # patch offsets (per team)
+            return out
 
         pa, qa = w["counter_p.weight"][a].sum(axis=1), w["counter_q.weight"][a].sum(axis=1)
         pb, qb = w["counter_p.weight"][b].sum(axis=1), w["counter_q.weight"][b].sum(axis=1)

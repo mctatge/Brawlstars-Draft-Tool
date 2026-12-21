@@ -99,13 +99,26 @@ that era by default. The API records the era on `/api/health` and rejects a mism
 artifact. Use `export_stats.py --all-eras` or `train.py --all-eras` only for an explicit historical
 research/backtest run; those outputs must not be published as live artifacts.
 
+### Patch-adjusted model across an era bump
+
+Between a bump and the first retrain on the new era that passes its gate, the API keeps the
+**previous era's** model when `data/reference/patch_changes.json` has an entry for the new
+era. The entry lists numeric main-attack damage, max health and reload changes. Each changed
+brawler shifts its team's logit by a capped power-index offset
+(`backend/bsdraft/data/patch_changes.py`). A model two or more eras old, a custom-window
+model, or a new era with no entry is still refused, so the engine scores from empirical
+stats alone. `/api/health` reports `model_era` and `model_patch_adjusted_for`. A retrain's
+own era check (`collect/retrain_inputs.py`) stays strict.
+
 ### Patch automation
 
 The daily `balance-watch` job in `keepwarm.yml` checks the latest official article. It reads
 dated maintenance and balance sections independently of the notification fingerprint.
 A named brawler and a quantitative balance change with an unambiguous effective day can
 append a boundary at midnight UTC. No announcement, publication timestamp or undated
-gadget text alone is enough. Future dates remain pending. Unclear dates and layout warnings
+gadget text alone is enough. When it writes a boundary it also writes that day's numeric
+damage/health/reload changes to `patch_changes.json`: catalog ids and numbers only. It writes
+nothing if none were read and never overwrites an existing entry. Future dates remain pending. Unclear dates and layout warnings
 go to review. A closed proposal or a `needs-review` label prevents unattended reopening or
 merging. Scraper errors fail the check visibly.
 
@@ -120,7 +133,7 @@ match and cannot infer which gadget the player equipped.
 
 Both jobs use generated PRs for eligible changes and dispatch CI explicitly on those
 heads. Normal branch protection and required backend and frontend checks apply. The
-balance job can only stage the manifest. For a read-only preview from the repo root run
+balance job can only stage the era manifest and `patch_changes.json`. For a read-only preview from the repo root run
 
 ```bash
 PYTHONPATH=backend python -m bsdraft.collect.patch_era --json
@@ -131,8 +144,9 @@ The home daemon with `--publish --dispatch-retrain-on-shift` reads the merged ma
 from main before building each stats asset. It leaves local files and raw history intact.
 After installing this change restart the daemon once between cycles. If the manifest
 lookup fails, keep the previous asset and retry next cycle. While a matching artifact
-is pending, the API rebuilds from current-era matches on raw updates. It refuses the old
-model and archive at an era change. Verify `stats_era`, `stats_source`, `stats_archive`
+is pending, the API rebuilds from current-era matches on raw updates. It drops the archive
+at an era change and refuses the old model unless the new era has a `patch_changes.json` entry
+(see above). Verify `stats_era`, `stats_source`, `stats_archive`
 and `model` at `/api/health`.
 
 `retrain-model.yml` compares the published model with the active era and a digest of the

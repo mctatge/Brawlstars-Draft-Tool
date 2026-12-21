@@ -18,8 +18,15 @@ if [[ "$STATUS" == propose ]]; then
   [[ "$ERA" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
   BRANCH="bot/balance-era-$ERA"
   FILE=data/reference/balance_eras.json
+  PATCH_FILE=data/reference/patch_changes.json
   git add -- "$FILE"
-  [[ "$(git diff --cached --name-only)" == "$FILE" ]]
+  # The era's parsed numeric changes (catalog ids and numbers only), when any were read.
+  if [[ -n "$(git status --porcelain -- "$PATCH_FILE")" ]]; then git add -- "$PATCH_FILE"; fi
+  STAGED=$(git diff --cached --name-only)
+  if [[ "$STAGED" != "$FILE" && "$STAGED" != "$FILE"$'\n'"$PATCH_FILE" ]]; then
+    echo "Unexpected staged files: $STAGED" >&2
+    exit 1
+  fi
   git diff --cached --check
   # A manually closed proposal or a review hold must remain closed/held.
   PR=$(gh pr list --state all --base main --head "$BRANCH" --limit 1 \
@@ -37,7 +44,7 @@ if [[ "$STATUS" == propose ]]; then
       HEAD_SHA=$(git rev-parse FETCH_HEAD)
     fi
     NUMBER=$(gh pr create --head "$BRANCH" --base main --title "Start the $ERA balance era" \
-      --body "Use the UTC day boundary for [dated balance changes]($SOURCE). The prior match archive stays intact. A merged cutoff rebuilds stats and requests a gated retrain on fresh games." | grep -oE '[0-9]+$')
+      --body "Use the UTC day boundary for [dated balance changes]($SOURCE). The prior match archive stays intact. A merged cutoff rebuilds stats and requests a gated retrain on fresh games. Until that retrain passes, the previous era's model keeps serving with patch offsets when the era's numeric changes were read (data/reference/patch_changes.json)." | grep -oE '[0-9]+$')
   elif jq -e '.state == "OPEN" and (.labels | all(.name != "needs-review"))' <<<"$PR" >/dev/null; then
     NUMBER=$(jq -er '.number' <<<"$PR")
     HEAD_SHA=$(jq -er '.headRefOid' <<<"$PR")
