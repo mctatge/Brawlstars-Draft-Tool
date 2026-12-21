@@ -1,6 +1,7 @@
 """Drive the watch and retrain workflows with no network, checkout or publishing access."""
 import json
 import os
+import shlex
 import shutil
 import subprocess
 
@@ -144,11 +145,14 @@ def test_pending_change_retry_and_no_duplicate_training(tmp_path):
 def _release_download(tmp, asset, script):
     """Run release_download against a scripted `gh`: ``script`` runs once per attempt, with
     $N = the attempt number and $OUT = the file the real download would write."""
+    dl = shlex.quote(f"{tmp}/dl")          # checkouts can live under paths with spaces
+    out = shlex.quote(f"{tmp}/dl/{asset}")
+    src = shlex.quote(str(REPO_ROOT / ".github/scripts/release-download.sh"))
     body = f"""
 N=0
-function gh {{ N=$((N+1)); OUT="{tmp}/dl/{asset}"; {script}; }}
-source {REPO_ROOT}/.github/scripts/release-download.sh
-release_download {asset} {tmp}/dl
+function gh {{ N=$((N+1)); OUT={out}; {script}; }}
+source {src}
+release_download {shlex.quote(asset)} {dl}
 echo "attempts=$N"
 """
     return subprocess.run(["bash", "-eo", "pipefail", "-c", body], text=True, capture_output=True,
