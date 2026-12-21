@@ -90,9 +90,10 @@ ITEM_EDGE_CAP = 0.05    # most measured item quality can move a score, either di
 # win rate is confounded with when you played, who you queued with, and meta drift since.
 #
 # The fitted rate can still move by 1.7 points on a single 2-0 set. For ranking, allow
-# at most 0.1 points per recency-weighted game up to the original two-point ceiling.
-# Two opposite four-game streaks then cannot flip a one-point lead. See docs/readiness.md.
-HISTORY_CAP = 0.02
+# at most 0.05 points per recency-weighted game up to a one-point ceiling (halved from two
+# on 2026-12-21: two records at the old cap could swing a pair 4 points, enough to overturn
+# a clear meta gap; personal history should only break near-ties). See docs/readiness.md.
+HISTORY_CAP = 0.01
 HISTORY_FULL_GAMES = 20.0
 
 

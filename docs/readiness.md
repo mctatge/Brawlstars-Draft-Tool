@@ -176,7 +176,7 @@ same board.
 | --- | --- | --- |
 | `readiness` | 0.12 | **measured** (power, gear slots, Buffies) + **estimated** (star power, gadget) + **unpriced** (hypercharge) |
 | `item_edge` | 0.05 | measured — inert, the table does not exist |
-| `history_edge` | 0.02 | shrinkage **fitted** ([below](#personal-history)); the cap is a product knob |
+| `history_edge` | 0.01 | shrinkage **fitted** ([below](#personal-history)); the cap is a product knob |
 
 Two sizing rules hold the labels honest, both pinned by tests:
 
@@ -185,7 +185,7 @@ Two sizing rules hold the labels honest, both pinned by tests:
   Buffy constant is measured ([below](#buffy-effect-size)). If its block is missing or fails its
   gates, the 0.010-per-slot fallback prior takes its place, and the three-slot package (0.030) must
   then also stay below Power 10.
-- **The unvalidated knob stays well under the measured one.** `HISTORY_CAP` is 0.02 against a
+- **The unvalidated knob stays well under the measured one.** `HISTORY_CAP` is 0.01 against a
   Power 9 deficit of 0.075. A personal win rate is confounded with when you played, who you queued
   with, and meta drift since; a power level is not.
 
@@ -220,15 +220,23 @@ from the score adjustment.
 
 $$\hat p = \frac{w + \kappa\,p}{g + \kappa}, \qquad \kappa = 50, \qquad
 s = \min\left(1,\frac{g}{20}\right), \qquad
-\Delta_{\text{hist}} = \operatorname{clip}_{\pm 0.02s}\big(\hat p - p\big)$$
+\Delta_{\text{hist}} = \operatorname{clip}_{\pm 0.01s}\big(\hat p - p\big)$$
 
-The December 13 ranking policy allows at most 0.1 score points per weighted game in either
-direction. The two-point limit applies in full at 20 games. Smaller adjustments below the
-limit pass through unchanged. The readiness discount also uses $s\,g/(g+\kappa)$ so even a
-neutral short record has little effect on missing-item costs. The 20-game ramp is a product
-choice. Opposite four-game streaks can move two fully built picks by at most 0.8 points
-relative to one another. A first 2–0 on a 55% brawler raises the displayed estimate by
-1.7 points and the pick score by just 0.2.
+The ranking policy allows at most 0.05 score points per weighted game in either direction.
+The one-point limit applies in full at 20 games. Smaller adjustments below the limit pass
+through unchanged. The readiness discount also uses $s\,g/(g+\kappa)$ so even a neutral short
+record has little effect on missing-item costs. The 20-game ramp is a product choice.
+Opposite four-game streaks can move two fully built picks by at most 0.4 points relative to
+one another, and two established records by at most 2. A first 2–0 on a 55% brawler raises
+the displayed estimate by 1.7 points and the pick score by just 0.1.
+
+**Why one point (2026-12-21).** The December 13 policy capped the edge at two points. On a
+Legendary Flaring Phoenix opener that let one player's records (an 81% Doug over nine weighted
+games, a 49.5% Edgar over 36) swing the pair 2.9 points against a 2.5-point meta gap, so Doug
+led a board where no rank's meta list puts him first. Halving the cap keeps history as a
+tie-breaker: it reorders picks within about two points of each other and no longer overturns a
+clear meta lead. Like the December 13 change this is a product decision, not a measured gain —
+on the check below the tighter cap gives up a little predictive signal.
 
 $\kappa$ (`personal.PERSONAL_PRIOR`) comes from `backend/scripts/calibrate_personal_prior.py`: split
 every (player, brawler) record by alternate calendar days, shrink one half with $\kappa$, score it
@@ -253,9 +261,9 @@ compared map rates plus each history rule against 88,525 later player appearance
 December 7 at 01:00 through December 12 UTC. It required prior play on the brawler and at
 least 100 earlier games in the map cell. In 29,053 same-player comparisons between different
 brawlers with at most four weighted games each and a map gap of at least one point, the
-fixed cap reversed 1,485 orderings and the new cap reversed none. Across all eligible
+fixed cap reversed 1,485 orderings and the December 13 ramp reversed none. Across all eligible
 comparisons, the probability of ranking a later win above a loss for the same player was
-53.46% with map rates alone, 53.81% under the fixed cap and 53.69% under the new one
+53.46% with map rates alone, 53.81% under the fixed cap and 53.69% under the ramp
 (ties count half). The tighter cap prioritizes stability and gives up some predictive signal
 on this check. These comparisons can span different maps and repeated players. They omit
 team lineups, forecasts and build effects and cannot measure the win gain from a draft choice.
