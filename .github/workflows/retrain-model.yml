@@ -107,7 +107,7 @@ jobs:
         run: |
           rm -f data/processed/winprob.pt
           rc=0
-          python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035 \
+          python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.001 \
             --baseline data/processed/winprob.npz --require-baseline --wait-for-data || rc=$?
           if [[ "$rc" == 75 ]]; then
             echo "Waiting for eligible games. Pending reference changes retry on schedule." >> "$GITHUB_STEP_SUMMARY"
@@ -166,11 +166,13 @@ jobs:
             echo
             echo "If the gate message says \"Kept the incumbent\", the live model was trained on more data than this retrain (for example the 11.5M-game archive model). The gate then allows no loss. Check /api/health for model availability. After a balance change the API uses current-era stats until a matching model passes."
             echo
+            echo "The gate scores both models on the newest games, held out of training and played after the live model's data (\`end_ts\`). Its 0.001 allowance is a budget shared by consecutive retrains (\`gate_drift\` in the model's \`_analysis\`). \"Waiting for games\" means fewer than 10,000 such games exist yet; the run exits cleanly and retries."
+            echo
             echo "Production command:"
             echo
             echo '```bash'
             echo "gh release download data-latest --pattern winprob.npz --dir data/processed --clobber"
-            echo "PYTHONPATH=backend python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.0035 --baseline data/processed/winprob.npz --require-baseline"
+            echo "PYTHONPATH=backend python backend/scripts/train.py --class-synergy --candidates 3 --max-full-delta 0.001 --baseline data/processed/winprob.npz --require-baseline"
             echo "PYTHONPATH=backend python backend/scripts/export_model.py"
             echo "PYTHONPATH=backend python -m bsdraft.collect.publish --only-model"
             echo '```'

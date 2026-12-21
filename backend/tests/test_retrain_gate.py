@@ -95,3 +95,107 @@ def test_npz_analysis_missing_or_malformed_is_empty(tr, tmp_path):
     bad = tmp_path / "bad.npz"
     np.savez(bad, _analysis=np.array("not json"))
     assert tr._npz_analysis(bad) == {}
+
+
+# --- forward holdout, clean gate rows and the drift budget (2026-12-20) ---------------------
+#
+# Until 2026-12-20 the gate scored a random in-period val split. The incumbent had trained on most
+# of those rows and won each comparison by ~0.004, which was read as seed noise and became the
+# 0.0035 allowance; eight crawler retrains then published at +0.0026..+0.0035. Against the archive
+# model the bias ran the other way: crawler models scored level in-period but 0.002-0.004 worse
+# on later games, and one replaced it. See research_notes/Retrain gate leakage/RESULTS.md.
+
+def test_forward_cutoff_holds_out_the_newest_games(tr):
+    ts = np.arange(1_000, 201_000)
+    cut = tr.forward_cutoff(ts, 0.10)
+    assert (ts > cut).sum() == 20_000 and ts[ts <= cut].max() < ts[ts > cut].min()
+    shuffled = np.random.default_rng(0).permutation(ts)            # order-free
+    assert tr.forward_cutoff(shuffled, 0.10) == cut
+
+
+def test_forward_cutoff_holds_out_enough_to_gate_early_in_an_era(tr):
+    ts = np.arange(30_000)
+    assert (ts > tr.forward_cutoff(ts, 0.10)).sum() == tr.MIN_GATE_ROWS   # not 3,000
+    small = np.arange(12_000)
+    assert (small > tr.forward_cutoff(small, 0.10)).sum() == 6_000        # never more than half
+
+
+def test_forward_cutoff_zero_holds_out_nothing(tr):
+    ts = np.array([5, 9, 7])
+    assert tr.forward_cutoff(ts, 0.0) == 9
+    assert tr.forward_cutoff(np.array([], dtype=np.int64), 0.1) == 0
+
+
+def test_stable_split_keeps_each_game_on_its_side_as_the_data_grows(tr):
+    rng = np.random.default_rng(0)
+    ts = np.sort(rng.integers(1_794_355_200, 1_797_800_000, size=200_000))
+    old, new = tr.stable_val_mask(ts[:150_000], 0.15), tr.stable_val_mask(ts, 0.15)
+    assert np.array_equal(old, new[:150_000])           # appended games never reshuffle old ones
+    assert abs(new.mean() - 0.15) < 0.005
+    shuffled = rng.permutation(len(ts))                  # a function of ts alone
+    assert np.array_equal(tr.stable_val_mask(ts[shuffled], 0.15), new[shuffled])
+
+
+def test_gate_scores_every_held_out_game_an_older_incumbent_never_saw(tr):
+    mask, why = tr.gate_rows(np.array([30, 40, 50]), {"end_ts": 25})
+    assert mask.all() and why == ""
+
+
+def test_gate_skips_held_out_games_the_incumbent_trained_on(tr):
+    """A model published before 2026-12-20 trained on every game up to its end_ts."""
+    mask, why = tr.gate_rows(np.array([10, 20, 30, 40]), {"end_ts": 25})
+    assert mask.tolist() == [False, False, True, True]
+    assert "25" in why
+
+
+@pytest.mark.parametrize("analysis", [{}, {"end_ts": None}, {"end_ts": True}, {"end_ts": 0}, None])
+def test_gate_without_a_data_end_scores_everything_and_says_so(tr, analysis):
+    mask, why = tr.gate_rows(np.array([10, 20]), analysis)
+    assert mask.all() and "favour" in why
+
+
+@pytest.mark.parametrize("analysis, expected", [
+    ({"gate_drift": 0.0}, 0.0),
+    ({"gate_drift": 0.0007}, 0.0007),
+    ({"gate_drift": 1}, 1.0),
+    ({}, None),
+    ({"gate_drift": -0.001}, None),
+    ({"gate_drift": float("nan")}, None),
+    ({"gate_drift": True}, None),
+    ({"gate_drift": "0.001"}, None),
+    (None, None),
+])
+def test_provenance_drift(tr, analysis, expected):
+    assert tr.provenance_drift(analysis) == expected
+
+
+def test_drift_budget_shrinks_the_allowance(tr):
+    assert tr.effective_full_delta(0.001, 900_000, 800_000, 0.0) == (0.001, "")
+    left, why = tr.effective_full_delta(0.001, 900_000, 800_000, 0.0006)
+    assert left == pytest.approx(0.0004) and "0.0006" in why
+    left, _ = tr.effective_full_delta(0.001, 900_000, 800_000, 0.0025)
+    assert left == 0.0
+
+
+def test_incumbent_without_drift_record_gets_no_allowance(tr):
+    left, why = tr.effective_full_delta(0.001, 900_000, 800_000, None)
+    assert left == 0.0 and "gate drift" in why
+
+
+def test_next_gate_drift_is_a_floored_running_sum(tr):
+    assert tr.next_gate_drift(0.0, 0.0004) == pytest.approx(0.0004)
+    assert tr.next_gate_drift(0.0004, 0.0005) == pytest.approx(0.0009)
+    assert tr.next_gate_drift(0.0009, -0.0003) == pytest.approx(0.0006)
+    assert tr.next_gate_drift(0.0006, -0.002) == 0.0
+    assert tr.next_gate_drift(None, 0.0003) == pytest.approx(0.0003)
+
+
+def test_a_run_of_small_losses_cannot_add_up_past_one_allowance(tr):
+    """The 2026-12-13..21 chain, replayed against the budget: each step +0.003."""
+    allowance, drift, accepted = 0.0035, 0.0, 0
+    for delta in (0.0035, 0.0026, 0.0035, 0.0035, 0.0033, 0.0032, 0.0030):
+        left, _ = tr.effective_full_delta(allowance, 900_000, 800_000, drift)
+        if delta > left:
+            continue
+        drift, accepted = tr.next_gate_drift(drift, delta), accepted + 1
+    assert accepted == 1 and drift <= allowance

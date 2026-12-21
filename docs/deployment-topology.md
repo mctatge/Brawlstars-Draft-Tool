@@ -19,12 +19,19 @@ to a GitHub Release.
 The crawler agent runs with `--dispatch-retrain-on-shift`, so a detected meta shift dispatches
 `.github/workflows/retrain-model.yml` instead of training on the laptop. That workflow downloads
 the published `matches.jsonl.gz`, trains with the same production command the old local retrain
-used (`train.py --class-synergy --candidates 3 --max-full-delta 0.0035`), exports
+used (`train.py --class-synergy --candidates 3 --max-full-delta 0.001`), exports
 `winprob.npz`, and uploads only that model asset when the train/export gates pass. The
-0.0035 allowance covers seed-to-seed noise only: when the live model records a larger training
-set than the retrain (`training_rows` in its `_analysis`), or records none, the allowance drops
-to 0, so a crawler-only retrain cannot replace the archive-trained model unless it scores
-better. The crawler persists a drift-report fingerprint and debounces repeat dispatches.
+newest 10% of games (by battle time) are held out of training, and the gate scores the live
+model and the candidate on the held-out games played after the live model's `end_ts`: games
+neither has seen, from after both training windows (at least 10,000 are held out, at most half
+of the data). Below 10,000 such games the run exits 75
+("waiting for games") and retries. So the published model always lags the newest ~10% of
+games. The 0.001 allowance is a budget shared by consecutive retrains: `gate_drift` in
+`_analysis` carries the loss already accepted since the last model that was no worse, so small
+losses cannot add up. When the live model records a larger training set than the retrain
+(`training_rows`), or records no `training_rows` or `gate_drift`, the allowance is 0.
+Background:
+[Retrain gate leakage](../research_notes/Retrain%20gate%20leakage/RESULTS.md). The crawler persists a drift-report fingerprint and debounces repeat dispatches.
 Merged changes to the era, brawler and accessory catalog, class overrides or maps also request
 a retrain, independently of the drift signal. See [patch automation](#patch-automation).
 

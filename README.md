@@ -232,7 +232,7 @@ Render's free 512 MB tier and cold-starts fast; PyTorch is used only for *traini
 
 6. **Model retrains.** A shifted meta dispatches
    [`retrain-model.yml`](.github/workflows/retrain-model.yml), which downloads the published
-   dataset, runs `train.py --class-synergy --candidates 3 --max-full-delta 0.0035`, exports
+   dataset, runs `train.py --class-synergy --candidates 3 --max-full-delta 0.001`, exports
    `winprob.npz`, and uploads the model only if the regression/capability gates pass. This keeps
    the laptop crawler light while preserving the no-regression release path.
 
