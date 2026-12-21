@@ -458,6 +458,27 @@ changed by −0.014 points [−0.257, +0.229] on the 757 boards.
 
 [Method, alternatives and reproduction](../research_notes/Opening%20map%20evidence/plan.md)
 
+### Forecast-led weights fail a fresh holdout (2026-12-21)
+
+Prompted by Doug leading a Legendary opener on Flaring Phoenix with the lowest reply forecast of
+the top six. A pre-registered test asked whether the forecast should outweigh the map rate on the
+first pick: map .25 / forecast .40 against production's .40 / .25. It was scored once on 96,535 solo Mythic+
+lobbies from Dec 15–21, which no earlier opener study had read, with the same frozen inputs and metric as above.
+
+| Opener score | Pair order | Δ vs production, pts [95%] |
+| --- | ---: | ---: |
+| Production (.40 map / .25 forecast) | 54.533% | — |
+| Forecast-led (.25 / .40) | 54.451% | −0.082 [−0.126, −0.039] |
+| Forecast only | 54.156% | −0.378 [−0.451, −0.302] |
+| Map only | 54.480% | −0.053 [−0.114, +0.008] |
+| Production + stats `exposure` .10 | 54.519% | −0.014 [−0.040, +0.011] |
+
+The gate fails, so the weights stay. Doug's lead came from a +0.9-point personal-history nudge
+on a near-tie, and the forecast-led arm would have kept it. The metric has no lock order, so it
+favours map rates that already carry late-pick selection. It cannot reward counter-safety
+specifically. [Design](../research_notes/First-pick%20forecast%20weight/DESIGN.md) ·
+[Results](../research_notes/First-pick%20forecast%20weight/RESULTS.md)
+
 ## Sixth-pick experiment
 
 December 13, 2026. The network uses the map for team strength and shares
