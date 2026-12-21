@@ -14,14 +14,23 @@ data/processed/winprob.pt, and writes calibration + training-curve charts to doc
 
 With --candidates N > 1 it trains N models (seeds seed..seed+N-1) on the SAME split and
 keeps the one with the lowest full-comp val logloss (best-of-N). The no-regression gate is
-applied to the winner only. This exists because the paired full-comp delta swings more
-between seeds (~0.0035, measured) than the 0.002 gate, so a single unattended retrain passes
-or fails by luck; best-of-N reliably surfaces a candidate at or below the incumbent.
+applied to the winner only.
 
-That noise allowance only holds between models trained on comparable data. If the incumbent
-records a larger training set than this run, or records none, the gate drops to "not worse"
-(allowance 0). On 2026-12-03 a crawler-only retrain (~130k games) scored +0.0030 against the
-11.5M-game archive model, passed the 0.0035 allowance and replaced it on the live site.
+The gate is forward-looking. The newest --gate-frac of games (by battle time) are held out of
+training altogether, and the incumbent and the winner are scored on those of them played after
+the incumbent's own data ended: games neither model has seen, from after both training windows,
+which is the job the live model does. Until 2026-12-20 the gate scored a random in-period val
+split instead. The incumbent had trained on most of those rows (a ~0.004 in-sample edge, misread
+as seed noise in 2026-08 and turned into the 0.0035 allowance), and against an outside model such
+as the 11.5M-game archive model the candidate had the opposite edge: it scored level in-period
+but 0.0018 worse on later games. See research_notes/Retrain gate leakage/RESULTS.md.
+
+The allowance is a budget, not a per-step pass: ``gate_drift`` in each model's provenance carries
+the loss accepted since the last model that was no worse than its predecessor, and the next
+retrain may spend only what is left. A string of small accepted losses cannot add up past one
+allowance. If the incumbent records a larger training set than this run, or records none, the
+allowance is 0. On 2026-12-03 a crawler-only retrain (~130k games) scored +0.0030 against the
+11.5M-game archive model and replaced it on the live site.
 """
 from __future__ import annotations
 
@@ -101,6 +110,42 @@ def brawler_diff_features(team_a: np.ndarray, team_b: np.ndarray, n_brawlers: in
     return x
 
 
+# Fewest held-out games the gate will judge on. A paired logloss delta between two crawler models
+# has a per-game SD near 0.09 (measured 2026-12-20), so 10,000 games give a standard error near
+# 0.0009, about the allowance; fewer and the gate is a coin flip.
+MIN_GATE_ROWS = 10_000
+
+
+def stable_val_mask(ts: np.ndarray, val_frac: float) -> np.ndarray:
+    """True for validation rows: a splitmix64 hash of each game's battle time, under ``val_frac``.
+
+    The in-window val split (early stopping, best-of-N, the reported metrics). A game keeps its
+    side across retrains, so these metrics are never scored on a previous model's training rows.
+    Games in the same second share a side, which costs nothing.
+    """
+    x = np.asarray(ts).astype(np.uint64) + np.uint64(0x9E3779B97F4A7C15)
+    x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    x = x ^ (x >> np.uint64(31))
+    return (x >> np.uint64(11)).astype(np.float64) / float(1 << 53) < val_frac
+
+
+def forward_cutoff(ts: np.ndarray, gate_frac: float, min_rows: int = MIN_GATE_ROWS) -> int:
+    """Battle time after which games are held out for the gate. Training uses games at or before it.
+
+    Holds out the newest ``gate_frac`` of games, or ``min_rows`` if that is more (early in a
+    balance era, so the first model of the era can be gated after ~2x``min_rows`` games instead
+    of 10x), but never more than half. With ``gate_frac`` <= 0 nothing is held out."""
+    ts = np.sort(np.asarray(ts))
+    n = len(ts)
+    if n == 0:
+        return 0
+    if gate_frac <= 0:
+        return int(ts[-1])
+    k = min(max(int(np.ceil(gate_frac * n)), min_rows), n // 2)
+    return int(ts[n - k - 1]) if k > 0 else int(ts[-1])
+
+
 def provenance_training_rows(analysis: object) -> int | None:
     """Training-set size an artifact recorded in its ``analysis`` provenance, or None."""
     if not isinstance(analysis, dict):
@@ -111,14 +156,49 @@ def provenance_training_rows(analysis: object) -> int | None:
     return int(rows)
 
 
+def provenance_drift(analysis: object) -> float | None:
+    """Gate budget an artifact recorded as spent (``gate_drift``), or None if it records none."""
+    if not isinstance(analysis, dict):
+        return None
+    d = analysis.get("gate_drift")
+    if isinstance(d, bool) or not isinstance(d, (int, float)) or not np.isfinite(d) or d < 0:
+        return None
+    return float(d)
+
+
+def gate_rows(held_out_ts: np.ndarray, incumbent_analysis: object) -> tuple[np.ndarray, str]:
+    """Which held-out games the gate scores, and why it narrowed them ("" when it didn't).
+
+    The candidate never trained on any held-out game. The incumbent may have, if its data runs
+    later than this run's cutoff (a model published before 2026-12-20, or a manual run), so only
+    games after its recorded ``end_ts`` count. With no ``end_ts`` on record every held-out game is
+    scored, which may favour the incumbent.
+    """
+    held_out_ts = np.asarray(held_out_ts)
+    a = incumbent_analysis if isinstance(incumbent_analysis, dict) else {}
+    end = a.get("end_ts")
+    if isinstance(end, bool) or not isinstance(end, (int, float)) or end <= 0:
+        return np.ones(len(held_out_ts), dtype=bool), (
+            "the incumbent records no data end; every held-out game is scored, which may "
+            "favour it")
+    mask = held_out_ts > end
+    if mask.all():
+        return mask, ""
+    return mask, (f"the incumbent trained on games up to ts {int(end)}, so only held-out games "
+                  "after that are scored")
+
+
 def effective_full_delta(max_full_delta: float, train_rows: int,
-                         incumbent_rows: int | None) -> tuple[float, str]:
+                         incumbent_rows: int | None,
+                         incumbent_drift: float | None = 0.0) -> tuple[float, str]:
     """The gate's allowance for this run, and why it was tightened ("" when it wasn't).
 
-    ``--max-full-delta`` is a seed-noise allowance: two models trained on the same data differ by
-    up to ~0.0035 by luck alone. It does not apply when the incumbent learned from more data. Then
-    a loss within the allowance is a real step down, and accepting it every retrain would ratchet
-    the live model down. An incumbent that records no training-set size is treated as larger.
+    ``--max-full-delta`` is a budget for loss between models trained on comparable data, shared
+    by a whole run of retrains: ``incumbent_drift`` is the part earlier retrains already spent
+    (see ``next_gate_drift``). It does not apply when the incumbent learned from more data,
+    because then any loss is a real step down. An incumbent that records no training-set size
+    is treated as larger. One that records no drift predates drift tracking; its budget is
+    treated as spent.
     """
     if max_full_delta <= 0:
         return max_full_delta, ""
@@ -127,7 +207,23 @@ def effective_full_delta(max_full_delta: float, train_rows: int,
     if incumbent_rows > train_rows:
         return 0.0, (f"the incumbent was trained on {incumbent_rows:,} rows, "
                      f"more than this run's {train_rows:,}")
+    if incumbent_drift is None:
+        return 0.0, "the incumbent records no gate drift, so its budget is treated as spent"
+    if incumbent_drift > 0:
+        left = max(0.0, max_full_delta - incumbent_drift)
+        return left, (f"earlier retrains already accepted {incumbent_drift:.4f} of the "
+                      f"{max_full_delta} budget since the last model that was no worse")
     return max_full_delta, ""
+
+
+def next_gate_drift(incumbent_drift: float | None, delta: float) -> float:
+    """Budget spent once this candidate replaces the incumbent: a running sum of accepted losses,
+    floored at 0, so a model that scores no worse than its predecessor restores the budget."""
+    return max(0.0, (incumbent_drift or 0.0) + delta)
+
+
+def _fmt_drift(d: float | None) -> str:
+    return "none recorded" if d is None else f"{d:.4f}"
 
 
 def _npz_analysis(path: Path) -> dict:
@@ -278,37 +374,45 @@ def main() -> None:
                          "it if the paired full-comp gate ever regresses")
     ap.add_argument("--max-full-delta", type=float, default=0.002,
                     help="hard gate: abort (exit 1, no artifacts written) if full-comp val "
-                         "logloss exceeds the previous checkpoint's by more than this on the "
-                         "same rows — keeps the unattended --retrain-on-shift path from "
-                         "publishing a regressed model. Applies only when the incumbent records "
-                         "a training set no larger than this run's; otherwise the allowance is 0. "
-                         "Set <0 to disable.")
+                         "logloss exceeds the incumbent's by more than this, on val rows the "
+                         "incumbent never trained on. A budget shared by consecutive retrains: "
+                         "loss already accepted since the last no-worse model (gate_drift) is "
+                         "subtracted. 0 when the incumbent records a larger training set, or "
+                         "none, or no gate_drift. Set <0 to disable.")
     ap.add_argument("--baseline", type=Path, default=None,
                     help="model the regression gate compares against, scored on this run's val "
                          "rows: a served .npz (what the API runs) or a .pt checkpoint. Default: "
                          "data/processed/winprob.npz if present, else winprob.pt. Unattended "
                          "runs should point this at the PUBLISHED artifact — the model on the "
                          "site is not always this script's last output.")
+    ap.add_argument("--gate-frac", type=float, default=0.10,
+                    help="hold the newest this fraction of games (by battle time; at least "
+                         "10,000, at most half) out of training. The regression gate scores the "
+                         "incumbent and the winner on "
+                         "the held-out games played after the incumbent's own data. 0 trains on "
+                         "every game and leaves the gate nothing to score.")
     ap.add_argument("--wait-for-data", action="store_true",
                     help="Exit 75 before training if a scheduled retrain needs more games")
     ap.add_argument("--require-baseline", action="store_true",
                     help="exit 1 (no artifacts written) if no paired baseline could be scored, "
                          "instead of training ungated. Set on every unattended retrain.")
     ap.add_argument("--seed", type=int, default=0,
-                    help="base RNG seed. The train/val split is fixed by this seed; with "
-                         "--candidates N the models use seeds seed..seed+N-1 but all share "
-                         "that one split, so their full-comp val logloss is comparable.")
+                    help="base RNG seed for weight init and masking; with --candidates N the "
+                         "models use seeds seed..seed+N-1. The train/val split does not depend "
+                         "on it: it is a hash of each game's battle time (stable_val_mask), the "
+                         "same in every run, so candidates and retrains share val rows.")
     ap.add_argument("--candidates", type=int, default=1,
                     help="best-of-N: train this many models (seeds seed..seed+N-1) on the SAME "
                          "split and keep the lowest full-comp val logloss; the gate is applied to "
-                         "the winner only. The paired full-comp delta swings more between seeds "
-                         "(~0.0035) than the 0.002 gate, so a single unattended retrain passes or "
-                         "fails by luck — the crawler's --retrain-on-shift path uses N>1 to fix "
-                         "that. Costs Nx training time. N=1 reproduces single-seed training.")
+                         "the winner only. Seeds move full-comp val logloss by up to ~0.0005; "
+                         "keeping the best of N keeps that luck from deciding the gate. Costs Nx "
+                         "training time.")
     args = ap.parse_args()
 
     if args.candidates < 1:
         raise SystemExit("--candidates must be >= 1")
+    if not 0 <= args.gate_frac < 1:
+        raise SystemExit("--gate-frac must be in [0, 1)")
     if args.min_ts < 0:
         raise SystemExit("--min-ts must be >= 0")
     if args.all_eras and args.min_ts:
@@ -325,8 +429,8 @@ def main() -> None:
     else:
         analysis_start_ts, analysis_era_id = 0, ""
 
-    # Seeds the shared split below (np.random.permutation). Per-candidate weight init and mask
-    # draws are seeded inside _train_candidate, so N=1 reproduces the old single-seed run exactly.
+    # Global numpy seed for anything left using it. The split no longer does (stable_val_mask);
+    # per-candidate weight init and mask draws are seeded inside _train_candidate.
     np.random.seed(args.seed)
 
     ds = D.build_dataset(min_ts=analysis_start_ts)
@@ -350,18 +454,31 @@ def main() -> None:
     mp, mo = torch.tensor(ds.map_idx), torch.tensor(ds.mode_idx)
     y = torch.tensor(ds.y)
 
-    # recency weights (time-decay, normalized to mean 1) — the "patch recency" lever
-    tmax = int(ds.ts.max())
+    # Forward holdout: the newest --gate-frac of games stay out of training entirely, and the gate
+    # scores on them. They come after this run's data, like the games the live model predicts. A
+    # random in-period split flatters whichever model trained on the same weeks (2026-12-20).
+    fwd_cut = forward_cutoff(ds.ts, args.gate_frac)
+    in_window = ds.ts <= fwd_cut
+    held_i = np.flatnonzero(~in_window)
+
+    # recency weights (time-decay, normalized to mean 1 over the training window)
+    tmax = int(ds.ts[in_window].max())
     if tmax > 0:
         w = np.power(0.5, (tmax - ds.ts) / (args.halflife_days * 86400.0)).astype(np.float32)
-        w = w / w.mean()
+        w = w / w[in_window].mean()
     else:
         w = np.ones(n, dtype=np.float32)
     wt = torch.tensor(w)
 
-    idx = np.random.permutation(n)   # split fixed by args.seed, shared across all candidates
-    n_val = int(n * args.val_frac)
-    val_i, tr_i = idx[:n_val], idx[n_val:]
+    # In-window val split for early stopping and best-of-N, the same in every run.
+    is_val = stable_val_mask(ds.ts, args.val_frac)
+    val_i, tr_i = np.flatnonzero(in_window & is_val), np.flatnonzero(in_window & ~is_val)
+    n_val = len(val_i)
+    if n_val == 0 or len(tr_i) == 0:
+        raise SystemExit(f"train/val split left an empty side ({len(tr_i)} train, {n_val} val)")
+    if len(held_i):
+        print(f"held out of training for the gate: the newest {len(held_i):,} games "
+              f"(ts > {fwd_cut})")
     vai, tri = torch.tensor(val_i), torch.tensor(tr_i)
     yv = ds.y[val_i]
     if args.wait_for_data:
@@ -371,6 +488,11 @@ def main() -> None:
         if unseen or len(np.unique(yv)) < 2 or len(np.unique(ds.y[tr_i])) < 2:
             print(f"Waiting for both outcomes and training examples for released IDs {unseen}")
             raise SystemExit(75)
+
+    def net_probs(net: nn.Module, rows: np.ndarray) -> np.ndarray:
+        r = torch.tensor(rows)
+        with torch.no_grad():
+            return torch.sigmoid(net(ta[r], tb[r], mp[r], mo[r])).numpy()
 
     # --- baselines (seed-independent given the split) ---
     const_ll = log_loss(yv, np.full_like(yv, 0.5), labels=[0, 1])
@@ -383,25 +505,22 @@ def main() -> None:
     lr_acc = float(((p_lr > 0.5) == yv.astype(bool)).mean())
 
     # --- paired no-regression baseline ---
-    # The incumbent model, evaluated on THIS run's val rows (full comps). Comparing against
-    # docs/metrics.json alone would mix data drift into the delta: that file was written on a
-    # different dataset snapshot and split. The incumbent is the served .npz by default — on
-    # 2026-12-01 the published model was trained outside this script (11.5M archived Ranked
-    # games), and a CI runner has no winprob.pt at all, so a .pt-only gate silently skipped and
-    # let a small-data retrain overwrite it. If the incumbent saw some of these val games in its
-    # own training, the comparison favors it: the gate errs toward keeping the live model.
+    # The incumbent model and this run's winner, scored on the same held-out games, which neither
+    # trained on (gate_rows). Comparing against docs/metrics.json alone would mix data drift into
+    # the delta. The incumbent is the served .npz by default — on 2026-12-01 the published model
+    # was trained outside this script (11.5M archived Ranked games), and a CI runner has no
+    # winprob.pt at all, so a .pt-only gate silently skipped and let a small-data retrain
+    # overwrite it.
     baseline = None
     baseline_path = args.baseline
     if baseline_path is None:
         npz_default = PROCESSED_DIR / "winprob.npz"
         baseline_path = npz_default if npz_default.exists() else PROCESSED_DIR / "winprob.pt"
-    pb = None
+    pb, gi, prev, rows_why = None, None, None, ""
     incumbent_analysis: dict = {}
     if not baseline_path.exists():
         print(f"no baseline at {baseline_path} — the regression gate cannot run")
     elif baseline_path.suffix == ".npz":
-        pb = _served_probs(baseline_path, ds.team_a[val_i], ds.team_b[val_i],
-                           ds.map_idx[val_i], ds.mode_idx[val_i])
         incumbent_analysis = _npz_analysis(baseline_path)
     else:
         ck = torch.load(baseline_path, map_location="cpu", weights_only=True)
@@ -415,21 +534,44 @@ def main() -> None:
             prev = WinProbNet(pcfg)
             prev.load_state_dict(ck["state_dict"])
             prev.eval()
-            with torch.no_grad():
-                pb = torch.sigmoid(prev(ta[vai], tb[vai], mp[vai], mo[vai])).numpy()
         else:
             print(f"{baseline_path.name} was trained on a different vocabulary — skipping the "
                   "paired baseline")
+    if baseline_path.exists() and (baseline_path.suffix == ".npz" or prev is not None):
+        keep, rows_why = gate_rows(ds.ts[held_i], incumbent_analysis)
+        gi = held_i[keep]
+        if rows_why:
+            print(f"gate rows: {len(gi):,} of {len(held_i):,} held-out games; {rows_why}")
+        if len(gi) < MIN_GATE_ROWS or len(np.unique(ds.y[gi])) < 2:
+            short = (f"only {len(gi):,} held-out games that neither model trained on "
+                     f"(the gate needs {MIN_GATE_ROWS:,})")
+            if args.wait_for_data:
+                print(f"Waiting for games: {short}")
+                raise SystemExit(75)
+            if args.require_baseline:
+                raise SystemExit(f"--require-baseline: {short} — no artifacts written")
+            print(f"{short} — the regression gate cannot run")
+            gi = None
+        elif prev is not None:
+            pb = net_probs(prev, gi)
+        else:
+            pb = _served_probs(baseline_path, ds.team_a[gi], ds.team_b[gi],
+                               ds.map_idx[gi], ds.mode_idx[gi])
     if pb is not None:
+        yg = ds.y[gi]
         baseline = {
             "path": str(baseline_path),
-            "logloss": float(log_loss(yv, pb, labels=[0, 1])),
-            "acc": float(((pb > 0.5) == yv.astype(bool)).mean()),
-            "auc": float(roc_auc_score(yv, pb)),
-            "ece": float(expected_calibration_error(pb, yv)),
+            "logloss": float(log_loss(yg, pb, labels=[0, 1])),
+            "acc": float(((pb > 0.5) == yg.astype(bool)).mean()),
+            "auc": float(roc_auc_score(yg, pb)),
+            "ece": float(expected_calibration_error(pb, yg)),
             "training_rows": provenance_training_rows(incumbent_analysis),
+            "gate_drift": provenance_drift(incumbent_analysis),
+            "gate_rows": int(len(gi)),
+            "gate_rows_why": rows_why or None,
         }
-        print(f"paired baseline: {baseline_path} (full-comp val logloss {baseline['logloss']:.4f})")
+        print(f"paired baseline: {baseline_path} (full-comp logloss {baseline['logloss']:.4f} "
+              f"on {len(gi):,} held-out games)")
     elif args.require_baseline:
         raise SystemExit(f"--require-baseline: no paired baseline scored from {baseline_path} — "
                          "no artifacts written")
@@ -454,21 +596,25 @@ def main() -> None:
         if n_cand > 1:
             print(f"\n--- candidate {i + 1}/{n_cand} (seed {seed}) …")
         c = _train_candidate(seed, cfg, args, shared)
+        if baseline:
+            c["gate_p"] = net_probs(c["model"], gi)
+            c["gate_ll"] = float(log_loss(ds.y[gi], c["gate_p"], labels=[0, 1]))
         candidates.append(c)
         if n_cand > 1:
-            d = f"{c['m_ll'] - baseline['logloss']:+.4f}" if baseline else "n/a"
-            print(f"    full-comp val logloss {c['m_ll']:.4f}  (delta vs incumbent {d})")
+            d = f"{c['gate_ll'] - baseline['logloss']:+.4f}" if baseline else "n/a"
+            print(f"    full-comp val logloss {c['m_ll']:.4f}  (held-out delta vs incumbent {d})")
     best = min(candidates, key=lambda c: c["m_ll"])
     if n_cand > 1:
         lls = ", ".join(f"{c['m_ll']:.4f}" for c in candidates)
         print(f"\n=== best-of-{n_cand}: chose seed {best['seed']} "
               f"(full-comp val logloss {best['m_ll']:.4f}, lowest of [{lls}]) ===")
 
-    # Gate allowance for this run: the seed-noise allowance only between comparable training sets.
+    # Gate allowance for this run: what is left of the budget, between comparable training sets.
     train_rows = int(len(tr_i))
     gate_delta, gate_why = (effective_full_delta(args.max_full_delta, train_rows,
-                                                 baseline["training_rows"])
+                                                 baseline["training_rows"], baseline["gate_drift"])
                             if baseline else (args.max_full_delta, ""))
+    drift_after = 0.0   # an ungated model starts a fresh budget
 
     # Bind the winning candidate into the names the rest of the routine (report, gate, charts) uses.
     model = best["model"]
@@ -482,15 +628,29 @@ def main() -> None:
     print(f"{'model':<22}{'logloss':>10}{'acc':>8}{'AUC':>8}{'ECE':>8}")
     print(f"{'always 0.5':<22}{const_ll:>10.4f}{0.5:>8.3f}{'-':>8}{'-':>8}")
     print(f"{'logreg (brawlers)':<22}{lr_ll:>10.4f}{lr_acc:>8.3f}{lr_auc:>8.3f}{'-':>8}")
-    if baseline:
-        print(f"{'incumbent (baseline)':<22}{baseline['logloss']:>10.4f}{baseline['acc']:>8.3f}"
-              f"{baseline['auc']:>8.3f}{baseline['ece']:>8.3f}")
     print(f"{'embedding net':<22}{m_ll:>10.4f}{m_acc:>8.3f}{m_auc:>8.3f}{m_ece:>8.3f}")
+    fwd = None
+    if len(held_i) and len(np.unique(ds.y[held_i])) == 2:
+        p_fwd = net_probs(model, held_i)
+        fwd = {"rows": int(len(held_i)), "after_ts": fwd_cut,
+               "logloss": float(log_loss(ds.y[held_i], p_fwd, labels=[0, 1])),
+               "auc": float(roc_auc_score(ds.y[held_i], p_fwd))}
+        print(f"{'  on held-out games':<22}{fwd['logloss']:>10.4f}{'':>8}{fwd['auc']:>8.3f}"
+              f"   ({fwd['rows']:,} newest games, never trained on)")
     if baseline:
-        delta = m_ll - baseline["logloss"]
-        print(f"paired full-comp delta vs prev checkpoint (same val rows): "
-              f"logloss {delta:+.4f}  AUC {m_auc - baseline['auc']:+.4f}"
-              f"  — if logloss is up materially, raise --p-full or --candidates and retrain")
+        yg, pg = ds.y[gi], best["gate_p"]
+        g_auc = float(roc_auc_score(yg, pg))
+        print(f"on the {baseline['gate_rows']:,} gate games:")
+        print(f"{'  incumbent':<22}{baseline['logloss']:>10.4f}{baseline['acc']:>8.3f}"
+              f"{baseline['auc']:>8.3f}{baseline['ece']:>8.3f}")
+        print(f"{'  embedding net':<22}{best['gate_ll']:>10.4f}"
+              f"{float(((pg > 0.5) == yg.astype(bool)).mean()):>8.3f}{g_auc:>8.3f}"
+              f"{expected_calibration_error(pg, yg):>8.3f}")
+        delta = best["gate_ll"] - baseline["logloss"]
+        drift_after = next_gate_drift(baseline["gate_drift"], delta)
+        print(f"paired full-comp delta vs incumbent (held-out games): "
+              f"logloss {delta:+.4f}  AUC {g_auc - baseline['auc']:+.4f}; "
+              f"gate drift {_fmt_drift(baseline['gate_drift'])} -> {drift_after:.4f}")
         # Hard gate BEFORE any artifact is written. With best-of-N the gate judges the WINNER —
         # if even the best of N candidates regressed past the threshold, publish nothing, so the
         # unattended crawler path can't ratchet a regression in (this run's winprob.pt would
@@ -548,8 +708,10 @@ def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     # Provenance export_model.py copies into the served .npz's ``_analysis``. ``training_rows`` is
     # what the next run's gate reads to decide whether its noise allowance applies.
+    # ``end_ts`` tells it which held-out games this model never saw; ``gate_drift`` is the loss
+    # budget already spent (next_gate_drift).
     analysis = {"era_id": analysis_era_id, "start_ts": analysis_start_ts,
-                "end_ts": tmax, "training_rows": train_rows,
+                "end_ts": tmax, "training_rows": train_rows, "gate_drift": drift_after,
                 "catalog_sha256": catalog_digest(), "released_ids": sorted(released)}
     # The exact vocabulary this model was trained against, by embedding row. export_model.py
     # compares these ids to the live reference at export time — identity, not just counts, so
@@ -575,14 +737,16 @@ def main() -> None:
                PROCESSED_DIR / "winprob.pt")
     DOCS.mkdir(parents=True, exist_ok=True)
     metrics = {
-        "n_total": n, "n_val": int(n_val),
+        "n_total": n, "n_val": int(n_val), "n_held_out": int(len(held_i)),
+        # The winner on the newest games, which it never trained on (None if none were held out).
+        "forward": fwd,
         "analysis_era_id": analysis_era_id,
         "analysis_start_ts": analysis_start_ts,
         "const": {"logloss": float(const_ll)},
         "logreg": {"logloss": float(lr_ll), "acc": lr_acc, "auc": float(lr_auc)},
         "embedding": {"logloss": float(m_ll), "acc": m_acc, "auc": float(m_auc), "ece": m_ece},
         "embedding_partial": partial_metrics,
-        # Previous checkpoint scored on this run's val rows — the only drift-free comparison.
+        # Incumbent scored on the held-out games neither model trained on (gate_rows).
         "baseline_prev_checkpoint": baseline,
         # Best-of-N provenance: which seed shipped and how the candidates compared (empty deltas
         # when there was no paired baseline, e.g. after a vocabulary change).
@@ -590,9 +754,13 @@ def main() -> None:
         "chosen_seed": chosen_seed,
         "analysis": analysis,
         "gate": {"max_full_delta": args.max_full_delta, "applied": gate_delta,
-                 "tightened_because": gate_why or None},
+                 "tightened_because": gate_why or None,
+                 "rows": baseline["gate_rows"] if baseline else None,
+                 "held_out_after_ts": fwd_cut if len(held_i) else None,
+                 "drift_before": baseline["gate_drift"] if baseline else None,
+                 "drift_after": drift_after},
         "candidates": [{"seed": c["seed"], "logloss": c["m_ll"],
-                        "delta": (c["m_ll"] - baseline["logloss"]) if baseline else None}
+                        "delta": (c["gate_ll"] - baseline["logloss"]) if baseline else None}
                        for c in candidates],
     }
     (DOCS / "metrics.json").write_text(json.dumps(metrics, indent=2))

@@ -187,10 +187,16 @@ The historical validation split contained 158,966 of 1,059,778 matches. These re
   +0.0003 log-loss / −0.0009 AUC — the price of partial-draft support, held to parity by the
   70/30 full/masked training mixture (a 50/50 mixture cost +0.0010 with no partial-state
   gain). When the previous checkpoint can be evaluated, `train.py --max-full-delta` prevents
-  publication if the paired loss increase exceeds the configured threshold. That threshold is a
-  seed-noise allowance and applies only when the incumbent records a training set no larger
-  than the new run's; otherwise any loss refuses. Added 2026-12-03, after a crawler-only
-  retrain (+0.0030) replaced the 11.5M-game archive model for about 17 hours.
+  publication if the paired loss increase exceeds the configured threshold. Since 2026-12-20
+  the comparison is forward: the newest 10% of games are held out of training and both models
+  are scored on those played after the incumbent's data. Before that it used a random
+  in-period split, which favoured the incumbent by ~0.004 (it had trained on most of those
+  rows; this was mistaken for seed noise) and favoured crawler candidates over the archive
+  model by ~0.002-0.004 (level in-period, worse on later games). The threshold is a budget
+  shared by consecutive retrains (`gate_drift`) and applies only when the incumbent records a
+  training set no larger than the new run's; otherwise any loss refuses. Added
+  2026-12-03, after a crawler-only retrain (+0.0030) replaced the 11.5M-game archive model for
+  about 17 hours. [Retrain gate leakage](../research_notes/Retrain%20gate%20leakage/RESULTS.md).
 - **The gate can also lock the model in, and does so silently.** On 2026-08-20 it was found to
   have refused **38 consecutive** retrains (deltas +0.0022..+0.0031), freezing the served model
   at 2026-08-12 while `meta_report.json` kept reporting a shifted meta. Two things made it

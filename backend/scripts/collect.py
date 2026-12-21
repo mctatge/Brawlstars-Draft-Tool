@@ -265,21 +265,20 @@ _RETRAIN_DISPATCH_STATE_PATH = PROCESSED_DIR / "retrain_dispatch_state.json"
 _RETRAIN_DISPATCH_WORKFLOW = "retrain-model.yml"
 _RETRAIN_DISPATCH_COOLDOWN_HOURS = 24.0
 
-# Best-of-N seeds for the unattended retrain. The paired full-comp delta swings more between
-# seeds (~0.0035, measured by gate_experiment.py 2026-08-23) than train.py's 0.002 gate, so a
-# single-seed retrain passes or fails the gate by luck — the cause of the 2026-08 stall streak.
-# Training 3 seeds and keeping the lowest full-comp val logloss reliably surfaces a candidate at
-# or below the incumbent, so the gate passes on merit instead of coin-flip. Costs ~3x train time
-# (minutes) per shifted cycle.
+# Best-of-N seeds for the unattended retrain: train 3 seeds and keep the lowest full-comp val
+# logloss, so seed luck (~0.0005) does not decide the gate. Costs ~3x train time (minutes) per
+# shifted cycle. (The 2026-08 stall streak was blamed on ~0.0035 of seed noise; that was the
+# incumbent's in-sample edge, fixed in train.py on 2026-12-20.)
 _RETRAIN_CANDIDATES = 3
 
-# Full-comp regression gate for the unattended retrain, widened from train.py's strict 0.002
-# default to the measured seed-to-seed noise floor (~0.0035, gate_experiment.py 2026-08-23). At
-# 0.002 the gate sat BELOW that floor, so even the best of N candidates (e.g. +0.0021 on the first
-# post-fix cycle) is within noise of the incumbent yet rejected — freezing the model on what is not
-# a real regression. At the floor a genuine regression (>> 0.0035) is still blocked while best-of-N
-# ships a fresher, noise-equivalent model. Manual `train.py` runs keep the strict 0.002 default.
-_RETRAIN_MAX_FULL_DELTA = 0.0035
+# Full-comp regression gate for the unattended retrain, the same value retrain-model.yml uses.
+# Until 2026-12-20 this was 0.0035, the "seed-to-seed noise floor" gate_experiment.py measured on
+# 2026-08-23. That number was the incumbent's in-sample edge: each run drew a new train/val
+# permutation, so the incumbent had trained on most of the new val rows. train.py now holds the
+# newest games out of training and gates on those neither model saw; true seed spread is
+# ~0.0005. The allowance is also a budget shared by consecutive retrains (gate_drift), so small
+# accepted losses cannot add up. See research_notes/Retrain gate leakage/RESULTS.md.
+_RETRAIN_MAX_FULL_DELTA = 0.001
 
 
 def _retrain_state() -> dict:
@@ -440,7 +439,7 @@ def _retrain() -> None:
     try:
         # stderr is captured (and echoed) rather than inherited so the gate's own explanation can
         # ride along into the alert instead of being lost in crawl.err.log's progress-bar noise.
-        # train.py trains best-of-N seeds (the gate is below the seed-noise floor); export_model.py
+        # train.py trains best-of-N seeds so seed luck does not decide the gate; export_model.py
         # then serializes whichever candidate won.
         commands = [
             # --class-synergy is train.py's default as of 2026-09-03, but it is named here

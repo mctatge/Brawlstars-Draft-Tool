@@ -249,7 +249,7 @@ tanks essentially untouched.
 **Shipping decision.** The plain, all-rank class-synergy term is shipped as a *gentle, honest
 nudge*: it reproducibly discounts throwers and leaves everything else ~unchanged. Cost is
 **+0.0034 full-comp val logloss / −0.008 AUC** vs. the strength+counter baseline — right at the
-~0.0035 seed-noise floor, i.e. roughly accuracy-neutral. The broader lesson: **redundancy
+~0.0035 seed-noise floor, i.e. roughly accuracy-neutral. (That "floor" was later found to be the incumbent's in-sample edge, not seed noise: [Retrain gate leakage](../research_notes/Retrain%20gate%20leakage/RESULTS.md).) The broader lesson: **redundancy
 discounting is barely learnable from this (mid-ladder) data** — the effect is real only for
 throwers and only weakly; anything stronger or cleaner would need high-rank data (unavailable) or
 a deliberate heuristic, not more model tuning.
