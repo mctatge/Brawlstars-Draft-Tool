@@ -313,6 +313,27 @@ built pooled and per-mode tables from the 11.5M-game archive and scored the prod
   untouched and still lifts Bibi there (empty board 8-Bit .589 > Bibi .566; with Lola Bibi .584 >
   8-Bit .558); that is a model question for the next retrain, not a blend weight.
 
+## Result 6: wall-break pressure (2026-12-20), no gain
+
+Prompted by an all-tank rail on Sneaky Fields: does a tank lose value when the lobby has several
+brawlers that destroy walls? A raw scan of Brawl Ball games said yes: about −2 points against other
+classes. The pre-registered test added a one-parameter term to the model logit,
+`β × K × (tanks_A − tanks_B)`. K counts non-tank brawlers whose Super destroys walls, per the cached
+wiki. β was fit on the 11.5M-game archive and the term was scored on 885,155 later crawler games
+with the archive model `f746d4e9…`. Full write-up:
+[`research_notes/Wall-break pressure/`](../research_notes/Wall-break%20pressure/RESULTS.md).
+
+- **Fails the gate:** ΔAUC −0.000005 [−0.000017, +0.000007]. It **hurts in Brawl Ball**
+  (−0.00008 [−0.00011, −0.00005]) and on Sneaky Fields itself.
+- The model most likely already prices the raw gap: its counter head scores each tank-vs-breaker
+  matchup. Given the model, the archive's Brawl Ball β is −0.0037 ± 0.0024, not significant.
+- What β is left is not about walls. Lists of same-class non-breakers with similar pick rates
+  reproduce two thirds of it (placebo p = 0.75 on ΔAUC). A per-class fit puts Tank at 0 and
+  Assassins and Controllers above it.
+- Do not build a wall-break signal from class-level lists. A real test would need per-map
+  destructible-wall geometry (`backend/bsdraft/world/`) and equipped-gadget data, and the battle log
+  doesn't record gadgets.
+
 ## Predictive counters
 
 December 13, 2026. The draft board requests a forecast for the acting
