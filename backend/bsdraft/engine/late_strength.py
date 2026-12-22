@@ -25,7 +25,7 @@ from bsdraft.engine.state import DraftState
 from bsdraft.engine.stats import PRIOR, DraftStats
 
 _PATH = Path(__file__).with_suffix(".npz")
-_SHA256 = "67d4aa7ba8f2526c02b6a524c1404d3e914a8167af9fab3e6a52c8719ba0bed8"
+_SHA256 = "939c28e8935d3c3564033bfedd423ea0faf196da73173f82eecfa81a0c85d7f7"
 _BRACKETS = ("Mythic", "Legendary", "Masters")
 _LOCK = Lock()
 _DRAWS = 256

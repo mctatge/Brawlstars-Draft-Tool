@@ -376,7 +376,7 @@ measures map sample coverage.
 
 The [offline exporter](../backend/bsdraft/engine/late_pack.py) pins its
 inputs by SHA-256. The outcome fit used 750,932 archived sets. Rank effects
-used 75,090 later solo lobbies. Ranked battle logs omit pick order. In
+used 75,090 later solo lobbies and are [served at half size](#rank-offsets-are-halved). Ranked battle logs omit pick order. In
 the first 5,000 fresh lobbies with reconstructed order, the average AUC
 for played picks four and five was 0.5953 for the previous scorer,
 0.6060 for the individual model without rank offsets and 0.6018 with
@@ -394,6 +394,30 @@ early boards, a separate 2,048-draw replay kept all 12 leaders. Mean
 absolute difference in candidate forecasts was 0.27 percentage points,
 with a maximum of 1.32 points. This compares numerical approximations
 only. See [activation and rollback](deployment-topology.md#predictive-counters).
+
+### Rank offsets are halved
+
+December 22, 2026. The per-rank strength offsets were fit with a prior
+standard deviation of 0.15 log-odds that was never tuned. A Legendary
+Hideout board that opened with Shelly prompted a check: her Legendary
+offset was the second-largest in the pack, from about 400 picks. On
+28,715 lobbies after the fit the offsets' calibration slope was 0.53.
+They point the right way and are twice too large, for common and rare
+brawlers alike. A pre-registered test on 96,535 later lobbies (Dec 15–21)
+multiplied every offset by 0.5:
+
+| Metric | Production | Halved | Difference, 95% interval |
+| --- | ---: | ---: | ---: |
+| Full-lineup log loss | 0.665401 | 0.664632 | −0.00077 [−0.00100, −0.00054] |
+| Opener pair order | 54.533% | 54.531% | −0.003 pts [−0.036, +0.030] |
+
+Log loss improved in each rank. Dropping the offsets entirely was no
+better than keeping them, and shrinking by pick count only tied the
+uniform halving. The exporter applies the factor (`RANK_EFFECT_SCALE`).
+The change is a calibration fix. Shelly on that board moved from 9th to
+10th of 109: her thin Legendary map record still earns credit after the
+small-sample discount, which this test did not examine. See
+[the study](../research_notes/Bracket%20effect%20shrinkage/RESULTS.md).
 
 ## Opening map evidence
 

@@ -78,15 +78,16 @@ def exhaustive(state, pool):
 
 class LateStrengthTest(unittest.TestCase):
     def test_all_flaring_phoenix_candidates_match_frozen_forecasts(self):
-        # Research 6dd64d5, individual_policy.forecast with broad RankStrength
-        # adjustments. Hash all candidates in ID order rounded to 1e-9.
+        # Research 6dd64d5, individual_policy.forecast with the broad RankStrength
+        # adjustments halved (late_pack.RANK_EFFECT_SCALE). Hash all candidates in ID
+        # order rounded to 1e-9.
         expected = {
-            (4, "Mythic"): "e81f7146eb21b91708461e8a31926b3e55eb55f4c10d321b9eaf9b25f9f2bafd",
-            (4, "Legendary"): "c9f6a15e53f68216f097352aa3e74f8fbc8fe4991c4109b84c5abcfee62b61fe",
-            (4, "Masters"): "6692b38712b1189d080ba87c8155a4dc9b4d5765e4f1cd09c9b5e5ee432013c3",
-            (5, "Mythic"): "ad3de86f15159640cbae29332c54b157ba75dcab68ef5e05366435fb35657893",
-            (5, "Legendary"): "1393b94b5a76e2c5a6882eccb320e6a894ddc872c8e0bc616af0a834a23fdad9",
-            (5, "Masters"): "1c44950eafd37adfe6799431072f7b02a8564da6a56f5350efc0d203c50ee6df",
+            (4, "Mythic"): "f8049215f6384f2213dd36a9b3a63251f9012ead2ba4feb684c03b570bee69be",
+            (4, "Legendary"): "5f96b2c6ae0be69fa850c0a437be68f9369507af1ab34edfd3703473ba7536f0",
+            (4, "Masters"): "566aa4730a9f5a63341d9164419a090b547d90cec49aea351d4a94b0207c8017",
+            (5, "Mythic"): "9d68e2a601719f4ff9c8ba0f9f10e0d28fefe4b8fe8230eef6a264b406085039",
+            (5, "Legendary"): "11e7c7fa04afbb4a9daa5b5a465383f720350680a27ca310add2639b4699bf01",
+            (5, "Masters"): "9ed1efd774daae59ba5a84508fe916fd2fcfc05057d5f06ef8fc746b9f5671c7",
         }
         for (seat, bracket), digest in expected.items():
             with self.subTest(seat=seat, bracket=bracket):
@@ -98,7 +99,7 @@ class LateStrengthTest(unittest.TestCase):
                 self.assertEqual(sha256(np.rint(values * 1e9).astype("<i8")).hexdigest(), digest)
                 if bracket == "Legendary":
                     i = pool.index(GROM if seat == 4 else SPROUT)
-                    self.assertAlmostEqual(values[i], .43228895206456 if seat == 4 else .42694090323765, 12)
+                    self.assertAlmostEqual(values[i], .4499661999925153 if seat == 4 else .4504000319299207, 12)
                 order = np.random.default_rng(37).permutation(len(pool))
                 state.our_team.reverse()
                 state.their_team.reverse()
@@ -115,9 +116,9 @@ class LateStrengthTest(unittest.TestCase):
         # bans across teams. Neither player identifiers nor outcomes are used.
         for mid, rank, ours, bans, expected in (
             (15000300, "Mythic", [16000054], [14, 14, 40, 41, 69, 102],
-             [.39777036753857237, .4374745322853047, .352658796592621]),
+             [.39367178168112277, .4115394743108991, .3386271022295916]),
             (15000306, "Masters", [16000006, 16000105], [41, 43, 73, 110, 111, 111],
-             [.5398744820099839, .5546660257599224, .4565754636234133]),
+             [.5301547130207924, .5355143914241133, .44884733466863436]),
         ):
             state = DraftState(mid, "Hot Zone", ours, [16000078, SPIKE],
                                [16000000 + b for b in bans], rank_bracket=rank, counterpick_risk=True)

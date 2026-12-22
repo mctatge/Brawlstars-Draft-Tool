@@ -6,6 +6,14 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-22
 
+- **Rank-specific brawler adjustments are half as strong.** In Mythic and
+  above, the forecast behind your picks shifts each brawler up or down for
+  your rank. Those shifts turned out to be about twice too large: a brawler
+  with a good week at Legendary kept more of the bump than later games
+  supported. They are now halved, which predicted the following week's
+  results better in every rank. Scores move by about half a point on average,
+  most on your last pick.
+
 - **Blind-pick boards lean more on map results.** In Diamond and below, where
   everyone picks without seeing the enemy, a brawler's record on the map at
   your rank now counts for more than the model's read (it was the other way
