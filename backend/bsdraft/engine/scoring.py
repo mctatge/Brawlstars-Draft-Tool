@@ -10,7 +10,8 @@ Stage-aware weights (design of record: ``research_notes/Archive-fed signals/DESI
 * :func:`draft_position` places the pick we are about to make in the 1-2-2-1 snake, and
   :func:`weight_group` buckets the board — ``open`` (enemy picks still to come), ``last`` (no
   enemy pick after ours) or ``default`` (blind pick, the enemy's turn, an off-snake manual board,
-  our side full). ``default`` keeps :data:`DEFAULT_WEIGHTS`, so those boards score as before.
+  our side full). ``default`` keeps :data:`DEFAULT_WEIGHTS`, except that a blind board reads
+  the map-heavier :data:`BLIND_WEIGHTS`.
 * Two outcome-derived signals exist only in the ``open`` group. ``exposure`` (stats) is how hard
   the enemy's likely remaining picks find it to counter the candidate; ``response`` (model) is our
   win chance after their soft-best reply, relative to the model's marginal. Both are win-rate
@@ -96,6 +97,15 @@ DEFAULT_WEIGHTS = {"map": 0.25, "model": 0.40, "counter": 0.0, "synergy": 0.05, 
 # evidence" in docs/model-evaluation.md. Other seats keep the original blend.
 FIRST_PICK_WEIGHTS = {**DEFAULT_WEIGHTS, "map": 0.40, "model": 0.25}
 FIRST_PICK_HALF_CREDIT = 400.0
+
+# Blind-pick boards (Diamond and below, or an explicit ``blind`` request). The net takes no rank
+# input and was fit mostly on drafted games, so in the blind brackets the bracket's own map table
+# carries more of the signal than it does higher up. Weights were fit per rank band on Dec 7-16
+# and scored on Dec 16-22 games, after the model's training cutoff: the same map + model budget
+# (.65) split 60/40 toward the map beat the default split in both blind bands, whether the model
+# saw the full 3v3 or each brawler alone. Mythic and above showed no gain and keep the default.
+# See "Blind-pick map weight" in docs/model-evaluation.md.
+BLIND_WEIGHTS = {**DEFAULT_WEIGHTS, "map": 0.39, "model": 0.26}
 
 # The signals the blend reads, in the order it sums them — the order `score_candidate` has always
 # built its parts in, so the vectorized `blend` reproduces its base score bit for bit.
@@ -275,6 +285,8 @@ def weight_group(state: DraftState) -> str:
 def weights_for(state: DraftState) -> Dict[str, float]:
     """The blend weights for this board's group. Read at call time, so a test (or the fitted
     ``stage_weights.json``) that replaces ``WEIGHTS_OPEN`` / ``WEIGHTS_LAST`` takes effect."""
+    if getattr(state, "blind", False):
+        return BLIND_WEIGHTS
     group = weight_group(state)
     if group == GROUP_OPEN:
         return WEIGHTS_OPEN
