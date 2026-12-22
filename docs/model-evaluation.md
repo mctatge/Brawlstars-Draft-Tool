@@ -503,6 +503,20 @@ favours map rates that already carry late-pick selection. It cannot reward count
 specifically. [Design](../research_notes/First-pick%20forecast%20weight/DESIGN.md) ·
 [Results](../research_notes/First-pick%20forecast%20weight/RESULTS.md)
 
+### A stronger discount was tested and not shipped
+
+December 22, 2026. After [the rank offsets were halved](#rank-offsets-are-halved),
+the Shelly board still rested on a 57.0% map rate from 144 weighted games.
+A pre-registered test raised the half-credit point from 400 to 1,600
+weighted games on 96,535 later lobbies (Dec 15–21). Pair order changed by
+−0.007 points [−0.024, +0.010], so 400 stays. Weaker and no discount were
+no better. Played picks with a 55–58% record on under 400 games won 55.9%
+± 1.7 afterwards, against the 52.3% the discount credits: thin records
+mostly hold up for the players who choose them. Those picks are
+self-selected and the log has no pick order, so this does not show such a
+brawler is a sound opener. See
+[the study](../research_notes/First-pick%20map%20discount/RESULTS.md).
+
 ## Sixth-pick experiment
 
 December 13, 2026. The network uses the map for team strength and shares
