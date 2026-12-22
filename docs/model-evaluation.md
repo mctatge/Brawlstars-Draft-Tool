@@ -525,6 +525,47 @@ test with recorded last picks would address the simulated-order limitation.
 [Full results](../research_notes/Sixth%20pick/results.json) ·
 [All six substitutions](../research_notes/Sixth%20pick/sensitivity.json)
 
+## Blind-pick map weight (2026-12-22)
+
+Blind boards (Diamond and below) now blend map .39 / model .26 instead of
+.25 / .40. Role, synergy and counter are unchanged, and so are drafted boards.
+
+**Setup.** Current era, rolling forward folds of three days. Stats are built
+on everything before a fold and scored on the fold. The model is the archive
+net trained through 11-26, so every scored game is after its cutoff. Weights
+were chosen per rank band on the first three folds (Dec 7-16, 463k games) from
+a fixed grid with the model at .40, then scored on the last two (Dec 16-22,
+293k games). The registered scheme was a weight per band. Arms: A is the
+shipped .25, B is one refit global weight (.40), C is the per-band weight.
+
+**Result.** Only the blind bands moved. Mythic, Legendary and Masters fit to
+.15-.25 and showed no gain, so they keep the default. The shipped rule is the
+narrower one: map .60 against model .40 (the same .65 budget) on blind boards.
+Held-out AUC change against A, with the model scored two ways because a blind
+board never sees the enemy:
+
+| Band | n | Full 3v3 model | Each brawler alone |
+| --- | --- | --- | --- |
+| Gold and below | 34,828 | +0.0129 [+0.0118, +0.0139] | +0.0071 [+0.0057, +0.0083] |
+| Diamond | 83,449 | +0.0032 [+0.0026, +0.0038] | +0.0025 [+0.0018, +0.0033] |
+
+It also beats the global refit B in both bands and both scorings (Diamond
++0.0013 and +0.0007, Gold and below +0.0062 and +0.0023; all intervals
+exclude zero). Narrowing to the blind bands was decided after seeing the
+per-band fit, so the first fresh week of games is the clean re-test.
+
+**Why.** The net takes no rank input. In the blind brackets the bracket's own
+map table is the main rank-specific signal, and it earns more weight there.
+
+**Bracket prior strength, no gain.** The same folds tested the prior that
+shrinks a bracket's (brawler, map) rate toward the all-rank rate
+(`stats.PRIOR`, 20 games). Alone, the map term is better at 300-600 games
+(AUC +0.005 [+0.0046, +0.0056]). In the blend it is worse: 300 against 20 is
+-0.0003 [-0.0005, -0.0002] overall and -0.0015 at Diamond and below, and
+re-tuning the map weight for each prior does not recover it. The prior stays
+at 20. A thin bracket cell is noisy, but smoothing it harder removes the rank
+signal the net lacks.
+
 ## Reproduce
 
 ```bash

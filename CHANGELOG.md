@@ -4,6 +4,14 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-22
+
+- **Blind-pick boards lean more on map results.** In Diamond and below, where
+  everyone picks without seeing the enemy, a brawler's record on the map at
+  your rank now counts for more than the model's read (it was the other way
+  round). On the most recent week of games this ordered picks better in both
+  blind rank bands. Mythic and above are unchanged.
+
 ## 2026-12-21
 
 - **Balance patches no longer switch the model off.** After a patch, the board

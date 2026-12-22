@@ -204,6 +204,18 @@ def test_weight_groups(board_map):
     assert scoring.weights_for(_state(board_map, 1, 0)) is DEFAULT_WEIGHTS
 
 
+def test_blind_boards_lean_on_the_map(board_map):
+    blind = scoring.weights_for(_state(board_map, 0, 0, wpf=True, blind=True))
+    assert blind is scoring.BLIND_WEIGHTS
+    assert blind["map"] > blind["model"] > 0
+    # Same map + model budget as the default blend; role, synergy and counter are untouched.
+    assert math.isclose(blind["map"] + blind["model"], DEFAULT_WEIGHTS["map"] + DEFAULT_WEIGHTS["model"])
+    assert {k: v for k, v in blind.items() if k not in ("map", "model")} == {
+        k: v for k, v in DEFAULT_WEIGHTS.items() if k not in ("map", "model")}
+    # A drafted board with the same picks keeps the default blend.
+    assert scoring.weights_for(_state(board_map, 1, 0, wpf=True)) is DEFAULT_WEIGHTS
+
+
 # --- stage weights ------------------------------------------------------------------------------
 
 def test_stage_weights_default_to_the_unchanged_blend():
@@ -341,7 +353,8 @@ def test_renormalization_over_the_active_signals():
 def _legacy_pick(state, candidate, stats, model, roster, personal) -> PickScore:
     """A transcription of score_candidate as it stood before the stage signals (DEFAULT_WEIGHTS,
     per-candidate model.prob) — kept independent of the refactored code on purpose."""
-    weights = DEFAULT_WEIGHTS
+    # Blind boards read BLIND_WEIGHTS since 2026-12-22; everything else about the path is pinned.
+    weights = scoring.BLIND_WEIGHTS if state.blind else DEFAULT_WEIGHTS
     cls = _class_of(candidate)
     map_rate = stats.brawler_rate(candidate, state.map_id)
     synergy = (_mean_wr([stats.synergy(candidate, a).winrate for a in state.our_team])
