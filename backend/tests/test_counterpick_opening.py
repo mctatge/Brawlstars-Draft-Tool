@@ -116,9 +116,9 @@ def test_out_in_the_open_fifth_pick_with_and_without_edgar_reply():
     pool = [b.id for b in reference.pickable_brawlers() if b.id not in state.picked_or_banned()]
     stats = observed(pool)
     values = dict(zip(pool, late.project(state, pool, stats)))
-    assert values[EDGAR] == pytest.approx(.63206, abs=.0001)
-    assert values[GROM] == pytest.approx(.50253, abs=.0001)
+    assert values[EDGAR] == pytest.approx(.63600, abs=.0001)
+    assert values[GROM] == pytest.approx(.51783, abs=.0001)
     # Condition on all other replies. Keep the same pool, excluding only Edgar.
     reduced = [b for b in pool if b != EDGAR]
     without = dict(zip(reduced, late.project(state, reduced, stats)))
-    assert without[GROM] == pytest.approx(.52732, abs=.0001)
+    assert without[GROM] == pytest.approx(.54314, abs=.0001)

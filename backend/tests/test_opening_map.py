@@ -49,9 +49,11 @@ def test_dry_season_keeps_the_rate_and_forecast_visible(engine, monkeypatch):
     assert ash.opening_map_games == pytest.approx(197.27036)
     assert ash.breakdown["map"] == pytest.approx(.5 + .07549863 * 197.27036 / 597.27036)
     assert brock.breakdown["map"] == pytest.approx(.5 + .02601013 * 39834.9304 / 40234.9304)
-    assert ash.win_prob == pytest.approx(.52308960)
-    assert brock.win_prob == pytest.approx(.52476488)
-    assert ash.base_score < brock.base_score
+    assert ash.win_prob == pytest.approx(.53518242)
+    assert brock.win_prob == pytest.approx(.52887484)
+    # The discount removes Ash's map lead over Brock. With the rank offsets halved Ash's forecast
+    # is the higher of the two, so the forecast, not the thin map record, decides their order.
+    assert ash.map_winrate > brock.map_winrate and ash.breakdown["map"] < brock.breakdown["map"]
     assert ash.score == pytest.approx((.4 * (.5 + .07549863 * 197.27036 / 597.27036)
                                       + .25 * ash.win_prob + .05) / .75)
     assert ash == schemas.PickRec(**vars(scoring.score_candidate(

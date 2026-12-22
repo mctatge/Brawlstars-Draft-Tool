@@ -22,6 +22,10 @@ INPUTS = {
     "rank_strength.npz": "889a73d187f7199b0dbfd9f38d5700b251c26d2c44810280837ca610e1bd7db9",
     "individual_choice_results.json": "c5ed6eaf75ac64fd4b4eb36668c372e8ca79f3d65ebf1851ba8e7474932b5111",
 }
+# The rank offsets were fit with a prior sd of 0.15 log-odds that was never tuned. On later games
+# their calibration slope was about 0.5: right direction, twice too large. Halving them lowered
+# held-out log loss in every rank (research_notes/Bracket effect shrinkage/RESULTS.md).
+RANK_EFFECT_SCALE = 0.5
 
 
 def _read(path):
@@ -55,11 +59,11 @@ def pack(checkout: Path, output: Path) -> None:
     widths = (n, m*n, size, m*size, size)
     coef = win["coef"] * np.repeat(outcome["scales"], widths)
     main, local, direct, by_map, allies = np.split(coef, np.cumsum(widths)[:-1])
-    strength = (main + local.reshape(m, n))[:, None, :] + rank["bracket_effect"]
+    strength = (main + local.reshape(m, n))[:, None, :] + RANK_EFFECT_SCALE * rank["bracket_effect"]
     # The fit enumerates pairs by larger ID. Store by smaller ID first to
     # match the policy's upper triangle. No class or division data is needed.
     pair = col*(col-1)//2 + row
-    provenance = dict(research_commit=SOURCE, sha256=INPUTS,
+    provenance = dict(research_commit=SOURCE, sha256=INPUTS, rank_effect_scale=RANK_EFFECT_SCALE,
                       strength_through=adjustment["training"]["through_utc"],
                       outcome_sets=outcome["archive"]["counts"]["sets"],
                       choice_fit=choice["fit"]["eligible"])

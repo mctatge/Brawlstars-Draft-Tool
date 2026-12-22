@@ -45,7 +45,7 @@ def test_sixth_direct_probabilities_and_score_parity(engine):
     pool = [DRACO, KAZE]
     with patch.object(late_strength, "_forecast", side_effect=AssertionError("No reply left")):
         direct = late_strength.complete(BOARD, np.array(pool), stats)
-        np.testing.assert_allclose(direct, [.504936, .568821], atol=1e-6, rtol=0)
+        np.testing.assert_allclose(direct, [.526889, .588902], atol=1e-6, rtol=0)
         baseline = {r.brawler_id: r for r in engine.recommend_picks(OFF, top=200)}
         actual = {r.brawler_id: r for r in engine.recommend_picks(BOARD, top=200)}
         assert actual.keys() == baseline.keys()
