@@ -16,6 +16,7 @@ from bsdraft.engine.stats import DraftStats
 from bsdraft.models.serve import WinProbModel
 
 RANKS = ("Mythic", "Legendary", "Masters")
+REY, RUBY = 16000112, 16000113
 FP = 15000440
 GENE, GROM, SPIKE, GUS, SPROUT, EDGAR, MICO = (
     16000021, 16000048, 16000005, 16000061, 16000037, 16000043, 16000075)
@@ -93,6 +94,35 @@ def test_missing_model_or_bundle_keeps_baseline(engine):
         baseline = test.recommend_picks(replace(STATE, counterpick_risk=False))
         with patch("bsdraft.engine.late_strength._load", return_value=None):
             assert test.recommend_picks(STATE) == baseline
+
+
+@pytest.mark.parametrize("state", [OPEN_SEATS[0], STATE], ids=["opening", "fourth"])
+def test_staged_bans_and_new_candidates_preserve_fitted_forecasts(engine, state, monkeypatch):
+    expected = engine.recommend_picks(state, top=200)
+    assert expected != engine.recommend_picks(replace(state, counterpick_risk=False), top=200)
+    banned = replace(state, bans=[*state.bans, REY, RUBY, REY])
+    assert engine.recommend_picks(banned, top=200) == expected
+
+    for bid in (REY, RUBY):
+        monkeypatch.setitem(engine.stats.b_games, bid, scoring.MIN_RECO_GAMES)
+        monkeypatch.setitem(engine.stats.b_wins, bid, scoring.MIN_RECO_GAMES / 2)
+    assert {REY, RUBY} <= set(scoring.enemy_pool_for(state, engine.stats))
+    assert engine.recommend_picks(banned, top=200) == expected
+    picks = engine.recommend_picks(state, top=200)
+    assert [p for p in picks if p.brawler_id not in (REY, RUBY)] == expected
+    stats = engine.bracket_stats[state.rank_bracket]
+    for bid in (REY, RUBY):
+        fresh = next(p for p in picks if p.brawler_id == bid)
+        assert fresh.win_prob == scoring.model_marginal(state, bid, engine.model, stats)
+        assert fresh.role_fit == .5
+        assert (fresh.opening_map_games is not None) == (not state.our_team)
+        assert fresh == scoring.score_candidate(state, bid, stats, engine.model)
+
+
+def test_staged_lock_cannot_be_simulated(engine, monkeypatch):
+    monkeypatch.setitem(engine.stats.b_games, REY, scoring.MIN_RECO_GAMES)
+    state = replace(STATE, our_team=[REY])
+    assert engine.recommend_picks(state) == engine.recommend_picks(replace(state, counterpick_risk=False))
 
 
 @pytest.mark.parametrize("state", OPEN_SEATS, ids=SEAT_IDS)

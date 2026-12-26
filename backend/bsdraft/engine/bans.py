@@ -73,7 +73,7 @@ import numpy as np
 
 from bsdraft.constants import NUM_BANS_PER_TEAM, PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
-from bsdraft.engine.scoring import DEFAULT_WEIGHTS, _name_map
+from bsdraft.engine.scoring import DEFAULT_WEIGHTS, MIN_RECO_GAMES, _global_table, _name_map
 from bsdraft.engine.state import DraftState
 
 POOL_N = 20          # brawlers valued at all; the rest can't realistically reach a pick
@@ -365,7 +365,8 @@ def recommend(state: DraftState, stats, model=None, top: int = 6, roster=None) -
     ordering rather than a half-built version of this one."""
     used = state.picked_or_banned()
     rows: List[BanScore] = []
-    for b in R.pickable_brawlers():  # released-only: never offer an unreleased entry as a ban
+    # Manual ban targets can appear earlier. Only recommend denying a real, measured pick.
+    for b in R.ranked_brawlers(_global_table(stats), min_games=MIN_RECO_GAMES):
         if b.id in used:
             continue
         rate = stats.brawler_rate(b.id, state.map_id)

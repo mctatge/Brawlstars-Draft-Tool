@@ -83,3 +83,16 @@ def test_floor_is_the_smoothing_prior():
     many games as the prior's pseudo-count before its own record outweighs the neutral prior."""
     from bsdraft.engine.stats import PRIOR
     assert MIN_RECO_GAMES == float(PRIOR)
+
+
+def test_new_ranked_brawler_has_a_firm_floor_even_on_a_thin_roster():
+    rey = 16000112
+    stats = DraftStats([])
+    engine = DraftEngine(stats=stats)
+    stats.b_games[rey] = 2000  # Archive observations cannot fill in missing live games.
+    for size in (100, MIN_TABLE_MATCHES):
+        stats.n = size
+        stats.live_b_games = {rey: MIN_RECO_GAMES - .01}
+        assert engine._data_backed([rey]) == []
+        stats.live_b_games[rey] = MIN_RECO_GAMES
+        assert engine._data_backed([rey]) == [rey]

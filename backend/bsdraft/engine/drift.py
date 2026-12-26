@@ -7,8 +7,7 @@ we infer "the meta moved" from the matches we already collect, two complementary
     it, flagged only when the shift is too large to be sampling noise (two-proportion
     z-test). Catches buffs and nerfs, including silent server-side tweaks that never appear
     in patch notes.
-  * new-content detection — brawler ids that appear in play but aren't in our reference yet,
-    i.e. a freshly released brawler — a reliable "an update shipped" marker.
+  * new-content detection — unknown ids and the first Ranked picks of staged ban targets.
 
 Empirical live stats are balance-era scoped and recency-weighted (see :mod:`bsdraft.engine.stats`),
 so serving tables do not carry old map cells across a reviewed balance boundary. This module
@@ -183,10 +182,8 @@ def _two_window_counts(rows: Iterable[dict], prior_lo: float, recent_lo: float, 
 
 
 def detect_new_content(observed_ids: Iterable[int], known_ids: Optional[Iterable[int]] = None) -> List[int]:
-    """Brawler ids seen in play but missing from the known reference — a new release. Pass a
-    freshly fetched /brawlers catalog as ``observed_ids`` for the cleanest signal; match-derived
-    ids work offline too. ``known_ids`` defaults to the bundled reference."""
-    known = set(known_ids) if known_ids is not None else set(R.brawler_index())
+    """Detect debuts from actual picks. Staged IDs are known to the catalog but new to Ranked."""
+    known = set(known_ids) if known_ids is not None else set(R.brawler_index()) - R.ranked_pending_ids()
     return sorted(set(observed_ids) - known)
 
 
@@ -212,18 +209,26 @@ def detect_drift(
 
     tmax = 0
     observed: set = set()
+    pending = R.ranked_pending_ids()
+    first_pick = {}
     for r in _labeled():
         ts = int(r.get("ts") or 0)
         if ts > tmax:
             tmax = ts
         for p in r["team_a"] + r["team_b"]:
-            observed.add(p["brawler_id"])
-    new_brawlers = detect_new_content(observed)
+            bid = p["brawler_id"]
+            observed.add(bid)
+            if bid in pending and ts > 0:
+                first_pick[bid] = min(ts, first_pick.get(bid, ts))
+    # Unknown IDs still need catalog review. A known brawler's debut ages out
+    # after one recent window so it won't keep retriggering the drift alert.
+    recent_lo = tmax - recent_days * _DAY
+    new_brawlers = [bid for bid in detect_new_content(observed)
+                    if bid not in pending or (bid in first_pick and first_pick[bid] >= recent_lo)]
     if tmax <= 0:
         return MetaReport(bool(new_brawlers), recent_days, prior_days, 0, 0,
                           new_brawlers=new_brawlers, note="no usable timestamps")
 
-    recent_lo = tmax - recent_days * _DAY
     prior_lo = recent_lo - prior_days * _DAY
     rg, rw, n_recent, pg, pw, n_prior = _two_window_counts(_labeled(), prior_lo, recent_lo, tmax + 1)
 

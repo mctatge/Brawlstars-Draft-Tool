@@ -97,6 +97,43 @@ def test_npz_analysis_missing_or_malformed_is_empty(tr, tmp_path):
     assert tr._npz_analysis(bad) == {}
 
 
+def test_validation_only_pending_brawler_matches_numpy_fallback(tr, tmp_path):
+    """Rey occurs in training, Ruby only in validation. The same export must score both."""
+    from types import SimpleNamespace
+    from bsdraft.models.serve import WinProbModel
+    from bsdraft.models.winprob import UNKNOWN_CLASS
+
+    torch = tr.torch
+    enc = tr.E.brawler_encoder()
+    rey, ruby = 16000112, 16000113
+    a = np.array([[0, 1, 2], [0, 1, 2], [0, 1, enc[ruby]], [0, 1, enc[rey]]])
+    b = np.array([[3, 4, enc[rey]], [3, 4, 5], [3, 4, enc[rey]], [3, 4, enc[ruby]]])
+    ctx = torch.ones(4, dtype=torch.long)
+    shared = dict(ta=torch.tensor(a), tb=torch.tensor(b), mp=ctx, mo=ctx,
+                  tr_i=np.arange(2), vai=torch.tensor([2, 3]), yv=np.array([1, 0]),
+                  ta_tr=a[:2], tb_tr=b[:2], ta_val_np=a[2:], tb_val_np=b[2:],
+                  y_tr=torch.tensor([0., 1.]), wt_tr=torch.ones(2), mp_tr=ctx[:2], mo_tr=ctx[:2])
+    cfg = tr.ModelConfig(len(enc), 2, 2, mask_row=len(enc), class_synergy=True)
+    args = SimpleNamespace(epochs=1, batch=2, p_full=1., lr=.001)
+    result = tr._train_candidate(33, cfg, args, shared)
+    trained = result["trained_brawler_ids"]
+    assert rey in trained and ruby not in trained
+    net = result["model"]
+    assert net.brawler_class[enc[ruby]] == UNKNOWN_CLASS
+    path = tmp_path / "model.npz"
+    ids = np.array(sorted(enc, key=enc.get))
+    np.savez(path, _config=json.dumps(cfg.to_dict()), _vocab_brawler_ids=ids,
+             _vocab_map_ids=[400], _vocab_map_rows=[1], _vocab_modes=["Gem Grab"],
+             _vocab_mode_rows=[1], _analysis=json.dumps({"trained_brawler_ids": trained}),
+             **{k: v.numpy() for k, v in net.state_dict().items()})
+    served = WinProbModel(path)
+    teams_a, teams_b = ids[a[2:]].tolist(), ids[b[2:]].tolist()
+    np.testing.assert_allclose(result["pv"], served.prob_batch(teams_a, teams_b, 400, "gemGrab"),
+                               atol=1e-6)
+    np.testing.assert_allclose(result["pv"], served.prob_cross(teams_a, teams_b, 400, "gemGrab").diagonal(),
+                               atol=1e-6)
+
+
 # --- forward holdout, clean gate rows and the drift budget (2026-12-20) ---------------------
 #
 # Until 2026-12-20 the gate scored a random in-period val split. The incumbent had trained on most

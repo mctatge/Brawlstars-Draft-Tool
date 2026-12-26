@@ -360,6 +360,7 @@ class MapRef(BaseModel):
 
 class ReferenceResponse(BaseModel):
     brawlers: List[BrawlerRef]
+    ban_only_brawlers: List[BrawlerRef] = []  # manual bans only, omitted by older APIs
     maps: List[MapRef]
     modes: List[str]
     brackets: List[str] = []     # rank brackets with enough data to condition on

@@ -274,8 +274,12 @@ def _train_candidate(seed: int, cfg: ModelConfig, args, shared: dict) -> dict:
     # full-comp loss is recorded alongside so a full-comp regression is visible per epoch.
     history_mix, history_full = [], []
     best_ll, best_state, bad, patience = float("inf"), None, 0, 6
+    # Only unmasked training slots through the selected epoch count as evidence.
+    # Neither early-stopping examples nor the forward holdout can unlock a row.
+    observed = np.zeros(cfg.num_brawlers + 1, dtype=bool)
     for _ in range(args.epochs):
         ta_m, tb_m = mask_teams(ta_tr, tb_tr, cfg.mask_row, args.p_full, rng)
+        observed[ta_m] = observed[tb_m] = True
         tam, tbm = torch.from_numpy(ta_m), torch.from_numpy(tb_m)
         model.train()
         for bi in batches(len(tr_i), args.batch):
@@ -284,16 +288,18 @@ def _train_candidate(seed: int, cfg: ModelConfig, args, shared: dict) -> dict:
             loss = (bce(logit, y_tr[bi]) * wt_tr[bi]).mean()
             loss.backward()
             opt.step()
-        model.eval()
+        trained_ids = sorted(b for b, row in E.brawler_encoder().items() if observed[row])
+        validation = model.eval().with_untrained_fallbacks(trained_ids)
         with torch.no_grad():
-            pv_mix = torch.sigmoid(model(tam_v, tbm_v, mp[vai], mo[vai])).numpy()
-            pv_full = torch.sigmoid(model(ta[vai], tb[vai], mp[vai], mo[vai])).numpy()
+            pv_mix = torch.sigmoid(validation(tam_v, tbm_v, mp[vai], mo[vai])).numpy()
+            pv_full = torch.sigmoid(validation(ta[vai], tb[vai], mp[vai], mo[vai])).numpy()
         vll = log_loss(yv, pv_mix, labels=[0, 1])
         history_mix.append(vll)
         history_full.append(float(log_loss(yv, pv_full, labels=[0, 1])))
         if vll < best_ll - 1e-4:
             best_ll, bad = vll, 0
-            best_state = {k: v.clone() for k, v in model.state_dict().items()}
+            best_state = {k: v.clone() for k, v in validation.state_dict().items()}
+            best_trained_ids = trained_ids
         else:
             bad += 1
             if bad >= patience:
@@ -305,7 +311,7 @@ def _train_candidate(seed: int, cfg: ModelConfig, args, shared: dict) -> dict:
         pv = torch.sigmoid(model(ta[vai], tb[vai], mp[vai], mo[vai])).numpy()
         pv_mix = torch.sigmoid(model(tam_v, tbm_v, mp[vai], mo[vai])).numpy()
     return {
-        "seed": seed, "model": model, "pv": pv,
+        "seed": seed, "model": model, "pv": pv, "trained_brawler_ids": best_trained_ids,
         "m_ll": float(log_loss(yv, pv, labels=[0, 1])),
         "m_auc": float(roc_auc_score(yv, pv)),
         "m_acc": float(((pv > 0.5) == yv.astype(bool)).mean()),
@@ -533,7 +539,8 @@ def main() -> None:
                 E.num_brawlers(), E.num_maps(), E.num_modes()):
             prev = WinProbNet(pcfg)
             prev.load_state_dict(ck["state_dict"])
-            prev.eval()
+            prev = prev.eval().with_untrained_fallbacks(
+                incumbent_analysis.get("trained_brawler_ids", []))
         else:
             print(f"{baseline_path.name} was trained on a different vocabulary — skipping the "
                   "paired baseline")
@@ -712,6 +719,7 @@ def main() -> None:
     # budget already spent (next_gate_drift).
     analysis = {"era_id": analysis_era_id, "start_ts": analysis_start_ts,
                 "end_ts": tmax, "training_rows": train_rows, "gate_drift": drift_after,
+                "trained_brawler_ids": best["trained_brawler_ids"],
                 "catalog_sha256": catalog_digest(), "released_ids": sorted(released)}
     # The exact vocabulary this model was trained against, by embedding row. export_model.py
     # compares these ids to the live reference at export time — identity, not just counts, so

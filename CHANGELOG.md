@@ -4,6 +4,12 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-26
+
+- **Rey and Ruby can be banned.** Each joins the pick grid automatically
+  once the next stats update shows a Ranked pick. Recommendations wait
+  for 20 games after weighting recent matches more heavily.
+
 ## 2026-12-22
 
 - **Rank-specific brawler adjustments are half as strong.** In Mythic and

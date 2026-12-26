@@ -135,7 +135,7 @@ EXPOSURE_MIN_MEDIAN_GAMES = 200.0
 # released brawler the crawler hasn't logged yet hit this). The floor is the stats smoothing
 # ``PRIOR``: below it, the neutral prior still outweighs the brawler's own record. MIN_TABLE_MATCHES
 # guards a cold start — below it the whole table is too thin for "unseen" to mean anything, so
-# nothing is gated and a rebuilding backend still shows a full board. The same rule decides which
+# established brawlers stay visible while the table rebuilds. The same rule decides which
 # brawlers the enemy is modelled as able to pick (`enemy_pool_for`), so it lives here, beside the
 # signals that read it; `engine.py` re-exports both constants.
 MIN_RECO_GAMES = float(PRIOR)
@@ -300,9 +300,13 @@ def weights_for(state: DraftState) -> Dict[str, float]:
 def data_backed(cands: Sequence[int], global_stats) -> List[int]:
     """Drop brawlers the collected data has essentially never seen (see ``MIN_RECO_GAMES``).
     Gates on the GLOBAL table — "have we observed this brawler at all" is a global question,
-    independent of which rank-bracket table scores it or which map is up. Never returns empty: on
-    a thin / rebuilding table (``n < MIN_TABLE_MATCHES``) or the pathological all-thin case it
-    falls back to the ungated list, so a cold start still shows a full board."""
+    independent of which rank-bracket table scores it or which map is up. A cold start or an
+    all-thin roster can still show established brawlers. A newly observed Ranked pick must
+    reach the floor even when it is the only brawler the player owns."""
+    pending = R.ranked_pending_ids()
+    if not pending.isdisjoint(cands):
+        eligible = R.ranked_debuts(global_stats, min_games=MIN_RECO_GAMES)
+        cands = [c for c in cands if c not in pending or c in eligible]
     if getattr(global_stats, "n", 0) < MIN_TABLE_MATCHES:
         return list(cands)
     kept = [c for c in cands if global_stats.brawler_rate(c, None).games >= MIN_RECO_GAMES]
@@ -314,7 +318,7 @@ def enemy_pool_for(state: DraftState, global_stats) -> List[int]:
     data-backed by the same rule our own candidates pass. Never roster-filtered: what WE own
     says nothing about what THEY can field."""
     used = state.picked_or_banned()
-    return data_backed([b.id for b in R.pickable_brawlers() if b.id not in used], global_stats)
+    return data_backed([b.id for b in R.ranked_brawlers(global_stats) if b.id not in used], global_stats)
 
 
 def _global_table(stats):
@@ -424,14 +428,23 @@ def final_team_probabilities(state, candidates, stats, neural):
         # including any extra recommendation rows returned after lock.
         prefix = replace(state, our_team=state.our_team[:-1])
         direct = late_strength.complete(prefix, state.our_team[-1:], stats)
+        if direct is None:
+            return neural
+        estimates = [direct[0]] * len(neural)
     elif weight_group(state) == GROUP_LAST:
-        direct = late_strength.complete(state, candidates, stats)
+        # New Ranked brawlers have no fitted matchup rows. Keep the direct
+        # blend for covered candidates, even on a roster that includes both.
+        pending = R.ranked_pending_ids()
+        covered = [b for b in candidates if b not in pending]
+        direct = late_strength.complete(state, covered, stats)
+        if direct is None:
+            return neural
+        fitted = dict(zip(covered, direct, strict=True))
+        estimates = [fitted.get(b) for b in candidates]
     else:
         return neural
-    if direct is None:
-        return neural
-    return [None if p is None else float((p + q) / 2)
-            for p, q in zip(neural, np.broadcast_to(direct, (len(neural),)), strict=True)]
+    return [float((p + q) / 2) if p is not None and q is not None else p
+            for p, q in zip(neural, estimates, strict=True)]
 
 
 def model_marginals(state: DraftState, candidates: List[int], model, stats) -> List[Optional[float]]:
@@ -570,7 +583,8 @@ def _build_lift(stats, ids: Sequence[int]) -> _LiftTable:
     conf = games / (games + PRIOR)
     base = _logit(_dense_brawler(stats, ids))
     lift = conf * (_logit(rate) - (base[:, None] - base[None, :]))
-    pick = [index[b.id] for b in R.pickable_brawlers() if b.id in index]
+    ranked = R.ranked_brawlers(_global_table(stats), min_games=MIN_RECO_GAMES)
+    pick = [index[b.id] for b in ranked if b.id in index]
     sub = games[np.ix_(pick, pick)]
     off = ~np.eye(len(pick), dtype=bool)
     median = float(np.median(sub[off])) if off.any() else 0.0
@@ -609,7 +623,7 @@ def _pool_draftability(state: DraftState, pool: Sequence[int], stats, model) -> 
     key = (state.map_id, state.mode)
     table = held[1].get(key)
     if table is None:
-        ids = [b.id for b in R.pickable_brawlers()]
+        ids = [b.id for b in R.ranked_brawlers(_global_table(stats), min_games=MIN_RECO_GAMES)]
         table = dict(zip(ids, B.draftability(state, ids, stats, model)))
         while len(held[1]) >= DRAFTABILITY_CACHE_MAX:
             # Requests run in a threadpool and share this dict: tolerate a racing pop/insert.
@@ -733,13 +747,23 @@ def _counterpick_forecast(state, cands, stats, model):
     from bsdraft.engine import late_strength
 
     pool = enemy_pool_for(state, _global_table(stats))
-    index = {b: i for i, b in enumerate(pool)}
-    if any(b not in index for b in cands):
+    if not set(cands).issubset(pool):
         return None
-    projected = late_strength.project(state, pool, stats)
+    # The frozen choice model cannot simulate replies by newly activated
+    # brawlers. Keep its public pool stable and score these candidates with
+    # the regular model until a new fit includes them. The board keeps its
+    # neutral role and opening map discount even on a fresh-only roster.
+    # A lock without a fitted row still invalidates the entire forecast.
+    pending = R.ranked_pending_ids()
+    covered = [b for b in pool if b not in pending]
+    projected = late_strength.project(state, covered, stats)
     if projected is None:
         return None
-    return projected[[index[b] for b in cands]]
+    by_id = dict(zip(covered, projected, strict=True))
+    fresh = [b for b in cands if b in pending]
+    if fresh:
+        by_id.update(zip(fresh, model_marginals(state, fresh, model, stats), strict=True))
+    return np.array([by_id[b] for b in cands], dtype=float)
 
 
 def compute_components(state: DraftState, candidates: Sequence[int], stats, model, *,

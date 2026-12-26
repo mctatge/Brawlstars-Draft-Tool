@@ -63,6 +63,7 @@ type Step =
 
 const BAN_N = 6, TEAM_N = 3;
 const ROSTER_POLL_MS = 5 * 60 * 1000; // re-check the player's roster/inventory every 5 min
+const RELEASE_POLL_MS = 10 * 60 * 1000; // match the stats refresh while a brawler awaits Ranked picks
 const PICK_ORDER = [0, 1, 1, 0, 0, 1]; // 1-2-2-1 snake; 0 = first-pick team
 // Ranks that draft blind pick their own team without ever
 // seeing the enemy's picks. In Brawl Stars this is Diamond and below.
@@ -817,8 +818,31 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => clearTimeout(t);
   }, [ref, err, bootNonce]);
 
-  // autofocus the keyboard-first placer once the board is live, so logging is instant
-  useEffect(() => { if (ref) focusSearch(); }, [ref]);
+  // A release update in an open tab mustn't steal focus or reset the player's current map.
+  const ready = !!ref;
+  useEffect(() => { if (ready) focusSearch(); }, [ready]);
+
+  useEffect(() => {
+    const pending = ref?.ban_only_brawlers;
+    if (!ref || !pending?.length) return;
+    let cancelled = false;
+    let lastCheck = Date.now();
+    const refresh = () => {
+      if (document.hidden || Date.now() - lastCheck < RELEASE_POLL_MS) return;
+      lastCheck = Date.now();
+      getReference().then((next) => {
+        if (cancelled || !pending.some((b) => next.brawlers.some((p) => p.id === b.id))) return;
+        setRef({ ...ref, brawlers: next.brawlers, ban_only_brawlers: next.ban_only_brawlers });
+      }).catch(() => {}); // Keep the draft usable and try again next interval.
+    };
+    const id = setInterval(refresh, RELEASE_POLL_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [ref]);
 
   const rosterTag = rankInfo?.tag ?? null;
 
@@ -856,11 +880,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => { cancelled = true; clearInterval(id); document.removeEventListener("visibilitychange", onVisible); };
   }, [rosterTag]);
 
-  const byId = useMemo(() => {
-    const m = new Map<number, Brawler>();
-    ref?.brawlers.forEach((b) => m.set(b.id, b));
+  // Keep the default lookup pickable-only. Ban slots also need their portraits after a phase change.
+  const byId = useMemo(() => new Map(ref?.brawlers.map((b) => [b.id, b])), [ref]);
+  const bannable = useMemo(() => {
+    const m = new Map(byId);
+    ref?.ban_only_brawlers?.forEach((b) => m.set(b.id, b));
     return m;
-  }, [ref]);
+  }, [ref, byId]);
   const map = useMemo(() => ref?.maps.find((m) => m.id === mapId) || null, [ref, mapId]);
   const mode = map?.mode || "";
   const bracket = rankInfo?.found ? rankInfo.bracket : null;
@@ -919,8 +945,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // Legacy roster entries without a reported power retain their previous eligibility.
   const powerFloor = RANKED_MIN_POWER;
   const fieldableOwned = useMemo(
-    () => (roster?.owned || []).filter((o) => (o.power ?? 0) === 0 || (o.power ?? 0) >= powerFloor || boostedSet.has(o.id)),
-    [roster, powerFloor, boostedSet]
+    () => (roster?.owned || []).filter((o) => byId.has(o.id) &&
+      ((o.power ?? 0) === 0 || (o.power ?? 0) >= powerFloor || boostedSet.has(o.id))),
+    [roster, byId, powerFloor, boostedSet]
   );
   const fieldableSet = useMemo(() => new Set(fieldableOwned.map((o) => o.id)), [fieldableOwned]);
 
@@ -967,6 +994,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return { kind: "pick", side: active.zone === "our" ? "us" : "them", slot: active, n: 0 };
   }, [active]);
   const phase: "ban" | "pick" = step.kind === "ban" ? "ban" : "pick";
+  const pool = phase === "ban" ? bannable : byId;
   // overall step position → pick number within the 6-pick snake
   const orderPos = useMemo(
     () => (active ? order.findIndex((s) => s.zone === active.zone && s.index === active.index) : -1),
@@ -1103,6 +1131,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     return () => clearTimeout(t);
   }, [blindPick, personalizeReady, mapId, mode, our, bans, wePickFirst, solo, phase, fieldableOwned, bracket, personalTag]);
 
+  // Refresh the rail alongside the main recommendations when a Ranked debut changes the pool.
   const railRequest = useMemo<TopPicksBody | null>(() => {
     if (!mapId || !mode) return null;
     return {
@@ -1114,8 +1143,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       we_pick_first: wePickFirst, blind: blindPick, solo_queue: solo, counterpick_risk: counterpickRisk,
       rank_bracket: bracket, top: 10,
     };
-  }, [mapId, mode, our, their, bans, wePickFirst, bracket, blindPick, solo, counterpickRisk]);
-  const topPicks = railResult?.request === railRequest ? railResult.picks : [];
+  }, [mapId, mode, our, their, bans, wePickFirst, bracket, blindPick, solo, counterpickRisk, byId]);
+  const topPicks = railResult?.request === railRequest ? railResult.picks.filter((p) => byId.has(p.brawler_id)) : [];
 
   useEffect(() => {
     if (!railRequest) return;
@@ -1135,9 +1164,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     else setTheir(apply);
   };
 
-  // On your own pick, restrict to brawlers you can actually field — owned and at/above the bracket's
-  // power floor, or this season's free "boosted" brawlers; otherwise anything unused is placeable.
-  const placeable = (id: number) => !used.has(id) && (!myTurn || fieldableSet.has(id) || boostedSet.has(id));
+  // Every input, including recommendation clicks and Enter, must respect the active slot's pool.
+  const placeable = (id: number) => pool.has(id) && !used.has(id) &&
+    (!myTurn || fieldableSet.has(id) || boostedSet.has(id));
 
   const place = (bid: number) => {
     if (!active || !placeable(bid)) return;
@@ -1235,14 +1264,14 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (ref?.brawlers || [])
+    return Array.from(pool.values())
       .filter((b) => {
         if (!q) return true;
         const name = b.name.toLowerCase();
         return name.startsWith(q) || name.split(/[\s&.-]+/).some((w) => w.startsWith(q));
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [ref, query]);
+  }, [pool, query]);
 
   // the brawler Enter will place: first valid match for the current query
   const topMatch = useMemo(
@@ -1258,8 +1287,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // grid costs no extra press. ArrowUp off the top row returns to the search box. A disabled tile
   // (used / can't-field / draft done) isn't focusable, so nav skips over it and always lands on a
   // placeable brawler.
-  const tileDisabled = (b: Brawler) =>
-    used.has(b.id) || (myTurn && !fieldableSet.has(b.id) && !boostedSet.has(b.id)) || step.kind === "done";
+  const tileDisabled = (b: Brawler) => step.kind === "done" || !placeable(b.id);
   // Columns come from the live layout — the track list is auto-fill, so the count follows the panel's
   // width — which keeps ArrowUp/Down moving a true row at every width.
   const gridCols = () => {
@@ -1347,14 +1375,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
 
   const importDraft = (draft: MetapickDraft) => {
     if (!ref) return;
-    const known = new Set(ref.brawlers.map((b) => b.id));
-    const valid = (ids: number[]) => ids.filter((id) => known.has(id));
-    const newBans = Array(BAN_N).fill(null) as (number | null)[];
-    valid(draft.bans).slice(0, BAN_N).forEach((id, i) => { newBans[i] = id; });
-    const newOur = Array(TEAM_N).fill(null) as (number | null)[];
-    valid(draft.teamA).slice(0, TEAM_N).forEach((id, i) => { newOur[i] = id; });
-    const newTheir = Array(TEAM_N).fill(null) as (number | null)[];
-    valid(draft.teamB).slice(0, TEAM_N).forEach((id, i) => { newTheir[i] = id; });
+    const slots = (ids: number[], eligible: Map<number, Brawler>, size: number) => {
+      const valid = ids.filter((id) => eligible.has(id));
+      return Array.from({ length: size }, (_, i) => valid[i] ?? null);
+    };
+    const newBans = slots(draft.bans, bannable, BAN_N);
+    const newOur = slots(draft.teamA, byId, TEAM_N);
+    const newTheir = slots(draft.teamB, byId, TEAM_N);
     setBans(newBans);
     setOur(newOur);
     setTheir(newTheir);
@@ -1367,8 +1394,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
       const match = ref.maps.find((m) => m.name.toLowerCase() === norm);
       if (match) setMapId(match.id);
     }
-    const placed = [draft.bans.length, draft.teamA.length, draft.teamB.length].reduce((a, b) => a + b, 0);
-    setImportToast(`Imported ${placed} pick${placed !== 1 ? "s" : ""} from MetaPick`);
+    const placed = [...newBans, ...newOur, ...newTheir].filter((id) => id != null).length;
+    setImportToast(`Imported ${placed} slot${placed !== 1 ? "s" : ""} from MetaPick`);
   };
 
   useEffect(() => {
@@ -1401,7 +1428,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const renderSlot = ({ zone, index, accent, size = 56 }: { zone: Zone; index: number; accent: string; size?: number }) => {
     const arr = zone === "ban" ? bans : zone === "our" ? our : their;
     const bid = arr[index];
-    const b = bid != null ? byId.get(bid) : undefined;
+    const b = bid != null ? (zone === "ban" ? bannable : byId).get(bid) : undefined;
     const current = isCurrent(zone, index);
     // Loadout hint on drafted pick slots (not bans). On the seat you marked as yourself it filters to
     // what you own; teammate/enemy slots show the mode's general best-fit loadout. Under blind pick
@@ -1420,7 +1447,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         }}
         onMouseLeave={() => setHoverSlot((h) => (h && h.zone === zone && h.index === index ? null : h))}
         className="relative shrink-0 group"
-        title={b ? `${b.name} · hover for loadout · click to clear` : "click to make this the active slot"}>
+        title={b ? `${b.name}${canHint ? " · hover for loadout" : ""} · click to clear` : "click to make this the active slot"}>
         <span key={bid ?? "empty"} className="block anim-snap">
           {b
             ? <Avatar b={b} size={size} dim={zone === "ban"} ring={current ? accent : undefined} active={current} />
@@ -1458,12 +1485,12 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const recTitle = step.kind === "ban" ? "BAN TARGETS" : step.kind === "done" ? "COMPLETE" : step.side === "us" ? "PICK ORDERS" : "STRONG HERE";
   const callAccent = step.kind === "ban" ? "var(--red)" : step.kind === "pick" && step.side === "them" ? "var(--red)" : "var(--blue)";
 
-  const pickList = recs?.picks || [];
+  const pickList = recs?.picks?.filter((p) => byId.has(p.brawler_id)) || [];
   const banList = recs?.bans || [];
   // Diamond and below with a tag loaded: no seat to mark (everyone picks at once), so the rail
   // splits into META + personal pick columns instead of one seat-personalized list.
   const dualCols = blindPick && !!rosterTag && phase === "pick" && step.kind !== "done";
-  const personalPicks = dualCols ? (personalRecs?.picks || []) : [];
+  const personalPicks = dualCols ? (personalRecs?.picks?.filter((p) => byId.has(p.brawler_id)) || []) : [];
   // Under the dual columns, Enter locks YOUR best pick — the meta column advises teammates.
   // Everywhere else (and while your list is still loading) it stays the general #1.
   const topPick = phase === "pick" ? (personalPicks[0] || pickList[0]) : undefined;
@@ -1772,7 +1799,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
             {/* BLIND-PICK DUAL COLUMNS — general meta vs. your own roster, side by side */}
             {dualCols && (
               <PickColumns general={pickList} generalReady={!!recs}
-                personal={personalRecs ? (personalRecs.picks || []) : null}
+                personal={personalRecs ? personalPicks : null}
                 personalError={roster?.error ? rosterFailReason(roster.error) : personalErr}
                 name={roster?.name} byId={byId} onPlace={place} />
             )}
@@ -1782,7 +1809,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               <TheCall kind="pick" r={topPick} b={byId.get(topPick.brawler_id)} accent={callAccent} onPlace={() => place(topPick.brawler_id)} />
             )}
             {step.kind !== "done" && phase === "ban" && topBan && (
-              <TheCall kind="ban" r={topBan} b={byId.get(topBan.brawler_id)} accent={callAccent} onPlace={() => place(topBan.brawler_id)} />
+              <TheCall kind="ban" r={topBan} b={bannable.get(topBan.brawler_id)} accent={callAccent} onPlace={() => place(topBan.brawler_id)} />
             )}
             {!recs && step.kind !== "done" && !dualCols && <CallSkeleton />}
 
@@ -1791,7 +1818,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               {!dualCols && step.kind !== "done" && phase === "pick" &&
                 pickList.slice(1).map((r, i) => <RankedPick key={r.brawler_id} r={r} i={i + 2} b={byId.get(r.brawler_id)} onClick={() => place(r.brawler_id)} />)}
               {step.kind !== "done" && phase === "ban" &&
-                banList.slice(1).map((r, i) => <RankedBan key={r.brawler_id} r={r} i={i + 2} b={byId.get(r.brawler_id)} onClick={() => place(r.brawler_id)} />)}
+                banList.slice(1).map((r, i) => <RankedBan key={r.brawler_id} r={r} i={i + 2} b={bannable.get(r.brawler_id)} onClick={() => place(r.brawler_id)} />)}
               {!recs && step.kind !== "done" && !dualCols && [0, 1, 2].map((i) => <RowSkeleton key={i} />)}
             </div>
           </div>

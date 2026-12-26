@@ -288,7 +288,10 @@ def _context(state, pool, stats):
         return None
     m = bundle.maps.get((state.map_id, state.mode))
     index = bundle.ids
-    if m is None or not all(b in index for b in (*locks, *state.bans)):
+    # A staged ban removes no rows from this frozen fit. Its ID is legal
+    # only as a ban: every lock and simulated reply still needs a fitted row.
+    if (m is None or not all(b in index for b in locks)
+            or any(b not in index and b not in reference.ranked_pending_ids() for b in state.bans)):
         return None
     model = _model(bundle, m, _BRACKETS.index(state.rank_bracket))
     return model, index

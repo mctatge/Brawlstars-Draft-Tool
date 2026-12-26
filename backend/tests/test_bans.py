@@ -37,9 +37,7 @@ class _Ref:
     def load_brawlers(self):
         return [_Brawler(i, f"B{i}", "Damage Dealer") for i in IDS]
 
-    # bans.recommend() draws its pool from pickable_brawlers(); here every synthetic brawler is
-    # released, so it mirrors load_brawlers().
-    def pickable_brawlers(self):
+    def ranked_brawlers(self, stats, *, min_games):
         return self.load_brawlers()
 
 

@@ -74,6 +74,14 @@ The architecture diagrams and evaluation tables in the public dossier describe t
 Brawler classes (for role-fit/warnings) come from Brawlify, with a maintained override table
 for the newest brawlers that Brawlify has not yet class-tagged.
 
+For [staged Ranked debuts](backend-architecture.md#ranked-debuts), a reserved
+embedding row can predate the first training example. New exports record
+`trained_brawler_ids` for unmasked appearances in training through the selected
+epoch. Until an export records that evidence for a staged ID, validation and
+serving use the mean brawler embedding and counter vectors, excluding the mask
+and untrained staged rows, with unknown class for class synergy. This also
+covers older exports without that field. Holdout games cannot unlock a row.
+
 ## Architecture
 
 The following equations describe the August 12 model. The current model also includes

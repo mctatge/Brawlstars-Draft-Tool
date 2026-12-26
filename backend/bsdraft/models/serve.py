@@ -57,6 +57,7 @@ import numpy as np
 from bsdraft.constants import BRAWLER_CLASSES, MODE_CAMEL_TO_DISPLAY, PROCESSED_DIR, TEAM_SIZE
 from bsdraft.data.balance_eras import current_balance_era
 from bsdraft.data import encoders as E
+from bsdraft.data import reference as R
 
 DEFAULT_PATH = PROCESSED_DIR / "winprob.npz"
 logger = logging.getLogger(__name__)
@@ -91,6 +92,8 @@ class WinProbModel:
         # id -> trained row, from the vocabulary pinned into the export. Empty for older
         # artifacts, which fall back to the live positional encoders.
         self._brawler_rows: Dict[int, int] = {}
+        # The export can pin a catalog row before its first Ranked training example.
+        self._untrained = R.ranked_pending_ids()
         self._map_rows: Dict[int, int] = {}
         self._mode_rows: Dict[str, int] = {}
         # class index per brawler row (len num_brawlers+2: real rows, mask, OOV/fallback), for the
@@ -103,8 +106,13 @@ class WinProbModel:
             if "_analysis" in data.files:
                 try:
                     analysis = json.loads(data["_analysis"].item())
+                    if not isinstance(analysis, dict):
+                        raise ValueError("expected analysis object")
                     self.analysis_era_id = str(analysis.get("era_id") or "")
                     self.analysis_start_ts = int(analysis.get("start_ts") or 0)
+                    trained = analysis.get("trained_brawler_ids")
+                    if isinstance(trained, list) and all(type(b) is int for b in trained):
+                        self._untrained = self._untrained.difference(trained)
                 except (TypeError, ValueError, json.JSONDecodeError):
                     logger.warning("ignoring malformed analysis provenance in %s", self.path)
             if validate_current_era:
@@ -161,6 +169,8 @@ class WinProbModel:
         "average" brawler/map is a neutral prior, whereas clamping to row 0 would silently
         impersonate a specific brawler (index 0 is Shelly)."""
         w = self._w
+        rows = self._brawler_rows or R.brawler_index()
+        unseen = {rows[b] for b in self._untrained if b in rows}
         for key in _BRAWLER_MATRICES + _MAP_MATRICES + _MODE_MATRICES:
             m = w.get(key)
             if m is None:
@@ -169,6 +179,11 @@ class WinProbModel:
             base = m
             if key in _BRAWLER_MATRICES and self.supports_partial:
                 base = m[: int(self.cfg["mask_row"])]   # the mask row is not a real brawler
+            if key in _BRAWLER_MATRICES and unseen:
+                # Do not mix the random initializations into their own fallback.
+                keep = [i for i in range(len(base)) if i not in unseen]
+                if keep:
+                    base = base[keep]
             if key in _MAP_MATRICES and self._map_rows:
                 # Only pinned rows are learned maps: row 0 (unknown bucket) and catalog maps
                 # without games keep their random init and would pull the mean toward zero.
@@ -183,7 +198,6 @@ class WinProbModel:
         Returns None when the export carries no ``class_syn`` matrix or predates pinned vocab."""
         if self._w is None or "class_syn" not in self._w or not self._brawler_rows:
             return None
-        from bsdraft.data import reference as R
         cls_idx = {c: i for i, c in enumerate(BRAWLER_CLASSES)}
         cls_by_id = {b.id: b.cls for b in R.load_brawlers()}
         n1 = self._vocab.get("brawler.weight")           # num_brawlers + 1 (real rows + mask)
@@ -219,6 +233,8 @@ class WinProbModel:
     def _brawler_row(self, brawler_id: int) -> int:
         """Trained row for a brawler id. An id the export predates returns a sentinel past the
         vocabulary, which :meth:`_safe` turns into the mean-embedding fallback."""
+        if brawler_id in self._untrained:
+            return self._vocab["brawler.weight"]
         if self._brawler_rows:
             return self._brawler_rows.get(int(brawler_id), self._vocab.get("brawler.weight", 0))
         return E.encode_brawler(brawler_id)
@@ -248,7 +264,7 @@ class WinProbModel:
             if not self._warned:
                 self._warned = True
                 logger.warning(
-                    "reference catalog is newer than %s (%s has %d rows): unknown ids are using "
+                    "no trained row in %s (%s has %d rows): unknown ids are using "
                     "the mean embedding — retrain + re-export to give them real rows",
                     self.path.name, key, n)
             arr = np.where(arr >= n, n, arr)
@@ -298,10 +314,10 @@ class WinProbModel:
         """:meth:`_brawler_row` for an array of ids: the pinned row, or the past-the-vocabulary
         sentinel that :meth:`_safe` turns into the mean-embedding fallback."""
         if not self._brawler_rows:
-            return np.array([E.encode_brawler(int(x)) for x in ids.tolist()], dtype=np.int64)
+            return np.array([self._brawler_row(int(x)) for x in ids.tolist()], dtype=np.int64)
         if self._row_index is None:
             keys = np.array(sorted(self._brawler_rows), dtype=np.int64)
-            self._row_index = (keys, np.array([self._brawler_rows[k] for k in keys.tolist()],
+            self._row_index = (keys, np.array([self._brawler_row(k) for k in keys.tolist()],
                                               dtype=np.int64))
         keys, vals = self._row_index
         at = np.minimum(np.searchsorted(keys, ids), len(keys) - 1)

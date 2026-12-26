@@ -37,6 +37,7 @@ exactly), so an empty board predicts exactly 0.5.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 from typing import List, Optional
 
@@ -124,6 +125,28 @@ class WinProbNet(nn.Module):
             nn.init.normal_(emb.weight, std=0.1)
         nn.init.normal_(self.counter_p.weight, std=0.05)
         nn.init.normal_(self.counter_q.weight, std=0.05)
+
+    @torch.no_grad()
+    def with_untrained_fallbacks(self, trained_ids: list[int]) -> WinProbNet:
+        """Mirror serve.py's mean row and unknown class for pending IDs at validation.
+
+        A later epoch may unmask the first example, so leave the training weights intact.
+        """
+        from bsdraft.data import reference as R
+        if not isinstance(trained_ids, list) or not all(type(b) is int for b in trained_ids):
+            trained_ids = []
+        missing = R.ranked_pending_ids().difference(trained_ids)
+        unseen = [row for bid, row in R.brawler_index().items()
+                  if bid in missing and row < self.cfg.num_brawlers]
+        if not unseen:
+            return self
+        net = deepcopy(self)
+        keep = [i for i in range(self.cfg.num_brawlers) if i not in unseen]
+        for emb in (net.brawler, net.counter_p, net.counter_q):
+            emb.weight[unseen] = emb.weight[keep].mean(dim=0)
+        if net.use_class_synergy:
+            net.brawler_class[unseen] = UNKNOWN_CLASS
+        return net
 
     def _ctx(self, map_idx: torch.Tensor, mode_idx: torch.Tensor) -> torch.Tensor:
         return torch.cat([self.map_emb(map_idx), self.mode_emb(mode_idx)], dim=-1)

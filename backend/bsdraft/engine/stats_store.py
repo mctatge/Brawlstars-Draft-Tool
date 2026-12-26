@@ -348,6 +348,8 @@ def merge_stats(live: StatsPair, archive: StatsPair) -> StatsPair:
     info = {"archive_factor": global_factor,
             "live_ts_max": int(live_g.ts_max or 0), "archive_ts_max": int(arch_g.ts_max or 0),
             "bracket_factors": dict(factors)}
+    # Ranked debut detection needs only the original crawler counts, even after a merge.
+    live_g.live_b_games = dict(live_g.b_games)
     _add_scaled(live_g, arch_g, global_factor)
     merged_br: Dict[str, DraftStats] = {}
     for name in list(live_br) + [k for k in arch_br if k not in live_br]:
