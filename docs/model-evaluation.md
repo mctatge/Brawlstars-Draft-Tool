@@ -346,7 +346,7 @@ without supported forecast inputs keep the previous scorer.
 ### How the forecast works
 
 [The NumPy scorer](../backend/bsdraft/engine/late_strength.py) starts with
-every data-backed legal brawler. Bans, existing picks and each simulated
+every data-backed legal brawler covered by its frozen fit. Bans, existing picks and each simulated
 pick remove IDs for both teams. Every choice changes the distribution of
 future picks through map and rank usage, ally pairings and matchups. The
 last team to pick gets more probability on replies that reduce the opening
@@ -362,6 +362,13 @@ and roster comparisons stable. The final reply is integrated exactly on
 every path. Picks four and five sum all legal completions exactly. The
 public result is shared by the two endpoints. The caller's roster and
 personal history affect only their own choices.
+
+The fit covers 109 brawlers. A [new Ranked entrant](backend-architecture.md#ranked-debuts)
+can be banned without invalidating the forecast. The simulator omits that
+brawler from future replies. When eligible for advice, the entrant uses the
+regular model estimate while covered candidates retain their forecasts and
+sixth-pick blend. Once either team locks an entrant outside the fit, the
+whole board uses the regular scorer.
 
 Every full lineup uses brawler strengths by map and rank, teammate
 pairs and directed matchups. The forecast replaces the masked network

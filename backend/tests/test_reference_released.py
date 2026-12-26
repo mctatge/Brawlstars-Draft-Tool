@@ -1,4 +1,4 @@
-"""Unreleased catalog entries stay in the vocabulary but out of every pickable pool.
+"""The static pool excludes unreleased and staged IDs. Live promotions have separate tests.
 
 A brawler flagged ``released: false`` upstream (a datamined / leaked-early entry, e.g. the
 "Buzz Lightyear" collab that shipped in the initial snapshot) has no match data, so its signals
@@ -8,10 +8,7 @@ reference grid — but NOT out of ``load_brawlers`` / ``brawler_index``, which p
 embedding vocabulary (dropping an entry there would shift every higher-id brawler onto a
 neighbour's trained row, desyncing from ``winprob.npz``).
 
-These tests key off the live ``released`` flag rather than a hard-coded id, so they keep asserting
-the mechanism after the leaked brawler eventually releases (``released`` flips true, the entry
-re-enters the pools on its own) — and degrade to a consistency check if the snapshot ever carries
-no unreleased entries at all.
+An upstream release can precede Ranked eligibility for a staged brawler.
 """
 from __future__ import annotations
 
@@ -34,10 +31,10 @@ def test_pickable_is_released_only_and_a_subset_of_the_vocab():
     pick_ids = {b.id for b in R.pickable_brawlers()}
     unreleased = _unreleased_ids()
 
-    # Every pickable brawler is released; the pool is exactly the vocab minus the unreleased set.
+    # Pending IDs must wait for actual Ranked picks even when the general release flag flips.
     assert all(b.released for b in R.pickable_brawlers())
     assert pick_ids <= load_ids
-    assert pick_ids == load_ids - unreleased
+    assert pick_ids == load_ids - unreleased - R.ranked_pending_ids()
 
 
 def test_vocab_keeps_unreleased_entries():

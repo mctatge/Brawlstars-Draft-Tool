@@ -96,6 +96,28 @@ separate from these instructions.
    averages the direct lineup estimate with the network. Other picks keep the network's masked
    board estimate, with team completion for legacy artifacts. See [readiness.md](readiness.md).
 
+## Ranked debuts
+
+The [pending list](../data/reference/ranked_pending.json) records catalog IDs seen
+as Ranked bans before anyone could confirm a Ranked pick. Rey and Ruby appeared
+in ban slots from December 12. Even if their general release status changes,
+`/api/reference` keeps them in `ban_only_brawlers` until the live stats include a
+labeled Ranked appearance. The next stats refresh moves each qualifying ID into
+`brawlers` independently. Existing tabs check every ten minutes while visible.
+Neither a ban nor an archived game qualifies. Retired and unreviewed unreleased
+entries stay hidden.
+
+Players can record that first pick on either team. Pick and ban advice wait for
+the usual 20 effective games in the live global table, even on thin rosters.
+The board reads these counts from each current-era stats snapshot, so activation
+works with the existing publisher and needs no new model or restart. A new
+balance era requires fresh evidence for IDs still staged. The separate crawler
+drift alert reports a staged ID while its first pick is in the recent window.
+
+Keep an ID staged until its general release, the frozen counterpick fit and the
+deployed and rollback models all cover it. See [forecast coverage](model-evaluation.md#predictive-counters)
+and [training evidence](MODEL_CARD.md#inputs--features).
+
 ## Bans are valued, not ranked by threat
 
 `engine/bans.py` answers a different question from `scoring.py`. A pick is scored on how good

@@ -52,11 +52,7 @@ class DraftEngine:
 
     def candidates(self, state: DraftState, roster=None) -> List[int]:
         used = state.picked_or_banned()
-        # pickable_brawlers() (not load_brawlers()) so an unreleased catalog entry is never
-        # recommended: with no match data its signals sit at a neutral prior and it would
-        # otherwise float to the top of an empty board. The roster path already excludes it (it
-        # is neither owned nor free), but the no-roster / meta path relies on this filter.
-        ids = [b.id for b in R.pickable_brawlers() if b.id not in used]
+        ids = [b.id for b in R.ranked_brawlers(self.stats) if b.id not in used]
         if roster is not None:
             ids = [i for i in ids if i in roster]  # only brawlers the player owns
         return ids

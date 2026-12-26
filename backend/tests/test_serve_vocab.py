@@ -171,14 +171,33 @@ def test_map_fallback_row_is_the_mean_of_pinned_rows_only():
         assert m._safe(m._map_row(901), "map_emb.weight") == N_MAP  # in-catalog, unpinned
 
 
+def test_pending_ids_need_training_evidence_even_when_pinned():
+    rey, ruby = 16000112, 16000113
+    with tempfile.TemporaryDirectory() as td:
+        path = _synthetic(Path(td))
+        raw = dict(np.load(path, allow_pickle=False))
+        raw["_vocab_brawler_ids"] = np.array([700, ruby, 701, rey])
+        for evidence in ({}, {"released_ids": [rey, ruby]}, {"trained_brawler_ids": [None]}):
+            np.savez(path, **raw, _analysis=json.dumps(evidence))
+            m = S.WinProbModel(path)
+            assert m._brawler_row(ruby) == m._brawler_row(rey) == N_BRAWLER
+            assert m._rows_for([[700, rey, ruby]]).tolist() == [[0, N_BRAWLER, N_BRAWLER]]
+            for key in S._BRAWLER_MATRICES:
+                assert np.allclose(m._w[key][-1], raw[key][[0, 2]].mean(axis=0))
+        np.savez(path, **raw, _analysis=json.dumps({"trained_brawler_ids": [rey]}))
+        m = S.WinProbModel(path)
+        assert m._rows_for([[701, rey, ruby]]).tolist() == [[2, 3, N_BRAWLER]]
+
+
 def test_missing_pinned_vocab_falls_back_to_encoders():
     with tempfile.TemporaryDirectory() as td:
         enc = _Encoders()
-        enc.brawler = {5: 1}
+        enc.brawler = {5: 1, 16000112: 2}
         m, prev = _model_with(enc, _synthetic(Path(td)))
         try:
             assert not m._brawler_rows          # no pinned vocab in this artifact
             assert m._brawler_row(5) == 1       # …so the live encoder is used, as before
+            assert m._rows_for([[5, 5, 16000112]]).tolist() == [[1, 1, N_BRAWLER]]
         finally:
             S.E = prev
 

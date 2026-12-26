@@ -18,7 +18,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import List, Optional, Tuple
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from bsdraft.api import schemas as S
@@ -639,13 +639,14 @@ def meta():
 
 @app.get("/api/reference", response_model=S.ReferenceResponse)
 def reference():
-    # pickable_brawlers() (not load_brawlers()) so the grid, its count, and any client-built
-    # candidate list drop unreleased catalog entries — same "filter at the boundary, not in the
-    # vocab-building loader" reasoning applied to maps just below.
-    brawlers = [
-        S.BrawlerRef(id=b.id, name=b.name, cls=b.cls, rarity=b.rarity, image_url=b.image_url)
-        for b in R.pickable_brawlers()
-    ]
+    def entry(b):
+        return S.BrawlerRef(id=b.id, name=b.name, cls=b.cls, rarity=b.rarity, image_url=b.image_url)
+
+    # A separate field keeps older clients from placing a ban-only brawler in a pick slot.
+    stats = _engine.stats if _engine else None
+    brawlers = [entry(b) for b in R.ranked_brawlers(stats)]
+    pickable_ids = {b.id for b in brawlers}
+    ban_only = R.ranked_pending_ids() - pickable_ids
     # `load_ranked_maps()` is every catalog map in a ranked mode (~440, including ones upstream
     # flags `disabled` — that flag has hidden live Ranked maps three times). Ranked only rotates a
     # handful per mode per season, so showing the catalog offers map/mode pairs nobody can queue
@@ -672,18 +673,17 @@ def reference():
     # 1954-2026 games with retired Pit Stop on 90). Both cuts are shares of the mode's leader,
     # not absolute counts, so the thresholds ride the crawl's volume instead of needing a retune
     # every time the dataset grows.
-    stats = _engine.stats if _engine else None
     played = select_current_ranked_maps(R.load_ranked_maps(), stats)
     maps = [
         S.MapRef(id=m.id, name=m.name, mode=m.mode, image_url=m.image_url,
-                 games=int(_engine.stats.map_games.get(m.id, 0)) if _engine else 0)
+                 games=int(stats.map_games.get(m.id, 0)) if stats else 0)
         for m in played
     ]
     brackets = [b for b in BRACKETS if _engine and b in _engine.bracket_stats]
     # Seasonal display excludes independently verified, temporary grants.
-    pickable_ids = {b.id for b in brawlers}
     seasonal_boosted = [bid for bid in R.load_ranked_rotation() if bid in pickable_ids]
     return S.ReferenceResponse(brawlers=brawlers, maps=maps, modes=list(RANKED_MODES),
+                               ban_only_brawlers=[entry(b) for b in R.load_brawlers() if b.id in ban_only],
                                brackets=brackets, boosted=list(R.load_ranked_boosted()),
                                seasonal_boosted=seasonal_boosted)
 
@@ -909,6 +909,9 @@ async def warm(tag: str):
 
 def _draft_state(req: S.RecommendRequest | S.TopPicksRequest) -> DraftState:
     """Apply the same queue, seat and rollout checks to both pick lists."""
+    staged = R.ranked_pending_ids().intersection(req.our_team + req.their_team)
+    if staged and not staged.issubset(R.ranked_debuts(_engine.stats)):
+        raise HTTPException(status_code=422, detail="A ban-only brawler cannot occupy a pick slot.")
     state = DraftState(
         map_id=req.map_id, mode=req.mode,
         our_team=list(req.our_team), their_team=list(req.their_team),

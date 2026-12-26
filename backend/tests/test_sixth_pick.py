@@ -97,6 +97,22 @@ def test_api_and_post_lock_consistency(engine):
         schemas.RecommendRequest(**request(counterpick_risk=False))).picks
 
 
+def test_staged_sixth_pick_keeps_other_blends_and_uses_regular_model(engine):
+    rey, ruby = 16000112, 16000113
+    expected = engine.recommend_picks(BOARD, top=200)
+    assert expected != engine.recommend_picks(OFF, top=200)
+    banned = replace(BOARD, bans=[*BOARD.bans, rey, ruby])
+    assert engine.recommend_picks(banned, top=200) == expected
+    engine.stats.b_games[rey] = scoring.MIN_RECO_GAMES
+    picks = engine.recommend_picks(BOARD, top=200)
+    assert [p for p in picks if p.brawler_id != rey] == expected
+    fresh = next(p for p in picks if p.brawler_id == rey)
+    stats = engine.bracket_stats[BOARD.rank_bracket]
+    assert fresh == scoring.score_candidate(OFF, rey, stats, engine.model)
+    locked = replace(BOARD, our_team=[*BOARD.our_team, rey])
+    assert engine.game_plan(locked)["model_read"]["win_prob"] == round(fresh.win_prob, 4)
+
+
 def test_invalid_models_and_inputs_fall_back(engine):
     stats = engine.bracket_stats["Legendary"]
     assert scoring.final_team_probabilities(BOARD, [DRACO], stats, [None]) == [None]

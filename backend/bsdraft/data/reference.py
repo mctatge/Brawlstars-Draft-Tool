@@ -10,6 +10,7 @@ Pure stdlib so it runs without installing the ML/runtime dependencies:
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time as dt_time, timedelta, timezone
@@ -57,11 +58,7 @@ class Brawler:
     star_powers: tuple
     gadgets: tuple
     image_url: str
-    # False for a catalog entry still flagged unreleased upstream (a datamined / leaked-early
-    # brawler that sits in the snapshot before it is live in the game). Such an entry stays in the
-    # vocabulary (see load_brawlers / brawler_index) but must be kept out of every pickable /
-    # recommendable pool — see pickable_brawlers(). Defaults True so a snapshot missing the key
-    # can't silently hide a real brawler.
+    # Catalog release status. Ranked can lag an in-game unlock (see ranked_brawlers).
     released: bool = True
 
 
@@ -134,22 +131,42 @@ def load_brawlers() -> tuple:
 
 
 @lru_cache(maxsize=1)
+def ranked_pending_ids() -> frozenset[int]:
+    """Reviewed Ranked ban targets awaiting picks. Never expose arbitrary unreleased IDs."""
+    pending = _load_json(REFERENCE_DIR / "ranked_pending.json")
+    return frozenset(b.id for b in load_brawlers() if pending.get(b.name) == b.id)
+
+
+@lru_cache(maxsize=1)
 def pickable_brawlers() -> tuple:
-    """Released brawlers only — the draftable / recommendable / UI-pickable pool.
+    """Static pool used by the pinned forecasts and as the base for Ranked drafts.
 
-    Excludes any catalog entry still flagged ``released: false`` (a datamined or leaked-early
-    brawler that sits in the snapshot before it is live in the game). Those have no match data,
-    so every data-driven signal falls back to a neutral prior and the entry is never *penalised*
-    the way a real brawler with mixed stats is — on an otherwise-empty board it floats to the top
-    of the pick list while not even being selectable in-game.
+    The staged list takes precedence over a general release flag. Keep the complete
+    vocabulary in load_brawlers() so a release never moves a model embedding.
+    """
+    pending = ranked_pending_ids()
+    return tuple(b for b in load_brawlers() if b.released and b.id not in pending)
 
-    Deliberately filtered **here** and not in :func:`load_brawlers` / :func:`brawler_index`: those
-    build the model's pinned embedding vocabulary, where dropping an entry would shift every
-    higher-id brawler onto a neighbour's trained row and desync from ``winprob.npz``. This is the
-    same "filter at the boundary, not in the vocab-building loader" idiom the reference endpoint
-    uses for maps (see ``api/main.py``). A leaked entry keeps its pinned row and re-enters this
-    pool automatically the moment ``released`` flips true upstream — no code change, no retrain."""
-    return tuple(b for b in load_brawlers() if b.released)
+
+def ranked_debuts(stats, *, min_games: float = 0.0) -> set[int]:
+    """Staged IDs with enough live Ranked picks on this snapshot.
+
+    Re-evaluate on the caller's snapshot so an hourly swap needs no cache invalidation.
+    The global table counts labeled picks only. A ban, an old archive row or a zero
+    inserted into a defaultdict by a rate lookup cannot make a brawler selectable.
+    """
+    games = getattr(stats, "live_b_games", getattr(stats, "b_games", {}))
+    return {bid for bid in ranked_pending_ids() if (n := games.get(bid, 0.0)) > 0
+            and math.isfinite(n) and n >= min_games}
+
+
+def ranked_brawlers(stats, *, min_games: float = 0.0) -> tuple:
+    """Live draft pool. A manual pick needs one appearance, advice uses a higher floor."""
+    base = pickable_brawlers()
+    active = ranked_debuts(stats, min_games=min_games)
+    if not active:
+        return base
+    return base + tuple(b for b in load_brawlers() if b.id in active)
 
 
 @lru_cache(maxsize=1)
