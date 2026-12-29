@@ -4,6 +4,13 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-29
+
+- **Ban advice now accounts for who actually gets through bans.** On supported
+  solo maps from Mythic through Masters, the board estimates the other team's
+  bans from earlier drafts at your rank. USE IF OPEN shows how often a brawler
+  gets picked when neither team bans them.
+
 ## 2026-12-26
 
 - **Rey and Ruby can be banned.** Each joins the pick grid automatically

@@ -74,6 +74,25 @@ Other scripts under `backend/scripts/`:
   so retrain + export against the new snapshot; the served model stays correct meanwhile
   because exports pin map id → row.
 
+### Ban rate snapshot
+
+Rebuild the [solo ban table](backend-architecture.md#historical-ban-rates) offline from
+complete named bans in the current balance era. Pass a timezone-aware exclusive cutoff.
+The first snapshot used the December 17 Ranked reset and omitted the film evaluation
+account via the optional repeatable `--exclude` tag argument. No tags enter the output.
+The exporter groups rounds by map, six players, picks and bans, pools Pro with Masters,
+and drops groups with fewer than 100 complete drafts. A set spanning the cutoff is excluded.
+
+```bash
+PYTHONPATH=backend python backend/scripts/export_ban_rates.py data/raw/matches.jsonl --before 2026-12-17T08:00:00Z --out /tmp/ban_rates.json
+PYTHONPATH=backend python -m pytest backend/tests/test_ban_rates.py backend/tests/test_bans.py
+```
+
+Review coverage and later-game results on a new time split before replacing
+`data/reference/ban_rates.json` and updating the snapshot test. A normal stats publish
+does not refresh these counts. A new balance era automatically falls back to threat-based
+estimation until it has a matching snapshot.
+
 ### November catalog sources
 
 The November 30 snapshot uses Supercell's `/v1/brawlers` for IDs and kit membership. Thunder Frogs appeared on the official global brawler leaderboard. Rey and Ruby had no leaderboard entries and are staged for Brawlidays with `released: false`. The November 11 maintenance sets the active balance boundary. The six new Buffy sets and reworked kit descriptions follow the [November release notes](https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/).

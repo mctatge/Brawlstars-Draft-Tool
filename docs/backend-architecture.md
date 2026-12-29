@@ -148,9 +148,30 @@ And it needs a **partial-draft artifact**: every quantity is a comp or a lone br
 an *unknown* board, which is what the mask row scores and a legacy export cannot express at all —
 those keep the old threat ordering (`ban_value: null`) rather than a half-built version of this.
 
-The November Ranked log can identify each player's ban. This supplies observations for
-evaluating predicted ban frequencies. The value of spending a ban still requires comparing
-against an unplayed draft. The current ban constants are hand-set priors.
+### Historical ban rates
+
+For solo Mythic, Legendary and Masters ban boards, [ban_rates.py](../backend/bsdraft/engine/ban_rates.py)
+reads a small [snapshot](../data/reference/ban_rates.json) of earlier complete drafts. Each
+map and bracket stores the number of drafts and each brawler's team ban slots, drafts closed
+by either team, and picks. A double ban counts twice for team frequency and once for
+availability. A team's estimated ban probability is its share of the possible team slots
+for that name, with two teams per draft. Survival retains the 25% floor. A friendly ban
+removes the candidate and leaves three opposing bans hidden. The ban board's USE IF OPEN
+estimate divides picks by available drafts, adding 20 opportunities at the served map use
+rate for smoothing. The candidate pools remain at 20 and 12. Pick scoring and shared stats
+are unchanged.
+
+Use the existing threat estimate on other boards, with missing or invalid data, or when the
+era, bracket or cutoff does not match. New brawlers with no Ranked picks in the snapshot
+also keep the original calculation. A dated snapshot rolls forward only on a reviewed
+[refresh](dev-commands.md#ban-rate-snapshot). It is independent of the live stats release.
+
+The initial snapshot contains 205,324 solo drafts across 24 maps in the active November
+era before the December 17 reset. In 1,158 later Masters and Pro lobbies from December
+25–28, opponent-ban Brier error on the same 20 threats per map fell from 0.11714 to
+0.07462. The 12-row board covered 58.51% of recorded bans, up from 46.71%, averaging
+the two possible first-pick assignments. These figures measure behavior. The denial
+weights remain hand-set and a different ban's effect on wins is unknown.
 
 ## The two recommend endpoints are intentionally distinct
 

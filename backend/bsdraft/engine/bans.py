@@ -58,9 +58,9 @@ best — is a step function of its inputs, where one flipped pick cascades into 
 board; it reads as a sophisticated model and behaves like a coin toss. Aggregating over comps
 keeps every brawler's value continuous in the ban set.
 
-Ban value is a model-derived projection. The collector retains per-player bans when the
-Ranked log supplies them. These observations can evaluate ban frequency. The constants
-below have not been fitted to observed bans or to the outcome of an alternative ban.
+Ban value is a projection. Covered solo boards estimate pick frequency when available
+and the probability of an enemy ban from earlier drafts. The denial constants below
+are still hand-set. Logs cannot tell us the outcome of an alternative ban.
 """
 from __future__ import annotations
 
@@ -73,6 +73,7 @@ import numpy as np
 
 from bsdraft.constants import NUM_BANS_PER_TEAM, PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
+from bsdraft.engine import ban_rates
 from bsdraft.engine.scoring import DEFAULT_WEIGHTS, MIN_RECO_GAMES, _global_table, _name_map
 from bsdraft.engine.state import DraftState
 
@@ -104,6 +105,7 @@ class BanScore:
     ban_value: Optional[float] = None   # projected swing in our win prob; None = not projected
     replacement: Optional[str] = None   # who the enemy builds around instead
     self_deny: bool = False             # the draft projects this brawler onto *our* side
+    use_when_open: bool = False         # usage denominator excludes drafts with a ban on either side
 
 
 def _threat(winrate: float, use: float) -> float:
@@ -305,7 +307,7 @@ def _hidden_enemy_bans(state: DraftState) -> int:
 def _survival(threat: Dict[int, float], pool: Sequence[int], n_bans: int) -> Dict[int, float]:
     """The odds each brawler is still on the board once the unseen enemy bans land.
 
-    Their ban logic isn't observable, so assume it tracks the same standalone threat we can see,
+    For boards without observed ban rates, assume bans track standalone threat,
     softmax it, and scale so the pool's odds sum to the bans they have left. Floored rather than
     driven to zero: this is an estimate of a decision we cannot see, and a brawler we're sure
     they'll ban is exactly the brawler we'd most regret being wrong about."""
@@ -315,7 +317,8 @@ def _survival(threat: Dict[int, float], pool: Sequence[int], n_bans: int) -> Dic
     return {b: max(1.0 - n_bans * w, MIN_SURVIVAL) for b, w in zip(pool, weights)}
 
 
-def _value_pool(state: DraftState, rows: List[BanScore], model, roster) -> None:
+def _value_pool(state: DraftState, rows: List[BanScore], model, roster,
+                rates: ban_rates.BanRates | None = None) -> None:
     """Fill in ``ban_value`` / ``replacement`` / ``self_deny`` on the top slice of ``rows``
     (already sorted by standalone threat). Mutates in place."""
     pool = rows[:POOL_N]
@@ -330,6 +333,12 @@ def _value_pool(state: DraftState, rows: List[BanScore], model, roster) -> None:
     # and a brawler they were always going to ban carries almost no weight for either of us — so
     # spending our ban on it comes out worthless without a separate rule saying so.
     survive = _survival({r.brawler_id: r.threat for r in rows}, ladder, _hidden_enemy_bans(state))
+
+    if rates is not None:
+        # Friendly bans remove candidates but reveal none of the three enemy slots.
+        for bid in ladder:
+            if bid in rates.counts:
+                survive[bid] = max(MIN_SURVIVAL, 1.0 - rates.enemy_ban(bid))
 
     # One batch of comps, priced twice: once weighted by the odds they end up holding each
     # brawler, once by the odds we do. What a ban takes from them is the case for it; what it
@@ -364,6 +373,9 @@ def recommend(state: DraftState, stats, model=None, top: int = 6, roster=None) -
     a pre-mask export can't express at all. Legacy artifacts therefore keep the old threat
     ordering rather than a half-built version of this one."""
     used = state.picked_or_banned()
+    partial = (model is not None and getattr(model, "available", False)
+               and getattr(model, "supports_partial", False))
+    rates = ban_rates.for_board(state, stats) if partial else None
     rows: List[BanScore] = []
     # Manual ban targets can appear earlier. Only recommend denying a real, measured pick.
     for b in R.ranked_brawlers(_global_table(stats), min_games=MIN_RECO_GAMES):
@@ -371,15 +383,18 @@ def recommend(state: DraftState, stats, model=None, top: int = 6, roster=None) -
             continue
         rate = stats.brawler_rate(b.id, state.map_id)
         use = stats.use_rate(b.id, state.map_id)
+        when_open = rates is not None and b.id in rates.counts
+        if when_open:
+            use = rates.usage(b.id, use)
         rows.append(BanScore(b.id, _name_map().get(b.id, str(b.id)), b.cls,
-                             _threat(rate.winrate, use), rate.winrate, use, rate.confidence))
+                             _threat(rate.winrate, use), rate.winrate, use, rate.confidence,
+                             use_when_open=when_open))
     rows.sort(key=lambda r: r.threat, reverse=True)
 
-    if (model is None or not getattr(model, "available", False)
-            or not getattr(model, "supports_partial", False) or not rows):
+    if not partial or not rows:
         return rows[:top]
 
-    _value_pool(state, rows, model, roster)
+    _value_pool(state, rows, model, roster, rates)
 
     def rank(r: BanScore) -> tuple:
         # Three tiers. A brawler the draft hands to *us* is advice about our pick, not our ban —
