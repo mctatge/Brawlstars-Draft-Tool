@@ -744,7 +744,7 @@ def _counterpick_forecast(state, cands, stats, model):
             or weight_group(state) != GROUP_OPEN or not _model_usable(model)
             or weights_for(state) != {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}):
         return None
-    from bsdraft.engine import late_strength
+    from bsdraft.engine import early_pressure, late_strength
 
     pool = enemy_pool_for(state, _global_table(stats))
     if not set(cands).issubset(pool):
@@ -759,6 +759,7 @@ def _counterpick_forecast(state, cands, stats, model):
     projected = late_strength.project(state, covered, stats)
     if projected is None:
         return None
+    projected = early_pressure.adjust(state, covered, projected, late_strength._SHA256)
     by_id = dict(zip(covered, projected, strict=True))
     fresh = [b for b in cands if b in pending]
     if fresh:

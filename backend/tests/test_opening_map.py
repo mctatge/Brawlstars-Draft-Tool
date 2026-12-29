@@ -1,5 +1,6 @@
 """First pick needs evidence for a positive map record, even with a reply forecast."""
 from dataclasses import replace
+from math import exp
 from unittest.mock import patch
 
 import pytest
@@ -49,8 +50,11 @@ def test_dry_season_keeps_the_rate_and_forecast_visible(engine, monkeypatch):
     assert ash.opening_map_games == pytest.approx(197.27036)
     assert ash.breakdown["map"] == pytest.approx(.5 + .07549863 * 197.27036 / 597.27036)
     assert brock.breakdown["map"] == pytest.approx(.5 + .02601013 * 39834.9304 / 40234.9304)
-    assert ash.win_prob == pytest.approx(.53518242)
-    assert brock.win_prob == pytest.approx(.52887484)
+    # Neither kit earns opening mobility credit. Both forecasts get the
+    # Legendary first-seat centering adjustment on the log-odds scale.
+    for pick, raw in [(ash, .53518242), (brock, .52887484)]:
+        expected = raw / (raw + (1 - raw) * exp(.75 * .003124433522162885))
+        assert pick.win_prob == pytest.approx(expected)
     # The discount removes Ash's map lead over Brock. With the rank offsets halved Ash's forecast
     # is the higher of the two, so the forecast, not the thin map record, decides their order.
     assert ash.map_winrate > brock.map_winrate and ash.breakdown["map"] < brock.breakdown["map"]

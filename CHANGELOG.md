@@ -6,6 +6,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-29
 
+- **Pick suggestions now account for early pressure.** On supported solo
+  turns one through five, the board considers how quickly a brawler can
+  contest the opening objective and pressure the opponents already shown.
+  This adjustment is strongest in Mythic and smallest in Masters.
+
 - **Masters pick suggestions now start from the 36 most common available
   brawlers on the map.** On supported solo turns, the board shows the 12
   highest-scoring choices in that group. You can still pick any legal brawler.
