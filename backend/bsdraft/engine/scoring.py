@@ -970,17 +970,25 @@ def _assemble(candidate: int, cls: str, adjusted: tuple, *, map_winrate: float,
 
 
 def pick_scores(state: DraftState, components: Components, weights: Mapping[str, float],
-                roster=None, personal=None, top: Optional[int] = None) -> List[PickScore]:
+                roster=None, personal=None, top: Optional[int] = None,
+                shortlist: Optional[set[int]] = None) -> List[PickScore]:
     """PickScores from :func:`blend` plus the same personalization :func:`score_candidate`
-    applies. ``top=None``: one row per candidate, in candidate order. Otherwise best-first by
-    score, cut with list-slice semantics, in exactly the order a stable sort of every row gives
-    (ties keep candidate order) — and only the rows that survive the cut are built."""
+    applies. With ``top=None``, return one row per candidate in candidate order. Otherwise
+    sort stably by score, promote up to twelve shortlisted rows, then slice to ``top``.
+    Only the rows that survive the cut are built."""
     base = blend(components, weights).tolist()
     cands = components.candidates
     adjusted = [_personalize(state, c, base[i], roster, personal) for i, c in enumerate(cands)]
     order = range(len(cands))
     if top is not None:
-        order = sorted(order, key=lambda i: adjusted[i][0], reverse=True)[:top]
+        order = sorted(order, key=lambda i: adjusted[i][0], reverse=True)
+        if shortlist:
+            # Promote only the visible 12. Longer responses retain score order below
+            # those rows, and the 10-row meta rail sees the same prefix as the board.
+            front = [i for i in order if cands[i] in shortlist][:12]
+            shown = set(front)
+            order = front + [i for i in order if i not in shown]
+        order = order[:top]
     cols = {name: getattr(components, name).tolist() for name in BLEND_ORDER}
     map_rates = cols["map"]
     weights, map_input, opening_games = _blend_inputs(components, weights)

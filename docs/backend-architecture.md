@@ -173,6 +173,30 @@ era before the December 17 reset. In 1,158 later Masters and Pro lobbies from De
 the two possible first-pick assignments. These figures measure behavior. The denial
 weights remain hand-set and a different ban's effect on wins is unknown.
 
+## Masters pick shortlist
+
+On ordered solo Masters turns, both recommendation endpoints score every legal
+candidate as before. The engine selects the 36 most frequently picked options
+when unbanned on this map from the same [historical counts](../data/reference/ban_rates.json).
+This uses the raw fraction, breaking ties alphabetically. A new entrant with no
+recorded opportunities uses the current map use rate. The ban board retains its
+separate smoothing rule. Eligibility, including the roster on personalized turns,
+comes first. With 36 or fewer candidates the original order already satisfies the rule.
+
+The first 12 positions go to the highest final scores among those 36. Every remaining
+choice stays in score order behind those 12. Requests for fewer picks get a prefix of
+the same list. Scores, win probabilities, reply simulations and manual picks are
+unchanged. Blind boards, gaps flagged by the client, off-turn boards, custom weights
+and unsupported snapshots retain the original ordering. A [snapshot refresh](dev-commands.md#ban-rate-snapshot)
+now affects both pick and ban advice.
+
+In a 46-draft replay the list included 21 of the player's choices, up from 12. In
+1,157 later Masters lobbies, fifth-pick coverage rose from 34.7% to 51.5%. The
+difference in coverage between winning and losing picks moved by +0.23 percentage
+points and by −0.04 in 726 earlier validation lobbies. Both intervals included zero.
+The tests averaged every possible fifth-pick assignment because pick order was
+missing. These comparisons cannot establish an improvement in player win rate.
+
 ## The two recommend endpoints are intentionally distinct
 
 `/api/recommend` personalizes to the player's roster + history (fielded readiness, personal win-rate),
