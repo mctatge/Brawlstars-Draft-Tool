@@ -402,6 +402,49 @@ absolute difference in candidate forecasts was 0.27 percentage points,
 with a maximum of 1.32 points. This compares numerical approximations
 only. See [activation and rollback](deployment-topology.md#predictive-counters).
 
+### Early pressure
+
+December 29, 2026. [The correction](../backend/bsdraft/engine/early_pressure.py)
+adjusts the log odds of a supported solo forecast at picks one through five.
+It leaves the reply distribution, bans, mask fallback, new entrants outside
+the fit, sixth pick and game plan alone. Both pick endpoints use the same
+adjusted probability. The existing blend and the Masters shortlist still apply.
+
+The three inputs share a mobility factor. It increases linearly from zero at
+2.5 tiles per second to one at 2.85, with full credit for movement during a
+regular attack. Multiply this by the fraction of visible opponents who build
+up over time, their average range credit (zero at seven tiles, one at nine,
+linear in between), and an opening objective indicator for Bounty, Gem Grab,
+Brawl Ball or Hot Zone. Both opponent features are zero before the first
+opposing pick. These are static December 8 kit estimates, with no inference
+about loadouts, lane assignments or movement during a game.
+
+The residual fit held the forecast fixed on 156,448 solo lobbies from
+December 12–22. It treated each of six players as fifth picker once per
+lobby with a hidden reply. The coefficients in the order above were
+−0.02808, +0.03821 and +0.02151. Subtract the training mean of this
+linear combination for the bracket and turn before multiplying by the
+rank weight. The correction is pinned to the underlying forecast digest.
+Recheck the fit and kit coverage when replacing that bundle.
+
+On December 23–28 we averaged all 18 assignments of acting side, fifth pick
+and hidden reply per lobby. Lower errors are better. Changes are in millionths
+relative to the original forecast. Intervals are pointwise paired 95% estimates
+by lobby. Selection among 17 weights on these data makes the gains optimistic.
+
+| Bracket | Weight | Lobbies | Log loss change [95% interval] | Brier change |
+| --- | ---: | ---: | ---: | ---: |
+| Mythic | 1.5× | 44,032 | −47.51 [−80.21, −14.80] | −21.29 |
+| Legendary | 0.75× | 38,692 | −14.71 [−31.58, +2.15] | −6.90 |
+| Masters | 0.5× | 1,883 | −2.58 [−51.92, +46.75] | −0.89 |
+
+The logs omit actual pick order. Over picks one through five with one
+outcome-independent order per lobby, log loss changed by −95.03, −32.55 and
++20.21 millionths respectively. Averaging every order in Masters gave −11.91
+[−55.27, +31.45]. Masters forecasts were effectively tied. The visible twelve
+covered 23 of 46 filmed choices, up from 21. Agreement with a player does
+not measure the win rate of an unplayed alternative.
+
 ### Rank offsets are halved
 
 December 22, 2026. The per-rank strength offsets were fit with a prior
