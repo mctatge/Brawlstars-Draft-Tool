@@ -85,10 +85,11 @@ and drops groups with fewer than 100 complete drafts. A set spanning the cutoff 
 
 ```bash
 PYTHONPATH=backend python backend/scripts/export_ban_rates.py data/raw/matches.jsonl --before 2026-12-17T08:00:00Z --out /tmp/ban_rates.json
-PYTHONPATH=backend python -m pytest backend/tests/test_ban_rates.py backend/tests/test_bans.py
+PYTHONPATH=backend python -m pytest backend/tests/test_ban_rates.py backend/tests/test_bans.py backend/tests/test_masters_shortlist.py
 ```
 
-Review coverage and later-game results on a new time split before replacing
+Review both the ban results and [Masters pick shortlist](backend-architecture.md#masters-pick-shortlist)
+on a new time split before replacing
 `data/reference/ban_rates.json` and updating the snapshot test. A normal stats publish
 does not refresh these counts. A new balance era automatically falls back to threat-based
 estimation until it has a matching snapshot.

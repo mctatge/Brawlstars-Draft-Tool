@@ -1,4 +1,4 @@
-"""Map and rank frequencies for the solo ban board, frozen at a season boundary."""
+"""Map and rank frequencies for solo bans and the Masters pick shortlist, frozen at a season boundary."""
 
 from __future__ import annotations
 
@@ -67,13 +67,17 @@ def _load():
 
 
 def for_board(state, stats) -> BanRates | None:
-    """Use only the evaluated solo brackets. Keep the old board for uncovered boards."""
+    """Only friendly bans can be visible when pricing an opposing ban."""
+    if state.our_team or state.their_team or len(state.bans) > 2:
+        return None
+    return for_draft(state, stats)
+
+
+def for_draft(state, stats) -> BanRates | None:
+    """Share the validated snapshot across phases without relaxing ban eligibility."""
     if (
         not state.solo_queue
         or state.blind
-        or state.our_team
-        or state.their_team
-        or len(state.bans) > 2
         or state.rank_bracket not in ("Masters", "Legendary", "Mythic")
         or getattr(stats, "bracket", None) != state.rank_bracket
     ):

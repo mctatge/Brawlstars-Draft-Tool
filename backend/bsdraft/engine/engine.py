@@ -15,6 +15,7 @@ from bsdraft.engine.scoring import (
     STAGE_SIGNALS,
     PickScore,
     _class_of,
+    _name_map,
     compute_components,
     data_backed,
     enemy_pool_for,
@@ -24,6 +25,7 @@ from bsdraft.engine.scoring import (
 )
 from bsdraft.engine.state import DraftState
 from bsdraft.engine.stats import DraftStats
+from bsdraft.engine import ban_rates
 from bsdraft.engine import bans as bans_mod
 from bsdraft.engine import composition as composition_mod
 from bsdraft.engine import gameplan as gameplan_mod
@@ -35,6 +37,31 @@ from bsdraft.models.serve import WinProbModel
 # scoring.py beside `data_backed`, because the stage signals model the enemy's pool with the same
 # rule; they are re-exported here, where they have always been imported from.
 __all__ = ["DraftEngine", "MIN_RECO_GAMES", "MIN_TABLE_MATCHES"]
+
+
+MASTERS_POOL = 36
+
+
+def _masters_pool(state: DraftState, stats: DraftStats, candidates: List[int]) -> Optional[set[int]]:
+    """Rank only legal, fieldable choices by historical picks per draft left open."""
+    if state.rank_bracket != "Masters" or len(candidates) <= MASTERS_POOL:
+        return None
+    rates = ban_rates.for_draft(state, stats)
+    if rates is None:
+        return None
+    names = _name_map()
+
+    def key(bid):
+        row = rates.counts.get(bid)
+        if row is None or row[1] == rates.drafts:
+            # A Ranked debut after the snapshot has no historical opportunities.
+            use = stats.use_rate(bid, state.map_id)
+        else:
+            _, closed, picks = row
+            use = picks / (rates.drafts - closed)
+        return -use, names[bid]
+
+    return set(sorted(candidates, key=key)[:MASTERS_POOL])
 
 
 class DraftEngine:
@@ -90,9 +117,13 @@ class DraftEngine:
             # Without a roster our candidates ARE that pool (same filter, same gate): reuse them.
             pool = cands if roster is None else enemy_pool_for(state, self.stats)
         comps = compute_components(state, cands, stats, self.model, enemy_pool=pool, signals=stage)
-        # Best-first, cut to `top` (the same stable order sorting every row would give); only the
-        # returned rows are assembled.
-        return pick_scores(state, comps, w, roster=roster, personal=personal, top=top)
+        # Reuse the API's ordered-turn gates, including its protection for gaps in the board.
+        # The shortlist never restricts our forecast of later picks or the enemy pool.
+        shortlist = None
+        if comps.position is not None and (state.counterpick_risk or state.sixth_pick_blend):
+            shortlist = _masters_pool(state, stats, cands)
+        return pick_scores(state, comps, w, roster=roster, personal=personal, top=top,
+                           shortlist=shortlist)
 
     def recommend_purchases(self, owned: Dict[int, "purchases_mod.OwnedState"],
                             top: int = 20, rank_bracket: Optional[str] = None,

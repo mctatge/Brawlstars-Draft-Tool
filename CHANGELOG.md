@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-29
 
+- **Masters pick suggestions now start from the 36 most common available
+  brawlers on the map.** On supported solo turns, the board shows the 12
+  highest-scoring choices in that group. You can still pick any legal brawler.
+
 - **Ban advice now accounts for who actually gets through bans.** On supported
   solo maps from Mythic through Masters, the board estimates the other team's
   bans from earlier drafts at your rank. USE IF OPEN shows how often a brawler
