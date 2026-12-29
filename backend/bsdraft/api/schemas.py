@@ -148,6 +148,7 @@ class BanRec(BaseModel):
     threat: float                        # standalone map threat (win-rate + how contested)
     map_winrate: float
     use_rate: float
+    use_when_open: bool = False  # estimated pick rate conditional on neither side banning this brawler
     confidence: float
     # Projected swing in our win probability if this brawler is banned, given everything already
     # banned and who picks first — the sort key. None when there's no model to project with, in

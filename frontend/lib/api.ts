@@ -36,6 +36,7 @@ export type ReadinessReason = {
 export type BanRec = {
   brawler_id: number; name: string; cls: string; threat: number;
   map_winrate: number; use_rate: number; confidence: number;
+  use_when_open?: boolean;
   // Projected swing in your win probability from banning this brawler, given everything already
   // banned and who picks first — the sort key. Null when the backend has no model to project
   // with, where the list falls back to raw threat order.

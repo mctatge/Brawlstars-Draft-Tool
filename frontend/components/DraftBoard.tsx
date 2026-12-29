@@ -1891,7 +1891,9 @@ function TheCall({ kind, r, b, accent, onPlace }: {
           <>
             <Meter k="WINRATE" v={br.map_winrate} />
             <div className="flex items-center gap-2">
-              <span className="mono w-9 shrink-0 text-[9px] tracking-[0.12em] text-[var(--dim)]">USE</span>
+              <span className="mono min-w-9 shrink-0 text-[9px] tracking-[0.12em] text-[var(--dim)]">
+                {br.use_when_open ? "USE IF OPEN" : "USE"}
+              </span>
               <div className="meter flex-1"><i style={{ width: pct(Math.min(1, br.use_rate * 2)), background: "var(--gold)" }} /></div>
               <span className="mono w-6 text-right text-[10px] tabular-nums text-[var(--muted)]">{two(br.use_rate)}</span>
             </div>
@@ -1964,7 +1966,7 @@ function RankedBan({ r, i, b, onClick }: { r: BanRec; i: number; b?: Brawler; on
         <span className="mono text-[10px] tabular-nums text-[var(--dim)]">
           MAP <span style={{ color: r.map_winrate >= 0.5 ? "var(--green)" : "var(--muted)" }}>{two(r.map_winrate)}</span>
           <span className="text-[var(--line-strong)]"> · </span>
-          USE <span style={{ color: "var(--gold)" }}>{two(r.use_rate)}</span>
+          {r.use_when_open ? "USE IF OPEN" : "USE"} <span style={{ color: "var(--gold)" }}>{two(r.use_rate)}</span>
           {r.self_deny && <>
             <span className="text-[var(--line-strong)]"> · </span>
             <span style={{ color: "var(--blue)" }} title="the draft projects this onto your side — pick it rather than ban it">YOURS</span>
