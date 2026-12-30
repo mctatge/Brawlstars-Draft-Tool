@@ -199,6 +199,15 @@ points and by −0.04 in 726 earlier validation lobbies. Both intervals included
 The tests averaged every possible fifth-pick assignment because pick order was
 missing. These comparisons cannot establish an improvement in player win rate.
 
+### Masters Knockout ordering
+
+On supported solo Knockout turns 2–6, [the ranking rule](model-evaluation.md#knockout-ranking)
+adjusts the objective pick score before personalization and shortlist promotion.
+It leaves the model component and win probability unchanged. It requires a
+successful continuation forecast or final-lineup blend. A missing kit keeps its
+original score. A missing or altered snapshot, unsupported map or replacement
+forecast skips the rule. The opener, ban recommendations and game plan bypass it.
+
 ## The two recommend endpoints are intentionally distinct
 
 `/api/recommend` personalizes to the player's roster + history (fielded readiness, personal win-rate),
