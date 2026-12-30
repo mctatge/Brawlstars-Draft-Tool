@@ -842,3 +842,38 @@ def test_loadout_endpoint_serves_usage_fields():
     assert r.status_code == 200
     pick = next(g for g in r.json()["gadgets"] if g["recommended"])
     assert pick["source"] == "usage" and 0.5 < pick["usage_share"] <= 1 and pick["usage_n"] >= 30
+
+
+@pytest.mark.parametrize("use_pros", [False, True])
+def test_the_comp_flag_means_the_enemies_changed_the_gadget(monkeypatch, use_pros):
+    """Compare every flag with the pick the same map shows with empty enemy slots."""
+    import random
+    if use_pros:
+        monkeypatch.setattr(L, "_pro_table", _PRO_TABLE)
+    rng, pool = random.Random(11), [b.id for b in R.pickable_brawlers()]
+    maps = [(None, "Knockout"), *((m.id, m.mode) for m in R.load_ranked_maps() if m.mode in ("Bounty", "Heist"))]
+
+    def gadget(*args, **kw):
+        return next((g for g in L.loadout_advice(*args, **kw)["gadgets"] if g["recommended"]), None)
+    for bid in pool:
+        map_id, mode = rng.choice(maps)
+        alone = gadget(bid, mode, map_id)
+        facing = gadget(bid, mode, map_id, enemies=rng.sample([b for b in pool if b != bid], 3))
+        if alone is None:
+            continue
+        assert not alone["comp_flipped"]
+        assert facing["comp_flipped"] == (facing["name"] != alone["name"])
+
+
+def test_the_chosen_gadget_also_leads_on_fit():
+    """Tabs opened before a deploy sort your own gadgets by fit alone."""
+    ids = {b.name: b.id for b in R.load_brawlers()}
+    data = L.loadout_advice(ids["Gale"], "Heist", 15000072, enemies=[ids[n] for n in ("Piper", "Brock", "Belle")])
+    pick = next(g for g in data["gadgets"] if g["recommended"])
+    assert pick["name"] == "North Wind Wall" and pick["fit"] == max(g["fit"] for g in data["gadgets"])
+
+
+def test_the_note_only_mentions_a_map_it_knows():
+    ids = {b.name: b.id for b in R.load_brawlers()}
+    data = L.loadout_advice(ids["Gale"], "Heist", None, enemies=[ids[n] for n in ("Colt", "Rico", "Piper")])
+    assert "their picks" in data["note"] and "this map" not in data["note"]

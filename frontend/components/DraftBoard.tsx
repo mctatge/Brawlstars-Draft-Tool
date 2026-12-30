@@ -537,9 +537,9 @@ function GearSection({ gears = [], isMySeat, ownedGears }: {
 
 type SlotRect = { left: number; top: number; bottom: number; width: number };
 
-function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect }: {
+function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect, seatBox }: {
   data: LoadoutResponse | "loading" | undefined;
-  isMySeat: boolean; owned?: OwnedBrawler; boosted?: boolean; accent: string; rect: SlotRect;
+  isMySeat: boolean; owned?: OwnedBrawler; boosted?: boolean; accent: string; rect: SlotRect; seatBox: boolean;
 }) {
   // A free/"boosted" brawler is handed out fully maxed this Ranked season — every gadget / star
   // power / gear unlocked — so the owned-item filter must not lock anything on your own seat. Treat
@@ -554,11 +554,13 @@ function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect }: {
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - W / 2, vw - W - 8));
   const spaceBelow = vh - rect.bottom;
   const spaceAbove = rect.top;
-  const openUp = spaceBelow < 300 && spaceAbove > spaceBelow;
-  // Keep the gap inside the hover target so the pointer can reach and scroll long inventories.
+  // Your own slots have a seat checkbox right below, so open upward there whenever it fits.
+  const openUp = (seatBox && spaceAbove >= 300) || (spaceBelow < 300 && spaceAbove > spaceBelow);
+  // Keep the gap inside the hover target so the pointer can reach and scroll long inventories,
+  // except above a checkbox: there, moving into the gap closes the popover.
   const pos: React.CSSProperties = openUp
     ? { bottom: vh - rect.top, paddingBottom: 8 }
-    : { top: rect.bottom, paddingTop: 8 };
+    : seatBox ? { top: rect.bottom + 8 } : { top: rect.bottom, paddingTop: 8 };
   const maxHeight = Math.min((openUp ? spaceAbove : spaceBelow) - 16, vh * 0.72);
   return (
     <div onClick={(e) => e.stopPropagation()} className="fixed z-50 text-left cursor-default anim-fade"
@@ -1009,12 +1011,15 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // rail instead, and the whole grid stays unfiltered (you log teammates' picks too).
   const myTurn = personalizeReady && !blindPick && mySeat != null && active != null
     && active.zone === "our" && active.index === mySeat;
-  const chooseSeat = (i: number) => setMySeat((cur) => {
-    const next = cur === i ? null : i;   // clicking the current seat clears it (personalization off)
-    if (next == null) localStorage.removeItem("bsdraft.myseat");
-    else localStorage.setItem("bsdraft.myseat", String(next));
-    return next;
-  });
+  const chooseSeat = (i: number) => {
+    setPlanChoice(null);   // the latest choice wins, wherever it was made
+    setMySeat((cur) => {
+      const next = cur === i ? null : i;   // clicking the current seat clears it (personalization off)
+      if (next == null) localStorage.removeItem("bsdraft.myseat");
+      else localStorage.setItem("bsdraft.myseat", String(next));
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (blindPick && their.some((x) => x != null)) {
@@ -1454,7 +1459,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         {canHint && hovered && hoverSlot && (
           <LoadoutPopover data={loadouts[loadoutKey(bid!, zone)]} isMySeat={isMySeat}
             owned={ownedByBrawler.get(bid!)} boosted={boostedSet.has(bid!)}
-            accent={accent} rect={hoverSlot.rect} />
+            accent={accent} rect={hoverSlot.rect} seatBox={zone === "our" && !blindPick} />
         )}
       </button>
     );
@@ -1834,7 +1839,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
           query={planBid != null ? planQuery(planBid, mode, mapId, planTeam, enemiesFor("our")) : null}
           loadoutKey={planBid != null ? loadoutKey(planBid, "our") : null}
           owned={planBid != null ? ownedByBrawler.get(planBid) : undefined}
-          free={planBid != null && boostedSet.has(planBid)} />
+          free={planBid != null && boostedSet.has(planBid)} hasRoster={!!roster?.loaded} />
       )}
       <AdSlot name="footer" />
     </div>
@@ -2172,9 +2177,9 @@ function TopMetaStrip({ picks, byId, used, onPick, disabled, myTurn, fieldableSe
 
 // The player's own plan, once their team is complete: which brawler is theirs, what to do with it,
 // and what to equip. Nothing about teammates beyond where they stand.
-function GamePlanPanel({ team, seat, onSeat, query, loadoutKey, owned, free }: {
+function GamePlanPanel({ team, seat, onSeat, query, loadoutKey, owned, free, hasRoster }: {
   team: (Brawler | undefined)[]; seat: number | null; onSeat: (seat: number) => void;
-  query: string | null; loadoutKey: string | null; owned?: OwnedBrawler; free: boolean;
+  query: string | null; loadoutKey: string | null; owned?: OwnedBrawler; free: boolean; hasRoster: boolean;
 }) {
   const [result, setResult] = useState<{ query: string; plan: PlanResponse | null; loadout: LoadoutResponse | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -2231,7 +2236,14 @@ function GamePlanPanel({ team, seat, onSeat, query, loadoutKey, owned, free }: {
                 </ul>
               )}
           </div>
-          {current?.loadout?.gadgets.length ? <EquipList data={current.loadout} owned={owned} free={free} /> : null}
+          {current && !current.loadout && (
+            <p className="text-[13px] text-[var(--muted)]">
+              What to equip didn&apos;t load.{" "}
+              <button type="button" className="underline text-[var(--text)]" onClick={retry}>Try again</button>
+            </p>
+          )}
+          {current?.loadout?.gadgets.length
+            ? <EquipList data={current.loadout} owned={owned} free={free} unowned={hasRoster && !owned && !free} /> : null}
         </div>
       )}
     </section>
@@ -2239,8 +2251,8 @@ function GamePlanPanel({ team, seat, onSeat, query, loadoutKey, owned, free }: {
 }
 
 // One gadget, one star power and two gears, limited to what the player owns when their tag is loaded.
-function EquipList({ data, owned, free }: {
-  data: LoadoutResponse; owned?: OwnedBrawler; free: boolean;
+function EquipList({ data, owned, free, unowned }: {
+  data: LoadoutResponse; owned?: OwnedBrawler; free: boolean; unowned: boolean;
 }) {
   const inventory = owned && !free ? owned : undefined;
   const accessory = (items: LoadoutItem[], ids?: number[]) => {
@@ -2259,6 +2271,7 @@ function EquipList({ data, owned, free }: {
   return (
     <div>
       <h3 className="text-[13px] font-semibold mb-2">What to equip</h3>
+      {unowned && <p className="text-[12px] text-[var(--muted)] mb-2">You don&apos;t own this brawler.</p>}
       <dl className="space-y-2.5">
         {rows.map(({ kind, pick, missing, none }) => (pick || none) && (
           <div key={kind} className="flex gap-2.5 items-start">
@@ -2270,7 +2283,8 @@ function EquipList({ data, owned, free }: {
               <dd>
                 <span className="font-semibold">{pick?.name ?? "You don’t own one yet"}</span>
                 {pick?.why && !missing && <p className="text-[12px] text-[var(--muted)]">{pick.why}</p>}
-                {missing && <p className="text-[12px] text-[var(--muted)]">{missing} fits better here, but you don&apos;t own it.</p>}
+                {missing && <p className="text-[12px] text-[var(--muted)]">{pick
+                  ? `${missing} fits better here, but you don’t own it.` : `Get ${missing} first.`}</p>}
               </dd>
             </div>
           </div>

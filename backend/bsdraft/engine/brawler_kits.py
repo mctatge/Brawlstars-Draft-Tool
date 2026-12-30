@@ -4,7 +4,8 @@
 gadget, star power or Hypercharge. ``lobs`` means the main attack goes over walls. ``does``
 completes "Your Super ..." and "Edgar's Super ...", with ``{self}``, ``{they}`` and ``{their}``
 filled in for the reader or the opponent, and ``{foe}`` and ``{foes}`` for whoever it hits. ``kind`` picks the advice in :mod:`brawler_plan`.
-``use`` replaces that advice where the kit needs its own.
+``use`` replaces that advice where the kit needs its own, for every mode or as ``{mode: text}``.
+``fight`` replaces the range advice where the damage doesn't simply follow from the reach.
 
 Facts come from the Brawl Stars wiki revisions read on December 8, 2026 (the November 11 balance
 patch). Recheck a row when its brawler is reworked. A brawler without a row gets no Super or range
@@ -12,15 +13,16 @@ advice.
 """
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import Dict, NamedTuple, Union
 
 
 class Kit(NamedTuple):
     reach: float
     kind: str
     does: str
-    use: str = ""
+    use: Union[str, Dict[str, str]] = ""
     lobs: bool = False
+    fight: str = ""
 
 
 FACTS_AS_OF = "2026-12-08"
@@ -50,7 +52,9 @@ KITS = {
     "Byron": Kit(10, "heal", "heals teammates and hurts enemies in a small area"),
     "Carl": Kit(8.3, "aura", "makes {self} run twice as fast while hitting everyone close"),
     "Charlie": Kit(9, "stop", "traps {foe} in a cocoon",
-                   "Trap their best player, then fight the others. Shooting the cocoon frees them early."),
+                   "Trap their best player, then fight the others. Shooting the cocoon frees them early.",
+                   fight="The closer your target, the sooner your yo-yo comes back and reloads. "
+                         "Stand your ground against close-range enemies."),
     "Chester": Kit(8.3, "burst", "is a different one each time",
                    "Check which one you have before you commit to a fight."),
     "Chuck": Kit(6, "dash", "sets up posts that {they} can dash between",
@@ -66,7 +70,8 @@ KITS = {
     "Darryl": Kit(6, "dive", "rolls forward while taking half damage"),
     "Doug": Kit(3.3, "buff", "brings a teammate back if they go down",
                 "Throw it just before a teammate goes down. It only lasts five seconds."),
-    "Draco": Kit(4, "form", "puts {self} on a dragon: faster, tougher and breathing fire"),
+    "Draco": Kit(4, "form", "puts {self} on a dragon: faster, tougher and breathing fire",
+                 fight="Hit with the tip of your lance. The far end of your range does double damage."),
     "Dynamike": Kit(7.3, "breach", "breaks walls and knocks {foes} back", lobs=True),
     "Edgar": Kit(2, "dive", "jumps over walls onto a target"),
     "El Primo": Kit(3, "dive", "jumps over walls and knocks back whoever it lands on"),
@@ -82,10 +87,12 @@ KITS = {
     "Gale": Kit(8.3, "push", "blows {foes} back, even through walls"),
     # Gene's shot splits at 5.7 tiles and travels on.
     "Gene": Kit(8, "pull", "pulls {foe} over, even through walls"),
-    "Gigi": Kit(2.3, "dive", "teleports in, then back out"),
-    "Glowy": Kit(7.3, "stop", "scares away anyone facing it"),
-    "Gray": Kit(9, "portal", "opens two linked portals",
-                "Set up a way back before you walk up, or bring a teammate to a better angle."),
+    "Gigi": Kit(2.3, "dive", "teleports {self} in after a short delay",
+                "Press it again within three seconds to deal damage and go back."),
+    "Glowy": Kit(7.3, "stop", "scares away anyone facing it",
+                 fight="Keep your target in range and in sight. Your beam stops if you duck behind a wall."),
+    "Gray": Kit(9, "portal", "moves {self} to a far portal right away",
+                "After about five seconds, teammates can follow or you can go back."),
     "Griff": Kit(8.3, "burst", "fires banknotes that hit on the way out and back"),
     "Grom": Kit(7.7, "breach", "breaks walls and knocks {foes} back", lobs=True),
     "Gus": Kit(9.3, "buff", "puts a shield on a teammate", "Put it on the teammate under the most fire."),
@@ -97,13 +104,14 @@ KITS = {
     "Janet": Kit(8.3, "escape", "flies {self} over walls while dropping bombs"),
     "Jessie": Kit(9, "station", "places a turret that shoots nearby enemies"),
     "Juju": Kit(6.3, "pet", "sends out a doll that shoots enemies", lobs=True),
-    "Kaze": Kit(2.7, "dive", "is a storm in one form and a long dash in the other"),
+    "Kaze": Kit(2.7, "dive", "is a storm in one form and a long dash in the other",
+                {"Heist": "Use the dash to reach their safe while they are busy."}),
     "Kenji": Kit(2.7, "dive", "makes {self} vanish, then slashes a small area",
                  "Use it to dodge a big hit and strike back at once."),
     "Kit": Kit(3.7, "dive", "jumps onto a teammate to ride along, or onto an enemy to stun them",
                "Ride a healthy teammate, or land on someone who is alone."),
     "Larry & Lawrie": Kit(7.3, "pet", "brings in Lawrie to chase enemies", lobs=True),
-    "Leon": Kit(9.7, "stealth", "makes {self} invisible for a few seconds"),
+    "Leon": Kit(9.7, "stealth", "makes {self} invisible for a few seconds"),   # range line: _FIGHTS_CLOSE
     "Lily": Kit(2, "dive", "teleports {self} behind whoever it hits"),
     "Lola": Kit(9, "pet", "summons a copy that moves and shoots with {self}",
                 "Place it where the copy has a clear shot while you stand in cover."),
@@ -111,13 +119,19 @@ KITS = {
     "Lumi": Kit(8, "burst", "sets off three blasts in a line"),
     "Maisie": Kit(8.7, "push", "pushes everyone nearby away"),
     # Mandy's range grows from 9 to 12 tiles once she stands still for a moment.
-    "Mandy": Kit(12, "burst", "fires a very long shot through walls"),
+    "Mandy": Kit(12, "burst", "fires a very long shot through walls",
+                 {"Heist": "Aim it at their safe from anywhere. You can't move while it charges."}),
     "Max": Kit(8.3, "buff", "gives {self} and nearby teammates a speed boost"),
     "Meeple": Kit(7.7, "buff", "lets {their} team shoot through walls in an area",
                   "Put it on the wall they hide behind."),
     "Meg": Kit(9, "form", "puts {self} in a mech with its own health"),
-    "Melodie": Kit(8, "dive", "gives {self} three dashes"),
-    "Mico": Kit(4, "dive", "jumps out of reach, then lands on a target"),
+    "Melodie": Kit(8, "dive", "gives {self} three dashes",
+                   fight="Hit shots from far away to build up circling notes, then get close so the notes do the damage."),
+    "Mico": Kit(4, "dive", "takes {self} into the air for six seconds, then lands on a target", {
+        "": "Start it behind cover, because it begins slowly. Then follow someone with little room to run.",
+        "Gem Grab": "Start it behind cover, because it begins slowly. Then follow whoever holds the gems.",
+        "Brawl Ball": "Start it before your team pushes, then land on the last defender.",
+        "Heist": "Start it behind cover, then land next to their safe."}),
     "Mina": Kit(8, "pull", "throws {foes} into the air",
                 "They can't be hurt in the air, so shoot as they land."),
     "Moe": Kit(7.7, "dive", "digs under walls and comes up in a drill"),
@@ -129,14 +143,18 @@ KITS = {
     "Nani": Kit(8.7, "burst", "flies a heavy bomb while {they} stand still",
                 "Use it from behind a wall, on someone who is stuck or already hurt."),
     "Nita": Kit(6, "pet", "sends a bear at the nearest enemy"),
-    "Nori": Kit(8.3, "dive", "jumps to a spot where a giant fish then strikes"),
+    "Nori": Kit(8.3, "dive", "jumps to a spot where a giant fish then strikes",
+                fight="Hook a wall or an enemy to pull yourself in, then swing your rod."),
     "Ollie": Kit(6.3, "dive", "dashes in, then draws nearby enemies closer"),
     "Otis": Kit(9, "stop", "keeps {foe} from attacking for a few seconds"),
-    "Pam": Kit(9, "station", "places a turret that heals nearby teammates"),
-    "Pearl": Kit(9, "aura", "blasts everyone close and breaks walls"),
+    "Pam": Kit(9, "station", "places a turret that heals nearby teammates",
+               fight="Your shots spread out and hit hardest up close. Stay with your team and don't trade shots with snipers."),
+    "Pearl": Kit(9, "aura", "blasts everyone close and breaks walls",
+                 fight="You can hit from far away, but most of your damage is up close. Shoot when they walk in."),
     "Penny": Kit(8.7, "station", "places a cannon with a very long range",
                  "Put it behind a wall on your own side. It can still hit them from there."),
-    "Pierce": Kit(10, "finish", "fires homing shots into an area, even through walls"),
+    "Pierce": Kit(10, "finish", "fires homing shots into an area, even through walls",
+                  fight="Shoot from far away. You reload by picking up shells, so stay near them when someone walks in."),
     "Piper": Kit(10, "escape", "launches {self} away and drops grenades where {they} stood"),
     "Poco": Kit(7, "heal", "heals teammates in a wide wave"),
     "R-T": Kit(10, "form", "splits {self} in two and shortens {their} range",
@@ -147,19 +165,22 @@ KITS = {
                  "Give the first one to the teammate who does the most damage."),
     "Sam": Kit(3, "burst", "throws the Knuckle Busters through enemies and speeds {self} up",
                "Throw them through a target, then pick them up to get your Super back."),
-    "Sandy": Kit(6, "veil", "hides the whole team in a sandstorm"),
+    "Sandy": Kit(6, "veil", "hides the whole team in a sandstorm",
+                 {"Brawl Ball": "Walk in together inside it. Whoever carries the ball can still be seen."}),
     "Shade": Kit(3.7, "dive", "lets {self} pass through walls and move faster"),
     "Shelly": Kit(7.7, "push", "knocks {foes} back and breaks walls"),
     "Sirius": Kit(7.3, "pet", "summons the shadows {they} collected",
-                  "Collect shadows first, then send them in ahead of you.", lobs=True),
+                  "Collect shadows first, then send them in ahead of you.", lobs=True,
+                  fight="Only one of your two shots goes over walls. Step out when it is safe, to land both."),
     "Spike": Kit(7.7, "zone", "leaves a field that slows and hurts"),
     "Sprout": Kit(8.3, "block", "grows a hedge that blocks the path", lobs=True),
     "Squeak": Kit(7.7, "zone", "bursts into six sticky bombs"),
-    "Starr Nova": Kit(5.7, "dive", "dashes in and switches to a fast sword form"),
+    "Starr Nova": Kit(5.7, "dive", "dashes in and switches to a fast sword form",
+                      fight="Your shots are very hard to dodge. Hit from your full range and keep your distance."),
     "Stu": Kit(7.7, "dash", "dashes and leaves a burning trail",
                "Use it to dodge or change your angle. It can't cross water."),
     "Surge": Kit(6.7, "power", "jumps and makes {self} stronger each time",
-                 "Use it early and then stay alive. Your upgrades reset when you go down."),
+                 "Use the first three early to get stronger, then save it to dodge. Upgrades reset when you go down."),
     "Tara": Kit(8, "pull", "pulls everyone it hits into one spot"),
     "Thunder Frogs": Kit(8.7, "dive", "leaps three times and hits hardest where it lands"),
     "Tick": Kit(8.7, "pet", "sends an exploding head after the nearest enemy", lobs=True),
@@ -169,5 +190,6 @@ KITS = {
     "Wendy": Kit(8, "station", "places a turbine that absorbs part of the team's damage"),
     "Willow": Kit(7.3, "stop", "takes control of {foe} for a few seconds",
                   "It heals them to full first, so take a healthy enemy and walk them into your team.", lobs=True),
-    "Ziggy": Kit(7.3, "zone", "sends a large storm forward", lobs=True),
+    "Ziggy": Kit(7.3, "zone", "sends a large storm forward",
+                 "Aim it where they are heading, because it keeps moving.", lobs=True),
 }

@@ -494,6 +494,19 @@ def _apply_choice(items: List[dict], brawler_id: int) -> bool:
             or _mark_choice(items, _usage_pick(items, brawler_id), "usage"))
 
 
+def _needs_missing_bush(item: dict) -> bool:
+    return item["id"] in _NEEDS_BUSH and bool(item.get("context"))
+
+
+def _lift_fit(pick: dict, items: List[dict]) -> bool:
+    """Raise a chosen item above its siblings: open tabs from before a deploy sort by ``fit`` alone."""
+    other = max(it["fit"] for it in items if it is not pick)
+    if pick["fit"] > other:
+        return False
+    pick["fit"], pick["comp_delta"] = round(min(1.0, other + _USAGE_LIFT), 3), 0.0
+    return True
+
+
 def _mark_choice(items: List[dict], found: Optional[tuple], source: str) -> bool:
     """Mark one kind's majority pick; False (nothing marked) when there is no clear
     majority or a measured-better cell exists, which then goes to :func:`_mark_best`.
@@ -507,20 +520,18 @@ def _mark_choice(items: List[dict], found: Optional[tuple], source: str) -> bool
     pick, share, n = found
     # A global purchase preference cannot establish that a conditional
     # effect is useful on a map without grass in the middle.
-    if pick["id"] in _NEEDS_BUSH and pick.get("context"):
+    if _needs_missing_bush(pick):
         return False
     if pick["source"] == "winrate":
         return False  # A purchase preference cannot erase a measured disadvantage.
-    other = max(it["fit"] for it in items if it is not pick)
-    if pick["fit"] <= other:
-        pick["fit"] = round(min(1.0, other + _USAGE_LIFT), 3)
-        pick["comp_delta"], pick["comp_why"] = 0.0, []
+    if _lift_fit(pick, items):
+        pick["comp_why"] = []
     pick["source"] = source
     pick["recommended"] = True
     pick["usage_share"] = round(share, 3)
     pick["usage_n"] = n
     kind = pick["kind"].replace("_", " ")
-    pick["why"] = (f"{round(share * n)} of {n} tournament players equipped it." if source == "pro"
+    pick["why"] = (f"Equipped {share:.0%} of the time across {n} tournament players." if source == "pro"
                    else f"Owned by {share:.0%} of {n} players with one {kind} on this brawler.")
     return True
 
@@ -580,7 +591,11 @@ def _pick_gadget(brawler: R.Brawler, gadgets: List[dict], mode: str,
     share = usage[1] if usage else 0.0
     default = usage[0] if usage else max(gadgets, key=lambda g: round(g["fit"] - g["comp_delta"], 3))
     blind = gadget_context.choose(brawler, terrain, {}, default["name"], share)
-    blind_name = blind.name if blind else default["name"]
+    # What this same request would show with empty enemy slots.
+    found = [_pro_pick(gadgets, brawler.id), usage]
+    blind_name = blind.name if blind else next(
+        (f[0]["name"] for f in found if f and not _needs_missing_bush(f[0])),
+        max(gadgets, key=lambda g: round(g["fit"] - g["comp_delta"], 3))["name"])
 
     choice = blind
     if comp:
@@ -591,6 +606,7 @@ def _pick_gadget(brawler: R.Brawler, gadgets: List[dict], mode: str,
         pick.update(recommended=True, why=choice.why,
                     source="matchup" if choice.opponent else "context",
                     comp_why=["+ " + choice.why.rstrip(".")] if choice.opponent else [])
+        _lift_fit(pick, gadgets)
     else:
         if not _apply_choice(gadgets, brawler.id):
             _mark_best(gadgets, mode)
@@ -872,7 +888,8 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     sources = {it["source"] for it in gadgets + star_powers if it["recommended"]}
     notes = []
     if contextual:
-        notes.append("The gadget pick uses this map" + (" and their picks." if comp else "."))
+        sources_used = ["this map"] * bool(map_traits(map_id, mode)) + ["their picks"] * bool(comp)
+        notes.append(f"The gadget pick uses {' and '.join(sources_used)}.")
     if "pro" in sources:
         notes.append("“Of pros” is what tournament players equipped, not a win rate.")
     if "usage" in sources:

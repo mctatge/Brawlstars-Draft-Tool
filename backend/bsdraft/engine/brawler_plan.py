@@ -133,7 +133,7 @@ _NEEDS_A_BRAWLER = {"Lily"}                  # the Super only connects with play
 _CARRIER_USE = {
     "Janet": "Keep it to fly home when you hold the gems.",
     "Gus": "Keep the shield for the walk home with the gems.",
-    "Gray": "Set a portal home before you walk up for the next gem.",
+    "Gray": "Aim it toward home when you hold the gems.",
     "Pam": "Place it where you can retreat to it after picking up gems.",
     "Melodie": "Kick the ball ahead, then dash to it.",
     "Max": "Use it to run the ball in, or right after you pass it ahead.",
@@ -143,16 +143,28 @@ _CARRIER_USE = {
 # Opponents whose base kit gets onto a ranged player. The line replaces "<name>'s Super ...".
 _REACHES_YOU = {
     "Edgar": "Edgar jumps over walls onto a target.",
-    "Kenji": "Kenji vanishes, then slashes a small area.",
     "Mortis": "Mortis dashes in with every attack.",
     "Leon": "Leon goes invisible to get close.",
     "Alli": "Alli goes invisible to get close.",
     "Bolt": "Bolt rolls straight at you.",
     "Stu": "Stu dashes in and out.",
 }
-# Opponents whose own advice replaces the usual one.
+# Opponents whose own advice replaces the usual one, for everybody or only for ranged brawlers.
 _SPECIAL_THREAT = {
+    "Kenji": "Kenji dashes in to attack. After their Super they reappear where they started, so shoot there.",
     "Ollie": "Ollie dashes in, then pulls you closer and stops you from attacking. Get away before it goes off.",
+}
+_SPECIAL_FROM_RANGE = {
+    "Buzz": "Buzz's Super stuns you and anyone right beside you. Shoot before they land, and keep a few tiles from teammates.",
+    "Cordelius": "Cordelius' Super takes you away for a one-on-one, even through walls. Keep your distance when it is ready.",
+    "Fang": "Fang's Super hits one of you, then bounces to anyone nearby. Keep ammo ready and spread out.",
+    "Frank": "Frank's Super breaks walls and stuns everyone it hits. Walk out of reach while they wind up.",
+}
+_HITS_NEIGHBORS = {"Buzz", "Fang"}
+# Close-range brawlers with one Super that still reaches a thrower.
+_ALSO_FROM_FAR = {
+    "Bibi": "Bibi swings up close, but their bubble can reach you from far away. Back up while you shoot.",
+    "Sam": "Sam can throw their Super at you from far away. Sidestep it, then back up while you shoot.",
 }
 _PLURAL = {"Larry & Lawrie", "Thunder Frogs"}
 _HOOKS_FROM_FAR = {"Nori"}   # the held attack reaches far past the normal swing
@@ -161,6 +173,7 @@ _FIGHTS_CLOSE = {"Leon", "Shelly"}   # long reach, but most of the damage is los
 _FRONT = {"Tank", "Assassin"}
 _REACH_GAP = 1.5   # tiles. Smaller gaps don't change how a lane is played.
 _SHORT_REACH = 5.8
+_LONG_LANE_REACH = 7   # less than this can't trade shots down the longest lane
 _SHORT_TANK_REACH = 6.5   # Darryl and Frank can shoot further than they want to fight
 
 
@@ -195,17 +208,18 @@ def _start_line(me, kit, slot, mode, map_id, slots) -> Optional[str]:
         return None
     if "home_zone" in slots:
         return _START_ON_MAP[map_id, slot].format(a=slots["home_zone"])
-    if slot == "safe_lane" and _is_short(me):
-        return _SHORT_SAFE_LANE
-    if slot == "safe_lane" and kit and kit.lobs:
-        return _THROWER_SAFE_LANE
+    if slot == "safe_lane":
+        if not _is_short(me) and kit and kit.lobs:
+            return _THROWER_SAFE_LANE
+        if _is_short(me) or (kit and kit.reach < _LONG_LANE_REACH):
+            return _SHORT_SAFE_LANE
     mates = (_FLEX_MATE[mode],) if slot == "flex" else _MATES.get(slot, ())
     return _START[mode, slot].format(**dict(zip("ab", (slots[m] for m in mates))))
 
 
 def _range_line(me, kit, mode, traits, foes) -> str:
-    if me.name == "Sirius":
-        return "Only one of your two shots goes over walls. Step out when it is safe, to land both."
+    if kit.fight:
+        return kit.fight
     walls, bushes = "walls" in traits, "bushy" in traits
     if kit.lobs and not _is_short(me):
         few = "sparse_cover" in traits or ("open" in traits and not walls)
@@ -251,7 +265,7 @@ def _threat(me, kit, foe, walls) -> tuple:
     if foe.name in _SPECIAL_THREAT:
         return 5, "", _SPECIAL_THREAT[foe.name]
     throws = f"{foe.name} {_verb([foe.name], 'hits', 'hit')} behind walls"
-    if _is_short(me) or me.cls == "Tank":
+    if _is_short(me):
         if fk.kind in ("push", "stop"):
             return 5, "stop", f"{act} Make them use it before you go all in."
         if foe.name == "Colette" and me.cls == "Tank":
@@ -263,6 +277,7 @@ def _threat(me, kit, foe, walls) -> tuple:
         if fk.lobs:
             return 2.5, "lob", f"{throws}. Get close to them when the way is clear."
         return 0, "", ""
+    act = _SPECIAL_FROM_RANGE.get(foe.name, act)
     if tactics.has_dive_profile(foe.name):
         return 6, "dive", _REACHES_YOU.get(foe.name, act)
     if foe.name in _REACHES_YOU or fk.kind == "dive":
@@ -273,10 +288,12 @@ def _threat(me, kit, foe, walls) -> tuple:
         return 4, "", f"{act} Step back when it is ready."
     if fk.lobs:
         return 3.5, "lob", f"{throws}. Keep moving, because cover won't protect you."
+    if foe.name in _ALSO_FROM_FAR and kit.lobs:
+        return 3, "", _ALSO_FROM_FAR[foe.name]
     if _is_short(foe) and kit.lobs:   # everyone else reads this in the range line
         return 3, "walk", f"{foe.name} has to get close to hurt you. Back up while you shoot."
     if fk.kind == "stop":
-        return 2, "stop", f"{act} Don't stand in the open when it is ready."
+        return 2, "stop", act if foe.name in _SPECIAL_FROM_RANGE else f"{act} Don't stand in the open when it is ready."
     return 0, "", ""
 
 
@@ -287,13 +304,19 @@ def _threat_line(me, kit, foes, traits, guard) -> tuple:
         return [], ""
     weight, group, line, name = ranked[0]
     names = [name] + [t[3] for t in ranked[1:2] if group and t[1] == group and t[0] >= 3]
-    ranged = not (_is_short(me) or me.cls == "Tank")
+    ranged = not _is_short(me)
     if group == "dive" and ranged:
         near = guard if guard and guard != me.name else "a teammate"
         if len(names) == 2:
             line = f"{_join(names)} will both try to get on top of you."
-        line += (" Keep your ammo, let them come, and hit them up close." if me.name in _FIGHTS_CLOSE else
-                 f" Keep ammo ready for when they reach you, and stay near {near}.")
+        if len(names) == 1 and name in _SPECIAL_FROM_RANGE:
+            pass
+        elif _HITS_NEIGHBORS & set(names):
+            line += " Keep ammo ready, and keep a few tiles between you and your teammates."
+        elif me.name in _FIGHTS_CLOSE:
+            line += " Keep your ammo, let them come, and hit them up close."
+        else:
+            line += f" Keep ammo ready for when they reach you, and stay near {near}."
     elif len(names) == 2:
         line = {
             "stop": f"{_join(names)} can both stop you as you go in. Make them use their Supers first.",
@@ -314,7 +337,8 @@ def _super_line(me, kit, mode, slot, mates, traits, divers, guarding) -> str:
         return f"{does} {_CARRIER_USE[me.name]}"
     if divers and kit.kind in _SELF_DEFENSE and me.name not in _TOO_SLOW_FOR_DIVERS:
         return f"{does} Save it for {_join(divers)}."
-    use = kit.use or _USE[kit.kind].get(mode) or _USE[kit.kind][""]
+    own = kit.use if isinstance(kit.use, dict) else {"": kit.use}
+    use = own.get(mode) or own.get("") or _USE[kit.kind].get(mode) or _USE[kit.kind][""]
     if mode == "Heist" and me.name in _NEEDS_A_BRAWLER:
         use = _USE[kit.kind][""]
     if kit.kind == "breach":

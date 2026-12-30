@@ -113,6 +113,8 @@ def test_the_long_lane_line_fits_throwers_and_short_range_brawlers():
     assert "from far away" in lane("Piper", "Gene", "Leon")
     assert "wall to shoot over" in lane("Dynamike", "Gene", "Leon")
     assert "near cover" in lane("Bull", "El Primo", "Rosa")
+    assert "near cover" in lane("Nita", "Draco", "Nori")       # 6 tiles can't trade down the longest lane
+    assert "wall to shoot over" in lane("Berry", "Draco", "Nori")
 
 
 # ---- who to watch ----
@@ -133,6 +135,9 @@ def test_the_peeler_holds_the_super_and_the_target_stays_near_them():
     ("Piper", "Tick", "cover won’t protect you"),
     ("Piper", "Mortis", "dashes in with every attack"),
     ("Barley", "Rosa", "Back up while you shoot"),
+    ("Barley", "Bibi", "from far away"),
+    ("Piper", "Buzz", "keep a few tiles from teammates"),
+    ("Meg", "Willow", "cover won’t protect you"),   # a Tank with long reach plays from range
 ])
 def test_the_warning_fits_how_you_fight(me, enemy, expected):
     assert expected in plan(me, "Knockout", enemies=(enemy,))["Watch out"]
@@ -153,6 +158,18 @@ def test_a_slow_super_is_not_saved_for_a_diver():
     assert "Mortis" not in plan("Frank", "Knockout", allies=("Frank",), enemies=("Mortis",))["Super"]
     assert "Save it for Mortis" in plan("Charlie", "Knockout", allies=("Charlie",), enemies=("Mortis",))["Super"]
     assert "their safe" in plan("El Primo", "Heist")["Super"] and "safe" not in plan("Lily", "Heist")["Super"]
+
+
+def test_nobody_is_told_to_stand_beside_a_teammate_against_an_area_stun():
+    for them in (("Buzz",), ("Buzz", "Mortis"), ("Fang", "Edgar")):
+        assert "stay near" not in plan("Piper", "Knockout", enemies=them)["Watch out"]
+
+
+def test_a_kit_with_its_own_advice_overrides_the_general_rule():
+    assert "circling notes" in plan("Melodie", "Knockout", enemies=("Bull",))["Range"]
+    assert "from anywhere" in plan("Mandy", "Heist")["Super"] and "already hurt" in plan("Mandy", "Knockout")["Super"]
+    assert "dash to reach their safe" in plan("Kaze", "Heist")["Super"]
+    assert "Whoever carries the ball" in plan("Sandy", "Brawl Ball")["Super"]
 
 
 def test_no_warning_without_a_reason():
