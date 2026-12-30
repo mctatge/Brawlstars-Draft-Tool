@@ -28,7 +28,6 @@ from bsdraft.engine.stats import DraftStats
 from bsdraft.engine import ban_rates
 from bsdraft.engine import bans as bans_mod
 from bsdraft.engine import composition as composition_mod
-from bsdraft.engine import gameplan as gameplan_mod
 from bsdraft.engine import itemstats as itemstats_mod
 from bsdraft.engine import purchases as purchases_mod
 from bsdraft.models.serve import WinProbModel
@@ -140,11 +139,6 @@ class DraftEngine:
 
     def composition_report(self, state: DraftState) -> dict:
         return composition_mod.analyze(state)
-
-    def game_plan(self, state: DraftState) -> dict:
-        """Post-draft plan. Gets the same bracket stats table and model the pick board scores
-        with, so the data-backed half of the plan reads from exactly what ranked the picks."""
-        return gameplan_mod.game_plan(state, self._stats_for(state), self.model)
 
     def composition(self, state: DraftState) -> dict:
         counts = Counter(_class_of(b) for b in state.our_team)

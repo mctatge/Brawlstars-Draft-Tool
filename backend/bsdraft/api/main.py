@@ -33,6 +33,7 @@ from bsdraft.data import sync
 from bsdraft.data.dataset import count_matches
 from bsdraft.data import tagindex
 from bsdraft.engine import late_strength, mastery
+from bsdraft.engine.brawler_plan import brawler_plan
 from bsdraft.engine.drift import detect_drift, load_report
 from bsdraft.engine.engine import DraftEngine
 from bsdraft.engine.loadout import loadout_advice
@@ -718,6 +719,16 @@ def loadout(brawler: int, mode: str, map_id: Optional[int] = None, enemies: Opti
     return S.LoadoutResponse(**adv)
 
 
+@app.get("/api/plan", response_model=S.PlanResponse)
+def plan(brawler: int, mode: str, map_id: Optional[int] = None, allies: Optional[str] = None,
+         enemies: Optional[str] = None):
+    """The game plan for one drafted brawler (see :mod:`bsdraft.engine.brawler_plan`). ``allies``
+    and ``enemies`` are CSV ids from that brawler's side of the board. Needs no model or match
+    data, so it answers while the engine is still loading."""
+    found = brawler_plan(brawler, mode, map_id, _parse_id_csv(allies), _parse_id_csv(enemies))
+    return S.PlanResponse(**found) if found else S.PlanResponse(brawler_id=brawler, mode=mode)
+
+
 @app.get("/api/roster", response_model=S.RosterResponse)
 async def roster(tag: Optional[str] = None):
     """The given player's roster — owned brawlers, loadout completeness, and mastery — fetched
@@ -1073,7 +1084,6 @@ def recommend(req: S.RecommendRequest):
     roster = _roster_for(req)
     composition = _engine.composition(state)
     warnings = _engine.composition_report(state)["warnings"]
-    game_plan = S.GamePlan(**_engine.game_plan(state))
     next_to_act = state.next_to_act()
 
     if req.phase == "ban" and req.rank_bracket not in NO_BAN_BRACKETS:
@@ -1082,7 +1092,7 @@ def recommend(req: S.RecommendRequest):
         bans = _engine.recommend_bans(state, top=req.top, roster=roster)
         return S.RecommendResponse(
             phase="ban", bans=[S.BanRec(**vars(b)) for b in bans],
-            composition=composition, warnings=warnings, game_plan=game_plan, next_to_act=next_to_act,
+            composition=composition, warnings=warnings, next_to_act=next_to_act,
         )
 
     # Personal win-rate signal — only feeds pick scoring, and the build scans the dataset, so don't
@@ -1094,5 +1104,5 @@ def recommend(req: S.RecommendRequest):
 
     return S.RecommendResponse(
         phase="pick", picks=picks,
-        composition=composition, warnings=warnings, game_plan=game_plan, next_to_act=next_to_act,
+        composition=composition, warnings=warnings, next_to_act=next_to_act,
     )

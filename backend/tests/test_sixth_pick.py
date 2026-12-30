@@ -76,11 +76,10 @@ def test_api_and_post_lock_consistency(engine):
         locked = [*BOARD.our_team, bid]
         value = next(p.win_prob for p in picks if p.brawler_id == bid)
         done = main.recommend(schemas.RecommendRequest(**request(our_team=locked)))
-        assert done.game_plan.model_read.win_prob == round(value, 4)
         assert all(p.win_prob == pytest.approx(value) for p in done.picks)
         reverse = request(our_team=BOARD.their_team, their_team=locked, we_pick_first=True)
-        assert main.recommend(schemas.RecommendRequest(**reverse)).game_plan.model_read.win_prob == (
-            pytest.approx(1 - value, abs=.000051))
+        mirrored = main.recommend(schemas.RecommendRequest(**reverse)).picks
+        assert mirrored and all(p.win_prob == pytest.approx(1 - value, abs=.000051) for p in mirrored)
     for schema in (schemas.RecommendRequest, schemas.TopPicksRequest):
         assert main._draft_state(schema(**req)).sixth_pick_blend
         assert not main._draft_state(schema(**req)).counterpick_risk
@@ -110,7 +109,8 @@ def test_staged_sixth_pick_keeps_other_blends_and_uses_regular_model(engine):
     stats = engine.bracket_stats[BOARD.rank_bracket]
     assert fresh == scoring.score_candidate(OFF, rey, stats, engine.model)
     locked = replace(BOARD, our_team=[*BOARD.our_team, rey])
-    assert engine.game_plan(locked)["model_read"]["win_prob"] == round(fresh.win_prob, 4)
+    done = engine.recommend_picks(locked, top=200)
+    assert done and all(p.win_prob == pytest.approx(fresh.win_prob) for p in done)
 
 
 def test_invalid_models_and_inputs_fall_back(engine):

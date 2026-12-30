@@ -27,7 +27,7 @@ GOAL = {
     "Bounty": "Have more stars when time runs out.",
 }
 
-# Opening line per slot of positioning's blueprints. {a}/{b} are your teammates in the other two
+# Opening line per slot in :mod:`positioning`. {a}/{b} are your teammates in the other two
 # slots, in the order listed in _MATES.
 _START = {
     ("Gem Grab", "mine"): "Play the middle and pick up the gems. Once you hold most of them, step back behind {a} and {b}.",
@@ -47,9 +47,12 @@ _START = {
     ("Hot Zone", "flex"): "Stay close to {a}. Step onto the zone when they have to back off.",
     ("Bounty", "center_control"): "Hold the middle, so enemies can't get behind {a} or {b}.",
     ("Bounty", "safe_lane"): "Take the longest lane and trade from far away. With many stars on you, play behind your team.",
-    ("Bounty", "pressure_angle"): "Take the other side and shoot at enemies behind cover. Don't chase past your team.",
+    ("Bounty", "pressure_angle"): "Take the other side from {a}, so cover can't hide them from both of you. Don't chase past your team.",
 }
-# Parallel Plays is the one map with exact directions (positioning._MAP_BLUEPRINTS).
+# The long lane is for shooting. Throwers and short-range brawlers who end up there play it differently.
+_THROWER_SAFE_LANE = "Take the lane with the best wall to throw over. With many stars on you, play behind your team."
+_SHORT_SAFE_LANE = "Take a side and stay near cover. With many stars on you, play behind your team."
+# Parallel Plays is the one map with exact directions (positioning._MAP_SLOTS).
 _START_ON_MAP = {
     (15000293, "home_zone"): "Go to the near zone at the bottom left and hold its entrance. Staying alive there matters more than chasing.",
     (15000293, "away_zone"): "Take the right side to the far zone at the top right. Fight from its near edge and fall back through the middle.",
@@ -59,6 +62,7 @@ _MATES = {
     "mine": ("pressure_lane", "cover_lane"), "cover_lane": ("mine",), "scoring_angle": ("ball_lane",),
     "crossfire": ("safe_sightline",), "trade": ("safe_sightline", "crossfire"),
     "off_angle": ("zone_anchor",), "center_control": ("safe_lane", "pressure_angle"),
+    "pressure_angle": ("safe_lane",),
 }
 _FLEX_MATE = {"Heist": "damage_lane", "Hot Zone": "zone_anchor"}
 
@@ -119,7 +123,7 @@ _USE = {
 }
 _SELF_DEFENSE = {"escape", "push", "stop"}
 
-# Shorter than tactics' carrier and dive text, which addresses the whole team.
+# How tactics.CARRIERS use their Super while they hold the gems or the ball.
 _CARRIER_USE = {
     "Janet": "Keep it to fly home when you hold the gems.",
     "Gus": "Keep the shield for the walk home with the gems.",
@@ -167,14 +171,17 @@ def _is_short(b: R.Brawler) -> bool:
     return kit.reach < (_SHORT_TANK_REACH if b.cls == "Tank" else _SHORT_REACH)
 
 
-def _start_line(slot, mode, map_id, assignments) -> Optional[str]:
+def _start_line(me, kit, slot, mode, map_id, slots) -> Optional[str]:
     if slot is None:
         return None
-    by_slot = {a["start"]: a["name"] for a in assignments}
-    if "home_zone" in by_slot:
-        return _START_ON_MAP[map_id, slot].format(a=by_slot["home_zone"])
+    if "home_zone" in slots:
+        return _START_ON_MAP[map_id, slot].format(a=slots["home_zone"])
+    if slot == "safe_lane" and _is_short(me):
+        return _SHORT_SAFE_LANE
+    if slot == "safe_lane" and kit and kit.lobs:
+        return _THROWER_SAFE_LANE
     mates = (_FLEX_MATE[mode],) if slot == "flex" else _MATES.get(slot, ())
-    return _START[mode, slot].format(**dict(zip("ab", (by_slot[m] for m in mates))))
+    return _START[mode, slot].format(**dict(zip("ab", (slots[m] for m in mates))))
 
 
 def _range_line(me, kit, traits, foes) -> str:
@@ -274,7 +281,7 @@ def _super_line(me, kit, mode, slot, mates, traits, divers, guarding) -> str:
     does = f"It {_does(kit, reader=True)}."
     if guarding:
         return f"{does} Save it for when {_join(divers)} {'goes' if len(divers) == 1 else 'go'} in on {' or '.join(guarding)}."
-    if slot in ("mine", "ball_lane") and me.name in _CARRIER_USE and me.name in tactics.CARRIER_TOOLS.get(mode, {}):
+    if slot in ("mine", "ball_lane") and me.name in _CARRIER_USE and me.name in tactics.CARRIERS.get(mode, ()):
         return f"{does} {_CARRIER_USE[me.name]}"
     if divers and kit.kind in _SELF_DEFENSE and not kit.use:
         return f"{does} Save it for {_join(divers)}."
@@ -312,8 +319,8 @@ def brawler_plan(brawler_id: int, mode: str, map_id: Optional[int] = None,
     team, them = [row(b) for b in (me, *mates)], [row(b) for b in foes]
     defense = tactics.dive_defense(mode, team, them)
     guard = defense["name"] if defense else None
-    _, assignments = positioning.opening_plan(map_id=map_id, mode=mode, allies=team, enemies=them, defense=defense)
-    slot = next((a["start"] for a in assignments if a["name"] == me.name), None)
+    slots = positioning.opening_slots(map_id, mode, team, guard)
+    slot = next((s for s, name in slots.items() if name == me.name), None)
 
     lines = []
 
@@ -321,7 +328,7 @@ def brawler_plan(brawler_id: int, mode: str, map_id: Optional[int] = None,
         if text:
             lines.append({"label": label, "text": text.replace("'", "’")})
 
-    add("Start", _start_line(slot, mode, map_id, assignments))
+    add("Start", _start_line(me, kit, slot, mode, map_id, slots))
     if kit:
         add("Range", _range_line(me, kit, traits, foes))
         names, threat = _threat_line(me, kit, foes, traits, guard)
@@ -330,6 +337,6 @@ def brawler_plan(brawler_id: int, mode: str, map_id: Optional[int] = None,
         guarding = defense["protects"] if guard == me.name else []
         add("Super", _super_line(me, kit, mode, slot, mates, traits,
                                  defense["enemies"] if guarding else divers, guarding))
-    carrier = next((a["name"] for a in assignments if a["start"] == "mine"), None) or "whoever holds the gems"
+    carrier = slots.get("mine", "whoever holds the gems")
     add("To win", _CLOSE_SLOT.get((mode, slot)) or _CLOSE[mode].format(carrier=carrier))
     return {"brawler_id": me.id, "brawler_name": me.name, "mode": mode, "goal": GOAL[mode], "lines": lines}

@@ -1,9 +1,8 @@
 """Post-draft loadout advice: which gadget / star power / gear to equip on a drafted brawler.
 
-Rule-based, in the same spirit as :mod:`bsdraft.engine.gameplan`. It classifies each of a
-brawler's gadgets and star powers by *effect* (parsed from the catalog description) and scores
-that effect against the game mode, rather than asserting a tier-list read the match data can't
-support (battle logs record the brawler, never the equipped item). Gears come from a small
+Battle logs record the brawler, never the equipped item, so the data can't say which item won. The
+advice combines map and matchup rules, what tournament players equip, what other players choose,
+and a score for each item's *effect* (parsed from the catalog description) in this mode. Gears come from a small
 curated guide (``data/reference/gears.json``) since no catalog exposes them. When the caller
 passes the opposing picks, a bounded enemy-comp overlay (class-count reads -> per-effect deltas,
 clamped) nudges the same fit scale — see the "enemy-comp overlay" block below.
@@ -181,9 +180,9 @@ _EFFECT_META = {
     "projectile_defense": ("Projectile defense", "deny incoming shots and cross firing lanes"),
     "utility":  ("Utility", "situational value"),
 }
-# How valuable each effect is per mode (0..1). Absent effects fall back to _NEUTRAL. Kept in sync
-# with the mode priorities encoded in engine.gameplan (survive Knockout, mobility for Brawl Ball,
-# burst for Heist, range for Bounty, control/sustain for the zone modes).
+# How valuable each effect is per mode (0..1). Absent effects fall back to _NEUTRAL. They follow
+# what each mode rewards: survival in Knockout, mobility in Brawl Ball, burst in Heist, range in
+# Bounty, control and sustain in the zone modes.
 _NEUTRAL = 0.35
 _MODE_EFFECT = {
     "Gem Grab":   {"sustain": 0.80, "control": 0.75, "reload": 0.60, "vision": 0.60,
@@ -238,7 +237,7 @@ _COMP_CHIP_MIN = 0.04   # below this applied delta, don't clutter the item with 
 _COMP_EFFECT = {
     # 2+ Tank/Assassin: divers reach you — control/peel and sustain gain value, poke range less so.
     "aggro": {"control": 0.10, "sustain": 0.06, "mobility": 0.04, "range": -0.03},
-    # 2+ Tanks specifically: raw damage to melt HP pools, control to kite (gameplan's "kite the Tank").
+    # 2+ Tanks specifically: raw damage to melt HP pools, control to kite.
     "tanky": {"damage": 0.10, "control": 0.04},
     # 2+ Marksman/Controller/Artillery: close the gap or dodge — mobility and sustain to survive poke.
     "poke": {"mobility": 0.08, "sustain": 0.06},
@@ -521,7 +520,7 @@ def _mark_choice(items: List[dict], found: Optional[tuple], source: str) -> bool
     pick["usage_share"] = round(share, 3)
     pick["usage_n"] = n
     kind = pick["kind"].replace("_", " ")
-    pick["why"] = (f"{share:.0%} of {n} tournament players equipped this {kind}." if source == "pro"
+    pick["why"] = (f"{round(share * n)} of {n} tournament players equipped it." if source == "pro"
                    else f"Owned by {share:.0%} of {n} players with one {kind} on this brawler.")
     return True
 

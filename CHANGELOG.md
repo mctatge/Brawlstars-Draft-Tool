@@ -6,6 +6,16 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-30
 
+- **The game plan is now about you.** Once your team is complete, tap the
+  brawler you're playing. You get up to five short tips: where to start, what
+  range to fight at, who to watch for, how to use your Super, and how to close
+  out the mode. Your gadget, star power and gears sit next to them. The old
+  team-wide tables are gone.
+
+- **Gadget and star power picks got better.** Gadgets now depend on the map and
+  the enemy team. Star powers follow what most tournament players equip. With
+  your tag loaded, gears are ranked from the ones you own.
+
 - **Legendary solo pick recommendations now account for recent play on the map.**
   A brawler that rarely gets picked when available receives less credit for
   strong map results and individual strength. Win predictions stay the same.

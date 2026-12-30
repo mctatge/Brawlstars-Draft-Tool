@@ -407,7 +407,7 @@ only. See [activation and rollback](deployment-topology.md#predictive-counters).
 December 29, 2026. [The correction](../backend/bsdraft/engine/early_pressure.py)
 adjusts the log odds of a supported solo forecast at picks one through five.
 It leaves the reply distribution, bans, mask fallback, new entrants outside
-the fit, sixth pick and game plan alone. Both pick endpoints use the same
+the fit and sixth pick alone. Both pick endpoints use the same
 adjusted probability. The existing blend and the Masters shortlist still apply.
 
 The three inputs share a mobility factor. It increases linearly from zero at
@@ -539,7 +539,7 @@ a brawler was picked first. The API keeps the original map win rate,
 sets `breakdown.map` to the credited value and exposes `opening_map_games`
 for the card. Account adjustments follow the blend. The same forecast
 eligibility checks govern both lists. Picks two through six, ban values,
-unsupported boards and the game plan keep their prior behavior.
+unsupported boards keep their prior behavior.
 
 **Dry Season.** With Najia, Edgar, Mr. P and Mandy banned, Ash's
 Legendary map rate was 57.55% on 197 weighted games versus Brock's

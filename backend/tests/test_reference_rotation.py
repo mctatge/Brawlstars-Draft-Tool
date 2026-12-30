@@ -40,7 +40,7 @@ def test_live_endpoints_apply_bans_and_queue_rules(monkeypatch):
         states.append(state)
         return []
     engine = SimpleNamespace(composition=lambda state: {}, composition_report=lambda state: {"warnings": []},
-                             game_plan=lambda state: {}, recommend_bans=record, recommend_picks=record)
+                             recommend_bans=record, recommend_picks=record)
     monkeypatch.setattr(M, "_engine", engine)
     client = TestClient(M.app)
     for bracket, phase, bans, solo in (("Gold", "pick", [], False), ("Diamond", "ban", [123], False),
