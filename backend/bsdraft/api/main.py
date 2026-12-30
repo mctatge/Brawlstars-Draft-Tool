@@ -27,6 +27,7 @@ from bsdraft.config import settings
 from bsdraft.constants import RANKED_MODES, TEAM_SIZE
 from bsdraft.data.balance_eras import current_balance_era
 from bsdraft.data import reference as R
+from bsdraft.data.gears import owned_gear_key
 from bsdraft.data.ranked_maps import select_current_ranked_maps
 from bsdraft.data import sync
 from bsdraft.data.dataset import count_matches
@@ -708,10 +709,9 @@ def loadout(brawler: int, mode: str, map_id: Optional[int] = None, enemies: Opti
     """Which gadget / star power / gear to equip on a drafted brawler, given the mode. Effect-based
     heuristic (see :mod:`bsdraft.engine.loadout`) — the client overlays the user's owned items on
     their own pick. ``enemies`` (CSV of the queried brawler's opponents' ids, seat-flip resolved by
-    the client) turns on the comp-aware overlay; optional, so old clients keep byte-identical
-    comp-blind behavior and both deploy-skew directions are silent no-ops. Returns an empty (but
-    well-formed) body for an unknown brawler so the hover popover degrades quietly rather than
-    erroring."""
+    the client) turns on matchup adjustments. A known map in the matching mode can refine advice
+    for effects that depend on bushes. An unknown brawler gets an empty response so the
+    hover popover can degrade quietly."""
     adv = loadout_advice(brawler, mode, map_id, enemies=_parse_id_csv(enemies))
     if adv is None:
         return S.LoadoutResponse(brawler_id=brawler, brawler_name="", mode=mode)
@@ -785,7 +785,7 @@ def purchases(req: S.PurchaseRequest):
             power=e.power,
             star_powers=frozenset(e.owned_star_powers),
             gadgets=frozenset(e.owned_gadgets),
-            gears=frozenset(purchases_mod._norm(g.name) for g in e.owned_gears),
+            gears=frozenset(owned_gear_key(g.id, g.name) for g in e.owned_gears),
             has_hypercharge=e.has_hypercharge,
         )
         for e in req.roster

@@ -1,0 +1,829 @@
+{
+ "_comment": "Item most tournament players equipped, one vote per player per brawler. A preference, not a win rate. Built by backend/scripts/export_pro_loadouts.py; tested in docs/item-winrate.md.",
+ "as_of": "2026-12-08",
+ "events": [
+  "Brawl Stars World Finals 2026",
+  "Battle of Drafts APAC #29"
+ ],
+ "min_players": 3,
+ "brawlers": {
+  "16000001": {
+   "gadget": {
+    "id": 23000273,
+    "share": 0.694,
+    "players": 18
+   },
+   "star_power": {
+    "id": 23000138,
+    "share": 0.583,
+    "players": 18
+   }
+  },
+  "16000003": {
+   "gadget": {
+    "id": 23000245,
+    "share": 0.607,
+    "players": 28
+   },
+   "star_power": {
+    "id": 23000150,
+    "share": 0.804,
+    "players": 28
+   }
+  },
+  "16000004": {
+   "gadget": {
+    "id": 23000246,
+    "share": 0.605,
+    "players": 19
+   },
+   "star_power": {
+    "id": 23000156,
+    "share": 0.526,
+    "players": 19
+   }
+  },
+  "16000005": {
+   "gadget": {
+    "id": 23000406,
+    "share": 0.7,
+    "players": 10
+   },
+   "star_power": {
+    "id": 23000151,
+    "share": 0.8,
+    "players": 10
+   }
+  },
+  "16000006": {
+   "gadget": {
+    "id": 23000293,
+    "share": 0.75,
+    "players": 4
+   }
+  },
+  "16000010": {
+   "gadget": {
+    "id": 23000292,
+    "share": 0.75,
+    "players": 8
+   },
+   "star_power": {
+    "id": 23000140,
+    "share": 1.0,
+    "players": 8
+   }
+  },
+  "16000011": {
+   "gadget": {
+    "id": 23000265,
+    "share": 0.833,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000154,
+    "share": 1.0,
+    "players": 6
+   }
+  },
+  "16000015": {
+   "gadget": {
+    "id": 23000291,
+    "share": 0.75,
+    "players": 12
+   },
+   "star_power": {
+    "id": 23000152,
+    "share": 0.833,
+    "players": 12
+   }
+  },
+  "16000019": {
+   "gadget": {
+    "id": 23000248,
+    "share": 1.0,
+    "players": 7
+   },
+   "star_power": {
+    "id": 23000099,
+    "share": 1.0,
+    "players": 7
+   }
+  },
+  "16000021": {
+   "gadget": {
+    "id": 23000352,
+    "share": 0.667,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000109,
+    "share": 0.833,
+    "players": 6
+   }
+  },
+  "16000023": {
+   "gadget": {
+    "id": 23000408,
+    "share": 1.0,
+    "players": 5
+   },
+   "star_power": {
+    "id": 23000119,
+    "share": 0.8,
+    "players": 5
+   }
+  },
+  "16000025": {
+   "gadget": {
+    "id": 23000317,
+    "share": 0.75,
+    "players": 4
+   },
+   "star_power": {
+    "id": 23000145,
+    "share": 1.0,
+    "players": 4
+   }
+  },
+  "16000027": {
+   "gadget": {
+    "id": 23000318,
+    "share": 0.806,
+    "players": 18
+   },
+   "star_power": {
+    "id": 23000168,
+    "share": 0.583,
+    "players": 18
+   }
+  },
+  "16000030": {
+   "gadget": {
+    "id": 23000274,
+    "share": 0.8,
+    "players": 10
+   },
+   "star_power": {
+    "id": 23000199,
+    "share": 0.8,
+    "players": 10
+   }
+  },
+  "16000031": {
+   "gadget": {
+    "id": 23000349,
+    "share": 0.692,
+    "players": 13
+   },
+   "star_power": {
+    "id": 23000204,
+    "share": 0.846,
+    "players": 13
+   }
+  },
+  "16000032": {
+   "gadget": {
+    "id": 23000254,
+    "share": 0.867,
+    "players": 15
+   },
+   "star_power": {
+    "id": 23000210,
+    "share": 0.744,
+    "players": 15
+   }
+  },
+  "16000035": {
+   "gadget": {
+    "id": 23000277,
+    "share": 0.923,
+    "players": 13
+   },
+   "star_power": {
+    "id": 23000228,
+    "share": 0.654,
+    "players": 13
+   }
+  },
+  "16000036": {
+   "gadget": {
+    "id": 23000353,
+    "share": 1.0,
+    "players": 5
+   },
+   "star_power": {
+    "id": 23000234,
+    "share": 0.8,
+    "players": 5
+   }
+  },
+  "16000037": {
+   "gadget": {
+    "id": 23000315,
+    "share": 1.0,
+    "players": 5
+   },
+   "star_power": {
+    "id": 23000240,
+    "share": 1.0,
+    "players": 5
+   }
+  },
+  "16000038": {
+   "gadget": {
+    "id": 23000485,
+    "share": 1.0,
+    "players": 32
+   },
+   "star_power": {
+    "id": 23000284,
+    "share": 1.0,
+    "players": 32
+   }
+  },
+  "16000039": {
+   "gadget": {
+    "id": 23000457,
+    "share": 0.947,
+    "players": 19
+   },
+   "star_power": {
+    "id": 23000300,
+    "share": 0.789,
+    "players": 19
+   }
+  },
+  "16000040": {
+   "gadget": {
+    "id": 23000309,
+    "share": 0.704,
+    "players": 18
+   },
+   "star_power": {
+    "id": 23000307,
+    "share": 0.944,
+    "players": 18
+   }
+  },
+  "16000041": {
+   "gadget": {
+    "id": 23000400,
+    "share": 0.952,
+    "players": 21
+   },
+   "star_power": {
+    "id": 23000325,
+    "share": 0.952,
+    "players": 21
+   }
+  },
+  "16000042": {
+   "gadget": {
+    "id": 23000461,
+    "share": 1.0,
+    "players": 16
+   },
+   "star_power": {
+    "id": 23000331,
+    "share": 0.938,
+    "players": 16
+   }
+  },
+  "16000043": {
+   "gadget": {
+    "id": 23000403,
+    "share": 0.524,
+    "players": 14
+   },
+   "star_power": {
+    "id": 23000339,
+    "share": 0.607,
+    "players": 14
+   }
+  },
+  "16000044": {
+   "gadget": {
+    "id": 23000347,
+    "share": 0.656,
+    "players": 13
+   },
+   "star_power": {
+    "id": 23000345,
+    "share": 0.831,
+    "players": 13
+   }
+  },
+  "16000045": {
+   "gadget": {
+    "id": 23000364,
+    "share": 0.635,
+    "players": 16
+   },
+   "star_power": {
+    "id": 23000363,
+    "share": 1.0,
+    "players": 16
+   }
+  },
+  "16000046": {
+   "gadget": {
+    "id": 23000371,
+    "share": 0.875,
+    "players": 16
+   },
+   "star_power": {
+    "id": 23000369,
+    "share": 0.938,
+    "players": 16
+   }
+  },
+  "16000047": {
+   "gadget": {
+    "id": 23000462,
+    "share": 0.741,
+    "players": 9
+   },
+   "star_power": {
+    "id": 23000376,
+    "share": 0.556,
+    "players": 9
+   }
+  },
+  "16000049": {
+   "gadget": {
+    "id": 23000392,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23000390,
+    "share": 0.667,
+    "players": 3
+   }
+  },
+  "16000050": {
+   "gadget": {
+    "id": 23000399,
+    "share": 0.712,
+    "players": 11
+   },
+   "star_power": {
+    "id": 23000397,
+    "share": 0.909,
+    "players": 11
+   }
+  },
+  "16000051": {
+   "gadget": {
+    "id": 23000416,
+    "share": 0.6,
+    "players": 10
+   },
+   "star_power": {
+    "id": 23000414,
+    "share": 1.0,
+    "players": 10
+   }
+  },
+  "16000053": {
+   "gadget": {
+    "id": 23000433,
+    "share": 0.6,
+    "players": 5
+   },
+   "star_power": {
+    "id": 23000431,
+    "share": 1.0,
+    "players": 5
+   }
+  },
+  "16000056": {
+   "gadget": {
+    "id": 23000454,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23000452,
+    "share": 1.0,
+    "players": 3
+   }
+  },
+  "16000057": {
+   "gadget": {
+    "id": 23000473,
+    "share": 0.95,
+    "players": 20
+   },
+   "star_power": {
+    "id": 23000471,
+    "share": 1.0,
+    "players": 20
+   }
+  },
+  "16000059": {
+   "gadget": {
+    "id": 23000498,
+    "share": 1.0,
+    "players": 17
+   },
+   "star_power": {
+    "id": 23000496,
+    "share": 1.0,
+    "players": 17
+   }
+  },
+  "16000061": {
+   "gadget": {
+    "id": 23000513,
+    "share": 0.515,
+    "players": 28
+   },
+   "star_power": {
+    "id": 23000512,
+    "share": 0.515,
+    "players": 28
+   }
+  },
+  "16000063": {
+   "gadget": {
+    "id": 23000529,
+    "share": 0.865,
+    "players": 26
+   },
+   "star_power": {
+    "id": 23000527,
+    "share": 0.962,
+    "players": 26
+   }
+  },
+  "16000064": {
+   "gadget": {
+    "id": 23000537,
+    "share": 0.917,
+    "players": 12
+   },
+   "star_power": {
+    "id": 23000535,
+    "share": 0.917,
+    "players": 12
+   }
+  },
+  "16000065": {
+   "gadget": {
+    "id": 23000546,
+    "share": 0.731,
+    "players": 13
+   },
+   "star_power": {
+    "id": 23000544,
+    "share": 0.615,
+    "players": 13
+   }
+  },
+  "16000066": {
+   "gadget": {
+    "id": 23000555,
+    "share": 0.583,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000554,
+    "share": 0.75,
+    "players": 6
+   }
+  },
+  "16000067": {
+   "gadget": {
+    "id": 23000564,
+    "share": 1.0,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000562,
+    "share": 0.833,
+    "players": 6
+   }
+  },
+  "16000069": {
+   "gadget": {
+    "id": 23000580,
+    "share": 1.0,
+    "players": 4
+   },
+   "star_power": {
+    "id": 23000577,
+    "share": 1.0,
+    "players": 4
+   }
+  },
+  "16000071": {
+   "gadget": {
+    "id": 23000596,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23000594,
+    "share": 0.667,
+    "players": 3
+   }
+  },
+  "16000072": {
+   "gadget": {
+    "id": 23000603,
+    "share": 1.0,
+    "players": 9
+   },
+   "star_power": {
+    "id": 23000602,
+    "share": 1.0,
+    "players": 9
+   }
+  },
+  "16000073": {
+   "gadget": {
+    "id": 23000611,
+    "share": 0.625,
+    "players": 4
+   },
+   "star_power": {
+    "id": 23000610,
+    "share": 1.0,
+    "players": 4
+   }
+  },
+  "16000076": {
+   "gadget": {
+    "id": 23000648,
+    "share": 1.0,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000647,
+    "share": 1.0,
+    "players": 6
+   }
+  },
+  "16000077": {
+   "gadget": {
+    "id": 23000662,
+    "share": 1.0,
+    "players": 4
+   },
+   "star_power": {
+    "id": 23000660,
+    "share": 0.75,
+    "players": 4
+   }
+  },
+  "16000078": {
+   "gadget": {
+    "id": 23000670,
+    "share": 1.0,
+    "players": 15
+   },
+   "star_power": {
+    "id": 23000667,
+    "share": 1.0,
+    "players": 15
+   }
+  },
+  "16000079": {
+   "gadget": {
+    "id": 23000677,
+    "share": 0.781,
+    "players": 16
+   },
+   "star_power": {
+    "id": 23000675,
+    "share": 1.0,
+    "players": 16
+   }
+  },
+  "16000082": {
+   "gadget": {
+    "id": 23000766,
+    "share": 0.778,
+    "players": 9
+   },
+   "star_power": {
+    "id": 23000764,
+    "share": 1.0,
+    "players": 9
+   }
+  },
+  "16000084": {
+   "gadget": {
+    "id": 23000806,
+    "share": 1.0,
+    "players": 10
+   },
+   "star_power": {
+    "id": 23000805,
+    "share": 0.7,
+    "players": 10
+   }
+  },
+  "16000085": {
+   "gadget": {
+    "id": 23000818,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23000816,
+    "share": 1.0,
+    "players": 3
+   }
+  },
+  "16000090": {
+   "gadget": {
+    "id": 23000886,
+    "share": 0.571,
+    "players": 7
+   },
+   "star_power": {
+    "id": 23000884,
+    "share": 0.571,
+    "players": 7
+   }
+  },
+  "16000091": {
+   "gadget": {
+    "id": 23000908,
+    "share": 1.0,
+    "players": 11
+   },
+   "star_power": {
+    "id": 23000906,
+    "share": 1.0,
+    "players": 11
+   }
+  },
+  "16000092": {
+   "gadget": {
+    "id": 23000917,
+    "share": 0.917,
+    "players": 12
+   },
+   "star_power": {
+    "id": 23000915,
+    "share": 0.583,
+    "players": 12
+   }
+  },
+  "16000094": {
+   "gadget": {
+    "id": 23000940,
+    "share": 0.955,
+    "players": 11
+   },
+   "star_power": {
+    "id": 23000939,
+    "share": 1.0,
+    "players": 11
+   }
+  },
+  "16000095": {
+   "gadget": {
+    "id": 23000992,
+    "share": 1.0,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23000990,
+    "share": 1.0,
+    "players": 6
+   }
+  },
+  "16000097": {
+   "gadget": {
+    "id": 23001041,
+    "share": 0.542,
+    "players": 12
+   },
+   "star_power": {
+    "id": 23001039,
+    "share": 1.0,
+    "players": 12
+   }
+  },
+  "16000099": {
+   "gadget": {
+    "id": 23001062,
+    "share": 1.0,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23001060,
+    "share": 1.0,
+    "players": 6
+   }
+  },
+  "16000101": {
+   "gadget": {
+    "id": 23001183,
+    "share": 1.0,
+    "players": 9
+   },
+   "star_power": {
+    "id": 23001182,
+    "share": 1.0,
+    "players": 9
+   }
+  },
+  "16000102": {
+   "gadget": {
+    "id": 23001191,
+    "share": 1.0,
+    "players": 6
+   },
+   "star_power": {
+    "id": 23001190,
+    "share": 1.0,
+    "players": 6
+   }
+  },
+  "16000103": {
+   "gadget": {
+    "id": 23001218,
+    "share": 1.0,
+    "players": 12
+   },
+   "star_power": {
+    "id": 23001217,
+    "share": 1.0,
+    "players": 12
+   }
+  },
+  "16000105": {
+   "gadget": {
+    "id": 23001255,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23001253,
+    "share": 1.0,
+    "players": 3
+   }
+  },
+  "16000106": {
+   "gadget": {
+    "id": 23001282,
+    "share": 1.0,
+    "players": 4
+   },
+   "star_power": {
+    "id": 23001280,
+    "share": 0.75,
+    "players": 4
+   }
+  },
+  "16000107": {
+   "gadget": {
+    "id": 23001297,
+    "share": 1.0,
+    "players": 16
+   },
+   "star_power": {
+    "id": 23001296,
+    "share": 0.938,
+    "players": 16
+   }
+  },
+  "16000109": {
+   "star_power": {
+    "id": 23001442,
+    "share": 0.667,
+    "players": 3
+   }
+  },
+  "16000110": {
+   "gadget": {
+    "id": 23001452,
+    "share": 0.97,
+    "players": 11
+   },
+   "star_power": {
+    "id": 23001451,
+    "share": 0.636,
+    "players": 11
+   }
+  },
+  "16000111": {
+   "gadget": {
+    "id": 23001498,
+    "share": 1.0,
+    "players": 3
+   },
+   "star_power": {
+    "id": 23001496,
+    "share": 1.0,
+    "players": 3
+   }
+  }
+ }
+}

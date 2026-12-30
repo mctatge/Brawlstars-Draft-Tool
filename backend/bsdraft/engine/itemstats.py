@@ -26,19 +26,13 @@ from __future__ import annotations
 
 import gzip
 import json
-import re
 from pathlib import Path
 from typing import Optional
 
 from bsdraft.constants import PROCESSED_DIR
+from bsdraft.data.gears import gear_key as _norm
 
 DEFAULT_PATH = PROCESSED_DIR / "itemstats.json"
-
-_norm_re = re.compile(r"[^a-z0-9]")
-
-
-def _norm(name: str) -> str:
-    return _norm_re.sub("", (name or "").lower())
 
 
 def load_itemstats(path: Path) -> Optional[dict]:
@@ -87,7 +81,10 @@ def gear_cell(data: Optional[dict], brawler_id: int, gear_name: str) -> Optional
     catalog id — the id is learned from live profiles and pinned in ``meta.gear_ids_by_name``)."""
     if not data:
         return None
-    gid = data.get("meta", {}).get("gear_ids_by_name", {}).get(_norm(gear_name))
+    ids, key = data.get("meta", {}).get("gear_ids_by_name", {}), _norm(gear_name)
+    gid = ids.get(key)
+    if gid is None and key == "gadgetcooldown":
+        gid = ids.get("gadgetcharge")   # the gear's name in tables built before the rename
     if gid is None:
         return None
     return data.get("cells", {}).get(f"{brawler_id}:{gid}")

@@ -394,22 +394,25 @@ class RosterResponse(BaseModel):
 
 
 class LoadoutItem(BaseModel):
-    id: Optional[int] = None       # catalog id (gadgets/star powers); None for gears (no catalog)
+    id: Optional[int] = None       # accessory catalog or player gear ID
     name: str
     kind: str                      # "gadget" | "star_power" | "gear"
     image_url: str = ""
     effect: str = ""               # short effect label, e.g. "Mobility · reload"
     description: str = ""          # cleaned catalog text (gadgets/SP) or guide text (gears)
     fit: float = 0.0               # mode-fit score 0..1 (heuristic; swapped for a win-rate in Phase 2)
-    recommended: bool = False      # the best-fit item of its kind for this mode
+    recommended: bool = False      # selected for the draft; can take priority over the mode-fit score
     why: str = ""                  # one-line reasoning tied to the mode/effect
     source: str = "heuristic"      # "heuristic" (effect-based) | "curated" (gear guide) | "winrate" (measured)
-    #                                | "usage" (players' choice among single-item owners)
+    #                                | "usage" (single owners) | "pro" (tournament majority) | "context" (terrain) | "matchup" (opponents, with terrain when known)
     comp_delta: float = 0.0        # applied enemy-comp fit adjustment; fit - comp_delta = comp-blind fit
     comp_why: List[str] = []       # signed reason chips, e.g. "+ vs dive"
     comp_flipped: bool = False     # recommended only because of the comp (differs from comp-blind pick)
-    usage_share: Optional[float] = None   # source "usage": share of single owners who chose it
-    usage_n: Optional[int] = None         # source "usage": how many single owners that share is of
+    usage_share: Optional[float] = None   # share who chose it ("usage": single owners, "pro": tournament players)
+    usage_n: Optional[int] = None         # how many players that share is of
+    owned_only: bool = False             # specialty gear, show only if present in the live roster
+    selection_rank: Optional[int] = None  # best owned gear first, after filtering by ownership
+    context: str = ""                    # item-specific map or kit explanation
 
 
 class LoadoutResponse(BaseModel):

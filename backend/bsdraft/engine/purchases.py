@@ -45,6 +45,7 @@ from dataclasses import dataclass, field
 from typing import Dict, FrozenSet, Iterable, List, Optional
 
 from bsdraft.data import reference as R
+from bsdraft.data.gears import gear_key
 from bsdraft.engine import itemstats as IS
 from bsdraft.engine.stats import DraftStats
 from bsdraft.engine.tiers import RANKED_MIN_POWER
@@ -107,12 +108,12 @@ def _norm(name: str) -> str:
 @dataclass(frozen=True)
 class OwnedState:
     """One brawler's ownership, distilled from a roster entry. Ids match the catalog
-    (``R.load_brawlers``); gears are keyed by normalized name (no catalog id exists).
+    (``R.load_brawlers``); gears use ``owned_gear_key`` from the live roster.
     ``power`` 0 means "unknown" (an older client that omits it) and is treated as maxed."""
     power: int = 0
     star_powers: FrozenSet[int] = frozenset()
     gadgets: FrozenSet[int] = frozenset()
-    gears: FrozenSet[str] = frozenset()          # normalized owned gear names
+    gears: FrozenSet[str] = frozenset()          # canonical gear keys
     has_hypercharge: bool = False
 
 
@@ -450,7 +451,7 @@ def _gear_names(economy: dict) -> list:
     out = []
     for g in _gear_guide().get("gears", []):
         name = g.get("name", "")
-        out.append((name, _norm(name), float(g.get("base", 0.4)), g.get("roles", {}) or {}))
+        out.append((name, gear_key(name), float(g.get("base", 0.4)), g.get("roles", {}) or {}))
     return out
 
 
@@ -716,11 +717,11 @@ def _gear_rec(ctx: _Ctx, b, st: OwnedState, s: float, gears_guide) -> Optional[_
         return None
     # Which gear: best significant measured gear (a measured-negative one sinks below unmeasured),
     # else the best editorial fit (base + class role).
-    def gear_key(g):
+    def gear_priority(g):
         d = _measured_delta(ctx.itemstats, b.id, None, gear_name=g[0])
         return (d if d is not None and d > 0 else (-1.0 if d is None else -2.0 + d),
                 g[2] + float(g[3].get(b.cls, 0.0)))
-    best = max(missing, key=gear_key)
+    best = max(missing, key=gear_priority)
     delta = _measured_delta(ctx.itemstats, b.id, None, gear_name=best[0])
     slots = ctx.gear_slots(st)
     core = len(st.gears) < slots

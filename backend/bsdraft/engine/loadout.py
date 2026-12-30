@@ -8,11 +8,9 @@ curated guide (``data/reference/gears.json``) since no catalog exposes them. Whe
 passes the opposing picks, a bounded enemy-comp overlay (class-count reads -> per-effect deltas,
 clamped) nudges the same fit scale — see the "enemy-comp overlay" block below.
 
-The response carries a ``fit`` score (0..1) and a ``source`` tag per item so the UI can label it
-and a later data-driven pass can swap the heuristic for a measured win rate without changing the
-shape. That upgrade — *single-item-owner inference*: attribute a player's recent brawler matches
-to their one owned gadget/star power/gear and diff against zero-owners — is the planned Phase 2,
-and it reuses the owned-item ids now retained in :mod:`bsdraft.engine.mastery`.
+The public pair comes from universal gears. The personal ranking adds compatible specialty
+gears behind those two picks. Tile counts guard against giving bush-dependent effects a generic
+matchup bonus without useful cover. Ownership counts are preferences, not wins.
 
 Pure stdlib so it stays importable on the serve path (no torch/sklearn/pandas).
 """
@@ -26,8 +24,11 @@ from typing import List, Optional
 
 from bsdraft.constants import REFERENCE_DIR
 from bsdraft.data import reference as R
+from bsdraft.data.gears import UNIVERSAL_GEARS, gear_key
+from bsdraft.engine import gadget_context
 from bsdraft.engine import itemstats as IS
 from bsdraft.engine.composition import FRONTLINE, RANGE
+from bsdraft.engine.gadget_maps import map_traits
 
 # Maps a measured win-rate delta (points) onto the 0..1 `fit` scale the UI already sorts by, so a
 # measured pick slots in beside the heuristic fits: +5% -> 0.65, +15% -> 0.95, -5% -> 0.35.
@@ -68,6 +69,7 @@ _EFFECT_KEYWORDS = [
     # `range` sits last (before the utility fallback) and is phrase-matched only (_RANGE_RE):
     # bare "range"/"longer"/"reach" fired on "in range", "notes last longer" and "within reach".
     ("range",    ()),
+    ("homing",   ("home in on", "homes in on", "homing missile")),
 ]
 # Phrase patterns that extend a bucket beyond its single keywords (checked at the bucket's priority).
 # Added 2026-12-02 after a pro-loadout review found effects the keyword scan misread: "runs faster"
@@ -173,6 +175,7 @@ _EFFECT_META = {
     "control":  ("Control / CC", "slow, push, or lock down enemies"),
     "vision":   ("Vision", "reveal enemies in bushes"),
     "range":    ("Range", "poke from a safer distance"),
+    "homing":   ("Homing shot", "the projectile tracks its target"),
     "damage":   ("Damage", "raw damage output"),
     "super_charge": ("Super charge", "get your Super online sooner"),
     "projectile_defense": ("Projectile defense", "deny incoming shots and cross firing lanes"),
@@ -333,7 +336,8 @@ def _keyword_match(text: str, keyword: str) -> bool:
 def _mode_fit(effect: str, mode: str) -> float:
     if effect == "super_charge":
         return _SUPER_CHARGE_MODE.get(mode, _NEUTRAL)
-    return _MODE_EFFECT.get(mode, {}).get(effect, _NEUTRAL)
+    # A homing shot helps land poke without extending the projectile's range.
+    return _MODE_EFFECT.get(mode, {}).get("range" if effect == "homing" else effect, _NEUTRAL)
 
 
 def _item_fit(effects: List[str], mode: str) -> float:
@@ -359,19 +363,54 @@ def _cc_kit_ids() -> frozenset:
     return frozenset(out)
 
 
-@lru_cache(maxsize=1)
-def _gear_guide() -> dict:
-    """Curated gear guide (hand-maintained; gears aren't in any catalog). Fail-safe to empty so a
-    missing/broken file degrades to 'no gear tips' rather than erroring the whole endpoint."""
-    path = REFERENCE_DIR / "gears.json"
-    if not path.exists():
-        return {"note": "", "gears": []}
+@lru_cache(maxsize=None)
+def _guide(filename: str) -> dict:
+    """A missing or malformed optional guide leaves the other advice available."""
     try:
-        with open(path, "r", encoding="utf-8") as fh:
-            doc = json.load(fh)
-    except (json.JSONDecodeError, OSError):
+        doc = json.loads((REFERENCE_DIR / filename).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _gear_guide() -> dict:
+    doc = _guide("gears.json")
+    rows = doc.get("gears")
+    if not isinstance(rows, list):
         return {"note": "", "gears": []}
-    return {"note": doc.get("note", ""), "gears": doc.get("gears", []) or []}
+    valid = [row for row in rows if isinstance(row, dict) and isinstance(row.get("name"), str)]
+    return {"note": doc.get("note", ""), "gears": valid}
+
+
+@lru_cache(maxsize=1)
+def _map_cover() -> dict:
+    """Index the reviewed static layouts by map and mode. Other layouts stay unclassified."""
+    maps = _guide("loadout_terrain.json").get("maps")
+    result = {}
+    if isinstance(maps, dict):
+        for m in R.load_ranked_maps():
+            row = maps.get(str(m.id))
+            if not isinstance(row, dict) or (row.get("name"), row.get("mode")) != (m.name, m.mode):
+                continue
+            mid, patch = row.get("mid11"), row.get("patch17")
+            if type(mid) is int and type(patch) is int and 0 <= mid <= 231 and 0 <= patch <= 357:
+                result[m.id, m.mode] = row
+    return result
+
+
+# Only effects whose main benefit requires existing bushes. Grow Light creates
+# bushes, Residue also slows, and Psychic Enhancer reveals outside bushes too.
+_NEEDS_BUSH = {
+    23000244: "Consumes a bush to heal.",         # Sprout, Garden Mulcher
+    23000241: "Needs a bush for the shield.",     # Sprout, Photosynthesis
+    23000091: "Requires a bush for bonus damage.",  # Piper, Ambush
+    23000348: "Only hits enemies in bushes.",     # Rosa, Unfriendly Bushes
+    23000090: "Extends sight into bushes.",        # Bo, Circling Eagle
+    23000385: "Scouts bushes near the tower.",    # Grom, Watchtower
+    23000490: "Scouts nearby bushes.",            # Buzz, X-Ray-Shades
+    23000470: "Reveals bushes in flight.",        # Janet, Stage View
+}
+_GEAR_IDS = {gear_key(name): gid for gid, name in UNIVERSAL_GEARS.items()}
 
 
 # ---- players' choice (single-item owners) ----------------------------------------------------
@@ -381,9 +420,9 @@ def _gear_guide() -> dict:
 # scripts/export_loadout_usage.py) holds those counts. An item becomes the pick only when its share
 # is a clear majority: Wilson 95% lower bound above 50%. Checked against 52 pro loadouts
 # (docs/item-winrate.md, "Players' choice"): gadgets 29 -> 33 of 51, star powers 24 -> 36 of 51.
-# Precedence: a measured-better win-rate cell > players' choice > the effect heuristic.
+# Gadget context can supersede this fallback. Measured advantages always have priority.
 _USAGE_Z = 1.96
-_USAGE_LIFT = 0.01   # the pick's fit sits just above its sibling's (see _apply_usage)
+_USAGE_LIFT = 0.01   # the pick's fit sits just above its sibling's (see _mark_choice)
 
 
 @lru_cache(maxsize=1)
@@ -427,29 +466,63 @@ def _usage_pick(items: List[dict], brawler_id: int) -> Optional[tuple]:
     return items[i], c[i] / n, int(n)
 
 
-def _apply_usage(items: List[dict], brawler_id: int) -> bool:
-    """Mark the players'-choice pick for one kind; False (nothing marked) when there is no clear
+# ---- tournament majority ---------------------------------------------------------------------
+# `pro_loadouts.json` holds the item most tournament players equipped, one vote per player. On four
+# December 2026 events it had never seen, it raised star power agreement from 73% to 81%, and gadget
+# agreement from 76% to 80% where the map and enemies had no read (docs/item-winrate.md, "Tournament
+# picks"). It outranks purchase counts, never a measured win rate or a map/matchup gadget read.
+
+
+def _pro_table() -> dict:
+    table = _guide("pro_loadouts.json").get("brawlers")
+    return table if isinstance(table, dict) else {}
+
+
+def _pro_pick(items: List[dict], brawler_id: int) -> Optional[tuple]:
+    """``(item, share, players)`` when the tournament table names one of these items, else None."""
+    row = _pro_table().get(str(brawler_id))
+    lead = row.get(items[0]["kind"]) if isinstance(row, dict) and items else None
+    if not isinstance(lead, dict):
+        return None
+    share, players = _num(lead.get("share")), int(_num(lead.get("players")))
+    pick = next((it for it in items if it["id"] == lead.get("id")), None)
+    return (pick, share, players) if pick and share > 0.5 and players >= 3 else None
+
+
+def _apply_choice(items: List[dict], brawler_id: int) -> bool:
+    """Mark the tournament majority, else the players' choice. False when neither speaks."""
+    return (_mark_choice(items, _pro_pick(items, brawler_id), "pro")
+            or _mark_choice(items, _usage_pick(items, brawler_id), "usage"))
+
+
+def _mark_choice(items: List[dict], found: Optional[tuple], source: str) -> bool:
+    """Mark one kind's majority pick; False (nothing marked) when there is no clear
     majority or a measured-better cell exists, which then goes to :func:`_mark_best`.
 
-    The pick's ``fit`` is lifted just above its sibling's: the board's own-seat view stars the
-    best-fit OWNED item and ignores ``recommended``. The enemy-comp nudge is opinion and never
-    overrides the players' choice, so the pick's comp fields are cleared when it is lifted."""
+    Lift fit for older clients that sort the player's inventory by that field. Clear comp
+    adjustments when lifted. Current clients preserve the server's recommendation."""
     if any(it["source"] == "winrate" and it["fit"] - it.get("comp_delta", 0.0) > 0.5 for it in items):
         return False
-    found = _usage_pick(items, brawler_id)
     if found is None:
         return False
     pick, share, n = found
+    # A global purchase preference cannot establish that a conditional
+    # effect is useful on a map without grass in the middle.
+    if pick["id"] in _NEEDS_BUSH and pick.get("context"):
+        return False
+    if pick["source"] == "winrate":
+        return False  # A purchase preference cannot erase a measured disadvantage.
     other = max(it["fit"] for it in items if it is not pick)
     if pick["fit"] <= other:
         pick["fit"] = round(min(1.0, other + _USAGE_LIFT), 3)
         pick["comp_delta"], pick["comp_why"] = 0.0, []
-    pick["source"] = "usage"
+    pick["source"] = source
     pick["recommended"] = True
     pick["usage_share"] = round(share, 3)
     pick["usage_n"] = n
     kind = pick["kind"].replace("_", " ")
-    pick["why"] = f"Players' pick — {share:.0%} of {n} players who own one {kind} here chose this one."
+    pick["why"] = (f"{share:.0%} of {n} tournament players equipped this {kind}." if source == "pro"
+                   else f"Owned by {share:.0%} of {n} players with one {kind} on this brawler.")
     return True
 
 
@@ -486,7 +559,46 @@ def _comp_overlay(enemies: Optional[List[int]], self_id: Optional[int] = None) -
             chips.setdefault(eff, []).append(("+ " if d > 0 else "− ") + _COMP_CHIP[read])
     bonus = {e: max(-_COMP_CLAMP, min(_COMP_CLAMP, v)) for e, v in bonus.items()}
     reads = [_COMP_READ_LABEL[k].format(n=counts[k]) for k in fired]
-    return {"bonus": bonus, "chips": chips, "reads": reads, "fired": fired}
+    return {"bonus": bonus, "chips": chips, "reads": reads, "fired": fired,
+            "opponents": [byid[e] for e in ids]}
+
+
+def _pick_gadget(brawler: R.Brawler, gadgets: List[dict], mode: str,
+                 map_id: Optional[int], comp: Optional[dict]) -> bool:
+    """Select one gadget and return whether it has a tactical explanation."""
+    if len(gadgets) != 2 or any(g["source"] == "winrate" for g in gadgets):
+        # If a single member of the pair has a measured disadvantage, the
+        # other wins even when its generic mode rating is unusually low.
+        eligible = [g for g in gadgets if g["source"] != "winrate"
+                    or round(g["fit"] - g["comp_delta"], 3) > 0.5]
+        _mark_best(eligible or gadgets, mode)
+        return False
+
+    traits = map_traits(map_id, mode)
+    terrain = gadget_context.terrain_cues(traits)
+    enemies = gadget_context.enemy_cues(comp["opponents"], traits) if comp else {}
+    usage = _usage_pick(gadgets, brawler.id)
+    share = usage[1] if usage else 0.0
+    default = usage[0] if usage else max(gadgets, key=lambda g: round(g["fit"] - g["comp_delta"], 3))
+    blind = gadget_context.choose(brawler, terrain, {}, default["name"], share)
+    blind_name = blind.name if blind else default["name"]
+
+    choice = blind
+    if comp:
+        fallback = usage[0] if usage else max(gadgets, key=lambda g: g["fit"])
+        choice = gadget_context.choose(brawler, terrain, enemies, fallback["name"], share)
+    if choice:
+        pick = next(g for g in gadgets if g["name"] == choice.name)
+        pick.update(recommended=True, why=choice.why,
+                    source="matchup" if choice.opponent else "context",
+                    comp_why=["+ " + choice.why.rstrip(".")] if choice.opponent else [])
+    else:
+        if not _apply_choice(gadgets, brawler.id):
+            _mark_best(gadgets, mode)
+        pick = next(g for g in gadgets if g["recommended"])
+    # Compare with the same map and empty enemy slots. A terrain change alone is not a comp flip.
+    pick["comp_flipped"] = pick["name"] != blind_name
+    return choice is not None
 
 
 def _fold_comp(item: dict, adj: float, chips: List[str]) -> None:
@@ -526,12 +638,21 @@ def _apply_measured(item: dict, cell: dict) -> None:
 
 
 def _advise_accessory(acc: R.Accessory, mode: str, brawler_id: int, itemstats: Optional[dict],
-                      comp: Optional[dict] = None) -> dict:
+                      comp: Optional[dict] = None, *, bare_mid: bool = False) -> dict:
     effects = _effects(acc.description)
     effect = effects[0]
     label, blurb = _EFFECT_META[effect]
     description = _clean(acc.description)
+    # The catalog sometimes omits the cooldown. Explain the trigger without
+    # displaying a placeholder or guessing a duration.
+    description = re.sub(r"^Every x seconds,? ", "Periodically, ", description)
     why = f"{label}: {blurb}."
+    if acc.id == 23000240 and "Seed Bomb" in description and "larger explosion radius" in description:
+        label = "Wider blast"
+        description = "Periodically increases the next Seed Bomb’s blast radius."
+        why = "A larger blast makes it easier to hit a moving target."
+    if acc.id == 23000315 and "destroys its current Hedge" in description and "fully charged" in description:
+        description = "Remove the current hedge to refill your Super instantly."
     # A reworked Telescope Trap can keep its ID while acquiring a different effect.
     if (
         acc.id == 23001445
@@ -555,6 +676,17 @@ def _advise_accessory(acc: R.Accessory, mode: str, brawler_id: int, itemstats: O
         "comp_why": [],        # signed reason chips, e.g. "+ vs dive"
         "comp_flipped": False, # set by _mark_best when the pick only wins because of the comp
     }
+    # Keep explicit ownership/measurement evidence separate from this heuristic.
+    # A kit rewrite that removes the bush condition should also remove the warning.
+    if bare_mid and acc.id == 23000124 and "bush" in description.lower():
+        # Rosa can create her own cover with Grow Light. Don't assume it is equipped.
+        item["context"] = "Healing needs bushes. Grow Light can create them in mid."
+        comp = None
+    elif bare_mid and acc.id in _NEEDS_BUSH and "bush" in description.lower():
+        item["fit"] = min(item["fit"], _NEUTRAL)
+        item["context"] = _NEEDS_BUSH[acc.id] + " No natural bushes in mid."
+        item["why"] = item["context"]
+        comp = None
     cell = IS.accessory_cell(itemstats, brawler_id, acc.id)
     if cell and cell.get("significant"):
         _apply_measured(item, cell)
@@ -599,8 +731,45 @@ def _mark_best(items: List[dict], mode: str) -> None:
         best["why"] = f"Best {best['kind'].replace('_', ' ')} fit for {mode} — {best['why'][0].lower()}{best['why'][1:]}"
 
 
+def _specialty_gears(brawler_id: int, core_fit: float) -> List[dict]:
+    """A fallback for restricted inventories. Never promote an item into the general pair."""
+    doc = _guide("owned_gears.json")
+    profiles, items = doc.get("brawlers"), doc.get("items")
+    if not isinstance(profiles, dict) or not isinstance(items, dict):
+        return []
+    b, profile = _by_id().get(brawler_id), profiles.get(str(brawler_id))
+    if not b or not isinstance(profile, dict) or b.name != profile.get("name") or R.has_buffies(b.id):
+        return []  # specialties are retired when a kit gets Buffies
+    n, counts = profile.get("owners"), profile.get("gears")
+    if type(n) is not int or not isinstance(counts, dict):
+        return []
+    out = []
+    for gid, count in counts.items():
+        g = items.get(gid)
+        if (not isinstance(g, dict) or not isinstance(gid, str) or not gid.isdecimal()
+                or len(gid) != 8 or not gid.startswith("62")
+                or int(gid) in UNIVERSAL_GEARS or type(count) is not int or not 100 <= count <= n
+                or not all(isinstance(g.get(k), str) for k in ("name", "effect", "description"))):
+            continue
+        # A clear majority among owners of two gears puts this above other
+        # fallback choices. Preserve both general picks whenever they are owned.
+        common = _wilson_lower(count, n) > 0.5
+        why = f"{count:,} of {n:,} {b.name} players with two gears owned this one."
+        context = g["description"]
+        if b.name == "Sprout" and int(gid) == 62000006:
+            context = "10% more Super charge for Sprout’s hedge, even outside bushes."
+        out.append({
+            "id": int(gid), "name": g["name"], "kind": "gear", "image_url": "",
+            "effect": g["effect"], "description": g["description"], "why": why,
+            "context": context, "owned_only": True, "recommended": False,
+            "fit": core_fit if common else min(core_fit, _NEUTRAL), "source": "curated",
+            "comp_delta": 0.0, "comp_why": [], "comp_flipped": False,
+        })
+    return sorted(out, key=lambda it: counts[str(it["id"])], reverse=True)
+
+
 def _gear_items(cls: str, mode: str, brawler_id: int, itemstats: Optional[dict],
-                comp: Optional[dict] = None, top: int = 2) -> List[dict]:
+                comp: Optional[dict] = None, top: int = 2, *, cover: Optional[dict] = None) -> List[dict]:
     guide = _gear_guide()
     out: List[dict] = []
     for g in guide["gears"]:
@@ -610,7 +779,7 @@ def _gear_items(cls: str, mode: str, brawler_id: int, itemstats: Optional[dict],
                            + _num(modes.get(mode)) + _num(roles.get(cls))))
         name = g.get("name", "")
         item = {
-            "id": None,
+            "id": _GEAR_IDS.get(gear_key(name)),
             "name": name,
             "kind": "gear",
             "image_url": "",
@@ -624,12 +793,23 @@ def _gear_items(cls: str, mode: str, brawler_id: int, itemstats: Optional[dict],
             "comp_why": [],
             "comp_flipped": False,
         }
+        # No middle bushes means little opportunity to trigger these in lane.
+        # Vision can still check isolated hiding spots. Speed needs a route.
+        if cover and cover["mid11"] == 0 and name in ("Speed", "Vision"):
+            item["fit"] = round(_NEUTRAL - (0.01 if name == "Vision" else 0.02), 3)
+            item["context"] = ("No bushes in the middle third. " + (
+                "Speed only works inside bushes." if name == "Speed" else "Vision can reveal enemies hit in outer bushes."
+            ))
+            item["why"] = item["context"]
         cell = IS.gear_cell(itemstats, brawler_id, name)
         if cell and cell.get("significant"):
             _apply_measured(item, cell)
         # Comp offsets extend the curated additive idiom (base + modes + roles + vs): each gear may
         # carry a sparse "vs" dict keyed by read keys; fired reads sum, clamped like the accessories.
-        if comp and comp["fired"]:
+        # Only award the optional dodge bonus with evidence of connected grass.
+        # A short patch alone never moves Speed to the back of the list.
+        can_dodge = cover and cover["mid11"] and cover["patch17"] > 4
+        if comp and comp["fired"] and (name != "Speed" or can_dodge):
             vs = g.get("vs") if isinstance(g.get("vs"), dict) else {}
             adj = sum(_num(vs.get(k)) for k in comp["fired"])
             adj = max(-_COMP_CLAMP, min(_COMP_CLAMP, adj))
@@ -638,11 +818,8 @@ def _gear_items(cls: str, mode: str, brawler_id: int, itemstats: Optional[dict],
             _fold_comp(item, adj, chips)
         out.append(item)
 
-    # Display order stays final-fit descending, but the top-two SELECTION uses the same measured
-    # arbitration as _mark_best: a measured-WORSE gear (comp-blind base fit <= 0.5) competes at its
-    # base fit, so a comp bump can never promote a gear its own measurement says loses to its
-    # siblings. A gear in the picks only because of the comp is flagged comp_flipped, mirroring the
-    # accessory contract.
+    # As in _mark_best, cap measured-negative gears at their comp-blind
+    # base fit. Flag picks that only enter the pair because of the comp.
     def base_fit(it: dict) -> float:
         return round(it["fit"] - it.get("comp_delta", 0.0), 3)
 
@@ -661,6 +838,13 @@ def _gear_items(cls: str, mode: str, brawler_id: int, itemstats: Optional[dict],
         if item["source"] != "winrate":
             item["why"] = (f"Core pick for {mode}" +
                            (f" — {item['effect'].lower()}." if item["effect"] else "."))
+    if aware:
+        # Stable sort protects the core on ties. Selection rank also preserves the
+        # measured-negative cap for clients filtering to a player's owned subset.
+        out.extend(_specialty_gears(brawler_id, rank(aware[-1])))
+        out.sort(key=rank, reverse=True)
+        for i, item in enumerate(out, 1):
+            item["selection_rank"] = i
     return out
 
 
@@ -670,31 +854,38 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
 
     ``enemies`` (ids of the queried brawler's opponents, seat-flip resolved by the caller) turns on
     the comp-aware overlay; absent/empty keeps today's comp-blind behavior byte-identical.
-    ``map_id`` is accepted for a future per-map slice; the heuristic is mode-level today.
+    ``map_id`` activates cover checks for reviewed layouts in the matching mode.
     """
     b = _by_id().get(brawler_id)
     if b is None:
         return None
     itemstats = IS.get_itemstats()   # None until the table is built/synced -> pure heuristic
     comp = _comp_overlay(enemies, self_id=b.id)
-    gadgets = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.gadgets]
-    star_powers = [_advise_accessory(a, mode, b.id, itemstats, comp) for a in b.star_powers]
-    for items in (gadgets, star_powers):
-        if not _apply_usage(items, b.id):
-            _mark_best(items, mode)
-    gears = _gear_items(b.cls, mode, b.id, itemstats, comp)
+    cover = _map_cover().get((map_id, mode))
+    bare_mid = cover is not None and cover["mid11"] == 0
+    gadgets = [_advise_accessory(a, mode, b.id, itemstats, comp, bare_mid=bare_mid) for a in b.gadgets]
+    star_powers = [_advise_accessory(a, mode, b.id, itemstats, comp, bare_mid=bare_mid) for a in b.star_powers]
+    contextual = _pick_gadget(b, gadgets, mode, map_id, comp)
+    if not _apply_choice(star_powers, b.id):
+        _mark_best(star_powers, mode)
+    gears = _gear_items(b.cls, mode, b.id, itemstats, comp, cover=cover)
     measured = any(it["source"] == "winrate" for it in gadgets + star_powers + gears)
-    chosen = any(it["source"] == "usage" for it in gadgets + star_powers)
+    sources = {it["source"] for it in gadgets + star_powers if it["recommended"]}
+    notes = []
+    if contextual:
+        notes.append("The gadget pick uses this map" + (" and their picks." if comp else "."))
+    if "pro" in sources:
+        notes.append("“Of pros” is what tournament players equipped, not a win rate.")
+    if "usage" in sources:
+        notes.append("“Share” is among players who own just one of the two.")
     if measured:
-        note = "Measured win rates where the sample is sufficient; effect-based fit otherwise."
-    elif chosen:
-        note = ("Picks tagged with a % are what most players who own just one of the two chose; "
-                f"the rest are an effect-based fit for {mode}.")
-    else:
-        note = f"Effect-based fit for {mode} — not a live tier read yet."
+        notes.append("Measured win rates appear where the sample is sufficient.")
+    if "heuristic" in sources:
+        notes.append(f"Other picks are judged by their effect in {mode}.")
+    if any(item.get("context") and not item.get("owned_only") for item in gadgets + star_powers + gears):
+        notes.append("Bush effects account for this map’s cover.")
+    note = " ".join(notes)
     comp_reads = comp["reads"] if comp else []
-    if comp_reads:
-        note += " Adjusted for the enemy comp."
     return {
         "brawler_id": b.id,
         "brawler_name": b.name,

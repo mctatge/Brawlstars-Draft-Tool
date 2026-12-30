@@ -1,0 +1,233 @@
+{
+  "sources": {
+    "root": "https://raw.githubusercontent.com/tailsjs/brawl-stars-assets/437af4bf141583719a77f4fc83d8763154191484/70.648/",
+    "sha256": {
+      "csv_logic/locations.csv": "1556fe9952cb46832e35015410c3d4618f68281f844cf666b8eb491764567a47",
+      "csv_logic/maps.csv": "3fd2e54a4e08dd0f9f39727e322072c503b487461343c3668ea2e8b2d2a1e4fd",
+      "csv_logic/tiles.csv": "c911b5a77bda8187580beab054d83e6149951d6fed561c9534f34ead8250c536",
+      "localization/texts.csv": "0060edd6aea4d21f52aa9661e925ac7acf6b9f2944afb143a2b41faf04be7b7b"
+    },
+    "catalog_sha256": "9d80a34af8ea64b3ddb80b733e34ca2a54ec6062e41fd8a68e808b09297a1c5a",
+    "rotation": "https://bsdraft-api.onrender.com/api/reference on 2026-12-13"
+  },
+  "method": "Counts of static forest tiles on 21 by 33 maps. mid11 covers rows 12–22 and mid17 rows 9–25, both inclusive counting from 1. patch17 measures the largest edge-connected forest after clipping to mid17.",
+  "limits": "Version 70.648. Names and modes checked against the project catalog. No guarantee against subsequent same-ID layout changes. Static strips omit lane choice, objectives, destroyed and generated bushes, and player behavior.",
+  "maps": {
+    "15000005": {
+      "name": "Shooting Star",
+      "mode": "Bounty",
+      "layout": "Wanted_7",
+      "total": 48,
+      "mid11": 28,
+      "mid17": 32,
+      "patch17": 6
+    },
+    "15000007": {
+      "name": "Hard Rock Mine",
+      "mode": "Gem Grab",
+      "layout": "Gemgrab_1",
+      "total": 138,
+      "mid11": 36,
+      "mid17": 112,
+      "patch17": 40
+    },
+    "15000010": {
+      "name": "Gem Fort",
+      "mode": "Gem Grab",
+      "layout": "Wanted_3",
+      "total": 164,
+      "mid11": 76,
+      "mid17": 124,
+      "patch17": 46
+    },
+    "15000011": {
+      "name": "Undermine",
+      "mode": "Gem Grab",
+      "layout": "Gemgrab_5",
+      "total": 166,
+      "mid11": 92,
+      "mid17": 118,
+      "patch17": 46
+    },
+    "15000018": {
+      "name": "Kaboom Canyon",
+      "mode": "Heist",
+      "layout": "Bankheist_2",
+      "total": 111,
+      "mid11": 51,
+      "mid17": 59,
+      "patch17": 51
+    },
+    "15000019": {
+      "name": "Safe Zone",
+      "mode": "Heist",
+      "layout": "Bankheist_3",
+      "total": 92,
+      "mid11": 10,
+      "mid17": 16,
+      "patch17": 8
+    },
+    "15000022": {
+      "name": "Hideout",
+      "mode": "Bounty",
+      "layout": "Wanted_8",
+      "total": 62,
+      "mid11": 24,
+      "mid17": 42,
+      "patch17": 12
+    },
+    "15000025": {
+      "name": "Triple Dribble",
+      "mode": "Brawl Ball",
+      "layout": "Laserball_2",
+      "total": 24,
+      "mid11": 24,
+      "mid17": 24,
+      "patch17": 4
+    },
+    "15000050": {
+      "name": "Sneaky Fields",
+      "mode": "Brawl Ball",
+      "layout": "Laserball_4",
+      "total": 116,
+      "mid11": 76,
+      "mid17": 116,
+      "patch17": 76
+    },
+    "15000053": {
+      "name": "Hot Potato",
+      "mode": "Heist",
+      "layout": "Bankheist_8",
+      "total": 127,
+      "mid11": 67,
+      "mid17": 83,
+      "patch17": 41
+    },
+    "15000072": {
+      "name": "Bridge Too Far",
+      "mode": "Heist",
+      "layout": "Bankheist_12",
+      "total": 82,
+      "mid11": 30,
+      "mid17": 30,
+      "patch17": 15
+    },
+    "15000082": {
+      "name": "Layer Cake",
+      "mode": "Bounty",
+      "layout": "Wanted_13",
+      "total": 136,
+      "mid11": 52,
+      "mid17": 70,
+      "patch17": 15
+    },
+    "15000083": {
+      "name": "Dry Season",
+      "mode": "Bounty",
+      "layout": "Wanted_14",
+      "total": 100,
+      "mid11": 24,
+      "mid17": 64,
+      "patch17": 10
+    },
+    "15000115": {
+      "name": "Double Swoosh",
+      "mode": "Gem Grab",
+      "layout": "Gemgrab_16",
+      "total": 178,
+      "mid11": 94,
+      "mid17": 154,
+      "patch17": 71
+    },
+    "15000118": {
+      "name": "Pinball Dreams",
+      "mode": "Brawl Ball",
+      "layout": "Laserball_9",
+      "total": 100,
+      "mid11": 52,
+      "mid17": 58,
+      "patch17": 17
+    },
+    "15000132": {
+      "name": "Center Stage",
+      "mode": "Brawl Ball",
+      "layout": "Laserball_10",
+      "total": 148,
+      "mid11": 108,
+      "mid17": 108,
+      "patch17": 72
+    },
+    "15000292": {
+      "name": "Open Business",
+      "mode": "Hot Zone",
+      "layout": "KingOfHill_12",
+      "total": 56,
+      "mid11": 18,
+      "mid17": 38,
+      "patch17": 8
+    },
+    "15000293": {
+      "name": "Parallel Plays",
+      "mode": "Hot Zone",
+      "layout": "KingOfHill_13",
+      "total": 108,
+      "mid11": 40,
+      "mid17": 64,
+      "patch17": 22
+    },
+    "15000300": {
+      "name": "Ring Of Fire",
+      "mode": "Hot Zone",
+      "layout": "KingOfHill_16F",
+      "total": 114,
+      "mid11": 30,
+      "mid17": 114,
+      "patch17": 57
+    },
+    "15000306": {
+      "name": "Dueling Beetles",
+      "mode": "Hot Zone",
+      "layout": "KingOfHill_20F",
+      "total": 54,
+      "mid11": 20,
+      "mid17": 34,
+      "patch17": 17
+    },
+    "15000368": {
+      "name": "Belles Rock",
+      "mode": "Knockout",
+      "layout": "Knockout_9",
+      "total": 42,
+      "mid11": 0,
+      "mid17": 6,
+      "patch17": 3
+    },
+    "15000440": {
+      "name": "Flaring Phoenix",
+      "mode": "Knockout",
+      "layout": "Knockout_15",
+      "total": 114,
+      "mid11": 30,
+      "mid17": 56,
+      "patch17": 19
+    },
+    "15000548": {
+      "name": "Out In The Open",
+      "mode": "Knockout",
+      "layout": "Knockout_442",
+      "total": 78,
+      "mid11": 26,
+      "mid17": 56,
+      "patch17": 20
+    },
+    "15000703": {
+      "name": "New Horizons",
+      "mode": "Knockout",
+      "layout": "Knockout_541",
+      "total": 52,
+      "mid11": 16,
+      "mid17": 16,
+      "patch17": 4
+    }
+  }
+}
