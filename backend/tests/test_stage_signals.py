@@ -718,7 +718,7 @@ def _recording_client(monkeypatch):
 
     monkeypatch.setattr(M, "_engine", SimpleNamespace(
         composition=lambda state: {}, composition_report=lambda state: {"warnings": []},
-        game_plan=lambda state: {}, recommend_bans=record, recommend_picks=record))
+        recommend_bans=record, recommend_picks=record))
     return TestClient(M.app), states
 
 

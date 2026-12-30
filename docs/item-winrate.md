@@ -81,6 +81,28 @@ The same profiles still answer a different question: when a player owns only one
   (78% of 554) and Home Run (58% of 238), the pro's loadout, where the heuristic had Extra Sticky
   and Batting Stance.
 
+## Tournament picks
+
+`data/reference/pro_loadouts.json` holds the item most tournament players equipped, one vote per
+player per brawler, from public Leafstats match pages (no names or tags kept). An item leads with 3+
+players and more than half of them. `backend/scripts/export_pro_loadouts.py` builds it.
+
+The rule was fixed before any test match was fetched, then scored on four events it had never seen
+(15–28 December 2026; 660 choices, 55 series, 84 brawlers). Agreement with what the players equipped:
+
+| Pick | Before | After | Change in points, 95% by series |
+|---|---|---|---|
+| Star power: tournament majority | 479 | 532 | +8.0 [+4.3, +11.6] |
+| Gadget: map and enemy rules | 469 | 502 | +5.0 [+2.2, +7.9] |
+| Gadget: tournament majority where those rules have no read | 502 | 526 | +3.6 [+1.4, +5.8] |
+
+This measures preference, not wins. Star powers picked from their description alone matched 109 of
+213, a coin flip.
+
+**Order of authority:** measured win rate, then map and enemy gadget rules (`engine/gadget_context.py`,
+`gadget_plays.py`), then tournament majority, then players' choice, then the effect heuristic.
+None of it touches pick scores: no item-specific penalty for a missing gadget has been established.
+
 ## Serve side
 
 `engine/itemstats.py` (pure stdlib) loads `itemstats.json[.gz]` with an mtime-keyed cache;

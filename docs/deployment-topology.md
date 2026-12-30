@@ -486,8 +486,7 @@ See [evaluation](model-evaluation.md#predictive-counters).
 
 The Blueprint sets `SIXTH_PICK_BLEND=true` for the ranks above.
 Local runs default to false. To test locally, enable it alongside
-both predictive counter settings. It applies on the second team's final turn and to the
-locked game plan from either side. No future picks are simulated.
+both predictive counter settings. It applies on the second team's final turn. No future picks are simulated.
 The server honors explicit false on `counterpick_risk`, including from
 older boards that always sent false at pick six. Refresh those tabs to
 use the new client. The health field `sixth_pick_blend` reports configuration.

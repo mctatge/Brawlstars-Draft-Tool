@@ -277,7 +277,7 @@ def test_multiword_gear_name_resolves_through_serve_lookup(tmp_path):
         s.add(f"gc{pnum}", GC_ID, "gr", 0.56, 20, tier=8, brawler=X, gear_name="Gadget Charge")
         s.add(f"sh{pnum}", SHIELD_ID, "gr", 0.50, 20, tier=8, brawler=X, gear_name="Shield")
     doc = s.build(tmp_path)
-    assert doc["meta"]["gear_ids_by_name"].get("gadgetcharge") == GC_ID       # normalized key
+    assert doc["meta"]["gear_ids_by_name"].get("gadgetcooldown") == GC_ID     # renamed gear, one key
     assert IS.gear_cell(doc, X, "Gadget Charge") is doc["cells"][f"{X}:{GC_ID}"]
 
 
@@ -367,4 +367,4 @@ def test_loadout_is_pure_heuristic_when_no_table(monkeypatch):
     adv = L.loadout_advice(16000000, "Knockout")
     assert all(g["source"] == "heuristic" for g in adv["gadgets"])
     assert all(s["source"] == "heuristic" for s in adv["star_powers"])
-    assert "not a live tier read" in adv["note"]
+    assert "win rate" not in adv["note"].replace("not a win rate", "")

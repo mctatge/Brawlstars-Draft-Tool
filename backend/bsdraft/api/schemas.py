@@ -163,147 +163,12 @@ class Warning(BaseModel):
     severity: str  # "info" | "warn" | "critical"
 
 
-class RoleTip(BaseModel):
-    name: str
-    cls: str
-    role: str
-
-
-class AssignmentTip(BaseModel):
-    """One brawler's opening position, job, and optional matchup-driven rotation."""
-    name: str
-    cls: str
-    start: str                     # stable semantic key, e.g. home_zone / flex
-    position: str                  # user-facing position label
-    job: str
-    tracks: Optional[str] = None   # one exact, hand-authored map-matchup assignment
-    adjust: str = ""
-
-
-class ThreatTip(BaseModel):
-    name: str
-    cls: str
-    tip: str
-
-
-class CarrierPlan(BaseModel):
-    name: str
-    job: str
-    reason: str
-
-
-class DiveDefense(BaseModel):
-    name: Optional[str] = None
-    protects: List[str]
-    enemies: List[str]
-    action: str
-
-
-class EnemyReply(BaseModel):
-    name: str
-    threat: str
-    adjustment: str
-
-
-class EnemyRead(BaseModel):
-    archetype: str
-    playstyle: str
-    clash: str = ""
-
-
-class MapForm(BaseModel):
-    """One of our brawlers' win rate on *this map*. `tag` is anchor / solid / weak."""
-    name: str
-    cls: str
-    winrate: float
-    games: float
-    tag: str = "solid"
-
-
-class PairRate(BaseModel):
-    a: str
-    b: str
-    winrate: float
-    games: float
-    edge: str
-
-
-class H2HCell(BaseModel):
-    """One (ours, theirs) cell. `winrate` is None when the cell is too thin to show."""
-    name: str
-    winrate: Optional[float] = None
-    games: float = 0.0
-    edge: str = "unknown"
-
-
-class H2HRow(BaseModel):
-    enemy: str
-    enemy_cls: str
-    vs: List[H2HCell] = []
-    mean: Optional[float] = None      # our comp's average rate against this enemy
-    mean_cells: int = 0               # how many cells survived the floor to form `mean`
-    mean_games: float = 0.0           # their combined effective sample
-
-
-class H2HCallout(BaseModel):
-    ours: Optional[str] = None
-    theirs: Optional[str] = None
-    enemy: Optional[str] = None
-    enemy_cls: Optional[str] = None
-    name: Optional[str] = None
-    winrate: Optional[float] = None
-    games: Optional[float] = None     # effective sample behind the callout
-    cells: Optional[int] = None       # focus only: how many cells its average is over
-    edge: Optional[str] = None
-
-
-class HeadToHead(BaseModel):
-    grid: List[H2HRow] = []
-    # Each callout is optional on its own: `focus` needs a row averaging 2+ surviving cells and
-    # a sub-even average, `best` needs a cell above even and `danger` one below it — so a grid
-    # with nothing to say on an axis simply omits that chip rather than inventing one.
-    focus: Optional[H2HCallout] = None    # enemy our comp does worst against overall
-    danger: Optional[H2HCallout] = None   # our worst *losing* cell
-    best: Optional[H2HCallout] = None     # our best *winning* cell
-
-
-class ModelRead(BaseModel):
-    win_prob: float
-    verdict: str
-    note: str = ""
-
-
-class GamePlan(BaseModel):
-    objective: str = ""
-    win_condition: str = ""
-    archetype: str = ""
-    playstyle: str = ""
-    formation: str = ""
-    assignments: List[AssignmentTip] = []
-    carrier: Optional[CarrierPlan] = None
-    anti_dive: Optional[DiveDefense] = None
-    enemy_replies: List[EnemyReply] = []
-    roles: List[RoleTip] = []
-    threats: List[ThreatTip] = []
-    tips: List[str] = []
-    avoid: List[str] = []
-    compensate: List[str] = []
-    # Data-backed half — each independently empty/None when its cells are too thin, or when the
-    # engine has no stats/model to read from. See engine/gameplan.py.
-    enemy: Optional[EnemyRead] = None
-    map_read: List[MapForm] = []
-    pairs: List[PairRate] = []
-    head_to_head: Optional[HeadToHead] = None
-    model_read: Optional[ModelRead] = None
-
-
 class RecommendResponse(BaseModel):
     phase: str
     picks: List[PickRec] = []
     bans: List[BanRec] = []
     composition: Dict[str, int] = {}
     warnings: List[Warning] = []
-    game_plan: Optional[GamePlan] = None
     next_to_act: Optional[str] = None
 
 
@@ -394,30 +259,46 @@ class RosterResponse(BaseModel):
 
 
 class LoadoutItem(BaseModel):
-    id: Optional[int] = None       # catalog id (gadgets/star powers); None for gears (no catalog)
+    id: Optional[int] = None       # accessory catalog or player gear ID
     name: str
     kind: str                      # "gadget" | "star_power" | "gear"
     image_url: str = ""
     effect: str = ""               # short effect label, e.g. "Mobility · reload"
     description: str = ""          # cleaned catalog text (gadgets/SP) or guide text (gears)
     fit: float = 0.0               # mode-fit score 0..1 (heuristic; swapped for a win-rate in Phase 2)
-    recommended: bool = False      # the best-fit item of its kind for this mode
+    recommended: bool = False      # selected for the draft; can take priority over the mode-fit score
     why: str = ""                  # one-line reasoning tied to the mode/effect
     source: str = "heuristic"      # "heuristic" (effect-based) | "curated" (gear guide) | "winrate" (measured)
-    #                                | "usage" (players' choice among single-item owners)
+    #                                | "usage" (single owners) | "pro" (tournament majority) | "context" (terrain) | "matchup" (opponents, with terrain when known)
     comp_delta: float = 0.0        # applied enemy-comp fit adjustment; fit - comp_delta = comp-blind fit
     comp_why: List[str] = []       # signed reason chips, e.g. "+ vs dive"
     comp_flipped: bool = False     # recommended only because of the comp (differs from comp-blind pick)
-    usage_share: Optional[float] = None   # source "usage": share of single owners who chose it
-    usage_n: Optional[int] = None         # source "usage": how many single owners that share is of
+    usage_share: Optional[float] = None   # share who chose it ("usage": single owners, "pro": tournament players)
+    usage_n: Optional[int] = None         # how many players that share is of
+    owned_only: bool = False             # specialty gear, show only if present in the live roster
+    selection_rank: Optional[int] = None  # best owned gear first, after filtering by ownership
+    context: str = ""                    # item-specific map or kit explanation
+
+
+class PlanLine(BaseModel):
+    label: str   # Start / Range / Watch out / Super / To win
+    text: str
+
+
+class PlanResponse(BaseModel):
+    """What one player should do as their own brawler. ``lines`` is empty for an unknown brawler."""
+    brawler_id: int
+    brawler_name: str = ""
+    mode: str = ""
+    goal: str = ""
+    lines: List[PlanLine] = []
 
 
 class LoadoutResponse(BaseModel):
     """Which gadget / star power / gear to equip on a drafted brawler, given the mode.
 
-    Effect-based heuristic (same spirit as the game plan), not a live tier read — the match data
-    can't attribute wins to a specific item yet. ``source``/``fit`` are the seam for the planned
-    single-item-owner win-rate upgrade. Ownership is overlaid client-side for the user's own seat."""
+    ``source`` says what decided each pick (see :mod:`bsdraft.engine.loadout`); the match data can't
+    attribute wins to a specific item. Ownership is overlaid client-side for the user's own seat."""
     brawler_id: int
     brawler_name: str
     cls: str = ""

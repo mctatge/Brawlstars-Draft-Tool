@@ -46,23 +46,27 @@ the merged games, so the served rates are mostly the archive's until a balance-e
   artifacts, and merges the archive stats into the live ones), `stats_tables.py` (builds the
   same tables from numpy arrays, for the 11.5M-game archive export),
   `rank_store.py` (loads the precomputed rank-index artifact into a compact NumPy lookup),
-  `drift.py` (staleness/liveness), and `composition.py` + `gameplan.py` (team-composition
-  reasoning surfaced through the API). `gameplan.py` is two layers: a rule-based strategic plan
-  with deterministic per-brawler opening jobs from `positioning.py` (curated exact geometry for
-  profiled maps, honest mode-level fallbacks elsewhere), plus a data-backed read (head-to-head
-  grid, per-map form, ally pairs, the model's win prob for the finished draft) that takes the
-  bracket `DraftStats` and the model from `DraftEngine`. Both halves degrade independently — no
-  stats/model yields exactly the rule-based plan, and each data section drops out when its cells
-  fall under its sample floor.
+  `drift.py` (staleness/liveness), `composition.py` (team-composition warnings) and
+  `brawler_plan.py` (the [game plan](#game-plan)).
 - `api/` — FastAPI app (`api/main.py`).
 
-The rule-based game plan uses reviewed base-kit abilities in `engine/tactics.py` to name
-an objective carrier in Gem Grab or Brawl Ball and a defender against a revealed dive.
-When a turn-based draft still has enemy seats open, it can name available replies that
-would change how the allies play. These examples depend on the current picks and bans.
-They carry no estimated probability. Opening assignments use the same roles, with
-map-specific rotations preserved. The measured matchup tables and neural estimate remain
-separate from these instructions.
+## Game plan
+
+`GET /api/plan` returns what one player should do as their own brawler: a goal for the mode and up
+to five short lines (Start, Range, Watch out, Super, To win). It is rule-based, reads no model or
+match data, and costs nothing per request. There is no language model behind it, by choice: API
+calls would grow with traffic.
+
+- `engine/brawler_kits.py`: reach and what the Super does, per brawler. **Add a row when a brawler
+  is released or reworked.** Without one, that brawler gets only Start and To win.
+- `engine/positioning.py`: who takes which opening slot (class fit, plus exact slots for Parallel
+  Plays). Needs all three allies.
+- `engine/tactics.py`: which kits carry, dive, and answer a dive.
+- `engine/gadget_maps.py`: walls, bushes and open ground, counted from reviewed map tiles.
+- `engine/brawler_plan.py`: turns those facts into the sentences. A missing fact drops its line.
+
+No line quotes a win rate. Match data records drafts and results, not lanes or how anyone played,
+so head-to-head rates never become instructions. In blind pick the plan names no opponents.
 
 ## Four cross-cutting design decisions
 
@@ -93,8 +97,7 @@ separate from these instructions.
    signal uses [predicted continuations](model-evaluation.md#predictive-counters)
    from `engine/late_strength.py`. On covered candidates the scorer then applies
    [early pressure](model-evaluation.md#early-pressure) once to the resulting
-   forecast, before the objective blend and account adjustments. For eligible sixth picks and the final
-   game plan, the optional [sixth-pick blend](model-evaluation.md#sixth-pick-experiment)
+   forecast, before the objective blend and account adjustments. For eligible sixth picks, the optional [sixth-pick blend](model-evaluation.md#sixth-pick-experiment)
    averages the direct lineup estimate with the network. Other picks keep the network's masked
    board estimate, with team completion for legacy artifacts. See [readiness.md](readiness.md).
 
@@ -220,7 +223,7 @@ adjusts the objective pick score before personalization and shortlist promotion.
 It leaves the model component and win probability unchanged. It requires a
 successful continuation forecast or final-lineup blend. A missing kit keeps its
 original score. A missing or altered snapshot, unsupported map or replacement
-forecast skips the rule. The opener, ban recommendations and game plan bypass it.
+forecast skips the rule. The opener and ban recommendations bypass it.
 
 ## The two recommend endpoints are intentionally distinct
 

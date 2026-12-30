@@ -1,0 +1,162 @@
+{
+  "_comment": "Specialty gear advisory for the personal inventory only. Reference effects are from Supercell. Profiles from Dec 6, 2026, restricted to the 19,136 training accounts in the inventory audit. Each count is among owners of exactly two gears on this brawler. Entries need at least 100 observations. This measures ownership, never equipped items or wins.",
+  "source": "https://sc-brawlstars.zendesk.com/hc/en-us/articles/49526584392091-Gears",
+  "profile_sha256": "784da990cf759b27b6e6733cc4cbd55316139c0434d76822d874a07ffed004a7",
+  "items": {
+    "62000005": {
+      "name": "Reload Speed",
+      "effect": "Faster reload",
+      "description": "Reloads ammo 15% faster."
+    },
+    "62000006": {
+      "name": "Super Charge",
+      "effect": "Faster Super",
+      "description": "Increases Super charge rate by 10%."
+    },
+    "62000007": {
+      "name": "Thicc Head",
+      "effect": "Tougher Super",
+      "description": "Adds 1,000 health to Tick’s head."
+    },
+    "62000008": {
+      "name": "Talk to the Hand",
+      "effect": "Longer pull",
+      "description": "Extends Gene’s Magic Hand by one tile."
+    },
+    "62000012": {
+      "name": "Exhausting Storm",
+      "effect": "Reduced enemy damage",
+      "description": "Enemies inside Sandy’s storm deal 20% less damage."
+    },
+    "62000014": {
+      "name": "Pet Power",
+      "effect": "Stronger pets",
+      "description": "Pets deal 25% more damage or healing."
+    },
+    "62000015": {
+      "name": "Quadruplets",
+      "effect": "Extra hatchling",
+      "description": "Eve’s Super spawns one more hatchling."
+    },
+    "62000016": {
+      "name": "Super Turret",
+      "effect": "More turret healing",
+      "description": "Pam’s turret heals 20% more."
+    }
+  },
+  "brawlers": {
+    "16000051": {
+      "name": "Ash",
+      "owners": 3245,
+      "gears": {
+        "62000006": 1624
+      }
+    },
+    "16000046": {
+      "name": "Belle",
+      "owners": 3978,
+      "gears": {
+        "62000005": 2776
+      }
+    },
+    "16000058": {
+      "name": "Bonnie",
+      "owners": 2649,
+      "gears": {
+        "62000006": 1881
+      }
+    },
+    "16000056": {
+      "name": "Eve",
+      "owners": 2658,
+      "gears": {
+        "62000015": 1877,
+        "62000005": 1665
+      }
+    },
+    "16000021": {
+      "name": "Gene",
+      "owners": 3184,
+      "gears": {
+        "62000008": 2478
+      }
+    },
+    "16000034": {
+      "name": "Jacky",
+      "owners": 3324,
+      "gears": {
+        "62000006": 1372
+      }
+    },
+    "16000007": {
+      "name": "Jessie",
+      "owners": 5835,
+      "gears": {
+        "62000014": 4215
+      }
+    },
+    "16000053": {
+      "name": "Lola",
+      "owners": 2311,
+      "gears": {
+        "62000005": 1562
+      }
+    },
+    "16000036": {
+      "name": "Nani",
+      "owners": 4676,
+      "gears": {
+        "62000006": 1946
+      }
+    },
+    "16000059": {
+      "name": "Otis",
+      "owners": 4964,
+      "gears": {
+        "62000006": 3015
+      }
+    },
+    "16000016": {
+      "name": "Pam",
+      "owners": 2285,
+      "gears": {
+        "62000016": 1722
+      }
+    },
+    "16000019": {
+      "name": "Penny",
+      "owners": 5719,
+      "gears": {
+        "62000014": 3755
+      }
+    },
+    "16000028": {
+      "name": "Sandy",
+      "owners": 4277,
+      "gears": {
+        "62000012": 2796
+      }
+    },
+    "16000037": {
+      "name": "Sprout",
+      "owners": 3416,
+      "gears": {
+        "62000006": 1941
+      }
+    },
+    "16000017": {
+      "name": "Tara",
+      "owners": 4988,
+      "gears": {
+        "62000014": 2331
+      }
+    },
+    "16000022": {
+      "name": "Tick",
+      "owners": 5973,
+      "gears": {
+        "62000007": 4457
+      }
+    }
+  }
+}

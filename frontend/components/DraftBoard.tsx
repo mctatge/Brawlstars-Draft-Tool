@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Brawler, PickRec, BanRec, Reference, RecommendBody, RecommendResponse, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick, TopPicksBody,
-  LoadoutResponse, LoadoutItem, OwnedBrawler, ReadinessReason,
-  getReference, getRoster, recommend, getHealth, getMeta, getRank, getTopPicks, getLoadout, warmPersonal,
+  Brawler, PickRec, BanRec, Reference, RecommendBody, RecommendResponse, RosterResponse, PlanResponse, Health, Meta, RankInfo, TopPick, TopPicksBody,
+  LoadoutResponse, LoadoutItem, OwnedBrawler, OwnedGear, ReadinessReason, loadoutQuery, planQuery,
+  getReference, getRoster, recommend, getHealth, getMeta, getRank, getTopPicks, getLoadout, getPlan, warmPersonal,
 } from "@/lib/api";
+import { accessoryChoices, inventoryGears } from "@/lib/loadout";
 import AdSlot from "@/components/AdSlot";
 import Logo from "@/components/Logo";
 import MapPicker from "@/components/MapPicker";
@@ -435,13 +436,14 @@ function SeatHint({ ready, chosen, name, active, hasTag, error }: {
 }
 
 // ===== Loadout hover popover — which gadget / star power / gear to run on a drafted brawler.
-// Effect-based advice from /api/loadout; on the user's own seat it's filtered to what they own.
-const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-function ItemRow({ it, marked, locked, tag, tagTitle, compFlip }: {
-  it: { name: string; image_url?: string; effect?: string; description?: string; comp_why?: string[] };
-  marked?: boolean; locked?: boolean; tag?: string; tagTitle?: string; compFlip?: boolean;
+function ItemRow({ it, marked, locked, forced, unscored, compFlip }: {
+  it: Partial<LoadoutItem> & { name: string };
+  marked?: boolean; locked?: boolean; forced?: boolean; unscored?: boolean; compFlip?: boolean;
 }) {
+  const pros = it.source === "pro";
+  const share = (pros || it.source === "usage") && it.usage_share != null ? pct(it.usage_share) : null;
+  const contextual = it.source === "context" || it.source === "matchup";
+  const reason = contextual && it.recommended ? it.why : it.context || (it.source === "winrate" ? it.why : "");
   return (
     <div className="flex gap-2 items-start py-[3px]" style={{ opacity: locked ? 0.5 : 1 }}>
       {it.image_url
@@ -452,21 +454,33 @@ function ItemRow({ it, marked, locked, tag, tagTitle, compFlip }: {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap leading-tight">
           <span className="text-[12px] font-semibold" style={{ color: marked ? "var(--gold)" : undefined }}>{it.name}</span>
-          {tag && <span className="mono text-[9px] text-[var(--dim)]" title={tagTitle}>{tag}</span>}
+          {share && <span className="mono text-[9px] text-[var(--muted)]"
+            title={pros
+              ? `${share} of ${it.usage_n ?? "the"} tournament players equipped this ${it.kind?.replace("_", " ")}.`
+              : `${share} of ${it.usage_n ?? "the"} players with only one ${it.kind?.replace("_", " ")} for this brawler own this one.`}>
+            {share} {pros ? "of pros" : "share"}
+          </span>}
           {marked && <span className="mono text-[8px] px-1 py-0.5 leading-none font-bold" style={{ background: "var(--gold)", color: "#0a0a0c" }}>★ PICK{compFlip ? " · COMP" : ""}</span>}
-          {locked && <span className="mono text-[8px] px-1 leading-none border border-[var(--line)] text-[var(--dim)]">🔒 own it</span>}
-          {(it.comp_why ?? []).map((c) => (
+          {(forced || unscored || locked) && <span className="mono text-[8px] px-1 py-0.5 leading-none border border-[var(--line-strong)] text-[var(--muted)]">
+            {forced ? "ONLY OPTION" : unscored ? "UNSCORED" : "LOCKED"}
+          </span>}
+          {!contextual && (it.comp_why ?? []).map((c) => (
             <span key={c} className="mono text-[8px] px-1 py-0.5 leading-none border"
               style={c.startsWith("+")
                 ? { borderColor: "var(--accent)", color: "var(--accent)" }
                 : { borderColor: "var(--line)", color: "var(--dim)" }}>{c}</span>
           ))}
         </div>
-        {(it.effect || it.description) && (
+        {reason ? (
+          <div className="mono text-[10px] text-[var(--muted)] leading-snug" title={it.description}>{reason}</div>
+        ) : (it.effect || it.description) && (
           <div className="mono text-[10px] text-[var(--muted)] leading-snug line-clamp-2">
             {it.effect && <span style={{ color: "var(--accent)" }}>{it.effect}</span>}
             {it.effect && it.description ? " · " : ""}{it.description}
           </div>
+        )}
+        {marked && it.owned_only && it.why && (
+          <div className="mono text-[9px] text-[var(--muted)] leading-snug mt-0.5">{it.why}</div>
         )}
       </div>
     </div>
@@ -477,68 +491,45 @@ function AccSection({ title, items, isMySeat, ownedIds }: {
   title: string; items: LoadoutItem[]; isMySeat: boolean; ownedIds: Set<number>;
 }) {
   if (!items || items.length === 0) return null;
-  const owns = (it: LoadoutItem) => it.id != null && ownedIds.has(it.id);
-  const sorted = [...items].sort((a, b) =>
-    (isMySeat ? Number(owns(b)) - Number(owns(a)) : 0) || b.fit - a.fit);
-  // Marked "pick": the best owned item on your seat, else the best-fit item for the mode.
-  const mark = isMySeat ? sorted.find(owns) : (sorted.find((it) => it.recommended) || sorted[0]);
-  const noneOwned = isMySeat && !mark;
+  const rows = accessoryChoices(items, isMySeat ? ownedIds : undefined);
   return (
     <div className="mt-2 first:mt-0">
       <div className="label mb-0.5">{title}</div>
-      {noneOwned && <div className="mono text-[10px] text-[var(--dim)]">you don&apos;t own a {title.toLowerCase()} here yet</div>}
-      {sorted.map((it) => (
-        <ItemRow key={it.id ?? it.name} it={it} marked={mark === it} locked={isMySeat && !owns(it)}
-          tag={it.source === "usage" && it.usage_share != null ? `${Math.round(it.usage_share * 100)}%` : undefined}
-          tagTitle={it.source === "usage" && it.usage_share != null
-            ? `Of ${it.usage_n} players who own just one ${title.toLowerCase()} for this brawler, ${Math.round(it.usage_share * 100)}% chose this one.`
-            : undefined}
-          // ·COMP badge only off-seat: the my-seat star is the client-side owned-max, so the
-          // server's comp_flipped (about the unfiltered pool) would lie there. Chips still render.
-          compFlip={!isMySeat && mark === it && !!it.comp_flipped} />
+      {rows.map(({ item, marked, forced, locked }) => (
+        <ItemRow key={item.id ?? item.name} it={item} marked={marked} forced={forced} locked={locked}
+          compFlip={item.recommended && !!item.comp_flipped} />
       ))}
     </div>
   );
 }
 
-function GearSection({ gears, isMySeat, ownedGears }: {
-  gears: LoadoutItem[]; isMySeat: boolean; ownedGears: { id: number; name: string; level: number }[];
+function GearSection({ gears = [], isMySeat, ownedGears }: {
+  gears: LoadoutItem[]; isMySeat: boolean; ownedGears: OwnedGear[];
 }) {
-  if (!gears || gears.length === 0) return null;
-  const byName = new Map(gears.map((g) => [normName(g.name), g]));
-  if (isMySeat) {
-    if (ownedGears.length) {
-      const enriched = ownedGears
-        .map((og) => ({ og, g: byName.get(normName(og.name)) }))
-        .sort((a, b) => (b.g?.fit ?? 0) - (a.g?.fit ?? 0));
-      // You run TWO gears in a match, so star the best two you own (fewer if you own fewer).
-      const bestNames = new Set(enriched.slice(0, 2).map((e) => e.og.name));
-      return (
-        <div className="mt-2">
-          <div className="label mb-0.5">GEARS · YOURS</div>
-          {/* No level shown: Brawl Stars removed gear upgrade levels (Oct 2022); gears are now a flat
-              purchase at full power, so the API's legacy `level` (always 3) is meaningless. */}
-          {enriched.map(({ og, g }) => (
-            <ItemRow key={og.id}
-              it={{ name: og.name, effect: g?.effect, description: g?.description, comp_why: g?.comp_why }}
-              marked={bestNames.has(og.name)} />
-          ))}
-        </div>
-      );
-    }
+  if (isMySeat && ownedGears.length) {
+    const { rows, scored } = inventoryGears(gears, ownedGears);
     return (
       <div className="mt-2">
-        <div className="label mb-0.5">GEARS</div>
-        <div className="mono text-[10px] text-[var(--dim)]">no gears built here — worth getting:</div>
-        {gears.filter((g) => g.recommended).map((g) => <ItemRow key={g.name} it={g} locked />)}
+        <div className="label mb-0.5">GEARS · {rows.length === 1 ? "ONLY ONE OWNED" : rows.length === 2 ? "ONLY PAIR OWNED" : "YOURS"}</div>
+        {rows.length > 2 && scored < rows.length && (
+          <div className="mono text-[10px] text-[var(--muted)]">
+            {scored > 2 ? `Picks compare ${scored} of ${rows.length} gears.` : "Too few scored gears to compare pairs."}
+          </div>
+        )}
+        {rows.map(({ gear, advice, marked }) => (
+          <ItemRow key={gear.id} it={advice ?? { name: gear.name || `Gear #${gear.id}` }}
+            unscored={!advice} marked={marked} />
+        ))}
       </div>
     );
   }
+  const picks = gears.filter((g) => g.recommended && !g.owned_only);
+  if (!picks.length) return null;
   return (
     <div className="mt-2">
-      <div className="label mb-0.5">GEARS</div>
-      {gears.filter((g) => g.recommended).map((g) => (
-        <ItemRow key={g.name} it={g} marked compFlip={!!g.comp_flipped} />
+      <div className="label mb-0.5">{isMySeat ? "GEARS · SUGGESTED UPGRADES" : "GEARS"}</div>
+      {picks.map((g) => (
+        <ItemRow key={g.id ?? g.name} it={g} marked={!isMySeat} locked={isMySeat} compFlip={!!g.comp_flipped} />
       ))}
     </div>
   );
@@ -546,9 +537,9 @@ function GearSection({ gears, isMySeat, ownedGears }: {
 
 type SlotRect = { left: number; top: number; bottom: number; width: number };
 
-function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect }: {
+function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect, seatBox }: {
   data: LoadoutResponse | "loading" | undefined;
-  isMySeat: boolean; owned?: OwnedBrawler; boosted?: boolean; accent: string; rect: SlotRect;
+  isMySeat: boolean; owned?: OwnedBrawler; boosted?: boolean; accent: string; rect: SlotRect; seatBox: boolean;
 }) {
   // A free/"boosted" brawler is handed out fully maxed this Ranked season — every gadget / star
   // power / gear unlocked — so the owned-item filter must not lock anything on your own seat. Treat
@@ -557,47 +548,53 @@ function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect }: {
   const freeMaxed = isMySeat && !!boosted;
   // Fixed, viewport-clamped positioning: centered under the slot but kept fully on-screen, and
   // flipped above the slot when there isn't room below (the your-team/enemy rows sit low on the page).
-  const W = 292;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
   const vh = typeof window !== "undefined" ? window.innerHeight : 720;
+  const W = Math.min(320, vw - 16);
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - W / 2, vw - W - 8));
   const spaceBelow = vh - rect.bottom;
   const spaceAbove = rect.top;
-  const openUp = spaceBelow < 300 && spaceAbove > spaceBelow;
+  // Your own slots have a seat checkbox right below, so open upward there whenever it fits.
+  const openUp = (seatBox && spaceAbove >= 300) || (spaceBelow < 300 && spaceAbove > spaceBelow);
+  // Keep the gap inside the hover target so the pointer can reach and scroll long inventories,
+  // except above a checkbox: there, moving into the gap closes the popover.
   const pos: React.CSSProperties = openUp
-    ? { left, bottom: vh - rect.top + 8, maxHeight: Math.min(spaceAbove - 16, vh * 0.72) }
-    : { left, top: rect.bottom + 8, maxHeight: Math.min(spaceBelow - 16, vh * 0.72) };
+    ? { bottom: vh - rect.top, paddingBottom: 8 }
+    : seatBox ? { top: rect.bottom + 8 } : { top: rect.bottom, paddingTop: 8 };
+  const maxHeight = Math.min((openUp ? spaceAbove : spaceBelow) - 16, vh * 0.72);
   return (
-    <div onClick={(e) => e.stopPropagation()}
-      className="fixed z-50 w-[292px] max-w-[92vw] panel p-3 text-left cursor-default anim-fade overflow-y-auto"
-      style={{ ...pos, borderColor: "var(--line-strong)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }}>
-      {!data || data === "loading" ? (
-        <div className="mono text-[11px] text-[var(--muted)]">Loading loadout…</div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-[var(--line)]">
-            <span className="label" style={{ color: accent }}>◈ {data.brawler_name || "Loadout"}</span>
-            {freeMaxed
-              ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }} title="free maxed brawler this Ranked season — everything unlocked">FREE · ALL UNLOCKED</span>
-              : asInventory
-              ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }}>YOUR INVENTORY</span>
-              : <span className="mono text-[9px] text-[var(--dim)]">{data.mode}</span>}
-          </div>
-          {!!data.comp_reads?.length && (
-            <div className="mono text-[10px] text-[var(--dim)] -mt-1 mb-1.5">
-              vs: <span style={{ color: "var(--accent)" }}>{data.comp_reads.join(" · ")}</span>
+    <div onClick={(e) => e.stopPropagation()} className="fixed z-50 text-left cursor-default anim-fade"
+      style={{ ...pos, left, width: W }}>
+      <div className="panel p-3 overflow-y-auto overscroll-contain"
+        style={{ maxHeight, borderColor: "var(--line-strong)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }}>
+        {!data || data === "loading" ? (
+          <div className="mono text-[11px] text-[var(--muted)]">Loading loadout…</div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-[var(--line)]">
+              <span className="label" style={{ color: accent }}>◈ {data.brawler_name || "Loadout"}</span>
+              {freeMaxed
+                ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }} title="free maxed brawler this Ranked season — everything unlocked">FREE · ALL UNLOCKED</span>
+                : asInventory
+                ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }}>YOUR INVENTORY</span>
+                : <span className="mono text-[9px] text-[var(--dim)]">{data.mode}</span>}
             </div>
-          )}
-          <AccSection title="GADGET" items={data.gadgets} isMySeat={asInventory}
-            ownedIds={new Set(owned?.owned_gadgets ?? [])} />
-          <AccSection title="STAR POWER" items={data.star_powers} isMySeat={asInventory}
-            ownedIds={new Set(owned?.owned_star_powers ?? [])} />
-          <GearSection gears={data.gears} isMySeat={asInventory} ownedGears={owned?.owned_gears ?? []} />
-          {data.note && (
-            <div className="mono text-[9px] text-[var(--dim)] mt-2 pt-1.5 border-t border-[var(--line)] leading-snug">{data.note}</div>
-          )}
-        </>
-      )}
+            {!!data.comp_reads?.length && (
+              <div className="mono text-[10px] text-[var(--dim)] -mt-1 mb-1.5">
+                vs: <span style={{ color: "var(--accent)" }}>{data.comp_reads.join(" · ")}</span>
+              </div>
+            )}
+            <AccSection title="GADGET" items={data.gadgets} isMySeat={asInventory}
+              ownedIds={new Set(owned?.owned_gadgets ?? [])} />
+            <AccSection title="STAR POWER" items={data.star_powers} isMySeat={asInventory}
+              ownedIds={new Set(owned?.owned_star_powers ?? [])} />
+            <GearSection gears={data.gears} isMySeat={asInventory} ownedGears={owned?.owned_gears ?? []} />
+            {data.note && (
+              <div className="mono text-[9px] text-[var(--dim)] mt-2 pt-1.5 border-t border-[var(--line)] leading-snug">{data.note}</div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -767,7 +764,8 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const [gridFocus, setGridFocus] = useState(0); // roving tab-stop index into the brawler grid (arrow-key nav)
   const [mySeat, setMySeat] = useState<number | null>(null); // which "our" slot is the user (in pick order)
   const [hoverSlot, setHoverSlot] = useState<{ zone: Zone; index: number; rect: SlotRect } | null>(null); // drafted slot under the cursor
-  const [loadouts, setLoadouts] = useState<Record<string, LoadoutResponse | "loading">>({}); // cache: `${bid}:${mode}`
+  const [planChoice, setPlanChoice] = useState<number | null>(null); // "which one are you?" under the board, for this draft
+  const [loadouts, setLoadouts] = useState<Record<string, LoadoutResponse | "loading">>({});
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [bootNonce, setBootNonce] = useState(0);
@@ -905,24 +903,20 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     (roster?.owned || []).forEach((o) => m.set(o.id, o));
     return m;
   }, [roster]);
-  // Opponents of a drafted brawler, for comp-aware loadout advice: their team for our picks
-  // (zeroed under blind pick, mirroring the recommend body), our team for theirs. Sorted so the
-  // cache key is order-independent.
-  const enemiesFor = (bid: number): number[] => {
-    const list = our.some((x) => x === bid) ? (blindPick ? [] : their) : our;
+  // Resolve opponents from the hovered side and suppress all hidden picks in blind drafts.
+  const enemiesFor = (zone: Zone): number[] => {
+    if (blindPick) return [];
+    const list = zone === "our" ? their : our;
     return list.filter((x): x is number => x != null).sort((a, b) => a - b);
   };
-  const loadoutKey = (bid: number) => `${bid}:${mode}:${enemiesFor(bid).join(",")}`;
-  // Lazily fetch a drafted brawler's loadout advice; cache per (brawler, mode, enemy comp) so
-  // re-hovering is instant, switching maps within a mode reuses it, and a landed enemy pick changes
-  // the key so the next hover refetches comp-aware advice. A failed fetch is evicted so the next
-  // hover retries.
-  const ensureLoadout = (bid: number) => {
+  const loadoutKey = (bid: number, zone: Zone) => loadoutQuery(bid, mode, mapId, enemiesFor(zone));
+  // An in-flight response for another map or enemy comp stays under its own key.
+  const ensureLoadout = (bid: number, zone: Zone) => {
     if (!mode) return;
-    const key = loadoutKey(bid);
+    const key = loadoutKey(bid, zone);
     if (loadouts[key]) return;
     setLoadouts((c) => ({ ...c, [key]: "loading" }));
-    getLoadout(bid, mode, mapId, enemiesFor(bid))
+    getLoadout(key)
       .then((r) => setLoadouts((c) => ({ ...c, [key]: r })))
       .catch(() => setLoadouts((c) => { const n = { ...c }; delete n[key]; return n; }));
   };
@@ -932,9 +926,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   useEffect(() => {
     if (!hoverSlot || hoverSlot.zone === "ban") return;
     const bid = (hoverSlot.zone === "our" ? our : their)[hoverSlot.index];
-    if (bid != null) ensureLoadout(bid);
+    if (bid != null) ensureLoadout(bid, hoverSlot.zone);
     // ensureLoadout/enemiesFor are render-scoped; deps below are exactly the cache-key inputs.
-  }, [hoverSlot, our, their, mode, blindPick]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hoverSlot, our, their, mode, mapId, blindPick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const boostedSet = useMemo(() => new Set(ref?.boosted || []), [ref]);
   // The seasonal list is separate from other verified free grants.
   // Older API deployments omit it; never mislabel the broader free set as the season rotation.
@@ -1017,12 +1011,15 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   // rail instead, and the whole grid stays unfiltered (you log teammates' picks too).
   const myTurn = personalizeReady && !blindPick && mySeat != null && active != null
     && active.zone === "our" && active.index === mySeat;
-  const chooseSeat = (i: number) => setMySeat((cur) => {
-    const next = cur === i ? null : i;   // clicking the current seat clears it (personalization off)
-    if (next == null) localStorage.removeItem("bsdraft.myseat");
-    else localStorage.setItem("bsdraft.myseat", String(next));
-    return next;
-  });
+  const chooseSeat = (i: number) => {
+    setPlanChoice(null);   // the latest choice wins, wherever it was made
+    setMySeat((cur) => {
+      const next = cur === i ? null : i;   // clicking the current seat clears it (personalization off)
+      if (next == null) localStorage.removeItem("bsdraft.myseat");
+      else localStorage.setItem("bsdraft.myseat", String(next));
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (blindPick && their.some((x) => x != null)) {
@@ -1185,6 +1182,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     setActiveOverride(null);
     setPlaceHistory([]);
     setQuery("");      // also clear whatever's typed in the search box
+    setPlanChoice(null);
     setLoadouts({});   // comp-keyed entries are stale across drafts; refetch is cheap
     focusSearch();
   };
@@ -1388,6 +1386,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     setWePickFirst(draft.firstPick !== "Enemies");
     setActiveOverride(null);
     setPlaceHistory([]);
+    setPlanChoice(null);
     setLoadouts({});
     if (draft.map) {
       const norm = draft.map.toLowerCase();
@@ -1431,7 +1430,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     const b = bid != null ? (zone === "ban" ? bannable : byId).get(bid) : undefined;
     const current = isCurrent(zone, index);
     // Loadout hint on drafted pick slots (not bans). On the seat you marked as yourself it filters to
-    // what you own; teammate/enemy slots show the mode's general best-fit loadout. Under blind pick
+    // what you own; teammate/enemy slots show the pick for their map and opponents. Under blind pick
     // there are no seats (a stale saved seat must not claim a teammate's slot), so it's always general.
     const canHint = zone !== "ban" && bid != null;
     const isMySeat = personalizeReady && !blindPick && zone === "our" && index === mySeat;
@@ -1443,7 +1442,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
           if (!canHint) return;
           const r = e.currentTarget.getBoundingClientRect();
           setHoverSlot({ zone, index, rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width } });
-          ensureLoadout(bid!);
+          ensureLoadout(bid!, zone);
         }}
         onMouseLeave={() => setHoverSlot((h) => (h && h.zone === zone && h.index === index ? null : h))}
         className="relative shrink-0 group"
@@ -1458,9 +1457,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         </span>
         {canHint && b && <span aria-hidden className="mono absolute -bottom-1 -right-1 text-[8px] px-0.5 leading-none border border-[var(--line)] bg-[var(--panel2)] text-[var(--dim)] opacity-0 group-hover:opacity-100 transition-opacity">⚙</span>}
         {canHint && hovered && hoverSlot && (
-          <LoadoutPopover data={loadouts[loadoutKey(bid!)]} isMySeat={isMySeat}
+          <LoadoutPopover data={loadouts[loadoutKey(bid!, zone)]} isMySeat={isMySeat}
             owned={ownedByBrawler.get(bid!)} boosted={boostedSet.has(bid!)}
-            accent={accent} rect={hoverSlot.rect} />
+            accent={accent} rect={hoverSlot.rect} seatBox={zone === "our" && !blindPick} />
         )}
       </button>
     );
@@ -1477,13 +1476,18 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     step.kind === "ban"
       ? { tag: `BAN ${String(step.index).padStart(2, "0")}/0${BAN_N}`, title: "BAN PHASE", sub: "Ban a threat · type to place · TAB skips to first pick", accent: "var(--red)", window: "BAN WINDOW" }
       : step.kind === "done"
-      ? { tag: "DRAFT SET", title: "DRAFT COMPLETE", sub: "Game plan is locked in below", accent: "var(--green)", window: "" }
+      ? { tag: "DRAFT SET", title: "DRAFT COMPLETE", sub: "Your game plan is below", accent: "var(--green)", window: "" }
       : step.side === "us"
       ? { tag: `PICK ${pickNo}/0${pickSeq.length}`, title: "YOUR PICK", sub: "Lock a recommendation, or type any brawler + ⏎", accent: "var(--blue)", window: "PICK WINDOW" }
       : { tag: `PICK ${pickNo}/0${pickSeq.length}`, title: "ENEMY PICK", sub: "Log the enemy's choice · type + ⏎ is fastest", accent: "var(--red)", window: "PER PICK" };
 
   const recTitle = step.kind === "ban" ? "BAN TARGETS" : step.kind === "done" ? "COMPLETE" : step.side === "us" ? "PICK ORDERS" : "STRONG HERE";
   const callAccent = step.kind === "ban" ? "var(--red)" : step.kind === "pick" && step.side === "them" ? "var(--red)" : "var(--blue)";
+
+  // The plan needs your whole team (jobs are split three ways). Enemy picks sharpen it as they land.
+  const planTeam = mode && our.every((id) => id != null) ? (our as number[]) : null;
+  const planSeat = planChoice ?? (blindPick ? null : mySeat);
+  const planBid = planTeam && planSeat != null ? planTeam[planSeat] : null;
 
   const pickList = recs?.picks?.filter((p) => byId.has(p.brawler_id)) || [];
   const banList = recs?.bans || [];
@@ -1708,8 +1712,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
             </div>
           </div>
 
-          {/* BRAWLER GRID — mouse / browse fallback, below the board */}
-          <div className="panel p-3 order-3">
+          {/* BRAWLER GRID — mouse / browse fallback, below the board. A finished draft has nothing left
+              to place, so it makes room for the game plan; clearing a slot brings it back. */}
+          <div className={`panel p-3 order-3 ${step.kind === "done" ? "hidden" : ""}`}>
             <div className="flex items-center justify-between mb-2.5">
               <span className="label">{filtered.length} BRAWLERS · TAP, TYPE, OR ◂▸ ARROWS</span>
               {myTurn && <span className="mono text-[10px]" style={{ color: "var(--gold)" }}>◈ OWNED · P11 + FREE</span>}
@@ -1781,7 +1786,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
               {(loading || personalLoading) && <span className="mono text-[10px] text-[var(--muted)] caret">ANALYZING</span>}
             </div>
 
-            {warnings.length > 0 && (
+            {warnings.length > 0 && step.kind !== "done" && (
               <div className="px-3 py-2 border-b border-[var(--line)] space-y-1 anim-fade">
                 {warnings.map((w, i) => (
                   <div key={i} className="flex items-start gap-2 mono text-[10.5px]">
@@ -1793,7 +1798,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
             )}
 
             {step.kind === "done" && (
-              <div className="p-4 mono text-[12px] text-[var(--muted)]">✓ DRAFT SET · SEE YOUR GAME PLAN BELOW.</div>
+              <div className="p-4 mono text-[12px] text-[var(--muted)]">✓ Draft set. Your game plan is below.</div>
             )}
 
             {/* BLIND-PICK DUAL COLUMNS — general meta vs. your own roster, side by side */}
@@ -1829,7 +1834,13 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         </div>
       </div>
 
-      {!loading && recs?.game_plan && our.some((x) => x != null) && <GamePlanPanel gp={recs.game_plan} blind={blindPick} />}
+      {planTeam && (
+        <GamePlanPanel team={planTeam.map((id) => byId.get(id))} seat={planSeat} onSeat={setPlanChoice}
+          query={planBid != null ? planQuery(planBid, mode, mapId, planTeam, enemiesFor("our")) : null}
+          loadoutKey={planBid != null ? loadoutKey(planBid, "our") : null}
+          owned={planBid != null ? ownedByBrawler.get(planBid) : undefined}
+          free={planBid != null && boostedSet.has(planBid)} hasRoster={!!roster?.loaded} />
+      )}
       <AdSlot name="footer" />
     </div>
   );
@@ -2164,338 +2175,130 @@ function TopMetaStrip({ picks, byId, used, onPick, disabled, myTurn, fieldableSe
   );
 }
 
-// Verdict colors for a head-to-head / pair rate. `favored` and `unfavored` are the same hues as
-// `strong`/`losing` at lower emphasis — the bands are wide on purpose (see `_edge` in
-// engine/gameplan.py), so the palette shouldn't imply more precision than the samples support.
-const EDGE_COLOR: Record<string, string> = {
-  strong: "var(--green)", favored: "var(--green)", even: "var(--muted)",
-  unfavored: "var(--gold)", losing: "var(--red)", unknown: "var(--dim)",
-};
-const EDGE_DIM: Record<string, number> = { strong: 1, favored: 0.72, even: 1, unfavored: 0.72, losing: 1 };
-
-// Win rates live in a narrow band around 50%, so a 0-100% bar is all fill and no signal. This
-// plots the *deviation* from even on a centered axis instead, saturating at ±`span`.
-function DeltaBar({ v, span = 0.1 }: { v: number; span?: number }) {
-  const d = Math.max(-1, Math.min(1, (v - 0.5) / span));
-  const up = d >= 0;
+// The player's own plan, once their team is complete: which brawler is theirs, what to do with it,
+// and what to equip. Nothing about teammates beyond where they stand.
+function GamePlanPanel({ team, seat, onSeat, query, loadoutKey, owned, free, hasRoster }: {
+  team: (Brawler | undefined)[]; seat: number | null; onSeat: (seat: number) => void;
+  query: string | null; loadoutKey: string | null; owned?: OwnedBrawler; free: boolean; hasRoster: boolean;
+}) {
+  const [result, setResult] = useState<{ query: string; plan: PlanResponse | null; loadout: LoadoutResponse | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!query || !loadoutKey) return;
+    let live = true;
+    // Either half can fail alone, for example while a new API version is still deploying.
+    Promise.all([getPlan(query).catch(() => null), getLoadout(loadoutKey).catch(() => null)])
+      .then(([plan, loadout]) => { if (live) setResult({ query, plan, loadout }); });
+    return () => { live = false; };
+  }, [query, loadoutKey, attempt]);
+  const retry = () => { setResult(null); setAttempt((n) => n + 1); };
+  const current = result?.query === query ? result : null;
+  const plan = current?.plan;
+  const me = seat != null ? team[seat] : undefined;
   return (
-    <div className="relative h-[5px] w-full" style={{ background: "var(--panel3)" }}>
-      <div className="absolute inset-y-0" style={{ left: "50%", width: 1, background: "var(--line-strong)" }} />
-      <div className="absolute inset-y-0" style={{
-        left: up ? "50%" : `${50 + d * 50}%`, width: `${Math.abs(d) * 50}%`,
-        background: up ? "var(--green)" : "var(--red)",
-      }} />
-    </div>
+    <section className="panel mt-3 p-4 anim-fade" aria-label="Your game plan">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-3 border-b border-[var(--line)]">
+        <div>
+          <h2 className="text-[16px] font-semibold">Your game plan{me ? `: ${me.name}` : ""}</h2>
+          {plan?.goal && <p className="text-[13px] text-[var(--muted)] mt-0.5">{plan.goal}</p>}
+        </div>
+        <div role="group" aria-label="Which brawler are you playing?" className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[12px] text-[var(--muted)] mr-1">Which one are you?</span>
+          {team.map((b, i) => (
+            <button key={i} type="button" aria-pressed={seat === i} onClick={() => onSeat(i)}
+              className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 min-h-9 border text-[12px] ctl"
+              style={{ borderColor: seat === i ? "var(--gold)" : "var(--line)", background: "var(--panel2)",
+                       color: seat === i ? "var(--text)" : "var(--muted)" }}>
+              <Avatar b={b} size={26} />{b?.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      {!me ? (
+        <p className="pt-4 text-[13px] text-[var(--muted)]">Choose your brawler to see what to do and what to equip.</p>
+      ) : (
+        <div className="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-x-8 gap-y-5 pt-4">
+          <div aria-live="polite">
+            {!current ? <p className="text-[13px] text-[var(--muted)]">Loading your plan…</p>
+              : !plan?.lines.length ? (
+                <p className="text-[13px] text-[var(--muted)]">
+                  The plan didn&apos;t load.{" "}
+                  <button type="button" className="underline text-[var(--text)]" onClick={retry}>Try again</button>
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {plan.lines.map((line) => (
+                    <li key={line.label} className="grid sm:grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[14px] leading-snug">
+                      <strong className="font-semibold text-[var(--gold)]">{line.label}</strong>
+                      <span className="max-w-[62ch]">{line.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </div>
+          {current && !current.loadout && (
+            <p className="text-[13px] text-[var(--muted)]">
+              What to equip didn&apos;t load.{" "}
+              <button type="button" className="underline text-[var(--text)]" onClick={retry}>Try again</button>
+            </p>
+          )}
+          {current?.loadout?.gadgets.length
+            ? <EquipList data={current.loadout} owned={owned} free={free} unowned={hasRoster && !owned && !free} /> : null}
+        </div>
+      )}
+    </section>
   );
 }
 
-function GamePlanPanel({ gp, blind }: { gp: GamePlan; blind?: boolean }) {
-  const Section = ({ label, color, mark, items }: { label: string; color: string; mark: string; items: string[] }) =>
-    items.length === 0 ? null : (
-      <div>
-        <div className="label mb-2" style={{ color }}>{label}</div>
-        <ul className="space-y-1.5">
-          {items.map((t, i) => <li key={i} className="mono text-[11px] text-[var(--muted)] leading-snug flex gap-1.5"><span style={{ color }}>{mark}</span>{t}</li>)}
-        </ul>
-      </div>
-    );
-  // `?? []` throughout: an older API (see GamePlan in lib/api.ts) sends none of these.
-  const h2h = gp.head_to_head;
-  const mapRead = gp.map_read ?? [];
-  const pairs = gp.pairs ?? [];
-  const assignments = gp.assignments ?? [];
-  const carrier = gp.carrier;
-  const defense = gp.anti_dive;
-  const replies = blind ? [] : gp.enemy_replies ?? [];
-  const otherRoles = gp.roles.filter(({ name }) => name !== carrier?.name && name !== defense?.name);
-  const hasAssignmentSwap = assignments.some((a) => Boolean(a.adjust));
-  const ourNames = h2h?.grid[0]?.vs.map((c) => c.name) ?? [];
-  const hasData = !!(h2h || mapRead.length > 0 || pairs.length > 0);
-  // Every chip prints the sample behind it — the panel claims its numbers are measured, so a
-  // headline without an n would be the one place that claim isn't kept.
-  const Chip = ({ mark, label, body, n, color }: { mark: string; label: string; body: string; n?: number | null; color: string }) => (
-    <div className="flex items-baseline gap-1.5 px-2 py-1" style={{ background: "var(--panel2)", borderLeft: `2px solid ${color}` }}>
-      <span className="mono text-[9px] tracking-[0.1em]" style={{ color }}>{mark} {label}</span>
-      <span className="mono text-[11px] text-[var(--muted)]">{body}</span>
-      {n != null && <span className="mono text-[10px] text-[var(--dim)]">n≈{Math.round(n)}</span>}
-    </div>
-  );
+// One gadget, one star power and two gears, limited to what the player owns when their tag is loaded.
+function EquipList({ data, owned, free, unowned }: {
+  data: LoadoutResponse; owned?: OwnedBrawler; free: boolean; unowned: boolean;
+}) {
+  const inventory = owned && !free ? owned : undefined;
+  const accessory = (items: LoadoutItem[], ids?: number[]) => {
+    const rows = accessoryChoices(items, inventory ? new Set(ids ?? []) : undefined);
+    const pick = rows.find((row) => row.marked || row.forced)?.item;
+    const best = items.find((item) => item.recommended);
+    return { pick, missing: inventory && best && best !== pick ? best.name : null, none: !pick && items.length > 0 };
+  };
+  const gears = inventory
+    ? inventoryGears(data.gears, inventory.owned_gears ?? []).rows.slice(0, 2).map(({ gear, advice }) => advice?.name ?? gear.name)
+    : data.gears.filter((gear) => gear.recommended).slice(0, 2).map((gear) => gear.name);
+  const rows = [
+    { kind: "Gadget", ...accessory(data.gadgets, inventory?.owned_gadgets) },
+    { kind: "Star Power", ...accessory(data.star_powers, inventory?.owned_star_powers) },
+  ];
   return (
-    <div className="panel mt-3 p-4 anim-fade">
-      <div className="flex items-center gap-2 mb-3 pb-3 border-b border-[var(--line)] flex-wrap">
-        <span className="label" style={{ color: "var(--accent)" }}>▣ Game plan</span>
-        <span className="mono text-[10px] px-2 py-0.5 border border-[var(--line)] text-[var(--muted)] uppercase tracking-wide">{gp.archetype}</span>
-        {gp.enemy && (
-          <>
-            <span className="mono text-[10px] text-[var(--dim)]">vs</span>
-            <span className="mono text-[10px] px-2 py-0.5 border uppercase tracking-wide"
-              style={{ borderColor: "var(--red)66", color: "var(--red)" }}>{gp.enemy.archetype}</span>
-          </>
-        )}
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-3 mb-4">
-        <div className="p-3" style={{ background: "#3b82f610", border: "1px solid #3b82f640" }}>
-          <div className="label mb-1" style={{ color: "var(--blue)" }}>◎ Win condition</div>
-          <div className="text-[13px]">{gp.win_condition}</div>
-          {gp.objective && <div className="mono text-[10px] text-[var(--muted)] mt-1.5 uppercase tracking-wide">OBJECTIVE · {gp.objective}</div>}
-        </div>
-        {gp.model_read && (
-          <div className="p-3" style={{ background: "var(--panel2)", border: "1px solid var(--line)" }}>
-            <div className="flex items-baseline justify-between mb-1">
-              <span className="label">◆ Model read on the draft</span>
-              <span className="mono text-[15px]" style={{ color: scoreColor(gp.model_read.win_prob) }}>{pct(gp.model_read.win_prob)}</span>
-            </div>
-            <DeltaBar v={gp.model_read.win_prob} />
-            <div className="text-[12px] mt-1.5">{gp.model_read.verdict}</div>
-            <div className="mono text-[10px] text-[var(--dim)] mt-1 leading-snug">{gp.model_read.note}</div>
-          </div>
-        )}
-      </div>
-
-      {gp.enemy?.clash && (
-        <div className="mb-4 pl-2.5 py-1 text-[12px] text-[var(--muted)] leading-snug" style={{ borderLeft: "2px solid var(--line-strong)" }}>
-          <span className="mono text-[10px] tracking-[0.1em] text-[var(--dim)]">STYLE CLASH · </span>{gp.enemy.clash}
-        </div>
-      )}
-
-      {(carrier || defense) && (
-        <dl className="grid gap-3 mb-4 sm:grid-cols-2">
-          {carrier && (
-            <div className="pl-3 border-l-2 border-[var(--blue)]">
-              <dt className="label mb-1 text-[var(--blue)]">{carrier.job}</dt>
-              <dd className="text-[13px]">
-                <strong>{carrier.name}</strong>
-                <p className="mt-1 text-[var(--muted)] leading-snug">{carrier.reason}</p>
+    <div>
+      <h3 className="text-[13px] font-semibold mb-2">What to equip</h3>
+      {unowned && <p className="text-[12px] text-[var(--muted)] mb-2">You don&apos;t own this brawler.</p>}
+      <dl className="space-y-2.5">
+        {rows.map(({ kind, pick, missing, none }) => (pick || none) && (
+          <div key={kind} className="flex gap-2.5 items-start">
+            {pick?.image_url
+              ? <img src={pick.image_url} alt="" width={28} height={28} loading="lazy" className="shrink-0 mt-0.5" style={{ width: 28, height: 28, objectFit: "contain" }} />
+              : <span className="shrink-0 w-7" />}
+            <div className="min-w-0 text-[13px] leading-snug">
+              <dt className="text-[11px] text-[var(--muted)]">{kind}</dt>
+              <dd>
+                <span className="font-semibold">{pick?.name ?? "You don’t own one yet"}</span>
+                {pick?.why && !missing && <p className="text-[12px] text-[var(--muted)]">{pick.why}</p>}
+                {missing && <p className="text-[12px] text-[var(--muted)]">{pick
+                  ? `${missing} fits better here, but you don’t own it.` : `Get ${missing} first.`}</p>}
               </dd>
             </div>
-          )}
-          {defense && (
-            <div className="pl-3 border-l-2 border-[var(--gold)]">
-              <dt className="label mb-1 text-[var(--gold)]">Dive defense</dt>
-              <dd className="text-[13px]">
-                <strong>{defense.name ?? "Team spacing"}</strong>
-                {defense.enemies.length > 0 && <span> against {defense.enemies.join(", ")}</span>}
-                <p className="mt-1 text-[var(--muted)] leading-snug">{defense.action}</p>
-                {defense.protects.length > 0 && <p className="mt-1 text-[11px] text-[var(--muted)]">Cover {defense.protects.join(" and ")}.</p>}
-              </dd>
+          </div>
+        ))}
+        {gears.length > 0 && (
+          <div className="flex gap-2.5 items-start">
+            <span className="shrink-0 w-7" />
+            <div className="text-[13px] leading-snug">
+              <dt className="text-[11px] text-[var(--muted)]">Gears</dt>
+              <dd className="font-semibold">{gears.join(" and ")}</dd>
             </div>
-          )}
-        </dl>
-      )}
-
-      {replies.length > 0 && (
-        <section className="mb-4">
-          <h3 className="label mb-1 text-[var(--gold)]">Enemy picks that would change the plan</h3>
-          <ul className="divide-y divide-[var(--line)]">
-            {replies.map((reply) => (
-              <li key={reply.name} className="py-2 text-[12px] leading-snug">
-                <strong>If they pick {reply.name}</strong>
-                <p className="mt-0.5"><span className="text-[var(--muted)]">{reply.threat}</span> {reply.adjustment}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {assignments.length > 0 && (
-        <div className="mb-4">
-          <div className="flex items-baseline gap-2 mb-1 flex-wrap">
-            <div className="label" style={{ color: "var(--blue)" }}>◤ Opening assignments</div>
-            <div className="mono text-[9px] tracking-[0.08em] text-[var(--dim)]">
-              {hasAssignmentSwap ? "SET POSITIONS, THEN SWAP AS A TEAM" : "SET YOUR OPENING POSITIONS"}
-            </div>
-          </div>
-          {gp.formation && <div className="text-[13px] leading-snug mb-3 max-w-5xl">{gp.formation}</div>}
-          <div className="mono text-[10px] text-[var(--muted)] mb-3 leading-snug">
-            <span className="text-[var(--dim)] tracking-[0.1em]">TEAM SHAPE · </span>{gp.playstyle}
-          </div>
-          <div className="grid md:grid-cols-3 gap-px p-px bg-[var(--line)]">
-            {assignments.map((a) => (
-              <div key={a.name} className="p-3 bg-[var(--panel2)] min-w-0">
-                <div className="mono text-[9px] tracking-[0.12em] mb-1.5" style={{ color: "var(--blue)" }}>{a.position}</div>
-                <div className="text-[13px] font-semibold mb-1" style={{ color: CLASS_COLOR[a.cls] || "#aaa" }}>{a.name}</div>
-                <div className="text-[12px] text-[var(--muted)] leading-snug">{a.job}</div>
-                {a.adjust && (
-                  <div className="mt-2 pt-2 border-t border-[var(--line)] text-[11px] text-[var(--muted)] leading-snug">
-                    <span className="mono text-[9px] tracking-[0.1em] mr-1.5" style={{ color: "var(--gold)" }}>
-                      ↔ {a.tracks ? `MATCH ${a.tracks}` : "SWAP COVER"}
-                    </span>
-                    <span className="mono text-[9px] tracking-[0.08em] mr-1.5 text-[var(--dim)]">MAP RULE</span>
-                    {a.adjust}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="mono text-[9px] text-[var(--dim)] mt-1.5 leading-snug">
-            POSITIONS AND SWAPS ARE CURATED MAP/MODE RULES—NOT LEARNED MOVEMENT OR 1V1 GUARANTEES.
-          </div>
-        </div>
-      )}
-
-      <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
-        {assignments.length === 0 && otherRoles.length > 0 && (
-          <div>
-            <div className="label mb-2">Your roles</div>
-            <div className="space-y-1.5">
-              {otherRoles.map((r) => (
-                <div key={r.name} className="text-[12px]">
-                  <span className="font-semibold" style={{ color: CLASS_COLOR[r.cls] || "#aaa" }}>{r.name}</span>
-                  <span className="mono text-[11px] text-[var(--muted)]"> / {r.role}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mono text-[11px] text-[var(--muted)] mt-2 italic">{gp.playstyle}</div>
           </div>
         )}
-        <div className={assignments.length > 0 ? "md:col-span-2" : ""}>
-          <div className="label mb-2" style={{ color: "var(--red)" }}>Vs their threats</div>
-          <div className={assignments.length > 0 ? "grid md:grid-cols-3 gap-x-6 gap-y-2" : "space-y-1.5"}>
-            {gp.threats.length === 0 && <div className="mono text-[11px] text-[var(--muted)]">{blind ? "ENEMY HIDDEN IN BLIND PICK — FOCUS YOUR OWN COMP." : "NO ENEMY PICKS ON THE BOARD YET."}</div>}
-            {gp.threats.map((t) => (
-              <div key={t.name} className="text-[12px]">
-                <span className="font-semibold" style={{ color: CLASS_COLOR[t.cls] || "#aaa" }}>{t.name}</span>
-                <span className="mono text-[11px] text-[var(--muted)]"> / {t.tip}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 pt-3 border-t border-[var(--line)]">
-        <div className="label mb-1">◆ Standard mode &amp; role strategy</div>
-        <div className="mono text-[10px] text-[var(--dim)] mb-3 leading-snug">
-          RULE-BASED, NOT LEARNED — EXACT POSITIONS ARE HAND-AUTHORED ONLY FOR PROFILED MAPS; OTHER MAPS USE MODE JOBS.
-          THE PER-CLASS EXECUTION AND THREAT TIPS ABOVE ARE THIS HALF TOO.
-        </div>
-        <div className="grid md:grid-cols-3 gap-x-6 gap-y-4">
-          <Section label="Do" color="var(--green)" mark="✓" items={gp.tips} />
-          <Section label="Avoid" color="var(--red)" mark="✕" items={gp.avoid} />
-          <Section label="Compensate" color="var(--gold)" mark="⚠" items={gp.compensate} />
-        </div>
-      </div>
-      {hasData && (
-        <div className="mt-4 pt-3 border-t border-[var(--line)]">
-          <div className="label mb-1" style={{ color: "var(--gold)" }}>◆ From the collected matches</div>
-          <div className="mono text-[10px] text-[var(--dim)] mb-3 leading-snug">
-            EVERYTHING BELOW IS MEASURED, NOT ADVICE — SAME MATCH DATA THAT RANKS THE PICK BOARD. N = EFFECTIVE
-            SAMPLE AFTER RECENCY WEIGHTING; THIN CELLS ARE LEFT BLANK RATHER THAN SHOWN AT LOW CONFIDENCE.
-          </div>
-
-          {h2h && (
-            <div className="mb-4">
-              <div className="label mb-1.5">Head-to-head</div>
-              <div className="overflow-x-auto">
-                <table className="border-collapse min-w-full">
-                  <thead>
-                    <tr>
-                      <th className="mono text-[9px] tracking-[0.1em] text-[var(--dim)] font-normal text-left pb-1.5 pr-3">THEIR PICK</th>
-                      {ourNames.map((n) => (
-                        <th key={n} className="mono text-[10px] font-normal text-right pb-1.5 px-2 whitespace-nowrap" style={{ color: "var(--blue)" }}>{n}</th>
-                      ))}
-                      <th className="mono text-[9px] tracking-[0.1em] text-[var(--dim)] font-normal text-right pb-1.5 pl-3 whitespace-nowrap">AVG</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {h2h.grid.map((row) => (
-                      <tr key={row.enemy} className="border-t border-[var(--line)]">
-                        <td className="py-1.5 pr-3 whitespace-nowrap">
-                          <span className="text-[12px] font-semibold" style={{ color: CLASS_COLOR[row.enemy_cls] || "#aaa" }}>{row.enemy}</span>
-                          <span className="mono text-[9px] tracking-[0.08em] ml-1.5" style={{ color: CLASS_COLOR[row.enemy_cls] || "#aaa", opacity: 0.7 }}>{CLASS_SHORT[row.enemy_cls] || row.enemy_cls}</span>
-                        </td>
-                        {row.vs.map((c, i) => (
-                          <td key={i} className="py-1.5 px-2 text-right mono text-[12px] tabular-nums"
-                            style={{ color: EDGE_COLOR[c.edge] || "var(--muted)", opacity: EDGE_DIM[c.edge] ?? 1 }}
-                            title={c.winrate == null ? "too thin a sample with both on the board"
-                              : `n≈${Math.round(c.games)} effective (recency-weighted) sample`}>
-                            {c.winrate == null ? "·" : pct(c.winrate)}
-                          </td>
-                        ))}
-                        <td className="py-1.5 pl-3 text-right mono text-[12px] tabular-nums text-[var(--muted)] whitespace-nowrap"
-                          title={row.mean == null ? "no cell in this row cleared the sample floor"
-                            : `mean of ${row.mean_cells ?? 0} of ${row.vs.length} cells · n≈${Math.round(row.mean_games ?? 0)}`}>
-                          {row.mean == null ? "·" : pct(row.mean)}
-                          {row.mean != null && (
-                            <span className="text-[var(--dim)] text-[10px]"> /{row.mean_cells ?? 0}</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="mono text-[10px] text-[var(--dim)] mt-1.5 leading-snug">
-                YOUR SIDE&apos;S WIN RATE IN MATCHES WITH BOTH BRAWLERS ON THE BOARD — A TEAM RESULT, NOT A 1V1 DUEL.
-              </div>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {h2h.best?.winrate != null && (
-                  <Chip mark="▲" label="LEAN ON" color="var(--green)" n={h2h.best.games}
-                    body={`${h2h.best.ours} into ${h2h.best.theirs} · ${pct(h2h.best.winrate)}`} />
-                )}
-                {h2h.danger?.winrate != null && (
-                  <Chip mark="▼" label="RISK" color="var(--red)" n={h2h.danger.games}
-                    body={`${h2h.danger.ours} into ${h2h.danger.theirs} · ${pct(h2h.danger.winrate)}`} />
-                )}
-                {h2h.focus?.winrate != null && (
-                  <Chip mark="◎" label="FOCUS" color="var(--gold)" n={h2h.focus.games}
-                    body={`${h2h.focus.enemy} — weakest overall, across ${h2h.focus.cells ?? 0} matchups · ${pct(h2h.focus.winrate)}`} />
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
-            {mapRead.length > 0 && (
-              <div>
-                <div className="label mb-2">Form on this map</div>
-                <div className="space-y-2">
-                  {mapRead.map((m) => (
-                    <div key={m.name}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="min-w-0">
-                          <span className="text-[12px] font-semibold" style={{ color: CLASS_COLOR[m.cls] || "#aaa" }}>{m.name}</span>
-                          {m.tag !== "solid" && (
-                            <span className="mono text-[9px] tracking-[0.1em] ml-1.5"
-                              style={{ color: m.tag === "anchor" ? "var(--green)" : "var(--gold)" }}>
-                              {m.tag === "anchor" ? "PLAY THROUGH" : "WEAK LINK"}
-                            </span>
-                          )}
-                        </div>
-                        <span className="mono text-[11px] tabular-nums shrink-0" style={{ color: scoreColor(m.winrate) }}>
-                          {pct(m.winrate)} <span className="text-[var(--dim)]">n≈{Math.round(m.games)}</span>
-                        </span>
-                      </div>
-                      <div className="mt-1"><DeltaBar v={m.winrate} /></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {pairs.length > 0 && (
-              <div>
-                <div className="label mb-2">Your pairs</div>
-                <div className="space-y-2">
-                  {pairs.map((p) => (
-                    <div key={`${p.a}-${p.b}`}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] truncate">{p.a} <span className="text-[var(--dim)]">+</span> {p.b}</span>
-                        <span className="mono text-[11px] tabular-nums shrink-0" style={{ color: scoreColor(p.winrate) }}>
-                          {pct(p.winrate)} <span className="text-[var(--dim)]">n≈{Math.round(p.games)}</span>
-                        </span>
-                      </div>
-                      <div className="mt-1"><DeltaBar v={p.winrate} /></div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mono text-[10px] text-[var(--dim)] mt-2 leading-snug">
-                  WIN RATE WHEN THESE TWO WERE DRAFTED TOGETHER — KEEP THE STRONGEST PAIR PLAYING OFF EACH OTHER.
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      </dl>
     </div>
   );
 }

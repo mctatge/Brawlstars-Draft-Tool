@@ -8,6 +8,15 @@ from bsdraft.engine import loadout as L
 from bsdraft.engine import mastery
 
 
+_PRO_TABLE = L._pro_table
+
+
+@pytest.fixture(autouse=True)
+def no_pro_table(monkeypatch):
+    """Tests below pin the layers under the tournament majority. Its own tests restore the table."""
+    monkeypatch.setattr(L, "_pro_table", lambda: {})
+
+
 @pytest.fixture
 def heuristic_only(monkeypatch):
     """No players'-choice table: the tests that pin the effect heuristic itself run on it alone."""
@@ -49,6 +58,16 @@ def test_classify_catalog_text_is_word_aware_and_handles_projectile_defense():
     assert L._classify("El Primo flexes and destroys incoming projectiles for 2 sec") == "projectile_defense"
     assert L._classify("Sprout destroys its Hedge, but instantly has its Super fully charged") == "super_charge"
     assert L._classify("Darryl spins around, dealing damage and recharging his Super") == "damage"
+
+
+def test_knockback_and_homing_in_the_catalog():
+    def effects(name, gadget):
+        return L._effects(next(g.description for g in R.brawler_by_name(name).gadgets if g.name == gadget))
+
+    assert effects("Piper", "Auto Aimer") == ["control", "damage"]
+    assert effects("Piper", "Homemade Recipe") == ["homing"]
+    assert effects("Gene", "Vengeful Spirits") == ["damage", "homing"]
+    assert effects("Pierce", "You Only Brawl Twice") == ["sustain", "control", "damage"]
 
 
 def test_clean_strips_value_tokens():
@@ -130,6 +149,117 @@ def test_cosmo_loadout_explains_trap_and_respects_players_choice(monkeypatch):
     assert not trap["recommended"]
     assert pushback["recommended"] and pushback["source"] == "usage"
     assert pushback["fit"] > trap["fit"]  # own-seat selection uses the highest owned fit
+
+
+@pytest.fixture
+def gadget_advice(monkeypatch):
+    from fastapi.testclient import TestClient
+    from bsdraft.api.main import app
+
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: None)
+    client = TestClient(app)
+
+    def get(brawler: str, enemies: str, mode="Knockout"):
+        params = {"brawler": R.brawler_by_name(brawler).id, "mode": mode, "enemies": enemies}
+        if mode == "Knockout":
+            params["map_id"] = 15000703  # New Horizons
+        response = client.get("/api/loadout", params=params)
+        assert response.status_code == 200
+        return response.json()["gadgets"]
+
+    return get
+
+
+_RANGED_BOARD = "16000009,16000111,16000041"  # Dynamike, Thunder Frogs, Lou
+_EDGAR_AND_RANGED = "16000043,16000009,16000041"
+
+
+def _assert_matchup_pick(gadgets, expected, reason_words):
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == expected
+    # ItemRow displays these chips on the player's seat, even if the comp confirms the default.
+    chips = " ".join(pick["comp_why"]).lower()
+    assert any(word in chips for word in reason_words), chips
+
+
+@pytest.mark.parametrize("mode", ["Knockout", "Bounty", "Gem Grab", "Heist", "Brawl Ball", "Hot Zone"])
+def test_piper_gadget_matches_enemy_threat_in_ranked_modes(gadget_advice, mode):
+    _assert_matchup_pick(gadget_advice("Piper", _RANGED_BOARD, mode),
+                         "Homemade Recipe", ("range", "poke"))
+    _assert_matchup_pick(gadget_advice("Piper", _EDGAR_AND_RANGED, mode),
+                         "Auto Aimer", ("edgar", "dive", "close"))
+
+
+@pytest.mark.parametrize("opponent", ["Edgar", "Bonnie", "Bolt"])
+def test_piper_gadget_recognizes_single_diver(gadget_advice, opponent):
+    gadgets = gadget_advice("Piper", str(R.brawler_by_name(opponent).id))
+    _assert_matchup_pick(gadgets, "Auto Aimer", (opponent.lower(), "dive", "close"))
+
+
+def test_piper_gadget_ignores_duplicates_unknowns_and_self(gadget_advice):
+    assert gadget_advice("Piper", "16000015,999999999,junk") == gadget_advice("Piper", "")
+    assert gadget_advice("Piper", "16000009,16000009,16000015,junk") == gadget_advice("Piper", "16000009")
+
+
+def test_piper_gadget_distinguishes_ranged_laners_and_assassin_pressure(gadget_advice):
+    def ids(*names):
+        return ",".join(str(R.brawler_by_name(name).id) for name in names)
+
+    _assert_matchup_pick(gadget_advice("Piper", ids("Colt", "Byron", "Frank")),
+                         "Homemade Recipe", ("range",))
+    _assert_matchup_pick(gadget_advice("Piper", ids("Stu", "Sam", "Colt"), "Bounty"),
+                         "Auto Aimer", ("stu", "sam"))
+
+
+def test_piper_matchup_precedes_mode_blind_purchases(gadget_advice, monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {
+        "16000015": {"gadget": {"23000268": 900, "23000291": 100}},
+    })
+    blind, = (g for g in gadget_advice("Piper", "") if g["recommended"])
+    assert blind["name"] == "Auto Aimer" and blind["source"] == "usage"
+    pick, = (g for g in gadget_advice("Piper", _RANGED_BOARD) if g["recommended"])
+    assert pick["name"] == "Homemade Recipe" and pick["source"] == "matchup"
+    assert pick["comp_flipped"] and pick["usage_share"] is None
+
+
+def test_piper_gadget_matchup_respects_measured_advantage(gadget_advice, monkeypatch):
+    table = {"cells": {"16000015:23000268": {"significant": 1, "delta": 0.06, "n_eff": 240}}}
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: table)
+    gadgets = gadget_advice("Piper", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == "Auto Aimer" and pick["source"] == "winrate"
+    assert "win rate" in pick["why"]
+
+
+def test_piper_gadget_matchup_cannot_promote_measured_worse_item(gadget_advice, monkeypatch):
+    # Even if a later profile refresh favors buying Recipe, keep the measured disadvantage.
+    monkeypatch.setattr(L, "_usage_table", lambda: {
+        "16000015": {"gadget": {"23000268": 100, "23000291": 900}},
+    })
+    table = {"cells": {"16000015:23000291": {"significant": 1, "delta": -0.06, "n_eff": 240}}}
+    monkeypatch.setattr(L.IS, "get_itemstats", lambda: table)
+    gadgets = gadget_advice("Piper", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    recipe, = (g for g in gadgets if g["name"] == "Homemade Recipe")
+    assert pick["name"] == "Auto Aimer"
+    assert recipe["source"] == "winrate" and "win rate" in recipe["why"]
+
+
+def test_amber_gadget_matches_enemy_threat(gadget_advice):
+    _assert_matchup_pick(gadget_advice("Amber", _EDGAR_AND_RANGED),
+                         "Dancing Flames", ("edgar", "dive", "close"))
+    gadgets = gadget_advice("Amber", _RANGED_BOARD)
+    pick, = (g for g in gadgets if g["recommended"])
+    assert pick["name"] == "Fire Starters"
+
+
+def test_gus_gadget_uses_knockback_against_dive_and_usual_pick_against_range(gadget_advice, heuristic_only):
+    _assert_matchup_pick(gadget_advice("Gus", _EDGAR_AND_RANGED, "Bounty"),
+                         "Knockback Spirit", ("edgar", "dive", "close"))
+    for enemies in ("", _RANGED_BOARD):
+        gadgets = gadget_advice("Gus", enemies, "Bounty")
+        pick, = (g for g in gadgets if g["recommended"])
+        assert pick["name"] == "Kooky Popper" and pick["source"] == "heuristic"
 
 
 def test_loadout_advice_shape_and_single_recommendation(heuristic_only):
@@ -284,7 +414,7 @@ def test_comp_reads_fire_and_fold_into_fit(heuristic_only):
     blind = L.loadout_advice(b.id, "Gem Grab")
     comp = L.loadout_advice(b.id, "Gem Grab", enemies=tanks)
     assert comp["comp_reads"]                                  # tanky (and aggro) fired
-    assert "enemy comp" in comp["note"]
+    assert "their picks" in comp["note"]
     boosted = 0
     for a, c in zip(blind["gadgets"] + blind["star_powers"], comp["gadgets"] + comp["star_powers"]):
         # fit - comp_delta reconstructs the comp-blind fit exactly
@@ -494,8 +624,8 @@ def test_gear_comp_offsets_from_vs_dict():
     comp = {g["name"]: g for g in L.loadout_advice(b.id, "Knockout", enemies=marks)["gears"]}
     assert comp["Health"]["comp_delta"] > 0 and comp["Health"]["comp_why"]      # vs: poke
     assert comp["Health"]["fit"] - comp["Health"]["comp_delta"] == pytest.approx(blind["Health"]["fit"])
-    assert comp["Gadget Charge"]["comp_delta"] == 0.0                            # no "vs" entry
-    assert comp["Gadget Charge"]["fit"] == blind["Gadget Charge"]["fit"]
+    assert comp["Gadget Cooldown"]["comp_delta"] == 0.0                            # no "vs" entry
+    assert comp["Gadget Cooldown"]["fit"] == blind["Gadget Cooldown"]["fit"]
 
 
 def test_mark_best_no_flip_when_winner_unchanged():
@@ -612,13 +742,13 @@ def test_players_choice_picks_bibi_heist_like_the_pro():
         assert pick["usage_share"] > 0.5 and pick["usage_n"] >= 30
         assert pick["fit"] > max(i["fit"] for i in adv[kind] if i is not pick)   # own-seat star agrees
         assert sum(i["recommended"] for i in adv[kind]) == 1
-    assert "%" in adv["note"]
+    assert "Share" in adv["note"]
 
 
 def test_players_choice_lifts_the_pick_and_clears_its_comp(monkeypatch):
     monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 20, "2": 80}}})
     items = _two()
-    assert L._apply_usage(items, 7) is True
+    assert L._apply_choice(items, 7) is True
     pick, other = items[1], items[0]
     assert pick["recommended"] and pick["source"] == "usage" and not other["recommended"]
     assert pick["fit"] == pytest.approx(0.61) and pick["comp_delta"] == 0.0 and pick["comp_why"] == []
@@ -628,7 +758,7 @@ def test_players_choice_lifts_the_pick_and_clears_its_comp(monkeypatch):
 def test_players_choice_needs_a_clear_majority(monkeypatch):
     monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 48, "2": 52}}})
     items = _two()
-    assert L._apply_usage(items, 7) is False
+    assert L._apply_choice(items, 7) is False
     assert not any(i["recommended"] for i in items) and all(i["source"] == "heuristic" for i in items)
 
 
@@ -636,7 +766,7 @@ def test_measured_better_cell_beats_players_choice(monkeypatch):
     monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 10, "2": 90}}})
     items = _two()
     items[0].update(source="winrate", fit=0.62, comp_delta=0.0)
-    assert L._apply_usage(items, 7) is False
+    assert L._apply_choice(items, 7) is False
 
 
 @pytest.mark.parametrize("table", [
@@ -649,8 +779,43 @@ def test_measured_better_cell_beats_players_choice(monkeypatch):
 def test_malformed_usage_table_degrades_to_the_heuristic(monkeypatch, table):
     monkeypatch.setattr(L, "_usage_table", lambda: table)
     items = _two()
-    assert L._apply_usage(items, 7) is False
+    assert L._apply_choice(items, 7) is False
     assert all(i["source"] == "heuristic" and not i["recommended"] for i in items)
+
+
+def test_tournament_majority_beats_purchases_but_not_a_measured_win_rate(monkeypatch):
+    monkeypatch.setattr(L, "_usage_table", lambda: {"7": {"gadget": {"1": 90, "2": 10}}})
+    monkeypatch.setattr(L, "_pro_table", lambda: {"7": {"gadget": {"id": 2, "share": 0.75, "players": 8}}})
+    items = _two()
+    assert L._apply_choice(items, 7) is True
+    pick = items[1]
+    assert pick["recommended"] and pick["source"] == "pro" and not items[0]["recommended"]
+    assert (pick["usage_share"], pick["usage_n"]) == (0.75, 8) and "tournament players" in pick["why"]
+    measured = _two()
+    measured[0].update(source="winrate", fit=0.62, comp_delta=0.0)
+    assert L._apply_choice(measured, 7) is False
+
+
+@pytest.mark.parametrize("row", [
+    {"id": 99, "share": 0.9, "players": 9}, {"id": 2, "share": 0.5, "players": 9},
+    {"id": 2, "share": 0.9, "players": 2}, {"id": 2, "share": "junk", "players": None}, "nope",
+])
+def test_unusable_tournament_row_falls_back(monkeypatch, row):
+    monkeypatch.setattr(L, "_usage_table", lambda: {})
+    monkeypatch.setattr(L, "_pro_table", lambda: {"7": {"gadget": row}})
+    assert L._apply_choice(_two(), 7) is False
+
+
+def test_tournament_table_names_only_current_items(monkeypatch):
+    monkeypatch.setattr(L, "_pro_table", _PRO_TABLE)
+    kit = {(str(b.id), a.kind): {x.id for x in b.gadgets + b.star_powers if x.kind == a.kind}
+           for b in R.load_brawlers() for a in b.gadgets + b.star_powers}
+    table = L._pro_table()
+    assert len(table) >= 60
+    for bid, kinds in table.items():
+        for kind, row in kinds.items():
+            assert row["id"] in kit[bid, kind] and row["share"] > 0.5 and row["players"] >= 3
+            assert set(row) == {"id", "share", "players"}   # counts only, never a player
 
 
 def test_usage_reference_file_is_counts_for_known_items():
@@ -677,3 +842,38 @@ def test_loadout_endpoint_serves_usage_fields():
     assert r.status_code == 200
     pick = next(g for g in r.json()["gadgets"] if g["recommended"])
     assert pick["source"] == "usage" and 0.5 < pick["usage_share"] <= 1 and pick["usage_n"] >= 30
+
+
+@pytest.mark.parametrize("use_pros", [False, True])
+def test_the_comp_flag_means_the_enemies_changed_the_gadget(monkeypatch, use_pros):
+    """Compare every flag with the pick the same map shows with empty enemy slots."""
+    import random
+    if use_pros:
+        monkeypatch.setattr(L, "_pro_table", _PRO_TABLE)
+    rng, pool = random.Random(11), [b.id for b in R.pickable_brawlers()]
+    maps = [(None, "Knockout"), *((m.id, m.mode) for m in R.load_ranked_maps() if m.mode in ("Bounty", "Heist"))]
+
+    def gadget(*args, **kw):
+        return next((g for g in L.loadout_advice(*args, **kw)["gadgets"] if g["recommended"]), None)
+    for bid in pool:
+        map_id, mode = rng.choice(maps)
+        alone = gadget(bid, mode, map_id)
+        facing = gadget(bid, mode, map_id, enemies=rng.sample([b for b in pool if b != bid], 3))
+        if alone is None:
+            continue
+        assert not alone["comp_flipped"]
+        assert facing["comp_flipped"] == (facing["name"] != alone["name"])
+
+
+def test_the_chosen_gadget_also_leads_on_fit():
+    """Tabs opened before a deploy sort your own gadgets by fit alone."""
+    ids = {b.name: b.id for b in R.load_brawlers()}
+    data = L.loadout_advice(ids["Gale"], "Heist", 15000072, enemies=[ids[n] for n in ("Piper", "Brock", "Belle")])
+    pick = next(g for g in data["gadgets"] if g["recommended"])
+    assert pick["name"] == "North Wind Wall" and pick["fit"] == max(g["fit"] for g in data["gadgets"])
+
+
+def test_the_note_only_mentions_a_map_it_knows():
+    ids = {b.name: b.id for b in R.load_brawlers()}
+    data = L.loadout_advice(ids["Gale"], "Heist", None, enemies=[ids[n] for n in ("Colt", "Rico", "Piper")])
+    assert "their picks" in data["note"] and "this map" not in data["note"]
