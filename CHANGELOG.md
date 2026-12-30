@@ -12,6 +12,11 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-29
 
+- **Masters Knockout suggestions now account for tactical fit.** Picks
+  two through six consider pressure and ranged threats. The last two
+  picks also weigh opening up walls and controlling spawn exits. This
+  changes pick scores and ordering while keeping win predictions intact.
+
 - **Pick suggestions now account for early pressure.** On supported solo
   turns one through five, the board considers how quickly a brawler can
   contest the opening objective and pressure the opponents already shown.

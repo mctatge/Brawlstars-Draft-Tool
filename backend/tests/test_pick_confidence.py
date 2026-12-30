@@ -94,7 +94,7 @@ def test_ranking_only_preserves_forecast_and_evidence(state, rate, stats, monkey
     assert after.base_score == pytest.approx(before.base_score - expected)
     c = scoring.compute_components(state, [BID], stats, model, signals=())
     assert c.model[0] == before.win_prob
-    assert scoring.blend(c, scoring.weights_for(state))[0] == pytest.approx(before.base_score)
+    assert scoring.blend(c, scoring.weights_for(state))[0] == pytest.approx(after.base_score)
     assert scoring.pick_scores(state, c, scoring.weights_for(state))[0].base_score == after.base_score
 
 
@@ -103,7 +103,7 @@ def test_no_discount_on_unsupported_boards_or_bad_history(stats):
     for state in (replace(FIRST, counterpick_risk=False), replace(FIRST, blind=True),
                   replace(LAST, solo_queue=False), replace(LAST, mode="Bounty"),
                   replace(LAST, our_team=LAST.our_team+[16000050])):
-        assert scoring.compute_components(state, [BID], stats, model, signals=()).ranking_cost is None
+        assert scoring.compute_components(state, [BID], stats, model, signals=()).ranking_bonus is None
     stats.recent_open_picks[MID][BID] = (3, 4)
     assert not pick_confidence.discounts(FIRST, stats)
 
@@ -112,7 +112,7 @@ def test_nonpositive_strength_keeps_its_full_value(stats, monkeypatch):
     model = WinProbModel()
     monkeypatch.setattr(late_strength, "candidate_strengths", lambda *args: np.array([-.20]))
     c = scoring.compute_components(LAST, [BID], stats, model, signals=())
-    assert c.ranking_cost is not None and c.ranking_cost[0] == 0.
+    assert c.ranking_bonus is not None and c.ranking_bonus[0] == 0.
 
 
 def test_real_fit_keeps_candidate_probabilities_across_six_turns(stats):

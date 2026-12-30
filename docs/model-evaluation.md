@@ -445,6 +445,55 @@ outcome-independent order per lobby, log loss changed by −95.03, −32.55 and
 covered 23 of 46 filmed choices, up from 21. Agreement with a player does
 not measure the win rate of an unplayed alternative.
 
+### Knockout ranking
+
+December 29, 2026. On a supported solo Masters Knockout turn, add a
+[tactical adjustment](../backend/bsdraft/engine/knockout.py) to the
+recommendation score after blending and before account adjustments.
+The win probability, underlying model inputs, ban scores and projected
+replies stay fixed. Both pick endpoints share this ordering.
+
+| Turn | Pressure against setup | Fast, wide attacks | Ranged control | Wall breaking | Spawn control |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0 | 0 | 0 | 0 |
+| 2–3 | 0.24 | 0.12 | 0.08 | 0 | 0 |
+| 4 | 0.12 | 0.08 | 0 | 0 | 0 |
+| 5–6 | 0.12 | 0.08 | 0 | 0.23 | 0.07 |
+
+Each term multiplies a candidate capability minus its historical map
+mean by a visible opportunity and the shared coefficient above. Pressure
+responds to ramping opponents and wide attacks to mobile ranged threats.
+Ranged control protects exposed teammates without doubling up. Wall
+breaking depends on breakable terrain, who benefits from cover and
+whether an ally can already open it. Spawn control values delayed area
+attacks on maps with narrow exits and discounts redundant area coverage.
+At five there is one reply left. Estimate its cover use from Masters
+pick counts after removing bans and locks. An immobile teammate can
+also make denying spawn pressure valuable. At six use the known enemies.
+
+The sum scales the ranking bonus through the change in a logistic curve
+at the current probability, times the model share of the active blend.
+It never replaces the model probability. The [frozen inputs](../data/reference/knockout.json)
+cover 109 base kits from December 8, four layouts and aggregate usage.
+The first three kit means use the earlier all-rank training sample. The last
+two means and reply frequencies use 2,055 earlier Masters Knockout drafts.
+Kit columns follow the named fields in the scorer. Wall and spawn fields
+are graded capabilities, including half credit for conditional access.
+They are estimates without observed loadouts or play paths. No simulator
+or draft mechanics files are loaded at runtime. Review the input snapshot
+and repeat the ranking checks before changing the pinned forecast or maps.
+
+With the same 36-name shortlist, top-12 agreement rose from 41 to 47 on
+77 filmed decisions, including 9 to 15 on 21 Knockout picks. The examples
+helped select the policy. On 159 previously unseen Masters Knockout
+lobbies (369 decisive rounds), coverage on turns 2–6 rose from 46.81% to
+47.72%, a gain of 0.91 percentage points (paired 95% interval 0.44 to 1.38).
+The logs omit order, so each lobby averages 72 possible orders. The 688,215
+candidate forecasts, log loss and Brier scores were unchanged. The first
+recommendation changed on 10.61% of turns 2–6. On changed decisions its
+original win forecast averaged 0.82 points lower, giving equal weight to
+affected lobbies. Increased agreement cannot establish a win-rate gain.
+
 ### Rank offsets are halved
 
 December 22, 2026. The per-rank strength offsets were fit with a prior

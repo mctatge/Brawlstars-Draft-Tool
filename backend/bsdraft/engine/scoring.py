@@ -3,7 +3,8 @@ and counters — each kept as a transparent, win-rate-like component for explain
 
 The fused score is a re-normalized weighted average over the *active* signals (synergy
 only counts once you have allies, counters once the enemy has revealed picks), so early
-and late picks are scored on what's actually known.
+and late picks are scored on what's actually known. Supported Masters Knockout turns can
+also receive a tactical ranking bonus after the blend. The model component stays unchanged.
 
 Stage-aware weights (design of record: ``research_notes/Archive-fed signals/DESIGN.md``, v2):
 
@@ -35,6 +36,7 @@ import numpy as np
 
 from bsdraft.constants import PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
+from bsdraft.engine import knockout
 from bsdraft.engine.readiness import (
     HISTORY_CAP,
     HISTORY_FULL_GAMES,
@@ -418,9 +420,14 @@ def _objective(state: DraftState, candidate: int, stats, cls: str, *, neutral_ro
 
 def final_team_probabilities(state, candidates, stats, neural):
     """Change the model component only. Keep the original last-pick role prior."""
+    return _final_blend(state, candidates, stats, neural)[0]
+
+
+def _final_blend(state, candidates, stats, neural):
+    """Return the forecasts and whether the frozen lineup estimate was available."""
     if (not state.sixth_pick_blend or len(neural) == 0
             or WEIGHTS_LAST != {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}):
-        return neural
+        return neural, False
     from bsdraft.engine import late_strength
 
     if len(state.our_team) == len(state.their_team) == TEAM_SIZE:
@@ -429,7 +436,7 @@ def final_team_probabilities(state, candidates, stats, neural):
         prefix = replace(state, our_team=state.our_team[:-1])
         direct = late_strength.complete(prefix, state.our_team[-1:], stats)
         if direct is None:
-            return neural
+            return neural, False
         estimates = [direct[0]] * len(neural)
     elif weight_group(state) == GROUP_LAST:
         # New Ranked brawlers have no fitted matchup rows. Keep the direct
@@ -438,13 +445,13 @@ def final_team_probabilities(state, candidates, stats, neural):
         covered = [b for b in candidates if b not in pending]
         direct = late_strength.complete(state, covered, stats)
         if direct is None:
-            return neural
+            return neural, False
         fitted = dict(zip(covered, direct, strict=True))
         estimates = [fitted.get(b) for b in candidates]
     else:
-        return neural
+        return neural, False
     return [float((p + q) / 2) if p is not None and q is not None else p
-            for p, q in zip(neural, estimates, strict=True)]
+            for p, q in zip(neural, estimates, strict=True)], True
 
 
 def model_marginals(state: DraftState, candidates: List[int], model, stats) -> List[Optional[float]]:
@@ -457,15 +464,19 @@ def model_marginals(state: DraftState, candidates: List[int], model, stats) -> L
     board's per-candidate accumulation exactly. Falls back to the per-candidate loop for legacy
     (non-partial) models — whose marginal completes each candidate's team differently — and for
     any model lacking ``prob_marginals`` (e.g. a test double)."""
+    return _marginals_with_status(state, candidates, model, stats)[0]
+
+
+def _marginals_with_status(state, candidates, model, stats):
     if model is None or not getattr(model, "available", False):
-        return [None] * len(candidates)
+        return [None] * len(candidates), False
     if getattr(model, "supports_partial", False) and hasattr(model, "prob_marginals"):
         their = state.their_team[:TEAM_SIZE]
         teams_a = [(state.our_team + [c])[:TEAM_SIZE] for c in candidates]
         teams_b = [their] * len(candidates)
         neural = model.prob_marginals(teams_a, teams_b, state.map_id, state.mode)
-        return final_team_probabilities(state, candidates, stats, neural)
-    return [model_marginal(state, c, model, stats) for c in candidates]
+        return _final_blend(state, candidates, stats, neural)
+    return [model_marginal(state, c, model, stats) for c in candidates], False
 
 
 def model_marginal(state: DraftState, candidate: int, model, stats) -> Optional[float]:
@@ -732,8 +743,7 @@ class Components:
     response: np.ndarray
     enemy_pool: Optional[List[int]] = None   # the pool E the stage signals read, when they ran
     opening_map_games: Optional[np.ndarray] = None  # only set for a supported first-pick forecast
-
-    ranking_cost: Optional[np.ndarray] = None  # recommendation rows only, never a forecast
+    ranking_bonus: Optional[np.ndarray] = None  # pick utility only, never part of model
 
     def active(self, name: str) -> np.ndarray:
         return ~np.isnan(getattr(self, name))
@@ -809,9 +819,10 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         syn.append(nan if s is None else s)
         cnt.append(nan if k is None else k)
     marginal = projected
+    blended = False
     if marginal is None:
-        marginal = np.array([nan if p is None else p for p in model_marginals(state, cands, model, stats)],
-                            dtype=float)
+        values, blended = _marginals_with_status(state, cands, model, stats)
+        marginal = np.array([nan if p is None else p for p in values], dtype=float)
 
     exposure, response, pool = np.full(n, nan), np.full(n, nan), None
     if projected is None and group == GROUP_OPEN and want and n:
@@ -836,16 +847,18 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         exposure=exposure, response=response, enemy_pool=pool,
         opening_map_games=as_array(opening_games) if opening_games is not None else None,
     )
-    if state.rank_bracket == "Legendary" and pos is not None and (
-        projected is not None or (
-            pos == 5 and state.sixth_pick_blend and _model_usable(model)
-            and WEIGHTS_LAST == {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}
-        )
-    ):
-        from bsdraft.engine.pick_confidence import ranking_cost
+    # Only successful forecasts can enable these ranking adjustments. Leave
+    # the model component intact, including the final pick's neural blend.
+    if pos is not None and (projected is not None or blended):
+        if state.rank_bracket == "Legendary":
+            from bsdraft.engine.pick_confidence import ranking_cost
 
-        w, effective_map, _ = _blend_inputs(result, weights_for(state))
-        result.ranking_cost = ranking_cost(state, stats, result, w, effective_map)
+            w, effective_map, _ = _blend_inputs(result, weights_for(state))
+            cost = ranking_cost(state, stats, result, w, effective_map)
+            if cost is not None:
+                result.ranking_bonus = -cost
+        else:
+            result.ranking_bonus = knockout.ranking_bonus(state, cands, marginal, pos + 1)
     return result
 
 
@@ -867,8 +880,10 @@ def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
     """Base score per candidate: the weighted average of its active signals, renormalized over
     exactly those. A signal with zero weight is skipped outright — it adds nothing to the
     numerator or the denominator — so zero-weight signals cannot move a score. Sums in
-    :data:`BLEND_ORDER`, the order :func:`score_candidate` uses, so the two agree bit for bit."""
+    :data:`BLEND_ORDER`, the order :func:`score_candidate` uses. The standard blend then
+    applies eligible ranking adjustments before account adjustments."""
     n = len(components.candidates)
+    standard = weights == {**DEFAULT_WEIGHTS, "exposure": 0., "response": 0.}
     weights, map_input, _ = _blend_inputs(components, weights)
     num, den = np.zeros(n), np.zeros(n)
     for name in BLEND_ORDER:
@@ -881,7 +896,10 @@ def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
         den = den + np.where(active, w, 0.0)
     if n and not (den != 0.0).all():
         raise ValueError("no active signal carries weight for some candidate")
-    return num / den if n else num
+    score = num / den if n else num
+    if components.ranking_bonus is not None and standard:
+        score += components.ranking_bonus
+    return score
 
 
 def _none_if_nan(x: float) -> Optional[float]:
@@ -990,10 +1008,7 @@ def pick_scores(state: DraftState, components: Components, weights: Mapping[str,
     applies. With ``top=None``, return one row per candidate in candidate order. Otherwise
     sort stably by score, promote up to twelve shortlisted rows, then slice to ``top``.
     Only the rows that survive the cut are built."""
-    scores = blend(components, weights)
-    if components.ranking_cost is not None and weights == weights_for(state):
-        scores = scores - components.ranking_cost
-    base = scores.tolist()
+    base = blend(components, weights).tolist()
     cands = components.candidates
     adjusted = [_personalize(state, c, base[i], roster, personal) for i, c in enumerate(cands)]
     order = range(len(cands))
@@ -1044,9 +1059,7 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
     pool — but precomputed ``exposure`` / ``response`` values enter the blend like any other."""
     if state.sixth_pick_blend and weights is not None:
         state = replace(state, sixth_pick_blend=False)
-    ranked_last = (state.sixth_pick_blend and state.rank_bracket == "Legendary"
-                   and draft_position(state) == 5 and getattr(stats, "recent_open_picks", None))
-    if ((state.counterpick_risk or ranked_last) and weights is None and win_prob is _UNSET
+    if ((state.counterpick_risk or state.sixth_pick_blend) and weights is None and win_prob is _UNSET
             and exposure is None and response is None):
         comps = compute_components(state, [candidate], stats, model, signals=())
         return pick_scores(state, comps, weights_for(state), roster=roster, personal=personal, top=1)[0]
