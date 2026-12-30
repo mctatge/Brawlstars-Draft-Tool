@@ -16,7 +16,7 @@ Home-only. Writes only the ``buffie`` block of ``data/reference/readiness.json``
 untouched. The serve path uses the block only when ``ok`` is true (every gate passed) — until then
 scoring keeps the declared 0.010 prior, labelled estimated. See docs/readiness.md.
 
-The write is gated like export_readiness.py: refused when the placebo or lead test fails or the
+The write is gated like export_readiness.py: refused when a placebo or the pre-trend test fails or the
 estimate misses the volume / |z| bars. ``--force`` writes the block for inspection, stamped
 ``"forced": true``, which the serve path ignores.
 """
@@ -67,7 +67,7 @@ def report(b: dict) -> None:
 def refusals(b: dict) -> list:
     out = []
     if not b.get("placebo_ok", b.get("placebo", {}).get("ok")):
-        out.append("a placebo fails: the design manufactures an effect")
+        out.append("a placebo fails, or is too noisy to test the design")
     if b.get("lead_ok") is False:
         out.append("pre-trend test fails: acquirers were already trending before they bought")
     if not b["shippable"]:
@@ -80,7 +80,7 @@ def _build(method: str, visits: Path | None, profile_since: str | None,
     if method == "panel":
         from bsdraft.data.buffy_build import build
         block = build(visits)
-        block["method"] = "panel_twfe"
+        block["method"] = "panel"
         return block
     from bsdraft.data.buffy_release import build
     if not profile_since:
@@ -108,7 +108,7 @@ def export(out: Path = DEFAULT_OUT, method: str = "panel", visits: Path | None =
         return 0
     doc = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     prev = doc.get("buffie") or {}
-    if (method == "release" and prev.get("method") == "panel_twfe" and prev.get("ok")
+    if (method == "release" and prev.get("method") == "panel" and prev.get("ok")
             and not force):
         print("REFUSING: a gated panel measurement is already shipped; the release estimate is "
               "a diluted floor and must not replace it", file=sys.stderr)

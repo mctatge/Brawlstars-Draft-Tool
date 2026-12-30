@@ -74,7 +74,7 @@ DEFAULTS = dict(
     cap=30,                 # games one unit contributes to the old fixed-effects design
     controls=2,             # never-buyers with a pretend purchase, per buyer
     first_games=30,         # the ``first_games`` replication: a cap that ignores the future
-    draws=3,                # control draws averaged for the main estimate
+    draws=3,                # control draws averaged for the main estimate and each placebo
     min_acquirers=500,      # units with games on both sides of an acquisition
     min_abs_z=3.0,
     placebo_tol=0.005,
@@ -583,13 +583,19 @@ def placebos(a: Panel, p: dict, rng: np.random.Generator,
     pool = never & ~spender & (a.u_k0 > 0)
     none = np.full(len(never), np.inf)
     real = np.where(never, np.inf, a.u_acq)
-    half = rng.random(len(never)) < 0.5
-    role = matched_dates(a, real, pool & half, 1, rng)
-    out = {"pretend buyers": event_fit(
-        a, role, matched_dates(a, role, pool & ~half, p["controls"], rng), never, True, p, ratios)}
     sibling = np.where(never & spender & (a.u_k0 > 0), first_buy[a.u_player], none)
-    out["siblings"] = event_fit(
-        a, sibling, matched_dates(a, sibling, pool, p["controls"], rng), never, True, p, ratios)
+
+    def fit(buyer, controls_from):
+        control = matched_dates(a, buyer, controls_from, p["controls"], rng)
+        return event_fit(a, buyer, control, never, True, p, ratios)
+
+    fits: Dict[str, List[dict]] = {"pretend buyers": [], "siblings": []}
+    for _ in range(p["draws"]):               # one draw of controls moves a placebo by its own SE
+        half = rng.random(len(never)) < 0.5
+        role = matched_dates(a, real, pool & half, 1, rng)
+        fits["pretend buyers"].append(fit(role, pool & ~half))
+        fits["siblings"].append(fit(sibling, pool))
+    out = {name: _mean_fit(f) for name, f in fits.items()}
     for r in out.values():
         r["ok"] = bool(r["se"] <= p["placebo_max_se"] and (
             abs(r["beta"]) <= p["placebo_tol"] or abs(r["z"]) < p["placebo_max_abs_z"]))
