@@ -7,7 +7,8 @@
 
   StartInterval (not a calendar time): the Mac sleeps, and a missed day is unrecoverable, so it
   tries every 6 hours and the collector skips anyone visited in the last 20. Each run exits when
-  done. Cohort members expire after 28 days; with no one due, a run is a no-op.
+  done. Cohort members expire after 28 days unless extended (see the module docstring); with no one
+  due, a run is a no-op.
 
   1. Replace every /ABSOLUTE/PATH/TO/Brawlstars-Draft-Tool below with your repo's real path.
   2. Seed once:  PYTHONPATH=backend python -m bsdraft.collect.buffy_panel -.-seed 20000

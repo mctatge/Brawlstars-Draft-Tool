@@ -361,6 +361,14 @@ write a release block over a gated panel one.
 The first cohort was seeded on 2026-12-06 with the 15,000 most active recent Buffy-brawler players.
 Expect a gated estimate after two to three weeks of daily visits.
 
+**The panel can run longer than 28 days; this estimate cannot.** `--extend-to YYYY-MM-DD` keeps the
+active players for other measurements, such as the gadget win test, and `--seed N` with it gives new
+players the same end date. `buffy_build` still reads only each player's first 28 days
+(`window_days`). Without that window, the newest-30-games cap would push an early buyer's *missing*
+games out as the panel ages, and most for the players who kept playing after buying. New players
+pass the same "missing a Buffy they play" check, get their own player-brawler effects, and share the
+day effects, so adding them does not change the design.
+
 ## Gear slots
 
 **Owner:** `backend/bsdraft/data/gear_build.py` → `backend/scripts/export_gear.py` → the `gear` block
@@ -372,7 +380,8 @@ gears** plays **4.0 points** worse than the same players' copies with both slots
 is the power one, $|RD| - \max(2\,SE,\ 1.5\text{pp})$ floored to half a point, so the two-slot
 charge is 2.5 points: **1.25 per empty unlocked slot**.
 
-**Data.** The daily Buffy panel's inventory history (`data/raw/buffy_panel/inventory.jsonl.gz`).
+**Data.** The daily Buffy panel's inventory history (`data/raw/buffy_panel/inventory.jsonl.gz`,
+written by `collect/panel_inventory.py` with keyed hashes in place of player tags).
 Each visit holds per-brawler ownership *with power* and the player's own recent ranked games.
 
 **Classification is one-sided.** Gears are never lost. A visit at or after a game that shows zero

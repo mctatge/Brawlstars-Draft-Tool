@@ -15,6 +15,7 @@ from bsdraft.collect.buffy_panel import informative, summarize_visit
 from bsdraft.data.buffy_build import (
     classify,
     estimate,
+    first_days,
     lead_indicator,
     placebo_rows,
     ship_value,
@@ -193,3 +194,19 @@ def test_a_second_panel_run_skips_while_one_holds_the_lock(tmp_path, monkeypatch
     with open(tmp_path / ".lock", "w") as held:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
         assert bp.run(0, 7.0, 28.0, 4.0)["locked"] == 1
+
+
+def test_window_keeps_each_players_first_days_only():
+    visits = [{"tag": t, "ts": T0 + d * DAY} for d in range(60) for t in ("OLD", "NEW")
+              if t == "OLD" or d >= 24]
+    kept = list(first_days(visits, 28))
+    days = lambda t: [(v["ts"] - T0) // DAY for v in kept if v["tag"] == t]
+    assert days("OLD") == list(range(29)) and days("NEW") == list(range(24, 53))
+
+
+def test_a_longer_panel_does_not_lose_early_buyers():
+    """Without the window, the newest-games cap drops the missing side of early acquisitions."""
+    long = _panel(effect=-0.03, days=60)
+    windowed = twfe(classify(first_days(long, 28)), cap=30)
+    assert abs(windowed["beta"] - (-0.03)) < 3 * windowed["se"] + 0.003
+    assert windowed["movers"] > twfe(classify(long), cap=30)["movers"]
