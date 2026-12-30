@@ -111,17 +111,17 @@ def test_the_long_lane_line_fits_throwers_and_short_range_brawlers():
     def lane(*team):
         return plan(slots("Bounty", team)["safe_lane"], "Bounty", allies=team)["Start"]
     assert "from far away" in lane("Piper", "Gene", "Leon")
-    assert "wall to throw over" in lane("Dynamike", "Gene", "Leon")
+    assert "wall to shoot over" in lane("Dynamike", "Gene", "Leon")
     assert "near cover" in lane("Bull", "El Primo", "Rosa")
 
 
 # ---- who to watch ----
 
 def test_the_peeler_holds_the_super_and_the_target_stays_near_them():
-    team, them = ("Lou", "Brock", "Gray"), ("Rico", "Melodie", "Ash")
-    assert slots("Knockout", team, them, BELLES_ROCK)["trade"] == "Lou"
-    assert "Melodie goes in on Brock or Gray" in plan("Lou", "Knockout", BELLES_ROCK, team, them)["Super"]
-    assert "stay near Lou" in plan("Brock", "Knockout", BELLES_ROCK, team, them)["Watch out"]
+    team, them = ("Otis", "Brock", "Gray"), ("Rico", "Melodie", "Ash")
+    assert slots("Knockout", team, them, BELLES_ROCK)["trade"] == "Otis"
+    assert "Melodie goes in on Brock or Gray" in plan("Otis", "Knockout", BELLES_ROCK, team, them)["Super"]
+    assert "stay near Otis" in plan("Brock", "Knockout", BELLES_ROCK, team, them)["Watch out"]
     alone = plan("Brock", "Knockout", BELLES_ROCK, ("Brock", "Colt", "Jessie"), them)
     assert "stay near a teammate" in alone["Watch out"]
 
@@ -136,6 +136,23 @@ def test_the_peeler_holds_the_super_and_the_target_stays_near_them():
 ])
 def test_the_warning_fits_how_you_fight(me, enemy, expected):
     assert expected in plan(me, "Knockout", enemies=(enemy,))["Watch out"]
+
+
+def test_throwers_are_a_warning_not_a_reason_to_hide():
+    lines = plan("Sandy", "Knockout", enemies=("Tick", "Sprout"))
+    assert "outrange" not in lines["Range"] and "cover won’t protect you" in lines["Watch out"]
+
+
+def test_opponent_lines_speak_to_you():
+    assert "blows you back" in plan("El Primo", "Knockout", enemies=("Gale",))["Watch out"]
+    assert "enemies back" in plan("Gale", "Knockout")["Super"]
+    assert "Thunder Frogs outrange you" in plan("Sandy", "Knockout", enemies=("Thunder Frogs",))["Range"]
+
+
+def test_a_slow_super_is_not_saved_for_a_diver():
+    assert "Mortis" not in plan("Frank", "Knockout", allies=("Frank",), enemies=("Mortis",))["Super"]
+    assert "Save it for Mortis" in plan("Charlie", "Knockout", allies=("Charlie",), enemies=("Mortis",))["Super"]
+    assert "their safe" in plan("El Primo", "Heist")["Super"] and "safe" not in plan("Lily", "Heist")["Super"]
 
 
 def test_no_warning_without_a_reason():

@@ -17,7 +17,7 @@ CARRIERS = {
 CARRIER_SLOTS = {"Gem Grab": "mine", "Brawl Ball": "ball_lane"}
 
 # Supers that can interrupt a diver after they commit, best answer first.
-_PEEL = ("Gale", "Cordelius", "Otis", "Charlie", "Maisie", "Shelly", "Lou")
+_PEEL = ("Gale", "Cordelius", "Otis", "Charlie", "Maisie", "Shelly")
 # Base kits with a documented way onto the backline. Darryl counts although his class is Tank.
 _DIVE = {"Mortis", "Buzz", "Edgar", "Darryl", "Fang", "Lily", "Melodie", "Gigi"}
 _BACKLINE = {"Artillery", "Marksman", "Controller", "Support"}

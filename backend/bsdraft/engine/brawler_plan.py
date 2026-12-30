@@ -50,7 +50,7 @@ _START = {
     ("Bounty", "pressure_angle"): "Take the other side from {a}, so cover can't hide them from both of you. Don't chase past your team.",
 }
 # The long lane is for shooting. Throwers and short-range brawlers who end up there play it differently.
-_THROWER_SAFE_LANE = "Take the lane with the best wall to throw over. With many stars on you, play behind your team."
+_THROWER_SAFE_LANE = "Take the lane with the best wall to shoot over. With many stars on you, play behind your team."
 _SHORT_SAFE_LANE = "Take a side and stay near cover. With many stars on you, play behind your team."
 # Parallel Plays is the one map with exact directions (positioning._MAP_SLOTS).
 _START_ON_MAP = {
@@ -86,6 +86,7 @@ _USE = {
              "Gem Grab": "Use it on whoever holds the gems, once they are hurt.",
              "Brawl Ball": "Use it on the last defender while a teammate has the ball.",
              "Knockout": "Hold it until someone is hurt or out of ammo.",
+             "Heist": "Use it to reach their safe while they are busy.",
              "Hot Zone": "Use it on someone who is standing in the zone.",
              "Bounty": "Use it on a hurt target you can finish, then get out."},
     "escape": {"": "Keep it to get out alive."},
@@ -121,7 +122,12 @@ _USE = {
     "block": {"": "Use it to close off a path or to protect your own spot.",
               "Brawl Ball": "Use it to block the way to your goal."},
 }
+# Throwers don't need a gap in the wall, and lose their own cover by making one.
+_LOBBED_BREACH = {"": "Use it on someone behind cover, or to knock back whoever gets close.",
+                  "Heist": "Use it on their safe, or to knock attackers away from yours."}
 _SELF_DEFENSE = {"escape", "push", "stop"}
+_TOO_SLOW_FOR_DIVERS = {"Frank", "Willow"}   # a long windup; a Super that heals its target
+_NEEDS_A_BRAWLER = {"Lily"}                  # the Super only connects with players, never the safe
 
 # How tactics.CARRIERS use their Super while they hold the gems or the ball.
 _CARRIER_USE = {
@@ -136,12 +142,20 @@ _CARRIER_USE = {
 
 # Opponents whose base kit gets onto a ranged player. The line replaces "<name>'s Super ...".
 _REACHES_YOU = {
+    "Edgar": "Edgar jumps over walls onto a target.",
+    "Kenji": "Kenji vanishes, then slashes a small area.",
     "Mortis": "Mortis dashes in with every attack.",
     "Leon": "Leon goes invisible to get close.",
     "Alli": "Alli goes invisible to get close.",
     "Bolt": "Bolt rolls straight at you.",
     "Stu": "Stu dashes in and out.",
 }
+# Opponents whose own advice replaces the usual one.
+_SPECIAL_THREAT = {
+    "Ollie": "Ollie dashes in, then pulls you closer and stops you from attacking. Get away before it goes off.",
+}
+_PLURAL = {"Larry & Lawrie", "Thunder Frogs"}
+_HOOKS_FROM_FAR = {"Nori"}   # the held attack reaches far past the normal swing
 _CLOSE_DAMAGE = {"Bull", "Griff", "Shelly", "Spike"}   # pellets or coins that all land up close
 _FIGHTS_CLOSE = {"Leon", "Shelly"}   # long reach, but most of the damage is lost over distance
 _FRONT = {"Tank", "Assassin"}
@@ -155,12 +169,17 @@ def _join(names: Sequence[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _verb(names: Sequence[str], one: str, many: str) -> str:
+    return many if len(names) > 1 or names[0] in _PLURAL else one
+
+
 def _own(name: str) -> str:
     return name + ("'" if name.endswith("s") else "'s")
 
 
 def _does(kit: Kit, reader: bool) -> str:
-    words = {"self": "you", "they": "you", "their": "your"} if reader else {"self": "them", "they": "they", "their": "their"}
+    words = (dict(self="you", they="you", their="your", foe="one enemy", foes="enemies") if reader else
+             dict(self="them", they="they", their="their", foe="you", foes="you"))
     return kit.does.format(**words)
 
 
@@ -184,12 +203,14 @@ def _start_line(me, kit, slot, mode, map_id, slots) -> Optional[str]:
     return _START[mode, slot].format(**dict(zip("ab", (slots[m] for m in mates))))
 
 
-def _range_line(me, kit, traits, foes) -> str:
+def _range_line(me, kit, mode, traits, foes) -> str:
+    if me.name == "Sirius":
+        return "Only one of your two shots goes over walls. Step out when it is safe, to land both."
     walls, bushes = "walls" in traits, "bushy" in traits
     if kit.lobs and not _is_short(me):
         few = "sparse_cover" in traits or ("open" in traits and not walls)
-        return ("This map has few walls to throw from. Pick your spot early and don't get caught away from it."
-                if few else "Stay behind a wall and throw over it. Move when they find an angle on you.")
+        return ("This map has few walls to hide behind. Pick your spot early and don't get caught away from it."
+                if few else "Stay behind a wall and shoot over it. Move when they find an angle on you.")
     if _is_short(me):
         if walls or bushes:
             way = "from wall to wall and through bushes" if walls and bushes else (
@@ -198,22 +219,26 @@ def _range_line(me, kit, traits, foes) -> str:
         return "You have to get close. Go in right after they shoot, not before."
     if me.name in _FIGHTS_CLOSE:
         return "You hit hardest up close. " + (
-            "Wait behind a corner or in a bush and let them come to you." if walls or bushes else
+            "Wait in a bush or behind a corner and let them come to you." if walls and bushes else
+            "Wait behind a corner and let them come to you." if walls else
+            "Wait in a bush and let them come to you." if bushes else
             "Go in right after they shoot, not before.")
-    known = [(e.name, KITS[e.name].reach) for e in foes if e.name in KITS]
-    longer = [n for n, r in known if r >= kit.reach + _REACH_GAP]
-    shorter = [n for n, r in known if r <= kit.reach - _REACH_GAP]
+    back_up = "Shoot them before they reach the zone." if mode == "Hot Zone" else "Shoot from far away and back up when they walk in."
+    # Cover doesn't help against throwers, so they never count as outranging you; _threat covers them.
+    known = [(e.name, KITS[e.name]) for e in foes if e.name in KITS and e.name not in _HOOKS_FROM_FAR]
+    longer = [n for n, k in known if k.reach >= kit.reach + _REACH_GAP and not k.lobs]
+    shorter = [n for n, k in known if k.reach <= kit.reach - _REACH_GAP]
     if longer:
-        line = f"{_join(longer)} {'outrange' if len(longer) > 1 else 'outranges'} you, so keep cover close."
+        line = f"{_join(longer)} {_verb(longer, 'outranges', 'outrange')} you, so keep cover close."
         return line + (f" Shoot {_join(shorter)} from as far away as you can." if shorter else
                        " Step out to shoot, then step back.")
     if shorter:
         who = "all three of them" if len(shorter) == TEAM_SIZE else _join(shorter)
-        return f"You outrange {who}. Shoot from far away and back up when they walk in."
-    if known:
+        return f"You outrange {who}. {back_up}"
+    if any(not k.lobs for _, k in known):
         return "Your range is about the same as theirs. Shoot from cover, then step back to heal."
     if kit.reach >= 9:
-        return "You have long range. Shoot from far away and back up when someone walks in."
+        return f"You have long range. {back_up}"
     return "You have medium range. Shoot from cover and don't walk down an open lane."
 
 
@@ -223,6 +248,9 @@ def _threat(me, kit, foe, walls) -> tuple:
     if fk is None:
         return 0, "", ""
     act = f"{_own(foe.name)} Super {_does(fk, reader=False)}."
+    if foe.name in _SPECIAL_THREAT:
+        return 5, "", _SPECIAL_THREAT[foe.name]
+    throws = f"{foe.name} {_verb([foe.name], 'hits', 'hit')} behind walls"
     if _is_short(me) or me.cls == "Tank":
         if fk.kind in ("push", "stop"):
             return 5, "stop", f"{act} Make them use it before you go all in."
@@ -233,7 +261,7 @@ def _threat(me, kit, foe, walls) -> tuple:
         if fk.kind == "dive" or foe.name in _REACHES_YOU:
             return 3, "dive", f"{_REACHES_YOU.get(foe.name, act)} If they go for a teammate, turn around and hit them."
         if fk.lobs:
-            return 2.5, "lob", f"{foe.name} throws over walls but is weak up close. Get to them when the way is clear."
+            return 2.5, "lob", f"{throws}. Get close to them when the way is clear."
         return 0, "", ""
     if tactics.has_dive_profile(foe.name):
         return 6, "dive", _REACHES_YOU.get(foe.name, act)
@@ -244,7 +272,7 @@ def _threat(me, kit, foe, walls) -> tuple:
     if fk.kind == "pull":
         return 4, "", f"{act} Step back when it is ready."
     if fk.lobs:
-        return 3.5, "lob", f"{foe.name} throws over walls. Keep moving, because cover won't protect you."
+        return 3.5, "lob", f"{throws}. Keep moving, because cover won't protect you."
     if _is_short(foe) and kit.lobs:   # everyone else reads this in the range line
         return 3, "walk", f"{foe.name} has to get close to hurt you. Back up while you shoot."
     if fk.kind == "stop":
@@ -271,7 +299,8 @@ def _threat_line(me, kit, foes, traits, guard) -> tuple:
             "stop": f"{_join(names)} can both stop you as you go in. Make them use their Supers first.",
             "close": f"{_join(names)} hit hardest up close. Wait until they have spent ammo before you walk in.",
             "dive": f"{_join(names)} will go for your teammates. Turn around and hit them when they do.",
-            "lob": f"{_join(names)} throw over walls. Keep moving, because cover won't protect you.",
+            "lob": f"{_join(names)} hit behind walls. " + (
+                "Keep moving, because cover won't protect you." if ranged else "Get close to them when the way is clear."),
             "walk": f"{_join(names)} have to get close to hurt you. Back up while you shoot.",
         }[group]
     return names, line
@@ -280,19 +309,23 @@ def _threat_line(me, kit, foes, traits, guard) -> tuple:
 def _super_line(me, kit, mode, slot, mates, traits, divers, guarding) -> str:
     does = f"It {_does(kit, reader=True)}."
     if guarding:
-        return f"{does} Save it for when {_join(divers)} {'goes' if len(divers) == 1 else 'go'} in on {' or '.join(guarding)}."
+        return f"{does} Save it for when {_join(divers)} {_verb(divers, 'goes', 'go')} in on {' or '.join(guarding)}."
     if slot in ("mine", "ball_lane") and me.name in _CARRIER_USE and me.name in tactics.CARRIERS.get(mode, ()):
         return f"{does} {_CARRIER_USE[me.name]}"
-    if divers and kit.kind in _SELF_DEFENSE and not kit.use:
+    if divers and kit.kind in _SELF_DEFENSE and me.name not in _TOO_SLOW_FOR_DIVERS:
         return f"{does} Save it for {_join(divers)}."
     use = kit.use or _USE[kit.kind].get(mode) or _USE[kit.kind][""]
+    if mode == "Heist" and me.name in _NEEDS_A_BRAWLER:
+        use = _USE[kit.kind][""]
     if kit.kind == "breach":
         needs_walls = [m.name for m in mates if m.name == "Rico" or (m.name in KITS and KITS[m.name].lobs)]
-        if "sparse_cover" in traits and mode not in ("Brawl Ball", "Heist"):
+        if kit.lobs and mode != "Brawl Ball":
+            use = _LOBBED_BREACH.get(mode, _LOBBED_BREACH[""])
+        elif "sparse_cover" in traits and mode not in ("Brawl Ball", "Heist"):
             use = "There are few walls worth breaking here, so use it for damage."
         elif needs_walls:
-            use += f" Leave the walls {_join(needs_walls)} {'needs' if len(needs_walls) == 1 else 'need'}."
-        elif kit.lobs:
+            use += f" Leave the walls {_join(needs_walls)} {_verb(needs_walls, 'needs', 'need')}."
+        if kit.lobs:
             use += " Leave your own wall standing."
     return f"{does} {use}"
 
@@ -330,7 +363,7 @@ def brawler_plan(brawler_id: int, mode: str, map_id: Optional[int] = None,
 
     add("Start", _start_line(me, kit, slot, mode, map_id, slots))
     if kit:
-        add("Range", _range_line(me, kit, traits, foes))
+        add("Range", _range_line(me, kit, mode, traits, foes))
         names, threat = _threat_line(me, kit, foes, traits, guard)
         add("Watch out", threat)
         divers = [n for n in names if n in {f.name for f in foes if tactics.has_dive_profile(f.name)}]
