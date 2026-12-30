@@ -4,6 +4,12 @@ Notable, user-visible changes to [brawldraft.com](https://brawldraft.com). The s
 continuously from `main`, so entries are **dated, not versioned** — newest first. Routine
 retrains, doc edits, and internal refactors are left out unless they changed what users see.
 
+## 2026-12-30
+
+- **Legendary solo pick recommendations now account for recent play on the map.**
+  A brawler that rarely gets picked when available receives less credit for
+  strong map results and individual strength. Win predictions stay the same.
+
 ## 2026-12-29
 
 - **Masters Knockout suggestions now account for tactical fit.** Picks

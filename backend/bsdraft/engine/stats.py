@@ -27,7 +27,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from bsdraft.data import reference as R
 from bsdraft.data.dataset import iter_matches, recent_matches
-from bsdraft.engine import freebrawlers
+from bsdraft.engine import freebrawlers, pick_confidence
 from bsdraft.engine.tiers import match_bracket
 
 PRIOR = 20.0                   # pseudo-games at 0.5 used for smoothing
@@ -125,6 +125,7 @@ class DraftStats:
         # flip empties/fills it within the window). Anchored to the newest match, not the wall
         # clock, so a stalled crawl freezes the live set instead of draining it.
         self.map_games_recent: dict = defaultdict(float)
+        self.recent_open_picks: dict[int, dict[int, tuple[int, int]]] = {}
         # Per-brawler power histogram over the free-detection window (raw counts, recent only):
         # the free/"boosted" signal. A free brawler is handed out fully maxed, so its slots are
         # ~100% Power 11 with no levelling tail — see :mod:`bsdraft.engine.freebrawlers`. Filled
@@ -296,15 +297,23 @@ def build_bracketed(
         }
         for bk, stats in brackets.items():
             stats.ts_max = newest[bk]
+        recent = pick_confidence.RecentDrafts(global_stats.ts_max) if "Legendary" in brackets else None
         for r in islice(replay(), total):
-            if r.get("a_won") is None:
-                continue
             if analysis_start_ts and int(r.get("ts") or 0) < analysis_start_ts:
                 continue
+            rank = match_bracket(r)
+            # A drawn round can still show a valid draft. Never use its result.
+            if recent is not None and rank == "Legendary":
+                recent.add(r)
+            if r.get("a_won") is None:
+                continue
             global_stats._add(r)
-            bracket_stats = brackets.get(match_bracket(r))
+            bracket_stats = brackets.get(rank)
             if bracket_stats is not None:
                 bracket_stats._add(r)
+        if recent is not None and recent.maps:
+            bids = [b.id for b in R.pickable_brawlers()]
+            brackets["Legendary"].recent_open_picks = recent.counts(bids)
         global_stats._finish()
         for stats in brackets.values():
             stats._finish()

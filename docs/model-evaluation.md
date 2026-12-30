@@ -710,3 +710,30 @@ PYTHONPATH=backend .venv/bin/python backend/scripts/ablate_components.py   # -> 
 PYTHONPATH=backend .venv/bin/python backend/scripts/ablate_context.py      # -> docs/ablation_context.json
 PYTHONPATH=backend .venv/bin/python backend/scripts/sweep_blend.py         # full-blend candidates
 ```
+
+## Legendary ranking confidence
+
+On supported Legendary solo turns 1–6, estimate how often each brawler is
+picked when open on this map in the last seven days. Add 50 open drafts
+at the historical map and rank rate from the ban snapshot. For the resulting
+fraction $u$, the discount is $d=\frac{0.05}{0.05+u}$. A missing snapshot,
+unsupported draft or unknown candidate receives no adjustment.
+
+Apply the 1× discount only to the positive part of the fitted standalone
+strength and the effective map rate above 50% after opening shrinkage.
+For prediction $p$ and positive strength $s$, deduct the model share
+of $p-\sigma(\operatorname{logit}(p)-d s)$ from the ranking score.
+Halve $s$ on turn six to reflect the direct model's half share. Deduct
+the map share of the discounted map excess separately. Keep the forecast,
+map evidence, teammate effects and matchup inputs unchanged. Apply roster
+adjustments afterward.
+
+In 600 fresh Legendary drafts (1,235 rounds, all 24 maps) between 03:29 and 03:48 UTC
+on December 30, top-12 coverage went from 34.51% to 45.79%. The coverage
+gap between winning and losing picks rose from 7.12 to 8.84 percentage
+points (paired 95% interval for the change +0.56 to +2.94). These games
+preceded the rollout. We averaged six balanced reconstructed pick orders
+per draft because logs omit the actual order. Each draft had equal weight,
+using round win share within each draft. This measures historical pick
+coverage and its association with winning. It cannot establish a causal
+increase in win rate.

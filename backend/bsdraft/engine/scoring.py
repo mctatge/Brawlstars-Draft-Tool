@@ -824,12 +824,6 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
         values, blended = _marginals_with_status(state, cands, model, stats)
         marginal = np.array([nan if p is None else p for p in values], dtype=float)
 
-    # Only a successful forecast can enable the extra ranking terms. In
-    # particular, an opted-in request that fell back to the network cannot.
-    bonus = None
-    if pos is not None and (projected is not None or blended):
-        bonus = knockout.ranking_bonus(state, cands, marginal, pos + 1)
-
     exposure, response, pool = np.full(n, nan), np.full(n, nan), None
     if projected is None and group == GROUP_OPEN and want and n:
         used = state.picked_or_banned()
@@ -846,14 +840,26 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
                 response = _response(state, cands, pool, pi, valid, model, r, marginal)
 
     as_array = lambda xs: np.array(xs, dtype=float)   # noqa: E731
-    return Components(
+    result = Components(
         group=group, position=pos, enemy_picks_left=r, candidates=cands,
         map=as_array(map_wr), confidence=as_array(conf), role_fit=as_array(rfit),
         role=as_array(role), synergy=as_array(syn), counter=as_array(cnt), model=marginal,
         exposure=exposure, response=response, enemy_pool=pool,
         opening_map_games=as_array(opening_games) if opening_games is not None else None,
-        ranking_bonus=bonus,
     )
+    # Only successful forecasts can enable these ranking adjustments. Leave
+    # the model component intact, including the final pick's neural blend.
+    if pos is not None and (projected is not None or blended):
+        if state.rank_bracket == "Legendary":
+            from bsdraft.engine.pick_confidence import ranking_cost
+
+            w, effective_map, _ = _blend_inputs(result, weights_for(state))
+            cost = ranking_cost(state, stats, result, w, effective_map)
+            if cost is not None:
+                result.ranking_bonus = -cost
+        else:
+            result.ranking_bonus = knockout.ranking_bonus(state, cands, marginal, pos + 1)
+    return result
 
 
 def _blend_inputs(components: Components, weights: Mapping[str, float]):
@@ -875,8 +881,9 @@ def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
     exactly those. A signal with zero weight is skipped outright — it adds nothing to the
     numerator or the denominator — so zero-weight signals cannot move a score. Sums in
     :data:`BLEND_ORDER`, the order :func:`score_candidate` uses. The standard blend then
-    adds any eligible Knockout ranking bonus before account adjustments."""
+    applies eligible ranking adjustments before account adjustments."""
     n = len(components.candidates)
+    standard = weights == {**DEFAULT_WEIGHTS, "exposure": 0., "response": 0.}
     weights, map_input, _ = _blend_inputs(components, weights)
     num, den = np.zeros(n), np.zeros(n)
     for name in BLEND_ORDER:
@@ -890,7 +897,7 @@ def blend(components: Components, weights: Mapping[str, float]) -> np.ndarray:
     if n and not (den != 0.0).all():
         raise ValueError("no active signal carries weight for some candidate")
     score = num / den if n else num
-    if components.ranking_bonus is not None and weights == {**DEFAULT_WEIGHTS, "exposure": 0., "response": 0.}:
+    if components.ranking_bonus is not None and standard:
         score += components.ranking_bonus
     return score
 
