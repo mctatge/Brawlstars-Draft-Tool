@@ -359,7 +359,15 @@ $|z| \ge 3$. Once it passes, its block replaces the release block, and `export_b
 write a release block over a gated panel one.
 
 The first cohort was seeded on 2026-12-06 with the 15,000 most active recent Buffy-brawler players.
-Expect a gated estimate after two to three weeks of daily visits.
+On 2026-12-30 the 9,689 still active were extended to 2027-02-18 and the next 15,000 were added with
+the same end date; 9,005 of them stayed. A full pass over all 18,694 takes about 2.6 hours.
+
+**It does not pass its gates yet.** On 2026-12-30, before the new players joined, it read −0.90 points
+per missing slot (SE 0.51, z −1.7, 3,223 acquirers), and the fake-acquisition placebo read +1.97
+(z 6.9) where it should be near zero. With the new players' first visits it is −1.21 (SE 0.48) and
++2.02. So win rates fall over a player's time on a brawler for reasons unrelated to Buffies, and the
+day effects do not absorb it. More data will not fix that. Find the cause before reading the main
+number, and leave the release block in place until then.
 
 **The panel can run longer than 28 days; this estimate cannot.** `--extend-to YYYY-MM-DD` keeps the
 active players for other measurements, such as the gadget win test, and `--seed N` with it gives new
