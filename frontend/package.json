@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test": "tsc --target es2020 --module commonjs --skipLibCheck --outDir .next/unit tests/loadout.test.ts && node --test .next/unit/tests/loadout.test.js",
     "start": "next start"
   },
   "dependencies": {

@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Brawler, PickRec, BanRec, Reference, RecommendBody, RecommendResponse, RosterResponse, GamePlan, Health, Meta, RankInfo, TopPick, TopPicksBody,
-  LoadoutResponse, LoadoutItem, OwnedBrawler, ReadinessReason,
+  LoadoutResponse, LoadoutItem, OwnedBrawler, OwnedGear, ReadinessReason, loadoutQuery,
   getReference, getRoster, recommend, getHealth, getMeta, getRank, getTopPicks, getLoadout, warmPersonal,
 } from "@/lib/api";
+import { accessoryChoices, inventoryGears } from "@/lib/loadout";
 import AdSlot from "@/components/AdSlot";
 import Logo from "@/components/Logo";
 import MapPicker from "@/components/MapPicker";
@@ -435,13 +436,13 @@ function SeatHint({ ready, chosen, name, active, hasTag, error }: {
 }
 
 // ===== Loadout hover popover — which gadget / star power / gear to run on a drafted brawler.
-// Effect-based advice from /api/loadout; on the user's own seat it's filtered to what they own.
-const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-function ItemRow({ it, marked, locked, tag, tagTitle, compFlip }: {
-  it: { name: string; image_url?: string; effect?: string; description?: string; comp_why?: string[] };
-  marked?: boolean; locked?: boolean; tag?: string; tagTitle?: string; compFlip?: boolean;
+function ItemRow({ it, marked, locked, forced, unscored, compFlip }: {
+  it: Partial<LoadoutItem> & { name: string };
+  marked?: boolean; locked?: boolean; forced?: boolean; unscored?: boolean; compFlip?: boolean;
 }) {
+  const share = it.source === "usage" && it.usage_share != null ? pct(it.usage_share) : null;
+  const contextual = it.source === "context" || it.source === "matchup";
+  const reason = contextual && it.recommended ? it.why : it.context || (it.source === "winrate" ? it.why : "");
   return (
     <div className="flex gap-2 items-start py-[3px]" style={{ opacity: locked ? 0.5 : 1 }}>
       {it.image_url
@@ -452,21 +453,31 @@ function ItemRow({ it, marked, locked, tag, tagTitle, compFlip }: {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap leading-tight">
           <span className="text-[12px] font-semibold" style={{ color: marked ? "var(--gold)" : undefined }}>{it.name}</span>
-          {tag && <span className="mono text-[9px] text-[var(--dim)]" title={tagTitle}>{tag}</span>}
+          {share && <span className="mono text-[9px] text-[var(--muted)]"
+            title={`${share} of ${it.usage_n ?? "the"} players with only one ${it.kind?.replace("_", " ")} for this brawler own this one.`}>
+            {share} share
+          </span>}
           {marked && <span className="mono text-[8px] px-1 py-0.5 leading-none font-bold" style={{ background: "var(--gold)", color: "#0a0a0c" }}>★ PICK{compFlip ? " · COMP" : ""}</span>}
-          {locked && <span className="mono text-[8px] px-1 leading-none border border-[var(--line)] text-[var(--dim)]">🔒 own it</span>}
-          {(it.comp_why ?? []).map((c) => (
+          {(forced || unscored || locked) && <span className="mono text-[8px] px-1 py-0.5 leading-none border border-[var(--line-strong)] text-[var(--muted)]">
+            {forced ? "ONLY OPTION" : unscored ? "UNSCORED" : "LOCKED"}
+          </span>}
+          {!contextual && (it.comp_why ?? []).map((c) => (
             <span key={c} className="mono text-[8px] px-1 py-0.5 leading-none border"
               style={c.startsWith("+")
                 ? { borderColor: "var(--accent)", color: "var(--accent)" }
                 : { borderColor: "var(--line)", color: "var(--dim)" }}>{c}</span>
           ))}
         </div>
-        {(it.effect || it.description) && (
+        {reason ? (
+          <div className="mono text-[10px] text-[var(--muted)] leading-snug" title={it.description}>{reason}</div>
+        ) : (it.effect || it.description) && (
           <div className="mono text-[10px] text-[var(--muted)] leading-snug line-clamp-2">
             {it.effect && <span style={{ color: "var(--accent)" }}>{it.effect}</span>}
             {it.effect && it.description ? " · " : ""}{it.description}
           </div>
+        )}
+        {marked && it.owned_only && it.why && (
+          <div className="mono text-[9px] text-[var(--muted)] leading-snug mt-0.5">{it.why}</div>
         )}
       </div>
     </div>
@@ -477,68 +488,45 @@ function AccSection({ title, items, isMySeat, ownedIds }: {
   title: string; items: LoadoutItem[]; isMySeat: boolean; ownedIds: Set<number>;
 }) {
   if (!items || items.length === 0) return null;
-  const owns = (it: LoadoutItem) => it.id != null && ownedIds.has(it.id);
-  const sorted = [...items].sort((a, b) =>
-    (isMySeat ? Number(owns(b)) - Number(owns(a)) : 0) || b.fit - a.fit);
-  // Marked "pick": the best owned item on your seat, else the best-fit item for the mode.
-  const mark = isMySeat ? sorted.find(owns) : (sorted.find((it) => it.recommended) || sorted[0]);
-  const noneOwned = isMySeat && !mark;
+  const rows = accessoryChoices(items, isMySeat ? ownedIds : undefined);
   return (
     <div className="mt-2 first:mt-0">
       <div className="label mb-0.5">{title}</div>
-      {noneOwned && <div className="mono text-[10px] text-[var(--dim)]">you don&apos;t own a {title.toLowerCase()} here yet</div>}
-      {sorted.map((it) => (
-        <ItemRow key={it.id ?? it.name} it={it} marked={mark === it} locked={isMySeat && !owns(it)}
-          tag={it.source === "usage" && it.usage_share != null ? `${Math.round(it.usage_share * 100)}%` : undefined}
-          tagTitle={it.source === "usage" && it.usage_share != null
-            ? `Of ${it.usage_n} players who own just one ${title.toLowerCase()} for this brawler, ${Math.round(it.usage_share * 100)}% chose this one.`
-            : undefined}
-          // ·COMP badge only off-seat: the my-seat star is the client-side owned-max, so the
-          // server's comp_flipped (about the unfiltered pool) would lie there. Chips still render.
-          compFlip={!isMySeat && mark === it && !!it.comp_flipped} />
+      {rows.map(({ item, marked, forced, locked }) => (
+        <ItemRow key={item.id ?? item.name} it={item} marked={marked} forced={forced} locked={locked}
+          compFlip={item.recommended && !!item.comp_flipped} />
       ))}
     </div>
   );
 }
 
-function GearSection({ gears, isMySeat, ownedGears }: {
-  gears: LoadoutItem[]; isMySeat: boolean; ownedGears: { id: number; name: string; level: number }[];
+function GearSection({ gears = [], isMySeat, ownedGears }: {
+  gears: LoadoutItem[]; isMySeat: boolean; ownedGears: OwnedGear[];
 }) {
-  if (!gears || gears.length === 0) return null;
-  const byName = new Map(gears.map((g) => [normName(g.name), g]));
-  if (isMySeat) {
-    if (ownedGears.length) {
-      const enriched = ownedGears
-        .map((og) => ({ og, g: byName.get(normName(og.name)) }))
-        .sort((a, b) => (b.g?.fit ?? 0) - (a.g?.fit ?? 0));
-      // You run TWO gears in a match, so star the best two you own (fewer if you own fewer).
-      const bestNames = new Set(enriched.slice(0, 2).map((e) => e.og.name));
-      return (
-        <div className="mt-2">
-          <div className="label mb-0.5">GEARS · YOURS</div>
-          {/* No level shown: Brawl Stars removed gear upgrade levels (Oct 2022); gears are now a flat
-              purchase at full power, so the API's legacy `level` (always 3) is meaningless. */}
-          {enriched.map(({ og, g }) => (
-            <ItemRow key={og.id}
-              it={{ name: og.name, effect: g?.effect, description: g?.description, comp_why: g?.comp_why }}
-              marked={bestNames.has(og.name)} />
-          ))}
-        </div>
-      );
-    }
+  if (isMySeat && ownedGears.length) {
+    const { rows, scored } = inventoryGears(gears, ownedGears);
     return (
       <div className="mt-2">
-        <div className="label mb-0.5">GEARS</div>
-        <div className="mono text-[10px] text-[var(--dim)]">no gears built here — worth getting:</div>
-        {gears.filter((g) => g.recommended).map((g) => <ItemRow key={g.name} it={g} locked />)}
+        <div className="label mb-0.5">GEARS · {rows.length === 1 ? "ONLY ONE OWNED" : rows.length === 2 ? "ONLY PAIR OWNED" : "YOURS"}</div>
+        {rows.length > 2 && scored < rows.length && (
+          <div className="mono text-[10px] text-[var(--muted)]">
+            {scored > 2 ? `Picks compare ${scored} of ${rows.length} gears.` : "Too few scored gears to compare pairs."}
+          </div>
+        )}
+        {rows.map(({ gear, advice, marked }) => (
+          <ItemRow key={gear.id} it={advice ?? { name: gear.name || `Gear #${gear.id}` }}
+            unscored={!advice} marked={marked} />
+        ))}
       </div>
     );
   }
+  const picks = gears.filter((g) => g.recommended && !g.owned_only);
+  if (!picks.length) return null;
   return (
     <div className="mt-2">
-      <div className="label mb-0.5">GEARS</div>
-      {gears.filter((g) => g.recommended).map((g) => (
-        <ItemRow key={g.name} it={g} marked compFlip={!!g.comp_flipped} />
+      <div className="label mb-0.5">{isMySeat ? "GEARS · SUGGESTED UPGRADES" : "GEARS"}</div>
+      {picks.map((g) => (
+        <ItemRow key={g.id ?? g.name} it={g} marked={!isMySeat} locked={isMySeat} compFlip={!!g.comp_flipped} />
       ))}
     </div>
   );
@@ -557,47 +545,51 @@ function LoadoutPopover({ data, isMySeat, owned, boosted, accent, rect }: {
   const freeMaxed = isMySeat && !!boosted;
   // Fixed, viewport-clamped positioning: centered under the slot but kept fully on-screen, and
   // flipped above the slot when there isn't room below (the your-team/enemy rows sit low on the page).
-  const W = 292;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
   const vh = typeof window !== "undefined" ? window.innerHeight : 720;
+  const W = Math.min(320, vw - 16);
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - W / 2, vw - W - 8));
   const spaceBelow = vh - rect.bottom;
   const spaceAbove = rect.top;
   const openUp = spaceBelow < 300 && spaceAbove > spaceBelow;
+  // Keep the gap inside the hover target so the pointer can reach and scroll long inventories.
   const pos: React.CSSProperties = openUp
-    ? { left, bottom: vh - rect.top + 8, maxHeight: Math.min(spaceAbove - 16, vh * 0.72) }
-    : { left, top: rect.bottom + 8, maxHeight: Math.min(spaceBelow - 16, vh * 0.72) };
+    ? { bottom: vh - rect.top, paddingBottom: 8 }
+    : { top: rect.bottom, paddingTop: 8 };
+  const maxHeight = Math.min((openUp ? spaceAbove : spaceBelow) - 16, vh * 0.72);
   return (
-    <div onClick={(e) => e.stopPropagation()}
-      className="fixed z-50 w-[292px] max-w-[92vw] panel p-3 text-left cursor-default anim-fade overflow-y-auto"
-      style={{ ...pos, borderColor: "var(--line-strong)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }}>
-      {!data || data === "loading" ? (
-        <div className="mono text-[11px] text-[var(--muted)]">Loading loadout…</div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-[var(--line)]">
-            <span className="label" style={{ color: accent }}>◈ {data.brawler_name || "Loadout"}</span>
-            {freeMaxed
-              ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }} title="free maxed brawler this Ranked season — everything unlocked">FREE · ALL UNLOCKED</span>
-              : asInventory
-              ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }}>YOUR INVENTORY</span>
-              : <span className="mono text-[9px] text-[var(--dim)]">{data.mode}</span>}
-          </div>
-          {!!data.comp_reads?.length && (
-            <div className="mono text-[10px] text-[var(--dim)] -mt-1 mb-1.5">
-              vs: <span style={{ color: "var(--accent)" }}>{data.comp_reads.join(" · ")}</span>
+    <div onClick={(e) => e.stopPropagation()} className="fixed z-50 text-left cursor-default anim-fade"
+      style={{ ...pos, left, width: W }}>
+      <div className="panel p-3 overflow-y-auto overscroll-contain"
+        style={{ maxHeight, borderColor: "var(--line-strong)", boxShadow: "0 14px 34px rgba(0,0,0,0.55)" }}>
+        {!data || data === "loading" ? (
+          <div className="mono text-[11px] text-[var(--muted)]">Loading loadout…</div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-[var(--line)]">
+              <span className="label" style={{ color: accent }}>◈ {data.brawler_name || "Loadout"}</span>
+              {freeMaxed
+                ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }} title="free maxed brawler this Ranked season — everything unlocked">FREE · ALL UNLOCKED</span>
+                : asInventory
+                ? <span className="mono text-[9px]" style={{ color: "var(--gold)" }}>YOUR INVENTORY</span>
+                : <span className="mono text-[9px] text-[var(--dim)]">{data.mode}</span>}
             </div>
-          )}
-          <AccSection title="GADGET" items={data.gadgets} isMySeat={asInventory}
-            ownedIds={new Set(owned?.owned_gadgets ?? [])} />
-          <AccSection title="STAR POWER" items={data.star_powers} isMySeat={asInventory}
-            ownedIds={new Set(owned?.owned_star_powers ?? [])} />
-          <GearSection gears={data.gears} isMySeat={asInventory} ownedGears={owned?.owned_gears ?? []} />
-          {data.note && (
-            <div className="mono text-[9px] text-[var(--dim)] mt-2 pt-1.5 border-t border-[var(--line)] leading-snug">{data.note}</div>
-          )}
-        </>
-      )}
+            {!!data.comp_reads?.length && (
+              <div className="mono text-[10px] text-[var(--dim)] -mt-1 mb-1.5">
+                vs: <span style={{ color: "var(--accent)" }}>{data.comp_reads.join(" · ")}</span>
+              </div>
+            )}
+            <AccSection title="GADGET" items={data.gadgets} isMySeat={asInventory}
+              ownedIds={new Set(owned?.owned_gadgets ?? [])} />
+            <AccSection title="STAR POWER" items={data.star_powers} isMySeat={asInventory}
+              ownedIds={new Set(owned?.owned_star_powers ?? [])} />
+            <GearSection gears={data.gears} isMySeat={asInventory} ownedGears={owned?.owned_gears ?? []} />
+            {data.note && (
+              <div className="mono text-[9px] text-[var(--dim)] mt-2 pt-1.5 border-t border-[var(--line)] leading-snug">{data.note}</div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -767,7 +759,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   const [gridFocus, setGridFocus] = useState(0); // roving tab-stop index into the brawler grid (arrow-key nav)
   const [mySeat, setMySeat] = useState<number | null>(null); // which "our" slot is the user (in pick order)
   const [hoverSlot, setHoverSlot] = useState<{ zone: Zone; index: number; rect: SlotRect } | null>(null); // drafted slot under the cursor
-  const [loadouts, setLoadouts] = useState<Record<string, LoadoutResponse | "loading">>({}); // cache: `${bid}:${mode}`
+  const [loadouts, setLoadouts] = useState<Record<string, LoadoutResponse | "loading">>({});
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [bootNonce, setBootNonce] = useState(0);
@@ -905,24 +897,20 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     (roster?.owned || []).forEach((o) => m.set(o.id, o));
     return m;
   }, [roster]);
-  // Opponents of a drafted brawler, for comp-aware loadout advice: their team for our picks
-  // (zeroed under blind pick, mirroring the recommend body), our team for theirs. Sorted so the
-  // cache key is order-independent.
-  const enemiesFor = (bid: number): number[] => {
-    const list = our.some((x) => x === bid) ? (blindPick ? [] : their) : our;
+  // Resolve opponents from the hovered side and suppress all hidden picks in blind drafts.
+  const enemiesFor = (zone: Zone): number[] => {
+    if (blindPick) return [];
+    const list = zone === "our" ? their : our;
     return list.filter((x): x is number => x != null).sort((a, b) => a - b);
   };
-  const loadoutKey = (bid: number) => `${bid}:${mode}:${enemiesFor(bid).join(",")}`;
-  // Lazily fetch a drafted brawler's loadout advice; cache per (brawler, mode, enemy comp) so
-  // re-hovering is instant, switching maps within a mode reuses it, and a landed enemy pick changes
-  // the key so the next hover refetches comp-aware advice. A failed fetch is evicted so the next
-  // hover retries.
-  const ensureLoadout = (bid: number) => {
+  const loadoutKey = (bid: number, zone: Zone) => loadoutQuery(bid, mode, mapId, enemiesFor(zone));
+  // An in-flight response for another map or enemy comp stays under its own key.
+  const ensureLoadout = (bid: number, zone: Zone) => {
     if (!mode) return;
-    const key = loadoutKey(bid);
+    const key = loadoutKey(bid, zone);
     if (loadouts[key]) return;
     setLoadouts((c) => ({ ...c, [key]: "loading" }));
-    getLoadout(bid, mode, mapId, enemiesFor(bid))
+    getLoadout(key)
       .then((r) => setLoadouts((c) => ({ ...c, [key]: r })))
       .catch(() => setLoadouts((c) => { const n = { ...c }; delete n[key]; return n; }));
   };
@@ -932,9 +920,9 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
   useEffect(() => {
     if (!hoverSlot || hoverSlot.zone === "ban") return;
     const bid = (hoverSlot.zone === "our" ? our : their)[hoverSlot.index];
-    if (bid != null) ensureLoadout(bid);
+    if (bid != null) ensureLoadout(bid, hoverSlot.zone);
     // ensureLoadout/enemiesFor are render-scoped; deps below are exactly the cache-key inputs.
-  }, [hoverSlot, our, their, mode, blindPick]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hoverSlot, our, their, mode, mapId, blindPick]);  // eslint-disable-line react-hooks/exhaustive-deps
   const boostedSet = useMemo(() => new Set(ref?.boosted || []), [ref]);
   // The seasonal list is separate from other verified free grants.
   // Older API deployments omit it; never mislabel the broader free set as the season rotation.
@@ -1431,7 +1419,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
     const b = bid != null ? (zone === "ban" ? bannable : byId).get(bid) : undefined;
     const current = isCurrent(zone, index);
     // Loadout hint on drafted pick slots (not bans). On the seat you marked as yourself it filters to
-    // what you own; teammate/enemy slots show the mode's general best-fit loadout. Under blind pick
+    // what you own; teammate/enemy slots show the pick for their map and opponents. Under blind pick
     // there are no seats (a stale saved seat must not claim a teammate's slot), so it's always general.
     const canHint = zone !== "ban" && bid != null;
     const isMySeat = personalizeReady && !blindPick && zone === "our" && index === mySeat;
@@ -1443,7 +1431,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
           if (!canHint) return;
           const r = e.currentTarget.getBoundingClientRect();
           setHoverSlot({ zone, index, rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width } });
-          ensureLoadout(bid!);
+          ensureLoadout(bid!, zone);
         }}
         onMouseLeave={() => setHoverSlot((h) => (h && h.zone === zone && h.index === index ? null : h))}
         className="relative shrink-0 group"
@@ -1458,7 +1446,7 @@ export default function DraftBoard({ modeIcons }: { modeIcons: Record<string, st
         </span>
         {canHint && b && <span aria-hidden className="mono absolute -bottom-1 -right-1 text-[8px] px-0.5 leading-none border border-[var(--line)] bg-[var(--panel2)] text-[var(--dim)] opacity-0 group-hover:opacity-100 transition-opacity">⚙</span>}
         {canHint && hovered && hoverSlot && (
-          <LoadoutPopover data={loadouts[loadoutKey(bid!)]} isMySeat={isMySeat}
+          <LoadoutPopover data={loadouts[loadoutKey(bid!, zone)]} isMySeat={isMySeat}
             owned={ownedByBrawler.get(bid!)} boosted={boostedSet.has(bid!)}
             accent={accent} rect={hoverSlot.rect} />
         )}

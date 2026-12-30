@@ -142,6 +142,8 @@ export type LoadoutItem = {
   id: number | null; name: string; kind: "gadget" | "star_power" | "gear";
   image_url: string; effect: string; description: string;
   fit: number; recommended: boolean; why: string; source: string;
+  // Personal gear order and short map/kit reasoning. Older APIs omit these.
+  selection_rank?: number | null; owned_only?: boolean; context?: string;
   // Enemy-comp overlay (optional so old backends still type-check): applied fit adjustment,
   // signed reason chips ("+ vs dive"), and whether the pick only wins because of the comp.
   comp_delta?: number; comp_why?: string[]; comp_flipped?: boolean;
@@ -318,12 +320,16 @@ export async function getPurchases(
   return res.json();
 }
 
-export async function getLoadout(brawlerId: number, mode: string, mapId?: number | null,
-                                 enemies?: number[]): Promise<LoadoutResponse> {
+// Use the exact request as the cache key so every input, including the map, stays in sync.
+export function loadoutQuery(brawlerId: number, mode: string, mapId?: number | null, enemies?: number[]) {
   const qs = new URLSearchParams({ brawler: String(brawlerId), mode });
   if (mapId != null) qs.set("map_id", String(mapId));
   if (enemies && enemies.length) qs.set("enemies", enemies.join(","));  // comp-aware overlay
-  const res = await fetch(`${API_BASE}/api/loadout?${qs.toString()}`);
+  return qs.toString();
+}
+
+export async function getLoadout(query: string): Promise<LoadoutResponse> {
+  const res = await fetch(`${API_BASE}/api/loadout?${query}`);
   if (!res.ok) throw new Error(`loadout: ${res.status}`);
   return res.json();
 }
