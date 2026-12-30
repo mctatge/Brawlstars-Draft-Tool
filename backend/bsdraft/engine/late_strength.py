@@ -297,6 +297,20 @@ def _context(state, pool, stats):
     return model, index
 
 
+def candidate_strengths(state, candidates, stats):
+    """Standalone effects from the same fit, without changing any matchup or forecast."""
+    pending = reference.ranked_pending_ids()
+    covered = [bid for bid in candidates if bid not in pending]
+    if not covered or len(state.bans) > 6 or not _supported(state, covered, stats):
+        return None
+    with _LOCK:
+        context = _context(state, covered, stats)
+    if context is None:
+        return None
+    model, index = context
+    return np.array([model.strength[index[b]] if b not in pending else 0. for b in candidates])
+
+
 def project(state: DraftState, pool: Sequence[int], stats: DraftStats) -> np.ndarray | None:
     """Return tilted win forecasts in public pool order, or None to retain baseline."""
     pos = draft_position(state)

@@ -110,6 +110,8 @@ def _table_to_dict(s: DraftStats) -> dict:
     # Preserve historical pre-November inferred ids for offline readers of stats artifacts.
     # Live availability comes from the dated Ranked reference.
     out["free_brawler_ids"] = sorted(s.free_brawler_ids)
+    if getattr(s, "recent_open_picks", None):
+        out["recent_open_picks"] = s.recent_open_picks
     return out
 
 
@@ -127,6 +129,13 @@ def _dict_to_table(d: dict, fallback=None, memo: Optional[_KeyMemo] = None) -> D
     s.n = d["n"]
     # Optional: artifacts published before 2026-12 carry no ts_max (0 = unknown).
     s.ts_max = int(d.get("ts_max") or 0)
+    # Optional, live-only counts. Archive merge leaves this window untouched.
+    if s.bracket == "Legendary":
+        s.recent_open_picks = {
+            int(mid): {int(b): (opened, picked) for b, (opened, picked) in counts.items()
+                       if type(opened) is int and type(picked) is int and 0 <= picked <= opened}
+            for mid, counts in (d.get("recent_open_picks") or {}).items()
+        }
     for name in _DICTS_1:
         setattr(s, name, defaultdict(float, {memo.int_(k): v for k, v in d[name].items()}))
     for name in _DICTS_1_OPT:

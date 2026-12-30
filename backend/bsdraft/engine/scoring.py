@@ -733,6 +733,8 @@ class Components:
     enemy_pool: Optional[List[int]] = None   # the pool E the stage signals read, when they ran
     opening_map_games: Optional[np.ndarray] = None  # only set for a supported first-pick forecast
 
+    ranking_cost: Optional[np.ndarray] = None  # recommendation rows only, never a forecast
+
     def active(self, name: str) -> np.ndarray:
         return ~np.isnan(getattr(self, name))
 
@@ -827,13 +829,24 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
                 response = _response(state, cands, pool, pi, valid, model, r, marginal)
 
     as_array = lambda xs: np.array(xs, dtype=float)   # noqa: E731
-    return Components(
+    result = Components(
         group=group, position=pos, enemy_picks_left=r, candidates=cands,
         map=as_array(map_wr), confidence=as_array(conf), role_fit=as_array(rfit),
         role=as_array(role), synergy=as_array(syn), counter=as_array(cnt), model=marginal,
         exposure=exposure, response=response, enemy_pool=pool,
         opening_map_games=as_array(opening_games) if opening_games is not None else None,
     )
+    if state.rank_bracket == "Legendary" and pos is not None and (
+        projected is not None or (
+            pos == 5 and state.sixth_pick_blend and _model_usable(model)
+            and WEIGHTS_LAST == {**DEFAULT_WEIGHTS, "exposure": 0.0, "response": 0.0}
+        )
+    ):
+        from bsdraft.engine.pick_confidence import ranking_cost
+
+        w, effective_map, _ = _blend_inputs(result, weights_for(state))
+        result.ranking_cost = ranking_cost(state, stats, result, w, effective_map)
+    return result
 
 
 def _blend_inputs(components: Components, weights: Mapping[str, float]):
@@ -977,7 +990,10 @@ def pick_scores(state: DraftState, components: Components, weights: Mapping[str,
     applies. With ``top=None``, return one row per candidate in candidate order. Otherwise
     sort stably by score, promote up to twelve shortlisted rows, then slice to ``top``.
     Only the rows that survive the cut are built."""
-    base = blend(components, weights).tolist()
+    scores = blend(components, weights)
+    if components.ranking_cost is not None and weights == weights_for(state):
+        scores = scores - components.ranking_cost
+    base = scores.tolist()
     cands = components.candidates
     adjusted = [_personalize(state, c, base[i], roster, personal) for i, c in enumerate(cands)]
     order = range(len(cands))
@@ -1028,7 +1044,9 @@ def score_candidate(state: DraftState, candidate: int, stats, model=None, weight
     pool — but precomputed ``exposure`` / ``response`` values enter the blend like any other."""
     if state.sixth_pick_blend and weights is not None:
         state = replace(state, sixth_pick_blend=False)
-    if (state.counterpick_risk and weights is None and win_prob is _UNSET
+    ranked_last = (state.sixth_pick_blend and state.rank_bracket == "Legendary"
+                   and draft_position(state) == 5 and getattr(stats, "recent_open_picks", None))
+    if ((state.counterpick_risk or ranked_last) and weights is None and win_prob is _UNSET
             and exposure is None and response is None):
         comps = compute_components(state, [candidate], stats, model, signals=())
         return pick_scores(state, comps, weights_for(state), roster=roster, personal=personal, top=1)[0]
