@@ -11,29 +11,45 @@ exactly, per slot:
 
 Only games with all three slots known enter. ``k`` is the number of known-missing slots.
 
-**Design.** Two-way fixed effects on the game outcome:
+**Design.** Random effects with event-time controls, fitted by generalized least squares:
 
-    won = a[player, brawler] + d[day] + c[bracket] + beta * k + e
+    won = d[day] + c[bracket] + b[brawler] + g[cohort] + beta * k + path[event time] + lead
+          + player + unit + set + e            (player, unit = player-brawler, set: random)
 
-The player-brawler effect absorbs who buys Buffies and how good they already are with that
-brawler; the day effect absorbs anything that moves everyone's win rate over the panel (meta,
-season reset, the panel's own selection); the bracket effect absorbs a player climbing into harder
-lobbies. ``beta`` is identified only by units whose ``k`` changes — acquisitions — against units
-whose ``k`` does not. A unit contributes at most ``cap`` games. SE is clustered by player.
+*Why not player-brawler fixed effects.* That was the first design, and its placebo failed. Players
+drop a brawler after losing with it, so a unit's last games are losses. A fixed effect compares
+early games with a unit mean that already contains the losing exit, and win rates seem to fall
+although nobody got worse. Stopping that depends only on results we observe leaves a random-effects
+likelihood valid, and it leaves fixed effects biased. ``unit_fe`` still reports the old design.
+
+* *Cohort* intercepts absorb who buys: buyer / control / other, by week of purchase and by ``k`` at
+  the start and end of the window. Ownership is read daily whether or not the player plays, so a
+  cohort never depends on how long someone kept playing.
+* *Event-time controls* absorb what being picked at a purchase date does. Buyers are, by
+  construction, still playing the brawler when they buy. Each buyer gets up to ``controls``
+  never-buyers with a pretend purchase on the same window day, matched on days since the last game
+  and games so far. The path around the event is shared, and ``beta`` is what is left for real ones.
+* Controls are not matched on results. If wins trigger purchases, the estimate therefore understates
+  the Buffy. ``match_results`` matches the last three results too and is the bound on the other side.
 
 **Gates** (all must pass for the constant to ship):
 
-* *Placebo.* Units that never acquire get a fake acquisition at a random point between their first
-  and last game; the identical regression on those units alone must return |beta| <= tol. A design
-  that manufactures an effect out of the passage of time shows it here.
-* *Lead.* A separate coefficient on acquirers' last ``lead_days`` of missing games. If players buy a
-  Buffy right after they started doing better with the brawler, that shows as a lead, and the
-  main estimate would be crediting the Buffy with the streak. |z| < 2 required.
+* *Pretend buyers.* Never-buyers in the buyers' role against other never-buyers as controls.
+* *Siblings.* A buyer's other units, whose ``k`` never changes, with a pretend purchase on the date
+  of the real one. It catches buyers who play more or better in general after spending.
+* *Pre-trend.* Buyers' missing games ``lead_days`` to ``pretrend_days`` before the purchase against the
+  controls' same days, |z| < 2. The last ``lead_days`` have their own coefficient, so a streak
+  there cannot reach ``beta``. It is reported and not gated: a buyer is still playing on the
+  purchase day, which alone makes the last sets look good (the synthetic panels show it with
+  no effect and no bias). A run-up that starts earlier would reach ``beta``, and fails here.
 * *Volume.* At least ``min_acquirers`` units with games on both sides of an acquisition, |z| >= 3.
 
-The shipped constant follows the power rule (docs/readiness.md): magnitude minus
-``max(2 se, margin)``, floored to half a point, never negative. ``margin`` is the larger of the
-declared floor and half the spread across the replication specifications run in the same build.
+A placebo passes when it is within ``placebo_tol`` or not distinguishable from zero, and only if its
+SE is at most ``placebo_max_se``: a placebo too noisy to fail proves nothing.
+
+The shipped constant is the magnitude minus ``max(2 se, margin)``, floored to the grid, never
+negative. ``margin`` is the largest of the declared floor, half the spread across the replications,
+and the largest placebo.
 
 Home-only and numpy-backed; never imported on the serve path.
 """
@@ -44,7 +60,7 @@ import random
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -55,12 +71,18 @@ VISITS_PATH = RAW_DIR / "buffy_panel" / "visits.jsonl"
 
 DEFAULTS = dict(
     window_days=28.0,       # each player's first 28 days in the panel, however long they stay
-    cap=30,                 # games one player-brawler unit contributes
+    cap=30,                 # games one unit contributes to the old fixed-effects design
+    controls=2,             # never-buyers with a pretend purchase, per buyer
+    first_games=30,         # the ``first_games`` replication: a cap that ignores the future
+    draws=3,                # control draws averaged for the main estimate
     min_acquirers=500,      # units with games on both sides of an acquisition
     min_abs_z=3.0,
     placebo_tol=0.005,
+    placebo_max_abs_z=2.0,
+    placebo_max_se=0.007,
     lead_days=3.0,
-    lead_max_abs_z=2.0,
+    pretrend_days=7.0,
+    pretrend_max_abs_z=2.0,
     se_haircut=2.0,
     margin_floor=0.005,     # declared methodology floor, per slot
     ship_grid=0.005,
@@ -68,22 +90,51 @@ DEFAULTS = dict(
     fe_iters=50,
 )
 SLOTS = 3
+DAY = 86400
+SET_GAP = 300               # seconds; a longer pause starts a new best-of-three
+EVENT_DAYS = (0, 3, 7, 14)  # event-time bins after a purchase
+
+
+class Game(NamedTuple):
+    tag: str
+    bid: int
+    ts: int
+    won: int
+    bracket: str
+    k: int                  # known-missing slots at this game
+    acq: Optional[int]      # first visit at which this unit's k dropped, None if it never did
+    set_no: int             # best-of-three number within the player
+    k_end: int              # slots still missing at the last visit
+    start: int              # the player's first visit
+    end: int                # and last
 
 
 # ---------------------------------------------------------------------------------------
 # classification — pure
 # ---------------------------------------------------------------------------------------
 
-def classify(visits: Iterable[dict]) -> List[tuple]:
-    """Game rows ``(tag, brawler_id, ts, won, bracket, k_missing, acq_ts)`` with every slot known.
+def _set_numbers(games: List[list]) -> Dict[str, int]:
+    """match_key -> best-of-three number. ``games`` are one player's, oldest first. A set is the same
+    brawler without a long pause, up to two wins or two losses."""
+    out: Dict[str, int] = {}
+    no, bid, ts, score = -1, None, 0, [0, 0]
+    for g in games:
+        if g[2] != bid or g[1] - ts > SET_GAP or 2 in score:
+            no, score = no + 1, [0, 0]
+        score[int(g[3])] += 1
+        bid, ts = g[2], g[1]
+        out[g[0]] = no
+    return out
 
-    ``visits`` is any iterable of panel rows (any order, any players). ``acq_ts`` is the time of the
-    first visit at which this unit's ``k`` dropped (None if it never did) — used by the lead test.
-    A unit whose ownership ever goes from owned back to missing is a data error and is dropped."""
+
+def classify(visits: Iterable[dict]) -> List[Game]:
+    """:class:`Game` rows with every slot known.
+
+    ``visits`` is any iterable of panel rows (any order, any players). A unit whose ownership ever goes from owned back to missing is a data error and is dropped."""
     by_tag: Dict[str, List[dict]] = defaultdict(list)
     for v in visits:
         by_tag[v["tag"]].append(v)
-    rows: List[tuple] = []
+    rows: List[Game] = []
     for tag, vs in by_tag.items():
         vs.sort(key=lambda v: v["ts"])
         # per (brawler, slot): last ts seen missing, first ts seen owned
@@ -109,7 +160,9 @@ def classify(visits: Iterable[dict]) -> List[tuple]:
             times = [first_owned[(bid, s)] for s in range(SLOTS)
                      if (bid, s) in first_owned and (bid, s) in last_missing]
             acq[bid] = min(times) if times else None
-        for mk, ts, bid, won, tier in games.values():
+        ordered = sorted(games.values(), key=lambda g: g[1])
+        set_no = _set_numbers(ordered)
+        for mk, ts, bid, won, tier in ordered:
             b = str(bid)
             if b in bad or tier is None:
                 continue
@@ -129,7 +182,9 @@ def classify(visits: Iterable[dict]) -> List[tuple]:
             bracket = bracket_of_tier(int(tier))
             if bracket is None:
                 continue
-            rows.append((tag, int(bid), int(ts), int(won), bracket, k, acq.get(b)))
+            k_end = sum((b, s) not in first_owned for s in range(SLOTS))
+            rows.append(Game(tag, int(bid), int(ts), int(won), bracket, k, acq.get(b),
+                             set_no[mk], k_end, vs[0]["ts"], vs[-1]["ts"]))
     return rows
 
 
@@ -160,7 +215,7 @@ def first_days(visits: Iterable[dict], days: float) -> Iterable[dict]:
 
 
 # ---------------------------------------------------------------------------------------
-# estimator — pure
+# the first design: player-brawler fixed effects. Kept as a diagnostic; see the module docstring
 # ---------------------------------------------------------------------------------------
 
 def _codes(xs) -> np.ndarray:
@@ -263,6 +318,238 @@ def lead_indicator(rows: List[tuple], lead_days: float) -> np.ndarray:
                              and r[5] > 0) else 0.0 for r in rows])
 
 
+# ---------------------------------------------------------------------------------------
+# random effects by GLS — pure
+# ---------------------------------------------------------------------------------------
+
+Levels = List[Tuple[np.ndarray, np.ndarray]]      # per level: group starts, group of each row
+
+
+def _level(ids: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Group starts and per-row group index, for ids already sorted into runs."""
+    first = np.r_[True, ids[1:] != ids[:-1]]
+    return np.flatnonzero(first), np.cumsum(first) - 1
+
+
+def _whiten(M: np.ndarray, levels: Levels, ratios: Sequence[float]) -> Tuple[np.ndarray, float]:
+    """Decorrelate rows under nested random effects (innermost level first).
+
+    ``ratios`` are each level's variance over the residual variance. Returns the transformed columns
+    and the log determinant of the relative covariance."""
+    M = M.astype(float)
+    d = np.ones(len(M))                           # the image of the all-ones vector so far
+    logdet = 0.0
+    for (start, g), q in zip(levels, ratios):
+        dd = np.add.reduceat(d * d, start)
+        shrink = 1 - 1 / np.sqrt(1 + q * dd)
+        proj = np.add.reduceat(d[:, None] * M, start) / dd[:, None]
+        M = M - d[:, None] * (shrink[:, None] * proj)[g]
+        d = d * (1 - shrink[g])
+        logdet += float(np.log1p(q * dd).sum())
+    return M, logdet
+
+
+def variance_ratios(resid: np.ndarray, levels: Levels) -> List[float]:
+    """Maximum-likelihood variance ratios of the nested effects, by coordinate search in logs."""
+    def nll(x):
+        r, logdet = _whiten(resid[:, None], levels, np.exp(x))
+        return 0.5 * (len(resid) * np.log(float((r ** 2).mean())) + logdet)
+
+    x = np.log([0.3] + [0.01] * (len(levels) - 1))
+    best, step = nll(x), 1.0
+    while step > 0.1:
+        improved = False
+        for i in range(len(x)):
+            for sign in (1, -1):
+                y = x.copy()
+                y[i] = max(y[i] + sign * step, np.log(1e-5))
+                v = nll(y)
+                if v < best - 1e-6:
+                    x, best, improved = y, v, True
+                    break
+        if not improved:
+            step /= 2
+    return [float(v) for v in np.exp(x)]
+
+
+def gls(y: np.ndarray, X: np.ndarray, factors: List[np.ndarray], levels: Levels,
+        ratios: Sequence[float], chunk: int = 30000) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Coefficients and SEs of the columns of ``X`` with a dummy set per factor, plus residuals.
+
+    The outermost level is the player; SEs are clustered by it. Rows must be sorted by level."""
+    n, q = X.shape
+    codes, width = [], q
+    for f in factors:
+        c = _codes(f)
+        codes.append(c + width)
+        width += int(c.max()) + 1
+    C = np.column_stack(codes)
+    outer = levels[-1][0]
+    A, c = np.zeros((width, width)), np.zeros(width)
+    lo = 0
+    while lo < n:
+        j = np.searchsorted(outer, lo + chunk)
+        hi = int(outer[j]) if j < len(outer) else n
+        M = np.zeros((hi - lo, width + 1))
+        M[:, :q] = X[lo:hi]
+        for col in range(C.shape[1]):
+            M[np.arange(hi - lo), C[lo:hi, col]] = 1
+        M[:, -1] = y[lo:hi]
+        part = []
+        for start, g in levels:
+            a, b = np.searchsorted(start, [lo, hi])
+            part.append((start[a:b] - lo, g[lo:hi] - g[lo]))
+        M, _ = _whiten(M, part, ratios)
+        A += M[:, :-1].T @ M[:, :-1]
+        c += M[:, :-1].T @ M[:, -1]
+        lo = hi
+    Ainv = np.linalg.pinv(A, hermitian=True)
+    coef = Ainv @ c
+
+    def fitted(v):
+        return X @ v[:q] + v[C].sum(1)
+
+    resid = y - fitted(coef)
+    H, _ = _whiten(np.column_stack([resid] + [fitted(Ainv[:, i]) for i in range(q)]), levels, ratios)
+    se = [np.sqrt((np.bincount(levels[-1][1], weights=H[:, 0] * H[:, 1 + i]) ** 2).sum())
+          for i in range(q)]
+    return coef[:q], np.array(se), resid
+
+
+# ---------------------------------------------------------------------------------------
+# event-time controls — pure
+# ---------------------------------------------------------------------------------------
+
+class Panel:
+    """Rows as arrays sorted by player, unit and time, with one entry per unit alongside."""
+
+    def __init__(self, rows: List[Game]):
+        players, units = {}, {}
+        p = np.array([players.setdefault(r.tag, len(players)) for r in rows])
+        u = np.array([units.setdefault((r.tag, r.bid), len(units)) for r in rows])
+        ts = np.array([r.ts for r in rows], np.int64)
+        o = np.lexsort((ts, u, p))
+        rs = [rows[i] for i in o]
+        self.ts, self.player = ts[o], p[o]
+        self.won = np.array([r.won for r in rs], float)
+        self.k = np.array([r.k for r in rs], float)
+        self.bracket = _codes([r.bracket for r in rs])
+        self.bid = np.array([r.bid for r in rs])
+        self.set = np.array([r.set_no for r in rs])
+        self.start, self.unit = _level(u[o])
+        s = self.start
+        self.u_player = self.player[s]
+        self.u_k0 = np.maximum.reduceat(self.k, s)
+        self.u_k_end = np.array([rs[i].k_end for i in s])
+        self.u_acq = np.array([rs[i].acq or np.inf for i in s], float)
+        self.u_first = np.array([rs[i].start for i in s], float)
+        self.u_last = np.array([rs[i].end for i in s], float)
+
+    def history(self, at: np.ndarray, results: bool) -> Tuple[np.ndarray, np.ndarray]:
+        """Games each unit had played by ``at`` (per unit), and its matching cell: days since the
+        last one, how many, and with ``results`` the wins among the last three."""
+        big = 10 ** 11
+        units = np.arange(len(self.start))
+        pos = np.searchsorted(self.unit * big + self.ts, units * big + at.astype(np.int64),
+                              side="right")
+        n = pos - self.start
+        since = np.where(n > 0, at - self.ts[np.maximum(pos - 1, 0)], 0) / DAY
+        cell = np.digitize(since, [1, 3, 7]) * 4 + np.digitize(n, [4, 11, 31])
+        if results:
+            cw = np.r_[0.0, np.cumsum(self.won)]
+            m = np.minimum(n, 3)
+            cell = (cell * 4 + m) * 4 + (cw[pos] - cw[pos - np.maximum(m, 0)]).astype(int)
+        return n, cell
+
+
+def matched_dates(a: Panel, event: np.ndarray, pool: np.ndarray, per: int,
+                  rng: np.random.Generator, results: bool = False) -> np.ndarray:
+    """Pretend purchase dates (inf = none) for units in ``pool``, copying the units with a finite
+    ``event``: same window day, same matching cell a day before it. Each pool unit is used once.
+
+    Days are filled in order. In any other order, a unit still being free on a day would depend on
+    how long it kept playing afterwards, and the controls would over-represent quitters."""
+    out = np.full(len(event), np.inf)
+    free = pool & np.isinf(event)
+    has = np.isfinite(event)
+    day = np.where(has, np.round((np.where(has, event, 0) - a.u_first) / DAY), -1).astype(int)
+    n_e, cell_e = a.history(np.where(has, event, a.u_first) - DAY, results)
+    for d in np.unique(day[has & (n_e > 0)]):
+        want = has & (n_e > 0) & (day == d)
+        at = a.u_first + d * DAY
+        n, cell = a.history(at - DAY, results)
+        cand = rng.permutation(np.flatnonzero(free & (n > 0) & (at <= a.u_last)))
+        cand = cand[np.argsort(cell[cand], kind="stable")]
+        for c, m in zip(*np.unique(cell_e[want], return_counts=True)):
+            lo, hi = np.searchsorted(cell[cand], [c, c + 1])
+            pick = cand[lo:min(hi, lo + m * per)]
+            out[pick] = at[pick]
+            free[pick] = False
+    return out
+
+
+def event_fit(a: Panel, buyer: np.ndarray, control: np.ndarray, use: np.ndarray, pretend: bool,
+              p: dict, ratios: Optional[Sequence[float]] = None, bracket_fe: bool = True,
+              brawler_week: bool = False, lead: bool = True, pretrend: bool = False,
+              first_games: int = 0) -> dict:
+    """``beta`` per missing slot for units with a finite ``buyer`` date against ``control`` dates.
+
+    ``use`` marks the units in the sample; the ones with no date hold the day and lobby effects.
+    With ``pretend`` the buyers' dates are placebos: one slot "bought" on the date. ``pretrend`` adds
+    the buyers' coefficient for the days before the lead window."""
+    n_pre, _ = a.history(np.where(np.isfinite(buyer), buyer, a.u_first) - DAY, False)
+    use = use & (np.isinf(buyer) | (n_pre > 0))
+    event = np.minimum(buyer, control)[a.unit]
+    is_buyer = np.isfinite(buyer)[a.unit]
+    dated = np.isfinite(event)
+    keep = use[a.unit] & ~(dated & (a.ts > event - DAY) & (a.ts < event))
+    if first_games:
+        keep &= np.arange(len(a.ts)) - a.start[a.unit] < first_games
+    ts, unit = a.ts[keep], a.unit[keep]
+    event, is_buyer, dated = event[keep], is_buyer[keep], dated[keep]
+    since = np.where(dated, ts - np.where(dated, event, 0), -np.inf) / DAY
+    k = a.k[keep] - ((is_buyer & (since >= 0)) if pretend else 0)
+    in_lead = (since < 0) & (since >= -p["lead_days"])
+    edges = list(EVENT_DAYS) + [np.inf]
+    path = [in_lead] + [(since >= lo) & (since < hi) for lo, hi in zip(edges, edges[1:])]
+    named = {"beta": k}
+    if lead:
+        named["lead"] = in_lead & is_buyer
+    if pretrend:
+        early = (since < -p["lead_days"]) & (since >= -p["pretrend_days"])
+        path.append(early)
+        named["pretrend"] = early & is_buyer
+    X = np.column_stack(list(named.values()) + path).astype(float)
+    week = np.where(dated, np.clip((np.where(dated, event, 0) - a.u_first[unit]) // (7 * DAY), 0, 3),
+                    0).astype(int)
+    k_end = np.where(is_buyer & ~pretend, a.u_k_end[unit], a.u_k0[unit])
+    cohort = ((dated.astype(int) + is_buyer) * 4 + week) * 16 + a.u_k0[unit] * 4 + k_end
+    day = ts // DAY
+    day = np.maximum(day, int(np.percentile(day, 0.2)))      # the thin old tail is one day
+    factors = [day, cohort, a.bid[keep] * 100 + (day // 7 % 100 if brawler_week else 0)]
+    if bracket_fe:
+        factors.append(a.bracket[keep])
+    # sort sets together inside a unit (they already are, in time) for the innermost level
+    levels = [_level(unit.astype(np.int64) * 10 ** 6 + a.set[keep]), _level(unit),
+              _level(a.player[keep])]
+    y = a.won[keep]
+    if ratios is None:
+        _, _, resid = gls(y, X, factors, levels, [1e-6] * 3)
+        ratios = variance_ratios(resid, levels)
+    b, se, _ = gls(y, X, factors, levels, ratios)
+    lo = np.full(len(a.start), np.inf)
+    hi = np.full(len(a.start), -np.inf)
+    np.minimum.at(lo, unit, k)
+    np.maximum.at(hi, unit, k)
+    out = dict(n=int(keep.sum()), units=len(np.unique(unit)), movers=int((hi > lo).sum()),
+               controls=int(np.isfinite(control[use]).sum()), ratios=list(ratios))
+    for i, name in enumerate(named):
+        pre = "" if name == "beta" else name + "_"
+        out.update({name: float(b[i]), pre + "se": float(se[i]),
+                    pre + "z": float(b[i] / se[i]) if se[i] > 0 else float("nan")})
+    return out
+
+
 def ship_value(beta: float, se: float, haircut: float, margin: float, grid: float) -> float:
     """Magnitude of a per-slot deficit after the safety margin, floored to ``grid``; never < 0.
     A positive beta (a missing Buffy *helps*) ships as 0."""
@@ -273,42 +560,102 @@ def ship_value(beta: float, se: float, haircut: float, margin: float, grid: floa
     return round(float(np.floor(v / grid + 1e-9) * grid), 6) if v > 0 else 0.0
 
 
-def estimate(rows: List[tuple], params: Optional[dict] = None) -> dict:
+def _mean_fit(fits: List[dict]) -> dict:
+    """Average over control draws. The SE is the draws' mean SE plus their own spread: the draws
+    share the buyers, so averaging does not shrink it."""
+    out = dict(fits[0])
+    for name, se in (("beta", "se"), ("lead", "lead_se")):
+        b = np.array([f[name] for f in fits])
+        out[name] = float(b.mean())
+        out[se] = float(np.sqrt(np.mean([f[se] ** 2 for f in fits]) + b.var()))
+    out["z"], out["lead_z"] = out["beta"] / out["se"], out["lead"] / out["lead_se"]
+    out["draws"] = [round(f["beta"], 6) for f in fits]
+    return out
+
+
+def placebos(a: Panel, p: dict, rng: np.random.Generator,
+             ratios: Optional[Sequence[float]] = None) -> Dict[str, dict]:
+    """Pretend purchases that must read zero, on units whose ownership never changes."""
+    never = np.isinf(a.u_acq)
+    first_buy = np.full(a.player.max() + 1, np.inf)
+    np.minimum.at(first_buy, a.u_player, a.u_acq)
+    spender = np.isfinite(first_buy[a.u_player])
+    pool = never & ~spender & (a.u_k0 > 0)
+    none = np.full(len(never), np.inf)
+    real = np.where(never, np.inf, a.u_acq)
+    half = rng.random(len(never)) < 0.5
+    role = matched_dates(a, real, pool & half, 1, rng)
+    out = {"pretend buyers": event_fit(
+        a, role, matched_dates(a, role, pool & ~half, p["controls"], rng), never, True, p, ratios)}
+    sibling = np.where(never & spender & (a.u_k0 > 0), first_buy[a.u_player], none)
+    out["siblings"] = event_fit(
+        a, sibling, matched_dates(a, sibling, pool, p["controls"], rng), never, True, p, ratios)
+    for r in out.values():
+        r["ok"] = bool(r["se"] <= p["placebo_max_se"] and (
+            abs(r["beta"]) <= p["placebo_tol"] or abs(r["z"]) < p["placebo_max_abs_z"]))
+    return out
+
+
+def estimate(rows: List[Game], params: Optional[dict] = None) -> dict:
     """Full estimate with replications and gates. Returns the ``buffie`` artifact block."""
     p = dict(DEFAULTS)
     p.update(params or {})
-    main = twfe(rows, p["cap"], p["fe_iters"], extra=lead_indicator(rows, p["lead_days"]))
-    reps = {
-        "cap10": twfe(rows, 10, p["fe_iters"]),
-        "no_bracket_fe": twfe(rows, p["cap"], p["fe_iters"], bracket_fe=False),
-        "week_fe": twfe(rows, p["cap"], p["fe_iters"], day_seconds=7 * 86400),
-        "no_lead": twfe(rows, p["cap"], p["fe_iters"]),
-    }
-    betas = [main["beta"]] + [r["beta"] for r in reps.values()]
-    finite = [b for b in betas if np.isfinite(b)]
-    spread = (max(finite) - min(finite)) if finite else float("nan")
-    margin = max(p["margin_floor"], spread / 2 if np.isfinite(spread) else 0.0)
-    plc = twfe(placebo_rows(rows, p["placebo_seed"]), p["cap"], p["fe_iters"])
+    a = Panel(rows)
+    rng = np.random.default_rng(p["placebo_seed"])
+    never = np.isinf(a.u_acq)
+    first_buy = np.full(a.player.max() + 1, np.inf)
+    np.minimum.at(first_buy, a.u_player, a.u_acq)
+    pool = never & np.isinf(first_buy[a.u_player]) & (a.u_k0 > 0)
+    everyone = np.ones(len(never), bool)
 
-    # Clean = small, or not distinguishable from zero. A thin panel's placebo is noisy; it then
-    # passes here, but the main estimate cannot clear its own |z| bar on that panel either.
-    placebo_ok = bool(np.isfinite(plc["beta"]) and (abs(plc["beta"]) <= p["placebo_tol"]
-                                                     or abs(plc["z"]) < 2.0))
-    lead_ok = bool(np.isfinite(main.get("lead_z", float("nan")))
-                   and abs(main["lead_z"]) < p["lead_max_abs_z"])
+    def dates(results=False):
+        return matched_dates(a, a.u_acq, pool, p["controls"], rng, results)
+
+    first = dates()
+    fits = [event_fit(a, a.u_acq, first, everyone, False, p)]
+    ratios = fits[0]["ratios"]
+    fits += [event_fit(a, a.u_acq, dates(), everyone, False, p, ratios)
+             for _ in range(p["draws"] - 1)]
+    main = _mean_fit(fits)
+
+    def rep(control=first, **kw):
+        return event_fit(a, a.u_acq, control, everyone, False, p, ratios, **kw)
+
+    reps = {
+        "match_results": rep(dates(results=True)),
+        "no_bracket": rep(bracket_fe=False),
+        "brawler_week": rep(brawler_week=True),
+        "first_games": rep(first_games=p["first_games"]),
+        "no_lead": rep(lead=False),
+    }
+    finite = [r["beta"] for r in [main, *reps.values()] if np.isfinite(r["beta"])]
+    spread = (max(finite) - min(finite)) if finite else float("nan")
+    plc = placebos(a, p, rng, ratios)
+    margin = max([p["margin_floor"], spread / 2 if np.isfinite(spread) else 0.0]
+                 + [abs(r["beta"]) for r in plc.values() if np.isfinite(r["beta"])])
+
+    placebo_ok = all(r["ok"] for r in plc.values())
+    early = rep(pretrend=True)
+    main.update({key: early[key] for key in ("pretrend", "pretrend_se", "pretrend_z")})
+    lead_ok = bool(np.isfinite(main["pretrend_z"])
+                   and abs(main["pretrend_z"]) < p["pretrend_max_abs_z"])
     shippable = bool(main["movers"] >= p["min_acquirers"] and np.isfinite(main["z"])
                      and abs(main["z"]) >= p["min_abs_z"] and main["beta"] < 0)
-    ship = ship_value(main["beta"], main["se"], p["se_haircut"], margin, p["ship_grid"])
     ok = placebo_ok and lead_ok and shippable
     return {
         "per_slot": main,
         "replications": reps,
+        # the first design, for the record: biased by loss-driven stopping, never a gate or a margin
+        "unit_fe": {"main": twfe(rows, p["cap"], p["fe_iters"]),
+                    "placebo": twfe(placebo_rows(rows, p["placebo_seed"]), p["cap"], p["fe_iters"])},
         "spread": spread,
         "margin": margin,
-        "placebo": {**plc, "tol": p["placebo_tol"], "ok": placebo_ok},
+        "placebos": plc,
+        "placebo_ok": placebo_ok,
         "lead_ok": lead_ok,
         "shippable": shippable,
-        "ship": ship if ok else None,
+        "ship": ship_value(main["beta"], main["se"], p["se_haircut"], margin, p["ship_grid"])
+        if ok else None,
         "ok": ok,
         "params": p,
     }
