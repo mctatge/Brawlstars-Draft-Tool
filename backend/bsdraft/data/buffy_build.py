@@ -54,6 +54,7 @@ from bsdraft.engine.tiers import bracket_of_tier
 VISITS_PATH = RAW_DIR / "buffy_panel" / "visits.jsonl"
 
 DEFAULTS = dict(
+    window_days=28.0,       # each player's first 28 days in the panel, however long they stay
     cap=30,                 # games one player-brawler unit contributes
     min_acquirers=500,      # units with games on both sides of an acquisition
     min_abs_z=3.0,
@@ -142,6 +143,20 @@ def load_visits(path: Optional[Path] = None) -> Iterable[dict]:
                 yield json.loads(line)
             except json.JSONDecodeError:
                 continue
+
+
+def first_days(visits: Iterable[dict], days: float) -> Iterable[dict]:
+    """Visits within ``days`` of each player's first one. Expects a player's visits oldest first,
+    as the append-only panel file has them.
+
+    The panel can run past 28 days for other measurements. ``cap`` keeps a unit's newest games, so
+    a longer stay would push an early buyer's *missing* games out of the estimate, and would do it
+    most for the players who kept playing after buying. A fixed window keeps the design the same
+    for everyone, whenever they joined."""
+    first: Dict[str, int] = {}
+    for v in visits:
+        if v["ts"] - first.setdefault(v["tag"], v["ts"]) <= days * 86400:
+            yield v
 
 
 # ---------------------------------------------------------------------------------------
@@ -301,7 +316,8 @@ def estimate(rows: List[tuple], params: Optional[dict] = None) -> dict:
 
 def build(path: Optional[Path] = None, params: Optional[dict] = None) -> dict:
     t0 = time.time()
-    visits = list(load_visits(path))
+    window = (params or {}).get("window_days", DEFAULTS["window_days"])
+    visits = list(first_days(load_visits(path), window))
     rows = classify(visits)
     out = estimate(rows, params)
     out["meta"] = {

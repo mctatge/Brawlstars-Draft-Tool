@@ -41,6 +41,7 @@ PYTHONPATH=backend python backend/scripts/export_rank_index.py        # precompu
 PYTHONPATH=backend python -m bsdraft.collect.profiles --limit 500 --recent-days 35  # collect a bounded ownership batch
 PYTHONPATH=backend python backend/scripts/export_itemstats.py                     # build itemstats.json.gz locally
 PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --seed 15000            # add players to the daily Buffy panel (launchd com.bsdraft.buffypanel visits them)
+PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --extend-to 2027-02-18  # keep active panel players until a UTC date (add --seed N for new players with the same end)
 PYTHONPATH=backend python backend/scripts/export_buffy.py --method panel --dry-run   # Buffy effect from the panel (see readiness.md)
 PYTHONPATH=backend python backend/scripts/export_buffy.py --method release --profile-since 2026-12-06  # Buffy effect around releases, from a profile batch
 ```
