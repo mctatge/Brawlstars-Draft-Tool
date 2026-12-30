@@ -297,23 +297,25 @@ def build_bracketed(
         }
         for bk, stats in brackets.items():
             stats.ts_max = newest[bk]
-        recent = pick_confidence.RecentDrafts(global_stats.ts_max) if "Legendary" in brackets else None
+        recent = {rank: pick_confidence.RecentDrafts(global_stats.ts_max)
+                  for rank in pick_confidence.RANK_WEIGHTS if rank in brackets}
         for r in islice(replay(), total):
             if analysis_start_ts and int(r.get("ts") or 0) < analysis_start_ts:
                 continue
             rank = match_bracket(r)
             # A drawn round can still show a valid draft. Never use its result.
-            if recent is not None and rank == "Legendary":
-                recent.add(r)
+            if rank in recent:
+                recent[rank].add(r)
             if r.get("a_won") is None:
                 continue
             global_stats._add(r)
             bracket_stats = brackets.get(rank)
             if bracket_stats is not None:
                 bracket_stats._add(r)
-        if recent is not None and recent.maps:
+        if recent:
             bids = [b.id for b in R.pickable_brawlers()]
-            brackets["Legendary"].recent_open_picks = recent.counts(bids)
+            for rank, drafts in recent.items():
+                brackets[rank].recent_open_picks = drafts.counts(bids)
         global_stats._finish()
         for stats in brackets.values():
             stats._finish()

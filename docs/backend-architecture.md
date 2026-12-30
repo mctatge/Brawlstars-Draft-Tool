@@ -178,17 +178,17 @@ era before the December 17 reset. In 1,158 later Masters and Pro lobbies from De
 the two possible first-pick assignments. These figures measure behavior. The denial
 weights remain hand-set and a different ban's effect on wins is unknown.
 
-## Legendary ranking confidence
+## Ranking confidence
 
-The stats builder counts one Legendary solo draft per map and set of six
-players in the seven days ending at the latest labeled match. The live
-Legendary table carries only counts of open drafts and selections per map
+The stats builder counts solo drafts separately in Mythic and Legendary
+over the seven days ending at the latest labeled match. Each rank table
+carries only counts of open drafts and selections per map
 and brawler in `recent_open_picks`. Rounds with the same roster count once.
 The archive never adds to these counts. Older artifacts and capped fallbacks
 without complete draft data retain the previous order.
 
-[The ranking rule](model-evaluation.md#legendary-ranking-confidence) applies
-after prediction on supported turns 1–6. It leaves the model, historical
+[The ranking rule](model-evaluation.md#ranking-confidence) applies
+after prediction on supported turns 1–6 at 0.75× in Mythic and 1× in Legendary. It leaves the model, historical
 ban rates, simulations of future picks and the Masters shortlist unchanged.
 A normal full stats publish refreshes the counts.
 

@@ -711,15 +711,16 @@ PYTHONPATH=backend .venv/bin/python backend/scripts/ablate_context.py      # -> 
 PYTHONPATH=backend .venv/bin/python backend/scripts/sweep_blend.py         # full-blend candidates
 ```
 
-## Legendary ranking confidence
+## Ranking confidence
 
-On supported Legendary solo turns 1–6, estimate how often each brawler is
+On supported Mythic and Legendary solo turns 1–6, estimate how often each brawler is
 picked when open on this map in the last seven days. Add 50 open drafts
 at the historical map and rank rate from the ban snapshot. For the resulting
-fraction $u$, the discount is $d=\frac{0.05}{0.05+u}$. A missing snapshot,
+fraction $u$, the discount is $d=w\frac{0.05}{0.05+u}$, with $w=0.75$ in Mythic
+and $w=1$ in Legendary. A missing snapshot,
 unsupported draft or unknown candidate receives no adjustment.
 
-Apply the 1× discount only to the positive part of the fitted standalone
+Apply the discount only to the positive part of the fitted standalone
 strength and the effective map rate above 50% after opening shrinkage.
 For prediction $p$ and positive strength $s$, deduct the model share
 of $p-\sigma(\operatorname{logit}(p)-d s)$ from the ranking score.
@@ -737,3 +738,11 @@ per draft because logs omit the actual order. Each draft had equal weight,
 using round win share within each draft. This measures historical pick
 coverage and its association with winning. It cannot establish a causal
 increase in win rate.
+
+On December 30 from 04:07 to 04:48 UTC, the same comparison on 3,500 fresh
+Mythic drafts (7,906 rounds across all 24 maps) gave 29.45% coverage without
+the adjustment, 34.34% at 0.5× and 36.75% at 0.75×. Winner advantage was
+7.29, 7.48 and 7.77 percentage points respectively. For 0.75× versus zero,
+the paired 95% interval for the change in winner advantage was +0.11 to
++0.85 points. This sample comes from mid-season. It does not establish how
+well the same rule works immediately after a reset.

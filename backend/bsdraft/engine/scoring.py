@@ -36,7 +36,7 @@ import numpy as np
 
 from bsdraft.constants import PICK_ORDER, TEAM_SIZE
 from bsdraft.data import reference as R
-from bsdraft.engine import knockout
+from bsdraft.engine import knockout, pick_confidence
 from bsdraft.engine.readiness import (
     HISTORY_CAP,
     HISTORY_FULL_GAMES,
@@ -850,11 +850,9 @@ def compute_components(state: DraftState, candidates: Sequence[int], stats, mode
     # Only successful forecasts can enable these ranking adjustments. Leave
     # the model component intact, including the final pick's neural blend.
     if pos is not None and (projected is not None or blended):
-        if state.rank_bracket == "Legendary":
-            from bsdraft.engine.pick_confidence import ranking_cost
-
+        if state.rank_bracket in pick_confidence.RANK_WEIGHTS:
             w, effective_map, _ = _blend_inputs(result, weights_for(state))
-            cost = ranking_cost(state, stats, result, w, effective_map)
+            cost = pick_confidence.ranking_cost(state, stats, result, w, effective_map)
             if cost is not None:
                 result.ranking_bonus = -cost
         else:

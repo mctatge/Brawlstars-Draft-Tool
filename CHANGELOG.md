@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-30
 
+- **Mythic recommendations now use recent draft activity.** When a brawler
+  rarely gets picked while available on this map, strong map and individual
+  ratings carry a little less weight in the list. Win probabilities stay the same.
+
 - **The game plan is now about you.** Once your team is complete, tap the
   brawler you're playing. You get up to five short tips: where to start, what
   range to fight at, who to watch for, how to use your Super, and how to close

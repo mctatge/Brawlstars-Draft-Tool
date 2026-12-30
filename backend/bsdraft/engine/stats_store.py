@@ -25,6 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
+from bsdraft.engine import pick_confidence
 from bsdraft.engine.stats import _DAY, DraftStats
 
 logger = logging.getLogger(__name__)
@@ -130,7 +131,7 @@ def _dict_to_table(d: dict, fallback=None, memo: Optional[_KeyMemo] = None) -> D
     # Optional: artifacts published before 2026-12 carry no ts_max (0 = unknown).
     s.ts_max = int(d.get("ts_max") or 0)
     # Optional, live-only counts. Archive merge leaves this window untouched.
-    if s.bracket == "Legendary":
+    if s.bracket in pick_confidence.RANK_WEIGHTS:
         s.recent_open_picks = {
             int(mid): {int(b): (opened, picked) for b, (opened, picked) in counts.items()
                        if type(opened) is int and type(picked) is int and 0 <= picked <= opened}
