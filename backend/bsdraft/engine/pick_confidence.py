@@ -1,4 +1,4 @@
-"""Seven-day, open-draft selection rates for Legendary recommendation ranking."""
+"""Seven-day, open-draft selection rates for recommendation ranking."""
 
 from collections import Counter, defaultdict
 from hashlib import blake2b
@@ -6,6 +6,7 @@ from hashlib import blake2b
 WINDOW = 7 * 86400
 PRIOR = 50  # open drafts at the historical map rate
 HALF_CREDIT = 0.05
+RANK_WEIGHTS = {"Mythic": .75, "Legendary": 1.}
 
 
 class RecentDrafts:
@@ -51,7 +52,8 @@ class RecentDrafts:
 
 def discounts(state, stats):
     """Fraction of positive evidence to remove. Missing history leaves a pick alone."""
-    if state.rank_bracket != "Legendary":
+    weight = RANK_WEIGHTS.get(state.rank_bracket)
+    if weight is None:
         return {}
     recent = getattr(stats, "recent_open_picks", {}).get(state.map_id)
     if not recent:
@@ -68,7 +70,7 @@ def discounts(state, stats):
         _, closed, used = prior.counts[bid]
         historical = used / max(1, prior.drafts - closed)
         rate = (picked + PRIOR * historical) / (opened + PRIOR)
-        result[bid] = HALF_CREDIT / (HALF_CREDIT + rate)
+        result[bid] = weight * (HALF_CREDIT / (HALF_CREDIT + rate))
     return result
 
 

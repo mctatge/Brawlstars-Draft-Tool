@@ -1,4 +1,4 @@
-"""Recent selection frequency affects Legendary ranking only."""
+"""Recent selection frequency affects Mythic and Legendary ranking only."""
 import json
 from dataclasses import replace
 
@@ -29,7 +29,7 @@ def game(ts, group, tier=17):
 
 def test_rolling_open_drafts_roundtrip():
     rows = [game(NOW, 1), game(NOW-80, 1), dict(game(NOW-100, 2, 16), a_won=None),
-            game(NOW-pick_confidence.WINDOW, 3), game(NOW, 4, 20),
+            game(NOW-pick_confidence.WINDOW, 3), game(NOW, 4, 20), game(NOW, 7, 14),
             dict(game(NOW, 5), queue_type="teamRanked"), game(NOW, 6)]
     rows[1]["team_a"], rows[1]["team_b"] = rows[1]["team_b"], rows[1]["team_a"]
     rows[-1]["team_a"][0].pop("banned_brawler_id")
@@ -37,6 +37,7 @@ def test_rolling_open_drafts_roundtrip():
     body = json.dumps(stats_payload(root, ranks))
     assert "player-" not in body
     _, loaded = load_payload(json.loads(body))
+    assert loaded["Mythic"].recent_open_picks[MID][16000000] == (1, 1)
     cells = loaded["Legendary"].recent_open_picks[MID]
     assert cells[16000000] == (2, 2)
     assert cells[16000007] == (0, 0)
@@ -55,7 +56,7 @@ def stats(monkeypatch):
     s.map_games[MID] = 1000
     s.recent_open_picks[MID] = {BID: (50, 0), 16000094: (50, 0)}
     prior = ban_rates.BanRates(120, {BID: (20, 20, 10)})
-    monkeypatch.setattr(ban_rates, "_load", lambda: (era, NOW-100, {("Legendary", MID): prior}))
+    monkeypatch.setattr(ban_rates, "_load", lambda: (era, NOW-100, {(rank, MID): prior for rank in ("Legendary", "Mythic")}))
     return s
 
 
@@ -71,7 +72,12 @@ def test_scope_and_missing_history(stats):
 
 @pytest.mark.parametrize("state", [FIRST, LAST])
 @pytest.mark.parametrize("rate", [.44, .60])
-def test_ranking_only_preserves_forecast_and_evidence(state, rate, stats, monkeypatch):
+@pytest.mark.parametrize("rank, weight", [("Mythic", .75), ("Legendary", 1.)])
+def test_ranking_only_preserves_forecast_and_evidence(state, rate, stats, monkeypatch, rank, weight):
+    opening = state is FIRST
+    state = replace(state, rank_bracket=rank)
+    stats.bracket = rank
+    assert pick_confidence.discounts(state, stats) == {BID: .5 * weight}
     stats.bm_games[MID, 16000094] = 100
     stats.bm_games[MID, BID] = 400
     stats.bm_wins[MID, BID] = rate*(400+PRIOR)-PRIOR*.5
@@ -86,9 +92,8 @@ def test_ranking_only_preserves_forecast_and_evidence(state, rate, stats, monkey
     assert before.map_winrate == after.map_winrate == pytest.approx(rate)
     assert before.breakdown == after.breakdown
     p = before.win_prob
-    opening = state is FIRST
-    map_loss = max(rate-.5, 0)*.5*(.5 if opening else 1.)
-    equivalent = 1 / (1 + np.exp(-np.log(p/(1-p)) + (.1 if opening else .05)))
+    map_loss = max(rate-.5, 0)*.5*weight*(.5 if opening else 1.)
+    equivalent = 1 / (1 + np.exp(-np.log(p/(1-p)) + weight*(.1 if opening else .05)))
     expected = ((.40*map_loss + .25*(p-equivalent))/.75 if opening
                 else (.25*map_loss + .40*(p-equivalent))/.8)
     assert after.base_score == pytest.approx(before.base_score - expected)
@@ -115,7 +120,8 @@ def test_nonpositive_strength_keeps_its_full_value(stats, monkeypatch):
     assert c.ranking_bonus is not None and c.ranking_bonus[0] == 0.
 
 
-def test_real_fit_keeps_candidate_probabilities_across_six_turns(stats):
+@pytest.mark.parametrize("rank", ["Mythic", "Legendary"])
+def test_real_fit_keeps_candidate_probabilities_across_six_turns(stats, rank):
     from bsdraft.constants import PICK_ORDER
     from bsdraft.engine.engine import DraftEngine
 
@@ -124,9 +130,11 @@ def test_real_fit_keeps_candidate_probabilities_across_six_turns(stats):
     for bid in late_strength._current_bundle().ids:
         stats.b_games[bid] = stats.bm_games[MID, bid] = 400
         stats.bm_wins[MID, bid] = 230 if bid == BID else 200
-    engine = DraftEngine(stats, model, {"Legendary": stats})
+    stats.bracket = rank
+    engine = DraftEngine(stats, model, {rank: stats})
     for j, side in enumerate(PICK_ORDER):
-        state = replace(FIRST, our_team=[b for i, b in enumerate(picks[:j]) if PICK_ORDER[i] == side],
+        state = replace(FIRST, rank_bracket=rank,
+                        our_team=[b for i, b in enumerate(picks[:j]) if PICK_ORDER[i] == side],
                         their_team=[b for i, b in enumerate(picks[:j]) if PICK_ORDER[i] != side],
                         we_pick_first=side == 0, counterpick_risk=j < 5, sixth_pick_blend=j == 5)
         ranks = engine.recommend_picks(state, top=120)
