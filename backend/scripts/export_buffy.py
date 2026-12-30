@@ -8,15 +8,15 @@ Two estimators (docs/readiness.md, "Buffy effect size"):
 * ``release`` — difference-in-differences around each Buffy release, from the match log plus a
   batch of live profiles (:mod:`bsdraft.data.buffy_release`). Diluted by late buyers, so it is a
   floor on the effect.
-* ``panel`` — two-way fixed effects on the daily ownership panel (:mod:`bsdraft.data.buffy_build`,
-  fed by :mod:`bsdraft.collect.buffy_panel`). Exact classification; supersedes ``release`` once
-  it passes its gates.
+* ``panel`` — random effects with event-time controls on the daily ownership panel
+  (:mod:`bsdraft.data.buffy_build`, fed by :mod:`bsdraft.collect.buffy_panel`). Exact
+  classification; supersedes ``release`` once it passes its gates.
 
 Home-only. Writes only the ``buffie`` block of ``data/reference/readiness.json``; the power constants are
 untouched. The serve path uses the block only when ``ok`` is true (every gate passed) — until then
 scoring keeps the declared 0.010 prior, labelled estimated. See docs/readiness.md.
 
-The write is gated like export_readiness.py: refused when the placebo or lead test fails or the
+The write is gated like export_readiness.py: refused when a placebo or the pre-trend test fails or the
 estimate misses the volume / |z| bars. ``--force`` writes the block for inspection, stamped
 ``"forced": true``, which the serve path ignores.
 """
@@ -49,13 +49,17 @@ def report(b: dict) -> None:
         print(f"    owned {k}/3: mean change {r['mean_delta']*100:+.2f}pp  (weight {r['weight']:.0f})")
     if "lead" in b["per_slot"]:
         r = b["per_slot"]
-        print(f"  {'lead':26s} {r['lead']*100:+.2f}pp  se {r['lead_se']*100:.2f}  z {r['lead_z']:+.2f}"
-              f"  -> {'PASS' if b['lead_ok'] else 'FAIL'}")
+        print(f"  {'lead (reported)':26s} {r['lead']*100:+.2f}pp  se {r['lead_se']*100:.2f}  "
+              f"z {r['lead_z']:+.2f}")
+        print(f"  {'pre-trend':26s} {r['pretrend']*100:+.2f}pp  se {r['pretrend_se']*100:.2f}  "
+              f"z {r['pretrend_z']:+.2f}  -> {'PASS' if b['lead_ok'] else 'FAIL'}")
     for name, r in b["replications"].items():
         print(_line(name, r))
     plc = b["placebos"] if "placebos" in b else {"placebo": b["placebo"]}
     for name, r in plc.items():
         print(_line("PLACEBO " + name, r))
+    for name, r in b.get("unit_fe", {}).items():
+        print(_line("old unit FE " + name, r))
     print(f"  spread {b['spread']*100:.2f}pp  margin {b['margin']*100:.2f}pp  "
           f"shippable {b['shippable']}  ship {b['ship']}  ok {b['ok']}")
 
@@ -63,9 +67,9 @@ def report(b: dict) -> None:
 def refusals(b: dict) -> list:
     out = []
     if not b.get("placebo_ok", b.get("placebo", {}).get("ok")):
-        out.append("a placebo fails: the design manufactures an effect")
+        out.append("a placebo fails, or is too noisy to test the design")
     if b.get("lead_ok") is False:
-        out.append("lead test fails: acquirers were already trending before they bought")
+        out.append("pre-trend test fails: acquirers were already trending before they bought")
     if not b["shippable"]:
         out.append("estimate misses the volume / |z| / sign bar")
     return out
@@ -76,7 +80,7 @@ def _build(method: str, visits: Path | None, profile_since: str | None,
     if method == "panel":
         from bsdraft.data.buffy_build import build
         block = build(visits)
-        block["method"] = "panel_twfe"
+        block["method"] = "panel"
         return block
     from bsdraft.data.buffy_release import build
     if not profile_since:
@@ -104,7 +108,7 @@ def export(out: Path = DEFAULT_OUT, method: str = "panel", visits: Path | None =
         return 0
     doc = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     prev = doc.get("buffie") or {}
-    if (method == "release" and prev.get("method") == "panel_twfe" and prev.get("ok")
+    if (method == "release" and prev.get("method") == "panel" and prev.get("ok")
             and not force):
         print("REFUSING: a gated panel measurement is already shipped; the release estimate is "
               "a diluted floor and must not replace it", file=sys.stderr)

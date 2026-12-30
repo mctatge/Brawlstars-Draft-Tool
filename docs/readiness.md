@@ -273,8 +273,8 @@ Re-run the script after a big change in data volume; it streams the current era 
 ## Buffy effect size
 
 Battle logs never say which Buffies were on the board, and ownership is only observable live. Two
-estimators get around that. The first ships today. The second removes its one known bias and
-replaces it once it passes its gates.
+estimators get around that. The first ships today. The second removes its one known bias, but it is
+too noisy to pass its gates so far.
 
 ### Release difference-in-differences (shipping)
 
@@ -328,7 +328,7 @@ grid, gives **0.009 per missing slot**, labelled `measured`. The margin floor is
 replication spread is 0.26. The grid is 0.1 points rather than the power constants' 0.5 because a
 per-slot value near 1 point would lose up to half of itself to a half-point floor. The power
 constants lose 6–12%. The constant is a floor on a floor, by design: under-claiming is recoverable,
-and the panel below exists to raise it.
+and the panel below was built to raise it. So far it agrees with 0.9 and is too noisy to do more.
 
 The gate refuses the write when any placebo with 30+ units has $|z| \ge 2$, or when the pooled slope
 misses 2,000 units or $z \ge 3$. The serve path (`engine/readiness.buffie_deficit`) uses the block
@@ -338,7 +338,7 @@ only when `ok` is true and the block was not `--force`d. Otherwise it falls back
 The data limits the November batch. The crawler collected almost nothing from 2026-10-26 to
 2026-11-22, so that batch's post window is 2026-11-23 onward, and few players appear on both sides.
 
-### Daily ownership panel (replaces the release estimate)
+### Daily ownership panel (does not ship)
 
 **Owner:** `backend/bsdraft/collect/buffy_panel.py` (launchd `com.bsdraft.buffypanel`,
 `deploy/com.bsdraft.buffypanel.plist`) → `backend/bsdraft/data/buffy_build.py` →
@@ -348,34 +348,85 @@ A cohort of recent Buffy-brawler players, each missing at least one Buffy on a b
 visited once a day for 28 days: profile plus battle log, two API calls each. Buffies are never lost,
 so two visits bracket every acquisition and every game is classified exactly. A game up to the last
 visit that showed a slot missing counts as missing. A game from the first visit that showed it owned
-counts as owned. Games in between are dropped. The estimate is two-way fixed effects:
+counts as owned. Games in between are dropped. The estimate is a random-effects regression:
 
-$$\text{won} = a_{\text{player, brawler}} + d_{\text{day}} + c_{\text{bracket}} + \beta\,k_{\text{missing}} + \varepsilon$$
+$$\text{won} = d_{\text{day}} + c_{\text{bracket}} + b_{\text{brawler}} + g_{\text{cohort}} +
+\beta\,k_{\text{missing}} + f(\text{days since purchase}) + u_{\text{player}} + u_{\text{player, brawler}}
++ u_{\text{set}} + \varepsilon$$
 
-It is identified by acquisitions against units that do not acquire, with no dilution. Gates: a
-fake-acquisition placebo on non-acquirers; a lead test on acquirers' last three days before buying,
-which catches buying after a hot streak; at least 500 acquirers with games on both sides; and
-$|z| \ge 3$. Once it passes, its block replaces the release block, and `export_buffy.py` refuses to
-write a release block over a gated panel one.
+Each buyer is compared with up to two never-buyers who get a pretend purchase on the same day of their
+stay, matched on days since they last played the brawler and games played so far. Both share the path
+$f$, so $\beta$ is what is left for a real purchase. The cohort is buyer, control or other, by week of
+purchase and by slots missing at the start and end; ownership is read daily whether or not someone
+plays, so it never depends on how long they kept playing.
 
 The first cohort was seeded on 2026-12-06 with the 15,000 most active recent Buffy-brawler players.
 On 2026-12-30 the 9,689 still active were extended to 2027-02-18 and the next 15,000 were added with
 the same end date; 9,005 of them stayed. A full pass over all 18,694 takes about 2.6 hours.
 
-**It does not pass its gates yet.** On 2026-12-30, before the new players joined, it read −0.90 points
-per missing slot (SE 0.51, z −1.7, 3,223 acquirers), and the fake-acquisition placebo read +1.97
-(z 6.9) where it should be near zero. With the new players' first visits it is −1.21 (SE 0.48) and
-+2.02. So win rates fall over a player's time on a brawler for reasons unrelated to Buffies, and the
-day effects do not absorb it. More data will not fix that. Find the cause before reading the main
-number, and leave the release block in place until then.
+**It cannot replace the 0.9-point value yet, and probably will not.** On 2026-12-30 it read −0.98
+points per missing slot (SE 0.51, z −1.9, 3,584 buyers with games on both sides). That agrees with the
+live value, and it is also within reach of zero and of the release estimate's 1.81.
 
-**The panel can run longer than 28 days; this estimate cannot.** `--extend-to YYYY-MM-DD` keeps the
-active players for other measurements, such as the gadget win test, and `--seed N` with it gives new
-players the same end date. `buffy_build` still reads only each player's first 28 days
-(`window_days`). Without that window, the newest-30-games cap would push an early buyer's *missing*
-games out as the panel ages, and most for the players who kept playing after buying. New players
-pass the same "missing a Buffy they play" check, get their own player-brawler effects, and share the
-day effects, so adding them does not change the design.
+| Check (2026-12-30) | Per slot | SE | Verdict |
+| --- | --- | --- | --- |
+| Main estimate | −0.98 | 0.51 | misses \|z\| ≥ 3 |
+| Replications (five) | −0.69 to −1.18 | ~0.5 | stable |
+| Buyers 3–7 days before purchase | −0.28 | 0.83 | passes, \|z\| < 2 |
+| Placebo: never-buyers as pretend buyers | −0.16 | 1.56 | near zero, too noisy to count |
+| Placebo: buyers' other brawlers, same date | +1.04 | 0.79 | not significant, too noisy to count |
+
+Gates: both placebos within 0.5 points or \|z\| < 2, and with an SE of at most 0.7; the pre-purchase
+test; at least 500 buyers; \|z\| ≥ 3. The estimator and gates were fixed before the real buyers were
+run. One change came after: each placebo now averages three draws of controls like the main
+estimate, because a single draw moved the sibling placebo between 0.0 and +1.5. The first run's
+single draws were −0.80 (SE 1.12) and +1.51 (SE 0.71). It failed the gates either way.
+
+When the second cohort finishes its 28 days on 2027-01-27 there should be about 7,000 usable buyers
+and an SE near 0.37. The shipping rule subtracts two SEs, so the panel would have to read about 1.7
+points or more to raise the live value, and the pretend-buyer placebo would still be too noisy
+(SE near 1.1) to pass. One more run then is worth having as a check on the live value. Keep the
+release block either way unless the gates pass.
+
+#### Why the first design's placebo failed
+
+The first design used player-brawler fixed effects. Its placebo gave never-buyers a fake purchase date
+and read +2.0 points per slot (z 7.5) where the truth is zero.
+
+**Cause: players drop a brawler after losing with it.** After winning their first set on a brawler,
+69% play another; after losing it, 60%. The last set on a brawler is won 40% of the time, the others
+46%. A fixed effect compares early games with an average that already contains the losing exit, so
+win rates seem to fall over time although nobody got worse.
+
+| Test on never-buyers | Placebo, points per slot |
+| --- | --- |
+| As it was | +2.3 (SE 0.27) |
+| Same games, order shuffled within each player-brawler (rules out a code bug) | 0.0 |
+| Simulated, constant skill, real quitting pattern | +2.2 (12 runs) |
+| Simulated, same quitting rate but ignoring results | +0.3 (12 runs) |
+| Real, the units the simulation copies | +2.6 (SE 0.32) |
+| Fake date drawn from the whole stay, not between first and last game | +0.6 (SE 0.43) |
+| Exact lobby tier held fixed (climbing) | +2.0 |
+| Only games after the first visit (selection for recent activity) | +2.1 |
+| No games cap / oldest 30 instead of newest 30 | +1.9 / +2.3 |
+
+Climbing, activity selection and the games cap each move it by 0.4 points or less. The placebo's
+own date rule made it look worse than it was for real buyers: a date between the first and last game
+always sits just before the losing exit. The old design reads −1.08 (SE 0.46) on real buyers, close to
+the new one.
+
+Quitting that depends only on results we can see does not bias a random-effects fit. On synthetic
+panels with constant skill and loss-driven quitting, the old placebo reads about +9 points and the new
+estimate averages +0.1 with no effect planted (16 panels) and −3.35 for a planted −3 (8 panels). If
+buying is strongly tied to skill it reads about 0.5 points too negative. Two rules matter when
+changing this code: assign pretend dates in day order, since any other order picks units about
+to quit, and never cap a unit at its newest games.
+
+**This estimate reads only each player's first 28 days** (`window_days`), however long they stay.
+`--extend-to YYYY-MM-DD` keeps active players for other measurements, such as the gadget win test, and
+`--seed N` with it gives new players the same end date. The window was set for the old design's
+newest-30-games cap. The new one has no such cap, but a longer window has not been tested. New
+players pass the same "missing a Buffy they play" check, so adding them does not change the design.
 
 ## Gear slots
 
