@@ -20,6 +20,7 @@ everything can never contribute an acquisition. Each player stays for ``--panel-
 
     PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --seed 20000   # grow the cohort
     PYTHONPATH=backend python -m bsdraft.collect.buffy_panel                # daily visit pass
+    PYTHONPATH=backend python -m bsdraft.collect.buffy_panel --extend-to 2027-02-18  # keep active players longer
 
 The same visits supply a separate local inventory history. A complete profile
 records every owned item ID, including brawler-specific gears. The new output
@@ -32,8 +33,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import datetime as dt
 import fcntl
 import json
+import shutil
 import time
 import zlib
 from collections import Counter
@@ -139,6 +142,29 @@ def save_cohort(cohort: Dict[str, dict]) -> None:
     tmp = COHORT_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(cohort, separators=(",", ":")), encoding="utf-8")
     tmp.replace(COHORT_PATH)
+
+
+def backup_cohort() -> Optional[Path]:
+    """Copy the cohort file beside itself before a seed or an extension rewrites it."""
+    if not COHORT_PATH.exists():
+        return None
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    dst = COHORT_PATH.with_name(f"cohort.backup-{stamp}.json")
+    shutil.copy2(COHORT_PATH, dst)
+    return dst
+
+
+def extend_active(cohort: Dict[str, dict], until: float, now: float) -> int:
+    """Move every active player's end date out to ``until``; returns how many moved.
+
+    Never shortens a stay, and never revives an expired player or one retired at seeding
+    (``until`` 0): an expired player has an unobserved gap, and a retired one owns everything."""
+    n = 0
+    for entry in cohort.values():
+        if now < entry.get("until", 0) < until:
+            entry["until"] = int(until)
+            n += 1
+    return n
 
 
 def recent_buffy_players(days: float, buffy_ids: Iterable[int],
@@ -253,7 +279,8 @@ async def _visit_all(tags: List[str], cohort: Dict[str, dict], buffy_ids: frozen
     return stats
 
 
-def run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter:
+def run(seed: int, seed_days: float, panel_days: float, rate: float,
+        extend_to: Optional[float] = None, matches: Optional[Path] = None) -> Counter:
     """One seed or visit pass. Exclusive: a manual seed and the launchd pass both rewrite
     ``cohort.json`` from memory at the end, so overlapping runs would lose one side's state."""
     PANEL_DIR.mkdir(parents=True, exist_ok=True)
@@ -263,19 +290,30 @@ def run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter:
         except BlockingIOError:
             print("another buffy_panel run holds the lock; skipping this one", flush=True)
             return Counter(locked=1)
-        return _run(seed, seed_days, panel_days, rate)
+        return _run(seed, seed_days, panel_days, rate, extend_to, matches)
 
 
-def _run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter:
+def _run(seed: int, seed_days: float, panel_days: float, rate: float,
+         extend_to: Optional[float] = None, matches: Optional[Path] = None) -> Counter:
     buffy_ids = load_buffie_brawlers()
     cohort = load_cohort()
     now = time.time()
+    if seed > 0 or extend_to:
+        print(f"cohort backed up to {backup_cohort()}", flush=True)
+    if extend_to:
+        moved = extend_active(cohort, extend_to, now)
+        if moved:
+            save_cohort(cohort)
+        end = dt.datetime.fromtimestamp(extend_to, dt.timezone.utc)
+        print(f"extended {moved:,} active players to {end:%Y-%m-%d %H:%M} UTC", flush=True)
+        if seed <= 0:
+            return Counter(extended=moved)
     if seed > 0:
-        recent = recent_buffy_players(seed_days, buffy_ids)
+        recent = recent_buffy_players(seed_days, buffy_ids, matches)
         fresh = [t for t, _ in sorted(recent.items(), key=lambda kv: -sum(kv[1].values()))
                  if t not in cohort][:seed]
         for t in fresh:
-            cohort[t] = {"added": int(now), "until": int(now + panel_days * 86400),
+            cohort[t] = {"added": int(now), "until": int(extend_to or now + panel_days * 86400),
                          "b": sorted(recent[t])}
         save_cohort(cohort)
         print(f"seeding {len(fresh):,} new players", flush=True)
@@ -286,6 +324,13 @@ def _run(seed: int, seed_days: float, panel_days: float, rate: float) -> Counter
     return asyncio.run(_visit_all(due, cohort, buffy_ids, rate, seeding=False))
 
 
+def _utc_date(text: str) -> float:
+    end = dt.datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp()
+    if end <= time.time():
+        raise argparse.ArgumentTypeError(f"{text} is not in the future")
+    return end
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Daily Buffy-ownership panel (see module docstring).")
     ap.add_argument("--seed", type=int, default=0,
@@ -294,11 +339,16 @@ def main() -> None:
                     help="seed from players seen in matches within this many days")
     ap.add_argument("--panel-days", type=float, default=DEFAULT_PANEL_DAYS,
                     help="how long a seeded player stays in the panel")
+    ap.add_argument("--extend-to", type=_utc_date, default=None, metavar="YYYY-MM-DD",
+                    help="keep active players until this UTC date, then exit without visiting; "
+                         "with --seed, new players also stay until then")
+    ap.add_argument("--matches", type=Path, default=None,
+                    help="match log to seed from (default: this checkout's data/raw/matches.jsonl)")
     ap.add_argument("--rate", type=float, default=DEFAULT_RATE,
                     help="API requests per second (the crawler runs alongside)")
     args = ap.parse_args()
     _ = settings  # load .env before the client is built
-    stats = run(args.seed, args.seed_days, args.panel_days, args.rate)
+    stats = run(args.seed, args.seed_days, args.panel_days, args.rate, args.extend_to, args.matches)
     print(f"done: {dict(stats)} -> {VISITS_PATH}", flush=True)
     if stats.get("auth_stopped"):
         raise SystemExit(2)
