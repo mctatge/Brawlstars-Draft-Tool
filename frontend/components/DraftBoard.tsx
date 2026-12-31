@@ -440,8 +440,10 @@ function ItemRow({ it, marked, locked, forced, unscored, compFlip }: {
   it: Partial<LoadoutItem> & { name: string };
   marked?: boolean; locked?: boolean; forced?: boolean; unscored?: boolean; compFlip?: boolean;
 }) {
-  const pros = it.source === "pro";
-  const share = (pros || it.source === "usage") && it.usage_share != null ? pct(it.usage_share) : null;
+  // An API from before pro_share only reported it on a tournament pick.
+  const pros = it.pro_share != null || it.source === "pro";
+  const shareValue = it.pro_share ?? (pros || it.source === "usage" ? it.usage_share : null);
+  const share = shareValue != null ? pct(shareValue) : null;
   const contextual = it.source === "context" || it.source === "matchup";
   const reason = contextual && it.recommended ? it.why : it.context || (it.source === "winrate" ? it.why : "");
   return (
@@ -456,7 +458,7 @@ function ItemRow({ it, marked, locked, forced, unscored, compFlip }: {
           <span className="text-[12px] font-semibold" style={{ color: marked ? "var(--gold)" : undefined }}>{it.name}</span>
           {share && <span className="mono text-[9px] text-[var(--muted)]"
             title={pros
-              ? `${share} of ${it.usage_n ?? "the"} tournament players equipped this ${it.kind?.replace("_", " ")}.`
+              ? `${share} of ${it.pro_n ?? it.usage_n ?? "the"} tournament players equipped this ${it.kind?.replace("_", " ")}.`
               : `${share} of ${it.usage_n ?? "the"} players with only one ${it.kind?.replace("_", " ")} for this brawler own this one.`}>
             {share} {pros ? "of pros" : "share"}
           </span>}
@@ -2282,7 +2284,9 @@ function EquipList({ data, owned, free, unowned }: {
               <dt className="text-[11px] text-[var(--muted)]">{kind}</dt>
               <dd>
                 <span className="font-semibold">{pick?.name ?? "You don’t own one yet"}</span>
-                {pick?.why && !missing && <p className="text-[12px] text-[var(--muted)]">{pick.why}</p>}
+                {pick?.why && !missing && <p className="text-[12px] text-[var(--muted)]">
+                  {pick.why}{pick.pro_share != null && pick.source !== "pro" && ` ${pct(pick.pro_share)} of tournament players equip it.`}
+                </p>}
                 {missing && <p className="text-[12px] text-[var(--muted)]">{pick
                   ? `${missing} fits better here, but you don’t own it.` : `Get ${missing} first.`}</p>}
               </dd>

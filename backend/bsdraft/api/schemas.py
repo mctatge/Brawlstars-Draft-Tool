@@ -275,6 +275,8 @@ class LoadoutItem(BaseModel):
     comp_flipped: bool = False     # recommended only because of the comp (differs from comp-blind pick)
     usage_share: Optional[float] = None   # share who chose it ("usage": single owners, "pro": tournament players)
     usage_n: Optional[int] = None         # how many players that share is of
+    pro_share: Optional[float] = None     # share of tournament players who equipped this item, set on
+    pro_n: Optional[int] = None           # their majority item whichever one is recommended
     owned_only: bool = False             # specialty gear, show only if present in the live roster
     selection_rank: Optional[int] = None  # best owned gear first, after filtering by ownership
     context: str = ""                    # item-specific map or kit explanation
