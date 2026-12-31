@@ -488,6 +488,15 @@ def _pro_pick(items: List[dict], brawler_id: int) -> Optional[tuple]:
     return (pick, share, players) if pick and share > 0.5 and players >= 3 else None
 
 
+def _tag_pro(items: List[dict], brawler_id: int) -> None:
+    """Record the tournament share on the item it belongs to, picked or not. A map or matchup pick
+    carries its own reason, so without this the card hides that pros agree with it, or don't."""
+    found = _pro_pick(items, brawler_id)
+    if found:
+        item, share, players = found
+        item["pro_share"], item["pro_n"] = round(share, 3), players
+
+
 def _apply_choice(items: List[dict], brawler_id: int) -> bool:
     """Mark the tournament majority, else the players' choice. False when neither speaks."""
     return (_mark_choice(items, _pro_pick(items, brawler_id), "pro")
@@ -883,6 +892,8 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     contextual = _pick_gadget(b, gadgets, mode, map_id, comp)
     if not _apply_choice(star_powers, b.id):
         _mark_best(star_powers, mode)
+    _tag_pro(gadgets, b.id)
+    _tag_pro(star_powers, b.id)
     gears = _gear_items(b.cls, mode, b.id, itemstats, comp, cover=cover)
     measured = any(it["source"] == "winrate" for it in gadgets + star_powers + gears)
     sources = {it["source"] for it in gadgets + star_powers if it["recommended"]}
@@ -890,7 +901,7 @@ def loadout_advice(brawler_id: int, mode: str, map_id: Optional[int] = None,
     if contextual:
         sources_used = ["this map"] * bool(map_traits(map_id, mode)) + ["their picks"] * bool(comp)
         notes.append(f"The gadget pick uses {' and '.join(sources_used)}.")
-    if "pro" in sources:
+    if any(it.get("pro_share") for it in gadgets + star_powers):
         notes.append("“Of pros” is what tournament players equipped, not a win rate.")
     if "usage" in sources:
         notes.append("“Share” is among players who own just one of the two.")

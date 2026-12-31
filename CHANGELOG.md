@@ -6,6 +6,10 @@ retrains, doc edits, and internal refactors are left out unless they changed wha
 
 ## 2026-12-30
 
+- **Loadouts always show what the pros equip.** The "of pros" share used to
+  disappear when a gadget was picked for the map or the enemy team. It now stays
+  on the item they use most, even when our pick differs.
+
 - **Mythic recommendations now use recent draft activity.** When a brawler
   rarely gets picked while available on this map, strong map and individual
   ratings carry a little less weight in the list. Win probabilities stay the same.

@@ -87,6 +87,11 @@ The same profiles still answer a different question: when a player owns only one
 player per brawler, from public Leafstats match pages (no names or tags kept). An item leads with 3+
 players and more than half of them. `backend/scripts/export_pro_loadouts.py` builds it.
 
+Every item in the table carries its share as `pro_share` and `pro_n`, picked or not, so the popover
+shows "95% of pros" next to a map or matchup pick, and shows it on the other item when the pick
+differs. In 12,000 random drafts the map and enemy rules agreed with the table in 3,363 and differed
+in 1,099.
+
 The rule was fixed before any test match was fetched, then scored on four events it had never seen
 (15–28 December 2026; 660 choices, 55 series, 84 brawlers). Agreement with what the players equipped:
 

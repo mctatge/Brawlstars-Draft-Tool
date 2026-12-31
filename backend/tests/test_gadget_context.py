@@ -149,3 +149,25 @@ def test_every_draftable_pair_can_respond_to_each_input(monkeypatch):
         assert any(len(picks) > 1 for picks in picks_by_map.values()), (
             f"{brawler.name} never responds to a change of opponents"
         )
+
+
+def test_the_pro_share_shows_beside_a_map_or_matchup_pick(monkeypatch):
+    monkeypatch.setattr(loadout, "_pro_table", lambda: loadout._guide("pro_loadouts.json")["brawlers"])
+    # Lou, Triple Dribble: the matchup read and tournament players both say Avalanche.
+    lou = _request("Lou", 15000025, ("Barley", "Surge", "Gigi"), "Brawl Ball")
+    assert lou["name"] == "Avalanche" and lou["source"] == "matchup"
+    assert lou["pro_share"] > 0.9 and lou["pro_n"] >= 20
+    assert lou["usage_share"] is None  # That field stays the share behind a majority pick.
+
+
+def test_the_pro_share_stays_on_their_item_when_the_pick_differs(monkeypatch):
+    brock = R.brawler_by_name("Brock")
+    fuel = next(g for g in brock.gadgets if g.name == "Rocket Fuel")
+    monkeypatch.setattr(loadout, "_pro_table", lambda: {str(brock.id): {"gadget": {
+        "id": fuel.id, "share": 0.8, "players": 10}}})
+    advice = loadout.loadout_advice(brock.id, "Heist", 15000018, _ids(("Edgar",)))
+    laces, = [g for g in advice["gadgets"] if g["recommended"]]
+    other, = [g for g in advice["gadgets"] if not g["recommended"]]
+    assert laces["name"] == "Rocket Laces" and "pro_share" not in laces
+    assert (other["pro_share"], other["pro_n"]) == (0.8, 10)
+    assert "Of pros" in advice["note"]

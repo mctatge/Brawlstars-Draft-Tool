@@ -94,6 +94,8 @@ export type LoadoutItem = {
   comp_delta?: number; comp_why?: string[]; comp_flipped?: boolean;
   // source "usage": the share of players owning just one of the two who chose this item, and of how many.
   usage_share?: number | null; usage_n?: number | null;
+  // Set on the item most tournament players equipped, whichever one is recommended.
+  pro_share?: number | null; pro_n?: number | null;
 };
 export type LoadoutResponse = {
   brawler_id: number; brawler_name: string; cls: string; mode: string;
